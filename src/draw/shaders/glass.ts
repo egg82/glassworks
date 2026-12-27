@@ -26,6 +26,12 @@ vec4 prof(float y){return texture(F,vec2((y+110.)/220.,(K.y+.5)/${KIND_NAMES.len
 vec3 tintOf(float h){return h<.5?vec3(.78,.035,.06):h<1.5?vec3(.93,.45,.04):h<2.5?vec3(.06,.58,.24):vec3(.06,.17,.80);}
 vec3 soaks(){vec3 c=tintOf(K.x);c=mix(c,c.gbr,.07*(h1(vec2(K.w,3.))-.3));return -log(clamp(c,.02,.97));}
 vec3 behind(vec2 d,float split,float blur){vec2 u=gl_FragCoord.xy/uPicture.xy,k=vec2(d.x,-d.y)*uPicture.z/uPicture.xy;return vec3(textureLod(S,u+k*(1.-split),blur).r,textureLod(S,u+k,blur).g,textureLod(S,u+k*(1.+split),blur).b);}
+// Light carried inside the glass, coloured by it. It goes in on the side that faces a light and pools on the far side, and some
+// comes from everywhere. edge: 0 where the glass is seen flat on, 1 where it turns away. sol: 0 a thin wall, 1 solid glass.
+vec3 carried(vec3 s,float g,float edge,float sol,vec3 at,vec3 N){
+  vec3 far=lightOn(at,vec3(-N.xy,N.z*.35),1.),near=lightOn(at,N,1.);
+  return exp(-s*(.5+g/60.))*(far*(.07+.65*pow(edge,1.4))*(.35+.65*sol)+near*(.04+.14*sol))
+    +exp(-s*(.95+g/60.))*lightAround(at)*(.045+.33*pow(edge,1.3)+.20*sol)*(.45+1.1*ns(l*vec2(.03,.05)+K.w));}
 vec2 slope(vec3 L){vec3 H=normalize(L+vec3(0,0,1));return H.xy/max(H.z,.15);} // which way the glass must face to mirror a light
 // The room's own lights, mirrored: the barred window, the furnace arch, and every flame.
 vec3 mirror(vec3 at,vec3 N,float run){
@@ -50,14 +56,11 @@ void main(){
   float bub=0.;{vec2 b=l/9.+se,i=floor(b);if(h1(i)>.80){vec2 c=fract(b)-.5-(vec2(h1(i+1.),h1(i+2.))-.5)*.5;c.y*=.7;float R=.05+.10*h1(i+5.),d=length(c)/R;if(d<1.)bub=(d>.62?-.35:.0)+step(length(c/R-vec2(-.3,-.35)),.32)*1.1;}}
   vec3 T=exp(-s*(g/31.+.06));vec2 off=mix(N.xy*(7.+26.*u*u),-N.xy*r*sc*1.7,sol*sol);
   vec3 c=behind(off,.05+.10*sol,1.1)*T*2.0;
-  // light carried inside: it goes in on the side that faces it and pools, coloured, on the far side
-  vec3 deep=exp(-s*(.5+g/60.)),far=lightOn(at,vec3(-N.xy,N.z*.35),1.),near=lightOn(at,N,1.);
-  c+=deep*far*(.10+.62*pow(1.-nz,1.4))*(.35+.65*sol)+deep*near*(.05+.14*sol);
-  c+=exp(-s*(.95+g/60.))*lightAround(at)*(.09+.30*pow(1.-nz,1.3)+.22*sol)*(.45+1.1*ns(l*vec2(.03,.05)+se)); // and some of it from everywhere, so its colour glows
+  c+=carried(s,g,1.-nz,sol,at,N);
   float fr=.045+.75*pow(1.-clamp(N.z,0.,1.),4.),run=l.y*sc*.0095;
   if(cav>0.)c+=mirror(at,normalize(vec3(-N.xy*1.1,max(nz,.12))),run)*T*tint*.030; // the far wall mirrors too, through the colour
   c+=mirror(at,N,run)*fr*(1.-.4*cut);
-  float rim=smoothstep(3.,.3,bd);c+=tint*cut*near*.5+mix(tint,vec3(1),.35)*rim*(near*.22+far*.10);
+  float rim=smoothstep(3.,.3,bd);vec3 near=lightOn(at,N,1.);c+=tint*cut*near*.5+mix(tint,vec3(1),.35)*rim*(near*.22+lightAround(at)*.05);
   c*=1.+bub;float al=clamp(bd*1.1,0.,1.);o=vec4(c*al,al);}`;
 
 export const SHARD_FRAGMENT = `${OPTICS}flat in vec3 M0,M1,M2;
@@ -66,10 +69,11 @@ void main(){
   vec3 s=soaks(),tint=exp(-s*.55);float u=l.x/r,nz=sqrt(1.-u*u);vec2 wb=vec2(ns(l*.13+K.w),ns(l*.13+K.w+9.))-.5;
   vec3 N=M*normalize(normalize(vec3(u*.75,-dr*.35,nz+.15))+vec3(wb*.35,0));if(N.z<0.)N=-N;
   vec2 ge=vec2(dFdx(e),-dFdy(e));ge/=max(length(ge),1e-4);float bv=smoothstep(4.6,1.,e),rip=sin(e*2.1+wb.x*14.)*smoothstep(9.,3.,e)*.22; // ge: toward the middle. bv: the ground edge
-  vec3 B=normalize(N-vec3(ge,0.)*(bv*1.5+rip)),at=vec3(P,20.);float g=(6.5/(.28+N.z)+bv*9.)*min(sc,1.4);
-  vec3 c=behind(B.xy*38.,.09,0.)*exp(-s*(g/13.+.10))*1.6,deep=exp(-s*(.95+g/45.)),near=lightOn(at,B,1.),far=lightOn(at,vec3(-B.xy,B.z*.4),1.);
-  c+=deep*(far*.62+near*.26+lightAround(at)*.20)*(.34+.66*bv+.5*ns(l*vec2(.05,.12)+K.w))+mirror(at,B,0.)*(.05+.7*pow(1.-clamp(B.z,0.,1.),3.))*.62*mix(tint,vec3(1),.35)+shineOn(at,B,110.,1.)*mix(tint,vec3(1),.5)*.10;
-  c+=mix(tint,vec3(1),.25)*(1.-smoothstep(.4,2.2,e))*(lightOn(at,normalize(vec3(ge,.3)),1.)*.60+lightAround(at)*.05);
+  // K.z: 0 while it still stands where it was in the vessel, 1 once it is on its own. One wall of the glass, so clearer than the whole.
+  vec3 B=normalize(N-vec3(ge,0.)*(bv*1.2+rip)*K.z),at=vec3(P,20.);float g=(6.5/(.28+N.z)+bv*9.*K.z)*min(sc,1.4),edge=mix(1.-nz,(1.-N.z)*.8,K.z);
+  vec3 c=behind(mix(N.xy*12.,B.xy*30.,K.z),.07,1.1*(1.-K.z))*exp(-s*(g/26.+.06))*2.0+carried(s,g,edge,.10,at,mix(N,B,K.z))*1.2;
+  c+=mirror(at,B,l.y*sc*.0095*(1.-K.z))*(.045+.7*pow(1.-clamp(B.z,0.,1.),3.))*mix(tint,vec3(1),.5)+shineOn(at,B,110.,1.)*mix(tint,vec3(1),.5)*.07;
+  c+=mix(tint,vec3(1),.30)*(1.-smoothstep(.4,2.2,e))*(lightOn(at,normalize(vec3(ge,.3)),1.)*.55+lightAround(at)*.05);
   float al=clamp(e*1.2,0.,1.)*clamp((r-ax)*sc,0.,1.);if(X.y>0.)al*=mix(1.,smoothstep(0.,16.,e)*.72,X.y);o=vec4(c*al,al);}`;
 
 /** A crack: place, place in the vessel, then across it from -1 to 1 with which way across is, how wide, and look with how new it is. */
