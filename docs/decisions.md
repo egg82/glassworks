@@ -82,6 +82,11 @@ of those lets the player hit hanging glass for a moment.
 
 Each run has a giant piece on several ropes that lurches as each rope goes.
 
+## A few base systems, and everything else built on them
+
+The core ideas are base systems. Tools, traps, objects, power-ups and places are made from them, so a twist is a change to a
+base and never a special case. The six proposed bases are in `docs/systems.md`.
+
 ## A new place twists the rules, and takes nothing away
 
 A new place adds or changes a mechanic; it is never only new scenery. The player keeps everything earned.

@@ -4,7 +4,65 @@ The inventory an agent checks before building something new (`CLAUDE.md`, the fi
 row below already answers that question? Extend or combine that system; add a row only when none fits, and say why in the
 issue's "Fits into:" line. Update this file in the change that adds, merges or retires a system.
 
-**Empty: there is no game code yet.** The toys are not systems.
+**There is no game code yet**, so every row below is planned. The toys are not systems.
+
+## The idea: six bases, and everything else is built from them
+
+A tool, trap, object, power-up, place or upgrade is **data that uses these six**, never a system of its own.
+
+| Base | The question it answers | What it knows |
+|---|---|---|
+| **Hanging** | What holds this up, and what lets it go? | Supports (rope, chain, tie, pulley), and what frees each kind |
+| **Moving** | Which way is it pushed, and what does it land on? | Forces (gravity, push, sway, time) and surfaces (hard, soft, springy, water) |
+| **Breaking** | How hard was the hit, and what does it do to this glass? | Toughness of each part; crack, break off here, pop, fly |
+| **Acting** | What happened, where, and to what? | One sentence: **when, in what shape, do what** |
+| **Paying** | What was that worth, and does it feed the fire? | Weight, chains, heat, the pile |
+| **Unlocking** | What can I have next? | Panes, neighbours, prices |
+
+### Acting is one sentence
+
+- **When:** the player clicks, holds or drags; glass crosses, lands or touches; something breaks; a clock ticks; always.
+- **Shape:** point, circle, ring, line, sweep, cone, everywhere, or a hop from piece to piece.
+- **Do:** free a support, hit glass, push it, or put a *change* on something.
+
+The three are independent, so any combination is allowed, and an empty one is an idea for free.
+
+### A change alters a base, for as long as it lasts
+
+| Lasts | What it is | Example |
+|---|---|---|
+| For good | a pane | the hammer reaches higher |
+| While you are there | a place's twist | the floor is soft |
+| A few seconds | what was inside | time runs slow |
+
+Changes stack in a fixed order, and each names the one value it alters. Nothing asks which place or power-up is active: it reads
+the value.
+
+### Every idea so far, sorted
+
+| Idea | Base | As data |
+|---|---|---|
+| Bolt, piercing bolt, fireball, streak | Acting | click or drag; point, line, circle, drawn line; frees rope |
+| Hammer, shockwave, follow-through | Acting | click or hold; circle, ring, sweep; hits glass, within reach |
+| Crossbow | Acting | glass crosses its line; line; hits |
+| Saw, pendulum blade, tesla coil | Acting | always or on a clock; circle, sweep, hop; hits |
+| Fan, spring fist | Acting | always, or glass crosses; cone, line; pushes |
+| Pegs, anvil, spikes, trampoline, rolling press | Moving | surfaces: bouncy, hard, very hard, springy, moving |
+| Swinging hammer | Moving | a heavy hard surface on a support |
+| Lamp oil, a bell, lightning, fireflies | Acting | it breaks; circle, everywhere, hop, a few points; hits, or frees rope |
+| Hourglass, quicksilver, steel marbles | a change | time slows; the hammer hits twice; fire hits glass instead of rope |
+| Long handle, more hooks, hotter fire | a change | reach; how much hangs; heat |
+| Drifting panes, rolling floats, popping bulbs | Moving, Breaking | shape, drag and toughness of an object |
+| Prince Rupert's drop | Breaking | one part very tough, the tail fragile; when it breaks, circle, hits hard |
+| Counterweights, tied pieces, the big one | Hanging | several supports; what freeing one does to the rest |
+| Soft floor, pond | a change to Moving | the floor's surface |
+| Storm | a change to Moving | a sideways force that swings back and forth |
+| Mirrors | Moving, Acting | glass whose surface turns a line |
+
+**What strains it:** a mirror needs lines that bend off surfaces, which nothing else asks for, so it is the dearest twist. The
+sweep, the pour and the ending are scenes between runs, not part of these six.
+
+**When something new doesn't fit,** change the idea until it does. Widen a base only when several ideas need the same thing.
 
 ## What counts as a system
 
@@ -16,6 +74,8 @@ All four hold; everything else is a plain import.
 4. **It owns a policy or state**, not a data shape.
 
 ## Inventory
+
+Filled in as code lands. The six bases above are the plan.
 
 | System | Owns (the question it answers) | Where | Pattern | Who asks, how |
 |---|---|---|---|---|

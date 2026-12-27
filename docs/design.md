@@ -177,7 +177,8 @@ together say who made all this glass, and why it had to be broken. The pictures 
 ## How it's built
 
 TypeScript and WebGL 2 with no engine: the look already runs this way at about 5 ms of graphics time a frame on the target
-laptop. The rules are a separate part that never touches drawing or sound, so a bot can play whole games. No server.
+laptop. The rules are a separate part that never touches drawing or sound, so a bot can play whole games. No server. They rest on
+six base systems, with every tool, trap and place as data on top (`docs/systems.md`).
 
 Build in slices, and stop to play after each one:
 
