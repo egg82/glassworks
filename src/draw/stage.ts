@@ -1,10 +1,12 @@
 import { MOST_PIXELS, ROOM_SCALE } from '../data/light.ts';
 import { compile, discard, FULL, into, pass, target, type GL, type Program, type Target } from './gl.ts';
+import { Pile } from './pile.ts';
 import { Props } from './props.ts';
 import { BLUR, COPY, GRADE } from './shaders/finish.ts';
 import { LIBRARY } from './shaders/library.ts';
 import { LIGHT, PAINT } from './shaders/room.ts';
 import { Shared, type Glow } from './shared.ts';
+import type { Shards } from './shards.ts';
 import { Vessels } from './vessels.ts';
 import { viewFor, type View } from './view.ts';
 
@@ -17,6 +19,7 @@ export class Stage {
   fit: (width: number, height: number) => View = viewFor;
   readonly props: Props;
   readonly vessels: Vessels;
+  readonly pile: Pile;
   private gl: GL;
   private shared: Shared;
   private programs: Record<'paint' | 'light' | 'blur' | 'copy' | 'grade', Program>;
@@ -31,6 +34,7 @@ export class Stage {
     this.shared = new Shared(gl);
     this.props = new Props(gl);
     this.vessels = new Vessels(gl);
+    this.pile = new Pile(gl);
   }
 
   /** Fits the picture to a window, given in page pixels, and paints the room again for it. */
@@ -65,9 +69,19 @@ export class Stage {
     far();
     into(gl, t.room);
     this.props.flush();
+    pass(gl, p.copy, t.main, { s: t.room.textures[0]! });
+    this.pile.draw(glow.seconds);
+    into(gl, t.room); // glass that stands in the pile shows it behind
+    this.pile.draw(glow.seconds);
     gl.bindTexture(gl.TEXTURE_2D, t.room.textures[0]!);
     gl.generateMipmap(gl.TEXTURE_2D);
-    pass(gl, p.copy, t.main, { s: t.room.textures[0]! });
+    into(gl, t.main);
+  }
+
+  /** Lays the shards that have come to rest in the pile. */
+  settle(shards: Shards): void {
+    this.pile.lay(shards.take(), shards.bed, this.vessels.profiles);
+    into(this.gl, this.targets!.main);
   }
 
   /** Puts everything added since the last call onto the picture, props first and then glass. */

@@ -1,7 +1,8 @@
 import { HEAT } from '../data/bolt.ts';
 import { GLASS } from '../data/glass.ts';
 import { FURNACE, WINDOW } from '../data/light.ts';
-import { BEAM, BURNERS, HAMMER_LINE, PLAY } from '../data/room.ts';
+import { PILE } from '../data/pile.ts';
+import { BEAM, BURNERS, FLOOR, HAMMER_LINE, PLAY } from '../data/room.ts';
 import { PROFILES } from '../rules/moving/profile.ts';
 import { SHAPES } from '../rules/moving/shape.ts';
 import type { Glass, Mass, World } from '../rules/world.ts';
@@ -99,6 +100,9 @@ export function drawWorld(stage: Stage, world: World, part: number, broken: Brok
   }
   stage.layer();
   for (const [g, at] of poses) collar(props, g, at);
+  stage.layer();
+  stage.settle(broken.shards);
+  for (const [g, at] of poses) if (at.y + SHAPES[g.kind].reach > FLOOR - PILE.ankles) stage.pile.drawFront(at.x, SHAPES[g.kind].reach);
   for (const s of broken.shards.all) vessels.shard(s);
   stage.layer();
 }
