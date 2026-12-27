@@ -40,4 +40,6 @@ void main(){
   vec3 near=lightOn(at,N,.9);
   // light comes up through a shard that leans away from us, and one that lies flat shows only the dark under it
   float lean=1.-N.z;vec3 c=thick*near*.30+al*lightAround(at)*(.07+1.1*lean)+clear*b.z*near*.5;
-  c+=clear*shineOn(at,N,70.,.9)*.45;c*=.40+.60*exp(-under/60.);o=vec4(c*b.a,a.a)*cover;}`;
+  c+=clear*shineOn(at,N,70.,.9)*.45;c*=.40+.60*exp(-under/60.);
+  // always dimmer than whole glass standing in it, and most of all where the light is strong
+  c*=.52/(1.+2.4*max(c.r,max(c.g,c.b)));o=vec4(c*b.a,a.a)*cover;}`;
