@@ -87,9 +87,10 @@ Filled in as code lands. The six bases above are the plan.
 |---|---|---|---|---|
 | Hanging | What holds this up, and what lets it go? Ropes, knots, rings, wheels and hooks | `src/rules/hanging/` | Constraint rows, solved with the contacts | The step solves them; acting calls `part` and `undo` |
 | Breaking | How hard was the hit, and what does it do to this glass? | `src/rules/breaking/` | One rule, numbers in data | Contacts, wheels and tools call `hit`. Drawing builds a `CrackSheet` from a piece's marks |
-| Acting | What happened, where, and to what? The hammer so far | `src/rules/acting/` | One file a tool, numbers in data | Input and the bot call `press`; the step calls `swingOn` |
 | Light | What light falls here, and what is mirrored here? | `src/draw/shaders/library.ts`, numbers in `src/data/light.ts` | One shared block that every program reads | Every material calls `lightOn` and `shineOn`; glass also mirrors the same lights |
 | Moving | Which way is it pushed, and what does it land on? | `src/rules/moving/` | Fixed step over plain data | The loop and the bot call `step` in `src/rules/step.ts` |
+| Acting | What happened, where, and to what? The bolt and the hammer: what a press would take, and what it does | `src/rules/acting/` | One file a tool, numbers in data, plain state in the world | A press goes to `step`, which picks the tool by where it is. The page lights what `aim` and `ropesOf` return, and draws each bolt at `headOf` |
+| Paying | What was that worth, and does it feed the fire? Heat and the chain count | `src/rules/paying/`, numbers in `src/data/bolt.ts` | A few numbers in the world | Acting calls `spend`, breaking calls `payFor`, and the chain count goes out on `shattered` |
 
 ## Rules copied by hand
 

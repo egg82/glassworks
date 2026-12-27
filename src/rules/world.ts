@@ -1,4 +1,5 @@
 import type { KindName } from '../data/glass.ts';
+import { fullHeat } from './paying/heat.ts';
 import type { Outline } from './moving/outline.ts';
 import type { Dice } from './random.ts';
 
@@ -61,13 +62,43 @@ export interface Rope {
   length: number;
 }
 
+/** A support a bolt can take: a rope, or a knot with every rope that meets there. */
+export type Target = { knot: Mass; rope: null } | { knot: null; rope: Rope };
+
+/** A bolt in the air. */
+export interface Bolt {
+  /** Chosen at the press. None means it was fired at bare wall. */
+  target: Target | null;
+  /** Where the press was, and where the bolt is heading now. */
+  aim: Point; to: Point;
+  /** The steps the flight takes, and the steps flown. */
+  steps: number; flown: number;
+  /** The ids of the glass it has passed. */
+  warmed: number[];
+}
+
+export interface Heat {
+  /** Burners lit, with the part of the one that is relighting. */
+  lit: number;
+  /** Breaks in the chain so far, and the step of the last one. */
+  chain: number; broke: number;
+}
+
 export type RuleEvent =
+  | { type: 'fired'; bolt: Bolt }
+  /** It reached its target, which `parted` then reports rope by rope. */
+  | { type: 'landed'; bolt: Bolt; x: number; y: number }
+  | { type: 'missed'; bolt: Bolt; x: number; y: number }
+  /** A press with no burner lit. */
+  | { type: 'puff'; x: number; y: number }
+  | { type: 'warmed'; glass: Glass }
   | { type: 'parted'; rope: Rope; path: Point[]; segment: number; x: number; y: number; burnt: boolean }
   | { type: 'knock'; speed: number; x: number; y: number; a: Glass; b: Glass | null }
   | { type: 'cracked'; glass: Glass; blow: Blow }
   /** The blow has landed; the glass flies apart a moment later. */
   | { type: 'going'; glass: Glass; blow: Blow }
-  | { type: 'shattered'; glass: Glass; blow: Blow }
+  /** `chain` counts the breaks that have followed each other closely, this one included. */
+  | { type: 'shattered'; glass: Glass; blow: Blow; chain: number }
   | { type: 'land'; body: Glass; speed: number; x: number; y: number }
   /** The hammer came down here. `struck` is empty when it met nothing. */
   | { type: 'swung'; x: number; y: number; struck: Glass[] };
@@ -79,6 +110,8 @@ export interface World {
   /** Points where several ropes meet. One with no weight is a ring fixed in place. */
   knots: Mass[];
   ropes: Rope[];
+  bolts: Bolt[];
+  heat: Heat;
   /** What happened since somebody last emptied this. */
   events: RuleEvent[];
   /** The pieces that met during the last step, two by two. */
@@ -89,4 +122,7 @@ export interface World {
 }
 
 export const emptyWorld = (seed: number): World =>
-  ({ dice: { state: seed >>> 0 }, step: 0, glass: [], knots: [], ropes: [], events: [], touching: [], hammer: { rest: 0, kept: null }, nextId: 0 });
+  ({
+    dice: { state: seed >>> 0 }, step: 0, glass: [], knots: [], ropes: [], bolts: [], heat: fullHeat(), hammer: { rest: 0, kept: null },
+    events: [], touching: [], nextId: 0,
+  });

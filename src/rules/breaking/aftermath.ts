@@ -2,6 +2,7 @@ import { JAM, WHEEL } from '../../data/breaking.ts';
 import { DT } from '../../data/motion.ts';
 import { endAt, takeAway } from '../hanging/ropes.ts';
 import { SHAPES } from '../moving/shape.ts';
+import { payFor } from '../paying/heat.ts';
 import type { Glass, World } from '../world.ts';
 import { hit } from './hit.ts';
 
@@ -51,6 +52,6 @@ export function aftermath(world: World): void {
   for (const g of world.glass) {
     if (!g.going || (g.going.left -= DT) > 0) continue;
     takeAway(world, g);
-    world.events.push({ type: 'shattered', glass: g, blow: g.going.blow });
+    world.events.push({ type: 'shattered', glass: g, blow: g.going.blow, chain: payFor(world, g) });
   }
 }
