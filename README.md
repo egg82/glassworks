@@ -35,3 +35,8 @@ Then open http://localhost:8000/toys/ropes/ and turn the sound on.
 - [docs/decisions.md](docs/decisions.md): what is settled about the game, and why
 - [docs/design.md](docs/design.md): ideas and open questions
 - [docs/engineering.md](docs/engineering.md): how the code will be built
+
+## License
+
+AGPL-3.0, in [`LICENSE`](LICENSE). If you distribute or serve a modified copy, you publish its source under the same licence
+and keep the copyright notices.
