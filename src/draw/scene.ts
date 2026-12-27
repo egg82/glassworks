@@ -6,6 +6,7 @@ import { SHAPES } from '../rules/moving/shape.ts';
 import type { Glass, World } from '../rules/world.ts';
 import { placeOn, poseOf, ropePath, type Pose } from './pose.ts';
 import { COLOUR, type Props } from './props.ts';
+import type { Broken } from './broken.ts';
 import type { Stage } from './stage.ts';
 
 /** What is built into the room: the window's sky, the furnace's fire, and the brackets at the hammer's reach. */
@@ -57,14 +58,18 @@ function collar(props: Props, g: Glass, at: Pose): void {
 }
 
 /** Everything that hangs or lies in the room, `part` of the way to the next step. */
-export function drawWorld(stage: Stage, world: World, part: number): void {
+export function drawWorld(stage: Stage, world: World, part: number, broken: Broken): void {
   const { props, vessels } = stage;
   ropes(props, world, part);
   const poses = world.glass.map(g => [g, poseOf(g, part)] as const);
   for (const [g, at] of poses) yoke(props, g, at);
-  for (const [g, at] of poses) vessels.whole(g, at);
+  for (const [g, at] of poses) {
+    vessels.whole(g, at);
+    if (g.cracked) vessels.cracked(g, at, broken.sheets.of(g), world.step + part);
+  }
   stage.layer();
   for (const [g, at] of poses) collar(props, g, at);
+  for (const s of broken.shards.all) vessels.shard(s);
   stage.layer();
 }
 

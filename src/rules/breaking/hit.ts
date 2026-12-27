@@ -8,7 +8,9 @@ import type { Blow, Glass, World } from '../world.ts';
  */
 export function hit(world: World, g: Glass, blow: Blow): boolean {
   if (g.going || g.spared > 0 || blow.speed < g.toughness * CRACKS_FROM) return false;
-  const goes = blow.speed >= g.toughness;
+  const goes = blow.speed >= g.toughness, { scale } = GLASS[g.kind];
+  const dx = (blow.x - g.x) / scale, dy = (blow.y - g.y) / scale, c = Math.cos(g.a), s = Math.sin(g.a);
+  g.marks.push({ step: world.step, x: dx * c + dy * s, y: dy * c - dx * s, force: blow.speed / g.toughness, shatters: goes });
   g.spared = SPARED;
   if (!g.cracked) g.toughness *= CRACKED_KEEPS;
   g.cracked = true;

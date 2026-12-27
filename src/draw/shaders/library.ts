@@ -32,6 +32,13 @@ vec3 lightOn(vec3 P,vec3 N,float day){
   return c+uFlameTint.rgb*f;
 }
 
+// All the light that reaches a place, whichever way it comes: what glass gathers and carries inside it.
+vec3 lightAround(vec3 P){
+  float p;toLight(uDay,P,uDayTint.a,p);vec3 c=uAir.rgb+uDayTint.rgb*p;toLight(uFire,P,uFireTint.a,p);c+=uFireTint.rgb*p*.8;
+  float f=0.;for(int i=0;i<${MOST_FLAMES};i++){if(uFlame[i].w<=0.)continue;toLight(uFlame[i],P,uFlameTint.a,p);f+=p;}
+  return c+uFlameTint.rgb*f*.5;
+}
+
 // The same lights mirrored in a rough or polished surface, seen from straight ahead. tight: 1 dull iron, 60 polished steel.
 float gleam(vec3 L,vec3 N,float tight){vec3 H=normalize(L+vec3(0,0,1));return pow(max(0.,dot(N,H)),tight)*(tight+8.)*.04;}
 vec3 shineOn(vec3 P,vec3 N,float tight,float day){

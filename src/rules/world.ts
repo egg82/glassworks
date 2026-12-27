@@ -33,11 +33,20 @@ export interface Glass extends Mass {
   jammed: number;
   /** The blow that finished it, and the seconds until it flies apart. */
   going: { blow: Blow; left: number } | null;
+  /** What its cracks grow from: the same seed and marks always give the same ones. */
+  seed: number;
+  marks: Mark[];
 }
 
 export type HitBy = 'floor' | 'wall' | 'glass' | 'wheel' | 'jam' | 'hammer';
 /** `speed` is the change of speed it forced on the glass, in units per second. */
 export interface Blow { speed: number; x: number; y: number; by: HitBy }
+
+/**
+ * A hit as the glass remembers it: when, where in its own profile's units, and how hard as a share of its toughness. The
+ * cracks themselves are worked out from these only when somebody needs them.
+ */
+export interface Mark { step: number; x: number; y: number; force: number; shatters: boolean }
 
 /** A place on a mass, in its own frame; or in the room, when it is null. */
 export interface End { on: Mass | null; x: number; y: number }

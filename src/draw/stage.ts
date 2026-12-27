@@ -13,6 +13,8 @@ interface Targets { painted: Target; room: Target; main: Target; near: [Target, 
 /** The picture: the painted room lit afresh every frame, with props and glass over it. */
 export class Stage {
   view: View = viewFor(1, 1);
+  /** How the room is fitted to the window. A bench can look closer. */
+  fit: (width: number, height: number) => View = viewFor;
   readonly props: Props;
   readonly vessels: Vessels;
   private gl: GL;
@@ -35,7 +37,7 @@ export class Stage {
   resize(width: number, height: number, density: number): void {
     const { gl } = this, k = Math.min(density, 2, MOST_PIXELS / Math.max(width, height));
     const w = (gl.canvas.width = Math.round(width * k)), h = (gl.canvas.height = Math.round(height * k));
-    this.view = viewFor(w, h);
+    this.view = this.fit(w, h);
     if (this.targets) for (const t of Object.values(this.targets).flat() as Target[]) discard(gl, t);
     const light = [gl.R11F_G11F_B10F];
     this.targets = {

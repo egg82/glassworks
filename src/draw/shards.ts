@@ -1,0 +1,83 @@
+import { GLASS } from '../data/glass.ts';
+import { GRAVITY } from '../data/motion.ts';
+import { FLOOR, PLAY } from '../data/room.ts';
+import { areaOf } from '../rules/breaking/sheet.ts';
+import type { Blow, Glass, Point } from '../rules/world.ts';
+import type { Sheets } from './sheets.ts';
+
+/** One piece of broken glass in the air. Only for looks: it harms nothing. */
+export interface Shard {
+  glass: Glass; outline: Point[]; middle: Point;
+  x: number; y: number; vx: number; vy: number;
+  turn: number; spin: number; axis: number; tilt: number; tumble: number;
+  /** Seconds before the break reaches it, and seconds since it came to rest. */
+  wait: number; resting: number;
+  /** How near the eye it is. A few are thrown right at the player. */
+  near: number; nearing: number;
+}
+
+const BREAK_SPEED = 2600;
+const MOST = 1600;
+const either = () => (Math.random() < 0.5 ? -1 : 1);
+
+function middleOf(outline: Point[]): Point {
+  let x = 0, y = 0;
+  for (const p of outline) { x += p[0]; y += p[1]; }
+  return [x / outline.length, y / outline.length];
+}
+
+export class Shards {
+  all: Shard[] = [];
+
+  /** Sends a piece flying apart, away from where the last blow landed. */
+  burst(g: Glass, blow: Blow, sheets: Sheets): void {
+    const scale = GLASS[g.kind].scale, thick = GLASS[g.kind].class === 'thick', c = Math.cos(g.a), s = Math.sin(g.a);
+    const pieces = sheets.of(g).pieces(), usual = pieces.reduce((t, p) => t + p.area, 0) / pieces.length;
+    const push = (0.7 + Math.min(1.6, blow.speed / 650)) * (thick ? 1.25 : 1), room = Math.max(0, 1 - this.all.length / MOST);
+    pieces.forEach((p, i) => {
+      if (room < 0.3 && i % 2) return;
+      const middle = middleOf(p.outline), rx = (middle[0] * c - middle[1] * s) * scale, ry = (middle[0] * s + middle[1] * c) * scale;
+      const dx = g.x + rx - blow.x, dy = g.y + ry - blow.y, d = Math.hypot(dx, dy) + 16;
+      const f = (130 + Math.random() ** 2 * 560) * push * Math.min(1.9, Math.max(0.6, (usual / p.area) ** 0.4));
+      this.all.push({
+        glass: g, middle, outline: p.outline.map(([x, y]): Point => [x - middle[0], y - middle[1]]),
+        x: g.x + rx, y: g.y + ry,
+        vx: (g.vx - g.w * ry) * 0.9 + (dx / d) * f + (Math.random() - 0.5) * 120,
+        vy: (g.vy + g.w * rx) * 0.9 + (dy / d) * f - 40 - Math.random() * 130,
+        turn: g.a, spin: g.w * 0.6 + (Math.random() - 0.5) * 12, axis: Math.random() * Math.PI * 2, tilt: 0, tumble: either() * (3 + Math.random() * 14),
+        wait: d / BREAK_SPEED, resting: 0, near: 1, nearing: Math.random() < (thick ? 0.1 : 0.05) * room ? 1.1 + Math.random() * 1.8 : 0,
+      });
+    });
+  }
+
+  advance(dt: number): void {
+    for (const s of this.all) {
+      if (s.wait > 0) { s.wait -= dt; continue; }
+      if (s.resting) { s.resting += dt; continue; }
+      s.vy += GRAVITY * 0.92 * dt;
+      s.x += s.vx * dt; s.y += s.vy * dt;
+      s.turn += s.spin * dt; s.tilt += s.tumble * dt; s.near += s.nearing * dt;
+      if (s.x < 4 || s.x > PLAY.width - 4) {
+        s.vx *= -0.35;
+        s.x = Math.max(4, Math.min(PLAY.width - 4, s.x));
+      }
+      if (s.y < FLOOR || s.nearing) continue;
+      s.y = FLOOR;
+      if (s.vy > 420 && Math.random() < 0.45) {
+        s.vy *= -0.22; s.vx = s.vx * 0.5 + (Math.random() - 0.5) * 90;
+        s.spin *= 0.6; s.tumble *= 0.6;
+      } else s.resting = dt;
+    }
+    this.all = this.all.filter(s => s.y < PLAY.height + 200 && s.resting < 4);
+  }
+}
+
+/** Triangles for a piece: a fan round its middle, with how far each corner lies inside its edge. */
+export function fan(outline: Point[]): readonly (readonly [Point, number])[] {
+  const size = Math.sqrt(areaOf(outline));
+  return outline.flatMap((p, i) => {
+    const q = outline[(i + 1) % outline.length]!, long = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
+    const inside = Math.min(size, Math.abs(p[0] * q[1] - q[0] * p[1]) / long);
+    return [[[0, 0], inside], [p, 0], [q, 0]] as [Point, number][];
+  });
+}

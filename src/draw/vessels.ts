@@ -1,13 +1,21 @@
 import { GLASS, KIND_NAMES } from '../data/glass.ts';
+import { STEPS_PER_SECOND } from '../data/motion.ts';
 import { PROFILES } from '../rules/moving/profile.ts';
 import type { Glass } from '../rules/world.ts';
 import { Batch, compile, type GL, type Program } from './gl.ts';
-import { GLASS_FRAGMENT, GLASS_NAMES, GLASS_SIZES, GLASS_VERTEX } from './shaders/glass.ts';
+import {
+  CRACK_FRAGMENT, CRACK_NAMES, CRACK_SIZES, CRACK_VERTEX, GLASS_FRAGMENT, GLASS_NAMES, GLASS_SIZES, GLASS_VERTEX, SHARD_FRAGMENT, SHARD_SIZES,
+  SHARD_VERTEX,
+} from './shaders/glass.ts';
 import { LIBRARY } from './shaders/library.ts';
+import type { CrackSheet } from '../rules/breaking/sheet.ts';
 import type { Pose } from './pose.ts';
+import { fan, type Shard } from './shards.ts';
 
 const SAMPLES = 880;
-const MOST_VERTICES = 200000;
+const MOST_VERTICES = 120000;
+/** How wide the widest crack is, with the break that shows beside it, in play units. */
+const CRACK_WIDTH = 4.4;
 const CORNERS = [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]] as const;
 /** How thick each kind's wall and foot are, and how it is cut: 0 smooth, 1 a pressed slab, 5 diamonds. */
 const MAKE: Record<(typeof KIND_NAMES)[number], readonly [wall: number, foot: number, cut: number]> = {
@@ -35,14 +43,25 @@ function profiles(gl: GL): WebGLTexture {
   return t;
 }
 
+const seedOf = (g: Glass) => (g.id * 7.31) % 97;
+
+/** Everything made of glass: whole pieces, the cracks in them, and shards. */
 export class Vessels {
-  private batch: Batch;
-  private program: Program;
+  private bodies: Batch;
+  private cracks: Batch;
+  private shards: Batch;
+  private programs: { body: Program; crack: Program; shard: Program };
   private profiles: WebGLTexture;
 
   constructor(gl: GL) {
-    this.program = compile(gl, LIBRARY, GLASS_VERTEX, GLASS_FRAGMENT, GLASS_NAMES);
-    this.batch = new Batch(gl, GLASS_SIZES, MOST_VERTICES);
+    this.programs = {
+      body: compile(gl, LIBRARY, GLASS_VERTEX, GLASS_FRAGMENT, GLASS_NAMES),
+      crack: compile(gl, LIBRARY, CRACK_VERTEX, CRACK_FRAGMENT, CRACK_NAMES),
+      shard: compile(gl, LIBRARY, SHARD_VERTEX, SHARD_FRAGMENT, GLASS_NAMES),
+    };
+    this.bodies = new Batch(gl, GLASS_SIZES, 2000);
+    this.cracks = new Batch(gl, CRACK_SIZES, MOST_VERTICES);
+    this.shards = new Batch(gl, SHARD_SIZES, MOST_VERTICES);
     this.profiles = profiles(gl);
   }
 
@@ -50,10 +69,42 @@ export class Vessels {
     const p = PROFILES[g.kind], r = p.widest + 1, row = KIND_NAMES.indexOf(g.kind);
     for (const [i, j] of CORNERS) {
       const x = i ? r : -r, y = j ? p.foot + 1 : p.top - 1;
-      this.batch.add(at.x, at.y, x, y, 0, 0, at.a, GLASS[g.kind].scale, g.hue, row, 0, (g.id * 7.31) % 97, 99, 0);
+      this.bodies.add(at.x, at.y, x, y, 0, 0, at.a, GLASS[g.kind].scale, g.hue, row, 0, seedOf(g), 0, 0);
+    }
+  }
+
+  /** The cracks in a piece, as far as they have run by now. `steps` counts from when the room was hung. */
+  cracked(g: Glass, at: Pose, sheet: CrackSheet, steps: number): void {
+    const { scale } = GLASS[g.kind], row = KIND_NAMES.indexOf(g.kind), c = Math.cos(at.a) * scale, s = Math.sin(at.a) * scale;
+    for (const line of sheet.lines) {
+      const age = (steps - g.marks[line.mark]!.step) / STEPS_PER_SECOND, fresh = Math.exp(-age * 7);
+      for (let i = 1; i < line.points.length; i++) {
+        const from = line.at[i - 1]!, to = line.at[i]!;
+        if (age < from) break;
+        const p = line.points[i - 1]!, whole = line.points[i]!, u = to > from ? Math.min(1, (age - from) / (to - from)) : 1;
+        const q = [p[0] + (whole[0] - p[0]) * u, p[1] + (whole[1] - p[1]) * u] as const;
+        const long = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, nx = -(q[1] - p[1]) / long, ny = (q[0] - p[0]) / long;
+        for (const [j, side] of CORNERS) {
+          const e = j ? q : p, w = (0.16 + 0.84 * line.width[i - 1 + j]!) * CRACK_WIDTH * (line.hair ? 0.55 : 1), k = (side * 2 - 1) * w / scale;
+          const x = e[0] + nx * k, y = e[1] + ny * k;
+          this.cracks.add(at.x + x * c - y * s, at.y + x * s + y * c, x, y, side * 2 - 1, nx * c - ny * s, nx * s + ny * c, w, g.hue, row, fresh, seedOf(g));
+        }
+      }
+    }
+  }
+
+  shard(s: Shard): void {
+    const g = s.glass, row = KIND_NAMES.indexOf(g.kind), size = GLASS[g.kind].scale * s.near, blurred = Math.max(0, Math.min(1, (s.near - 1.1) * 3));
+    for (const [[x, y], inside] of fan(s.outline)) {
+      this.shards.add(s.x, s.y, x, y, ...s.middle, s.turn, size, s.axis, s.tilt, g.hue, row, 0, seedOf(g), inside, blurred);
     }
   }
 
   /** Draws everything added so far. `behind` is the picture seen through the glass. */
-  flush(behind: WebGLTexture): void { this.batch.flush(this.program, { F: this.profiles, S: behind }); }
+  flush(behind: WebGLTexture): void {
+    const seen = { F: this.profiles, S: behind };
+    this.bodies.flush(this.programs.body, seen);
+    this.cracks.flush(this.programs.crack, seen);
+    this.shards.flush(this.programs.shard, seen);
+  }
 }
