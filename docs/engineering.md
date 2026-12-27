@@ -17,6 +17,9 @@ In most of them the rules sit apart from the drawing (`sim.js`, `rules.js`), so 
 - **Saved games still load after an update.** This is a kept test.
 - **Reduced motion removes movement, never information.** No full-screen flashes.
 - **Static types, checked in CI.**
+- **It runs at 60 fps on a laptop with integrated graphics and a high-density screen** (the owner's: Radeon 840M, pixel ratio
+  2). Measure milliseconds per frame on that machine; a desktop graphics card hides everything. Bake what doesn't move, and
+  lower the render size before dropping frames.
 
 ## How code gets written
 
