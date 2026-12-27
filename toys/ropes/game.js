@@ -34,7 +34,7 @@
   }, (Math.random() * 2 ** 32) >>> 0);
 
   function fit() {
-    const cw = innerWidth, ch = innerHeight, a = cw / ch, H = Math.round(Math.sqrt(2.6e6 / a)), W = Math.round(H * a);
+    const cw = innerWidth, ch = innerHeight, a = cw / ch, H = Math.round(Math.sqrt(3.4e6 / a)), W = Math.round(H * a);
     dpr = Math.min(devicePixelRatio || 1, 2, 1760 / Math.max(cw, ch)); R = D.size(cw, ch, dpr, W, H); const n = $('n'); n.width = Math.round(cw * dpr); n.height = Math.round(ch * dpr); sim.resize(W, H); sim.hang(); mode = mode === 'end' ? 'end' : 'play'; settled = []; fillBed(); dirty = true; boxes = null;
   }
   // the old stock under the new: laid from the surface down, so nearer pieces overlap farther ones

@@ -141,7 +141,7 @@
     get reach() { return this.H * (this.long ? LONG : ARM); }
     resize(W, H) {
       this.W = W; this.H = H; this.floor = H - 6; this.cw = 8; this.heap = new Float32Array(Math.ceil(W / this.cw) + 1); this.bed();
-      this.sockets = []; for (let r = 0; r < 2; r++) for (let c = 0; c < 5; c++) this.sockets.push({ x: W * (.5 + (c - 2) * .172 + (r ? .043 : -.043)), y: H * (r ? .775 : .650), on: 'air' }); for (const f of [.15, .30, .70, .85]) this.sockets.push({ x: W * f, y: H - this.top(W * f), on: 'floor' }); for (const x of [0, W]) this.sockets.push({ x, y: H * .745, on: 'wall' });
+      this.sockets = []; for (let r = 0; r < 2; r++) for (let c = 0; c < 5; c++) this.sockets.push({ x: W * (.5 + (c - 2) * .172 + (r ? .043 : -.043)), y: H * (r ? .775 : .650), on: 'air' }); for (const f of [.15, .30, .70, .85]) this.sockets.push({ x: W * f, y: H - this.top(W * f), on: 'floor' }); for (const x of [36, W - 36]) this.sockets.push({ x, y: H * .745, on: 'wall' });
     }
     // the old stock the shift starts with: a thin bed, banked up at both sides
     bed() { const n = this.heap.length; for (let i = 0; i < n; i++) { const a = Math.abs(i / (n - 1) * 2 - 1); this.heap[i] = 40 + 150 * Math.max(0, a - .50) ** 1.5 * 2.2 + 7 * Math.sin(i * .21) + 5 * Math.sin(i * .53 + 1); } }
@@ -161,7 +161,7 @@
     thick(n = 3) { return ['carboy', 'demijohn', 'brick'][Math.floor(this.rnd() * n)]; }
     rig() {
       this.pieces = []; this.ropes = []; this.shards = []; this.tails = []; this.wheels = []; this.arrows = []; this.bed();
-      const R = (a, b) => a + this.rnd() * (b - a), n = Math.max(4, Math.floor((this.W - 90) / 146)), pitch = (this.W - 90) / n, X = c => 45 + pitch * (c + .5), k = Math.min(1, this.H / 900), Y = v => BEAM + (v - BEAM) * k;
+      const R = (a, b) => a + this.rnd() * (b - a), n = Math.max(4, Math.floor((this.W - 90) / 160)), pitch = (this.W - 90) / n, X = c => 45 + pitch * (c + .5), k = Math.min(.86, this.H / 900), Y = v => BEAM + (v - BEAM) * k;
       const drop = (kind, x, y) => { const p = this.glass(kind, x, Y(y)); this.rope([null, x, BEAM], [p, 0, p.sh.knot]); return p; };
       const tie = (up, kind, gap) => { const s = SHAPES[kind], p = this.glass(kind, up.x, up.y + up.sh.foot + gap - s.knot); this.rope([up, 0, up.sh.foot - 2], [p, 0, s.knot]); return p; };
       const wide = { swing: 4, pulley: 3, jar: 1, one: 1, stack: 1 }, set = n >= 8 ? ['swing', 'pulley'] : [this.rnd() < .5 ? 'swing' : 'pulley']; let left = n - set.reduce((a, q) => a + wide[q], 0);
@@ -180,7 +180,7 @@
       }
     }
     // ---- fixtures
-    build() { this.things = []; for (const f of this.fix) if (f.at !== null) { const F = FIX[f.type], s = this.sockets[f.at], h = f.type === 'hammer', o = { type: f.type, solid: F.solid, R: F.R, x: s.x, y: s.y, a: h ? 1.1 : 0, vx: 0, vy: 0, w: 0, im: 0, ii: h ? 1 / (6 * F.arm ** 2) : 0, bm: h ? 1 / 6 : 0, hit: 0, at: f.at, dir: s.x ? -1 : 1, t: .9, pull: 0, since: 9, hx: 0 }; place(o); this.things.push(o); } }
+    build() { this.things = []; for (const f of this.fix) if (f.at !== null) { const F = FIX[f.type], s = this.sockets[f.at], h = f.type === 'hammer', o = { type: f.type, solid: F.solid, R: F.R, x: s.x, y: s.y, a: h ? 1.1 : 0, vx: 0, vy: 0, w: 0, im: 0, ii: h ? 1 / (6 * F.arm ** 2) : 0, bm: h ? 1 / 6 : 0, hit: 0, at: f.at, dir: s.x < this.W / 2 ? 1 : -1, t: .9, pull: 0, since: 9, hx: 0 }; place(o); this.things.push(o); } }
     move(i, at) { const f = this.fix[i]; if (this.phase !== 'place' || at !== null && this.sockets[at].on !== (FIX[f.type].on || 'air')) return false; const o = at === null ? null : this.fix.find(q => q !== f && q.at === at); if (o) o.at = f.at; f.at = at; this.build(); return true; }
     next() { this.shift++; const g = GIFTS[this.shift - 1]; if (g) this.fix.push({ type: g, at: null }); this.hang(); return g; }
 
