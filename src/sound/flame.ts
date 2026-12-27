@@ -19,3 +19,9 @@ export function cough(voices: Voices): void {
   voices.hiss(0, .16, .12, 500, .8);
   voices.hiss(.11, .12, .08, 380, .8);
 }
+
+/** The furnace going out: a falling breath, and a few coals settling. */
+export function lastBreath(voices: Voices): void {
+  voices.hiss(0, .9, .22, 260, .7, 'bandpass', .03);
+  for (const at of [.12, .3, .55]) voices.play('tick', .06, .5 * jitter(.3), .6, at);
+}

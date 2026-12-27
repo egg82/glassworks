@@ -34,8 +34,15 @@ vec4 sky(){float d=mouth(L,K.y);if(d>0.)discard;float bars=smoothstep(.03,.07,ab
   vec3 c=mix(vec3(.62,.80,1.),vec3(.40,.56,.86),L.y*.5+.5)*(.75+.5*fbm(L*2.+3.))*1.5;return vec4(mix(vec3(.02),c,bars*smoothstep(0.,-.03,d)),1);}
 vec4 fire(){ // the furnace mouth. K.z: how hard it burns
   float d=mouth(L,K.y);if(d>0.)discard;float t=uPicture.w,up=(1.-L.y)*.5;vec2 q=vec2(L.x*2.,L.y*3.+t*1.6);
-  float n=fbm(q+vec2(ns(q*1.5+t)*.7,0.)),burn=smoothstep(.45,1.25,n+K.z*.95-up*1.0),bed=smoothstep(.20,.0,up)*(.35+.65*K.z)*(.55+.9*fbm(L*vec2(9.,14.)));
-  vec3 c=vec3(1.,.16,.02)*.05*(.3+K.z)+mix(vec3(1.,.22,.03),vec3(1.,.72,.30),burn*burn)*burn*.95*min(1.,K.z*1.6)+vec3(1.,.27,.04)*bed*.42;return vec4(c*mix(.25,1.,smoothstep(0.,-.10,d)),1);}
+  float n=fbm(q+vec2(ns(q*1.5+t)*.7,0.)),top=.13+.10*ns(vec2(L.x*4.+3.,2.))+.04*ns(vec2(L.x*11.,7.)),bed=smoothstep(top+.02,top-.03,up);
+  // the coals: dark lumps with fire in the cracks between them. They dim with the fire and never quite go out
+  vec2 lump=vec2(L.x*5.,L.y*13.);float cell=ns(lump)*.6+ns(lump*2.3+5.)*.4,crack=smoothstep(.62,.30,cell),breath=.7+.5*ns(vec2(cell*7.,t*.9));
+  vec3 coals=vec3(.030,.014,.010)+vec3(1.,.24,.03)*crack*breath*(.10+.42*K.z);
+  // the flames stand on the coals, and how tall they are says how much is left
+  float tall=.10+.86*K.z,burn=smoothstep(0.,.42,n*.75+.30-(up-top)/tall)*step(.012,K.z);
+  vec3 c=vec3(1.,.16,.02)*.05*(.3+K.z)+mix(vec3(1.,.20,.02),vec3(1.,.58,.16),burn*burn)*burn*.62*(.55+.45*K.z);
+  float lick=fbm(vec2(L.x*4.5+ns(vec2(L.y*3.+t*1.3,1.))*.9,L.y*3.2+t*2.4));float hot=.42+.9*smoothstep(.28,.72,lick);c*=vec3(hot,hot*hot*.8,hot*hot*.6);
+  return vec4(mix(c,coals,bed)*mix(.25,1.,smoothstep(0.,-.10,d)),1);}
 void main(){int m=int(K.x+.5);
   if(m<=2)o=bar(m);else if(m==3)o=head();else if(m==4)o=disc();
   else if(m==5){float g=max(0.,1.-length(L));o=vec4(C.rgb*C.a*g*g,0);}

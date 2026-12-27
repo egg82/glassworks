@@ -2,6 +2,7 @@ import { SMALL, THICK } from '../../data/glass.ts';
 import { BEAM, HAMMER_LINE, PLAY } from '../../data/room.ts';
 import { move } from '../moving/step.ts';
 import { SHAPES } from '../moving/shape.ts';
+import { hang } from '../run.ts';
 import { between, pick, roll } from '../random.ts';
 import { emptyWorld, type Point, type World } from '../world.ts';
 import { addGlass, drop, neckOf, toBeam, under } from './hang.ts';
@@ -93,7 +94,8 @@ function hangsWell(w: World): boolean {
   return true;
 }
 
-export function toyRoom(seed: number): World {
+/** `clockRuns` starts the run at once, as every room but the first does. */
+export function toyRoom(seed: number, clockRuns = false): World {
   const w = emptyWorld(seed);
   for (let i = 0; i < TRIES; i++) {
     w.glass = [];
@@ -103,6 +105,7 @@ export function toyRoom(seed: number): World {
   }
   for (const b of w.glass) b.vx = b.vy = b.w = 0;
   w.step = 0;
+  hang(w, clockRuns);
   w.events = [];
   return w;
 }

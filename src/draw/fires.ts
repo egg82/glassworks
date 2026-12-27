@@ -1,5 +1,5 @@
 import { HEAT } from '../data/bolt.ts';
-import { MOST_FLAMES } from '../data/light.ts';
+import { FURNACE, MOST_FLAMES } from '../data/light.ts';
 import { BURNERS } from '../data/room.ts';
 import { aim, headOf, ropesOf } from '../rules/acting/bolt.ts';
 import { ready } from '../rules/paying/heat.ts';
@@ -12,6 +12,8 @@ import { Tails } from './tails.ts';
 
 /** Seconds that glass glows after a bolt has passed it. */
 const WARM = 0.3;
+/** Seconds that every flame flares once the room is clear. */
+const FLARES_FOR = 0.9;
 /** How many steps behind its head a bolt's streak reaches. */
 const STREAK = 9;
 
@@ -22,6 +24,8 @@ export class Fires {
   /** Iron rings whose knot has burnt away. The ring itself stays where it was. */
   readonly rings: Mass[] = [];
   private warmth = new Map<number, number>();
+  /** Seconds since the room was cleared. */
+  private cleared = Infinity;
   /** Seconds until the wick lets go its next wisp. */
   private wisp = 0;
 
@@ -34,7 +38,11 @@ export class Fires {
       if (e.type === 'warmed') this.warmth.set(e.glass.id, 1);
       else if (e.type === 'shattered') this.warmth.delete(e.glass.id);
       else if (e.type === 'puff') sparks.smoke(e.x, e.y - 14, 9, 26);
-      else if (e.type === 'landed') {
+      else if (e.type === 'over' && e.how === 'cleared') this.cleared = 0;
+      else if (e.type === 'fireOut') {
+        sparks.embers(FURNACE.x, FURNACE.foot - 120, 50, 420, -160, -260);
+        sparks.smoke(FURNACE.x, FURNACE.foot - FURNACE.height, 6, 50);
+      } else if (e.type === 'landed') {
         sparks.glint(e.x, e.y, 110);
         sparks.embers(e.x, e.y, 14, 420, 0, -60);
         if (e.bolt.target?.knot && !e.bolt.target.knot.im) this.rings.push(e.bolt.target.knot);
@@ -49,11 +57,27 @@ export class Fires {
   advance(dt: number, world: World, part: number, pointer: Point | null): void {
     this.tails.advance(dt, world, part, this.sparks);
     this.sparks.advance(dt);
+    this.cleared += dt;
     for (const [id, w] of this.warmth) if (w > dt / WARM) this.warmth.set(id, w - dt / WARM); else this.warmth.delete(id);
     for (const b of world.bolts) this.sparks.embers(...headOf(b), 1, 120);
     if (!pointer || ready(world.heat) || (this.wisp -= dt) > 0) return;
     this.wisp = 0.12;
     this.sparks.smoke(pointer[0], pointer[1] - 10, 1, 9);
+  }
+
+  /** How much every flame flares because the room is clear, from 1 down to 0. With reduced motion it swells slowly instead. */
+  flare(calm: boolean): number {
+    const share = this.cleared / FLARES_FOR;
+    if (share >= 1) return 0;
+    return calm ? Math.sin(share * Math.PI) * 0.6 : (1 - share) ** 2;
+  }
+
+  /** Clears away the last room's ropes, with their fires. */
+  clear(): void {
+    this.tails.clear();
+    this.rings.length = 0;
+    this.warmth.clear();
+    this.cleared = Infinity;
   }
 
   warmthOf = (id: number): number => this.warmth.get(id) ?? 0;
@@ -79,8 +103,10 @@ export class Fires {
     }
   }
 
-  draw(props: Props, world: World, part: number, pointer: Point | null): void {
-    if (pointer) this.target(props, world, part, pointer);
+  draw(props: Props, world: World, part: number, pointer: Point | null, calm: boolean): void {
+    const flare = this.flare(calm);
+    if (flare > 0) burnerGlow(props, flare);
+    if (pointer && !world.run.over) this.target(props, world, part, pointer);
     this.tails.drawFlames(props);
     for (const b of world.bolts) {
       const now = b.flown - 1 + part, [x, y] = headOf(b, now);
@@ -93,7 +119,7 @@ export class Fires {
     const [x, y] = pointer;
     if (ready(world.heat)) {
       props.glow(x, y - 6, 60, COLOUR.flame, 0.4);
-      props.flame(x, y + 12, 27, 0.3);
+      props.flame(x, y + 12, 27 * (1 + 0.8 * flare), 0.3);
     } else {
       props.bar(x, y + 9, x, y - 4, 2.2, COLOUR.char);
       props.glow(x, y - 5, 13, [1, 0.32, 0.08], 1.1);
@@ -101,17 +127,11 @@ export class Fires {
   }
 }
 
-/** Five small burners up the pier, on a pipe from the furnace. They light from the bottom, and the next one glows as it comes back. */
-export function burners(props: Props, lit: number): void {
-  const { x, lowest, apart } = BURNERS, at = (i: number) => lowest - i * apart;
-  props.bar(x + 26, lowest + 90, x + 26, at(HEAT.burners - 1) + 14, 5, COLOUR.iron);
+/** Every burner blazes up at once, lit or not. */
+function burnerGlow(props: Props, flare: number): void {
   for (let i = 0; i < HEAT.burners; i++) {
-    const y = at(i), share = Math.max(0, Math.min(1, lit - i + 1e-6));
-    props.bar(x + 26, y + 14, x, y + 14, 4, COLOUR.iron);
-    props.disc(x, y + 11, 12, COLOUR.brass, 1);
-    if (share >= 1) {
-      props.glow(x, y - 8, 75, COLOUR.flame, 0.5);
-      props.flame(x, y + 8, 27, i * 2.3);
-    } else if (share > 0) props.glow(x, y + 6, 24 + 16 * share, [1, 0.26, 0.05], 0.4 + 1.1 * share);
+    const y = BURNERS.lowest - i * BURNERS.apart;
+    props.glow(BURNERS.x, y - 14, 150, COLOUR.flame, 0.9 * flare);
+    props.flame(BURNERS.x, y + 8, 30 + 38 * flare, i * 2.3, Math.min(1, flare * 1.6));
   }
 }

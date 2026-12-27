@@ -28,5 +28,6 @@ export class Broken {
   }
 
   waiting = (): Glass[] => this.standing.map(s => s.glass);
+  /** Forgets a room's glass. What is already flying flies on. */
   clear(): void { this.sheets.clear(); this.standing = []; }
 }

@@ -1,6 +1,7 @@
 import { HEAT } from '../../data/bolt.ts';
 import { GLASS } from '../../data/glass.ts';
 import { DT, STEPS_PER_SECOND } from '../../data/motion.ts';
+import { fireLit } from '../run.ts';
 import type { Glass, Heat, World } from '../world.ts';
 
 /** Relighting adds a little each step, so a whole burner can come out a hair short of one. */
@@ -27,6 +28,6 @@ export function payFor(world: World, g: Glass): number {
   const carriesOn = heat.chain > 0 && world.step - heat.broke <= HEAT.chainWithin * STEPS_PER_SECOND;
   heat.chain = carriesOn ? heat.chain + 1 : 1;
   heat.broke = world.step;
-  heat.lit = Math.min(HEAT.burners, heat.lit + Math.min(own * HEAT.chainMost, own + HEAT.chainAdds * (heat.chain - 1)));
+  if (fireLit(world)) heat.lit = Math.min(HEAT.burners, heat.lit + Math.min(own * HEAT.chainMost, own + HEAT.chainAdds * (heat.chain - 1)));
   return heat.chain;
 }

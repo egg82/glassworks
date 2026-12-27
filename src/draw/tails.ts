@@ -37,6 +37,8 @@ function beadsAlong(path: Point[]): Bead[] {
 export class Tails {
   private all: Tail[] = [];
 
+  clear(): void { this.all = []; }
+
   hear(events: RuleEvent[]): void {
     for (const e of events) {
       if (e.type !== 'parted') continue;

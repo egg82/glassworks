@@ -8,7 +8,8 @@ type BankName = 'small' | 'big' | 'crack' | 'tick' | 'thud' | 'pour';
 type Bank<T> = Record<BankName, T[]>;
 
 interface Live { source: AudioBufferSourceNode; gain: GainNode }
-interface Awake extends Chain { context: AudioContext; bank: Bank<AudioBuffer>; pour: GainNode }
+interface Awake extends Chain { context: AudioContext; bank: Bank<AudioBuffer>; pour: GainNode; fire: Fire }
+interface Fire { gain: GainNode; filter: BiquadFilterNode }
 
 const many = (count: number, make: () => Samples): Samples[] => Array.from({ length: count }, make);
 
@@ -45,6 +46,23 @@ function startPour(context: AudioContext, buffer: AudioBuffer, into: AudioNode):
   return gain;
 }
 
+/** The furnace's breath: filtered noise that runs all the time, silent until its level is raised. */
+function startFire(context: AudioContext, noise: AudioBuffer, into: AudioNode): Fire {
+  const loop = context.createBufferSource();
+  const filter = context.createBiquadFilter();
+  const gain = context.createGain();
+  loop.buffer = noise;
+  loop.loop = true;
+  filter.type = 'bandpass';
+  filter.Q.value = .7;
+  gain.gain.value = 0;
+  loop.connect(filter);
+  filter.connect(gain);
+  gain.connect(into);
+  loop.start();
+  return { gain, filter };
+}
+
 export class Voices {
   muted = false;
   private awake: Awake | null = null;
@@ -62,7 +80,7 @@ export class Voices {
     const context = new AudioContext({ latencyHint: 'interactive' });
     const chain = buildChain(context, this.muted);
     const bank = load(context, this.samples);
-    this.awake = { ...chain, context, bank, pour: startPour(context, bank.pour[0]!, chain.input) };
+    this.awake = { ...chain, context, bank, pour: startPour(context, bank.pour[0]!, chain.input), fire: startFire(context, chain.noise, chain.input) };
   }
 
   mute(on: boolean): void {
@@ -74,6 +92,18 @@ export class Voices {
 
   /** Seconds on the audio clock, or 0 before there is one. */
   get now(): number { return this.awake?.context.currentTime ?? 0; }
+
+  fireAt(level: number, frequency: number): void {
+    if (!this.awake) return;
+    const { context, fire } = this.awake;
+    fire.gain.gain.setTargetAtTime(level, context.currentTime, .04);
+    fire.filter.frequency.setTargetAtTime(frequency, context.currentTime, .04);
+  }
+
+  /** Stops the audio clock while the page is hidden. */
+  pause(on: boolean): void {
+    if (this.awake) void (on ? this.awake.context.suspend() : this.awake.context.resume());
+  }
 
   pourAt(level: number): void {
     this.awake?.pour.gain.setTargetAtTime(level, this.awake.context.currentTime, .04);

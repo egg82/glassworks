@@ -3,9 +3,10 @@ import { HAMMER_LINE, PLAY } from '../src/data/room.ts';
 import { pathOf } from '../src/rules/hanging/ropes.ts';
 import { ready } from '../src/rules/paying/heat.ts';
 import { between, pick, roll, type Dice } from '../src/rules/random.ts';
+import { moving } from '../src/rules/run.ts';
 import { step } from '../src/rules/step.ts';
 import type { Point, World } from '../src/rules/world.ts';
-import { moving, type Hand } from './whole-run.ts';
+import type { Hand } from './whole-run.ts';
 
 /** Fires anywhere above the hammer's line, the moment a burner is lit. */
 export function sprayer(seed: number): Hand {
