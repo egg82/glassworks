@@ -1,0 +1,19 @@
+export const STEPS_PER_SECOND = 180;
+export const GRAVITY = 2100;
+
+/** How quickly air and rope slow things, as a share per second. */
+export const DRAG = {
+  loose: { move: 0.05, turn: 0.25 },
+  hung: { move: 0.3, turn: 1.3 },
+  onFloor: { move: 2.5, turn: 5 },
+} as const;
+
+/** e: how much of the speed comes back. mu: grip. */
+export const SURFACE = {
+  glass: { e: 0.25, mu: 0.2 },
+  floor: { e: 0.12, mu: 0.6 },
+  wall: { e: 0.4, mu: 0.2 },
+} as const;
+
+/** Thick glass comes back up off the floor at these speeds, once each. */
+export const HOPS = [780, 420] as const;

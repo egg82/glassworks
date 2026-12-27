@@ -16,7 +16,7 @@ export function sources(): Source[] {
       else if (name.endsWith('.ts')) found.push({ path: relative(ROOT, at), text: readFileSync(at, 'utf8') });
     }
   };
-  for (const dir of ['src', 'gates']) walk(join(ROOT, dir));
+  for (const dir of ['src', 'bot', 'gates']) walk(join(ROOT, dir));
   return found;
 }
 
