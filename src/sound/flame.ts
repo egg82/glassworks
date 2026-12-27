@@ -16,6 +16,6 @@ export function splash(voices: Voices, pan: number): void {
 
 /** A press with no burner lit: a cough of smoke. */
 export function cough(voices: Voices): void {
-  voices.hiss(0, .16, .06, 500, .8);
-  voices.hiss(.11, .12, .04, 380, .8);
+  voices.hiss(0, .16, .12, 500, .8);
+  voices.hiss(.11, .12, .08, 380, .8);
 }
