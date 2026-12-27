@@ -1,7 +1,7 @@
 import { drawPlain } from '../draw/plain.ts';
 import { viewFor } from '../draw/view.ts';
 import { toyRoom } from '../rules/hanging/toy-room.ts';
-import { move } from '../rules/moving/step.ts';
+import { step } from '../rules/step.ts';
 import { Clock } from './clock.ts';
 import { Meter } from './meter.ts';
 
@@ -22,7 +22,7 @@ function fit(): void {
 
 function frame(now: number): void {
   meter.around(now, () => {
-    const part = clock.tick(now, () => move(world));
+    const part = clock.tick(now, () => step(world));
     world.events = [];
     drawPlain(pen, view, world, part);
   });

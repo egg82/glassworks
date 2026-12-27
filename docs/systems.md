@@ -86,7 +86,8 @@ Filled in as code lands. The six bases above are the plan.
 | System | Owns (the question it answers) | Where | Pattern | Who asks, how |
 |---|---|---|---|---|
 | Hanging | What holds this up, and what lets it go? Ropes, knots, rings, wheels and hooks | `src/rules/hanging/` | Constraint rows, solved with the contacts | The step solves them; acting calls `part` and `undo` |
-| Moving | Which way is it pushed, and what does it land on? | `src/rules/moving/` | Fixed step over plain data | The loop and the bot call `move` |
+| Breaking | How hard was the hit, and what does it do to this glass? | `src/rules/breaking/` | One rule, numbers in data | Contacts, wheels and tools call `hit` |
+| Moving | Which way is it pushed, and what does it land on? | `src/rules/moving/` | Fixed step over plain data | The loop and the bot call `step` in `src/rules/step.ts` |
 
 ## Rules copied by hand
 

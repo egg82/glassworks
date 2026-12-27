@@ -15,6 +15,7 @@ export function addGlass(world: World, kind: KindName, x: number, y: number): Gl
     x, y, a: 0, vx: 0, vy: 0, w: 0, ox: x, oy: y, oa: 0,
     im: 1 / GLASS[kind].weight, ii: 1 / s.inertia, placed: s.outline.map(copyOutline),
     free: false, onFloor: false, hops: 0,
+    toughness: GLASS[kind].toughness, cracked: false, spared: 0, jammed: 0, going: null,
   };
   world.glass.push(body);
   return body;

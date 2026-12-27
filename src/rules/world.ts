@@ -24,7 +24,20 @@ export interface Glass extends Mass {
   placed: Outline[];
   onFloor: boolean;
   hops: number;
+  /** The change of speed that shatters it now. The first crack halves it. */
+  toughness: number;
+  cracked: boolean;
+  /** Seconds before it can be hurt again, so one blow is never counted twice. */
+  spared: number;
+  /** Seconds it has been stuck in the air. */
+  jammed: number;
+  /** The blow that finished it, and the seconds until it flies apart. */
+  going: { blow: Blow; left: number } | null;
 }
+
+export type HitBy = 'floor' | 'wall' | 'glass' | 'wheel' | 'jam' | 'hammer';
+/** `speed` is the change of speed it forced on the glass, in units per second. */
+export interface Blow { speed: number; x: number; y: number; by: HitBy }
 
 /** A place on a mass, in its own frame; or in the room, when it is null. */
 export interface End { on: Mass | null; x: number; y: number }
@@ -40,8 +53,12 @@ export interface Rope {
 }
 
 export type RuleEvent =
-  | { type: 'parted'; rope: Rope; path: Point[]; segment: number; x: number; y: number }
+  | { type: 'parted'; rope: Rope; path: Point[]; segment: number; x: number; y: number; burnt: boolean }
   | { type: 'knock'; speed: number; x: number; y: number; a: Glass; b: Glass | null }
+  | { type: 'cracked'; glass: Glass; blow: Blow }
+  /** The blow has landed; the glass flies apart a moment later. */
+  | { type: 'going'; glass: Glass; blow: Blow }
+  | { type: 'shattered'; glass: Glass; blow: Blow }
   | { type: 'land'; body: Glass; speed: number; x: number; y: number };
 
 export interface World {
@@ -53,10 +70,10 @@ export interface World {
   ropes: Rope[];
   /** What happened since somebody last emptied this. */
   events: RuleEvent[];
-  /** Two pieces of glass met during the last step. */
-  touched: boolean;
+  /** The pieces that met during the last step, two by two. */
+  touching: [Glass, Glass][];
   nextId: number;
 }
 
 export const emptyWorld = (seed: number): World =>
-  ({ dice: { state: seed >>> 0 }, step: 0, glass: [], knots: [], ropes: [], events: [], touched: false, nextId: 0 });
+  ({ dice: { state: seed >>> 0 }, step: 0, glass: [], knots: [], ropes: [], events: [], touching: [], nextId: 0 });

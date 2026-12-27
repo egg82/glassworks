@@ -1,4 +1,5 @@
-import { STEPS_PER_SECOND, SURFACE } from '../../data/motion.ts';
+import { SURFACE } from '../../data/motion.ts';
+import { hit } from '../breaking/hit.ts';
 import type { Glass, Mass, Point, World } from '../world.ts';
 import type { Touch } from './touch.ts';
 
@@ -22,16 +23,29 @@ const room = (): Pushed => ({ x: 0, y: 0, vx: 0, vy: 0, w: 0, im: 0, ii: 0 });
 const closing = (a: Pushed, b: Pushed, n: Point, x: number, y: number) =>
   (a.vx - a.w * (y - a.y) - b.vx + b.w * (y - b.y)) * n[0] + (a.vy + a.w * (x - a.x) - b.vy - b.w * (x - b.x)) * n[1];
 
-/** Two things have met: report it, and add what the solver needs to keep them apart. */
+/** Glass that gives way takes the whole blow, and hands on only a little of it. */
+function shareBlow(a: Pushed, b: Pushed, n: Point, j: number, aGoes: boolean, bGoes: boolean): void {
+  const forA = j * a.im * (aGoes ? 1.12 : 0.3), forB = j * b.im * (bGoes ? 1.12 : 0.3);
+  a.vx -= n[0] * forA; a.vy -= n[1] * forA;
+  b.vx += n[0] * forB; b.vy += n[1] * forB;
+}
+
+/** Two things have met: see what the blow does to them, and add what the solver needs to keep them apart. */
 export function meet(world: World, list: Contact[], a: Glass, other: Glass | null, t: Touch, on: keyof typeof SURFACE): void {
-  const b = other ?? room(), { n } = t, { e, mu } = SURFACE[on];
-  if (other) world.touched = true;
+  const b = other ?? room(), { n } = t, { e, mu, passes } = SURFACE[on];
+  if (other) world.touching.push([a, other]);
   let speed = 0, hx = 0, hy = 0;
   for (const [x, y] of t.at) {
     const v = closing(a, b, n, x, y);
     if (v >= speed) { speed = v; hx = x; hy = y; }
   }
   if (speed > 60) world.events.push({ type: 'knock', speed, x: hx, y: hy, a, b: other });
+  if (speed > 25) {
+    const j = speed / (a.im + b.im);
+    const aGoes = hit(world, a, { speed: j * a.im * passes, x: hx, y: hy, by: on });
+    const bGoes = !!other && hit(world, other, { speed: j * other.im * passes, x: hx, y: hy, by: on });
+    if (aGoes || bGoes) return shareBlow(a, b, n, j, aGoes, bGoes);
+  }
   for (const [x, y, depth] of t.at) {
     const ax = x - a.x, ay = y - a.y, bx = x - b.x, by = y - b.y, tx = -n[1], ty = n[0];
     const turnA = ax * n[1] - ay * n[0], turnB = bx * n[1] - by * n[0];
@@ -71,4 +85,4 @@ export function easeApart(c: Contact): void {
   b.x += (n[0] * d * b.im) / s; b.y += (n[1] * d * b.im) / s;
 }
 
-export const DT = 1 / STEPS_PER_SECOND;
+

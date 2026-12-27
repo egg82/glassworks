@@ -1,4 +1,4 @@
-import type { End, Mass, Point, Rope, World } from '../world.ts';
+import type { End, Glass, Mass, Point, Rope, World } from '../world.ts';
 
 /** Where a rope's end is in the room. */
 export function endAt(e: End): Point {
@@ -23,15 +23,25 @@ export function tie(world: World, a: End, b: End, over: Point[] = [], wheels = f
   return rope;
 }
 
-function drop(world: World, rope: Rope, segment: number, x: number, y: number): void {
+function drop(world: World, rope: Rope, segment: number, x: number, y: number, burnt = true): void {
   world.ropes = world.ropes.filter(r => r !== rope);
-  world.events.push({ type: 'parted', rope, path: pathOf(rope), segment, x, y });
+  world.events.push({ type: 'parted', rope, path: pathOf(rope), segment, x, y, burnt });
 }
 
 /** Parts a rope at a place on one stretch of it, and lets go whatever nothing else holds. */
 export function part(world: World, rope: Rope, segment: number, x: number, y: number): void {
   if (!world.ropes.includes(rope)) return;
   drop(world, rope, segment, x, y);
+  letGo(world);
+}
+
+/** Takes a piece out of the room. Its ropes fall slack from where it was. */
+export function takeAway(world: World, gone: Glass): void {
+  world.glass = world.glass.filter(g => g !== gone);
+  for (const r of world.ropes) {
+    if (r.a.on === gone) drop(world, r, 1, ...endAt(r.a), false);
+    else if (r.b.on === gone) drop(world, r, r.over.length + 1, ...endAt(r.b), false);
+  }
   letGo(world);
 }
 

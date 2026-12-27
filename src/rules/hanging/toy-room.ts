@@ -84,7 +84,7 @@ function rig(w: World): void {
 function hangsWell(w: World): boolean {
   for (let i = 0; i < SETTLE_STEPS; i++) {
     move(w);
-    if (w.touched) return false;
+    if (w.touching.length) return false;
     for (const b of w.glass) {
       const s = SHAPES[b.kind];
       if (b.x < s.halfWidth + 8 || b.x > PLAY.width - s.halfWidth - 8 || b.y + s.foot > HAMMER_LINE - 8) return false;
