@@ -64,8 +64,7 @@ function swing(world: World, x: number, y: number): void {
 }
 
 /** A press below the hammer's line. It swings at once, or waits if the last blow has only just landed. Only one can wait. */
-export function press(world: World, x: number, y: number): void {
-  if (y < HAMMER_LINE) return;
+export function swingAt(world: World, x: number, y: number): void {
   if (world.hammer.rest > 0) world.hammer.kept ??= [x, y];
   else swing(world, x, y);
 }

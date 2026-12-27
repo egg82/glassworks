@@ -1,0 +1,95 @@
+import { BOLT } from '../../data/bolt.ts';
+import { STEPS_PER_SECOND } from '../../data/motion.ts';
+import { part, pathOf, undo } from '../hanging/ropes.ts';
+import { spend } from '../paying/heat.ts';
+import type { Bolt, Glass, Point, Rope, Target, World } from '../world.ts';
+import { crosses } from './crosses.ts';
+
+/** The place on a path nearest to another: where, on which stretch, and how far off. */
+function nearest(path: Point[], [x, y]: Point): { at: Point; segment: number; off: number } {
+  let best = { at: path[0]!, segment: 1, off: Infinity };
+  for (let i = 1; i < path.length; i++) {
+    const [ax, ay] = path[i - 1]!, dx = path[i]![0] - ax, dy = path[i]![1] - ay;
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+    const at: Point = [ax + dx * t, ay + dy * t], off = Math.hypot(x - at[0], y - at[1]);
+    if (off < best.off) best = { at, segment: i, off };
+  }
+  return best;
+}
+
+/** The support a bolt would take from a place: the nearest knot in range, or with none, the nearest rope in range. */
+export function aim(world: World, x: number, y: number): Target | null {
+  let found: Target | null = null, least: number = BOLT.near;
+  for (const knot of world.knots) {
+    const off = Math.hypot(knot.x - x, knot.y - y);
+    if (off <= least) { found = { knot, rope: null }; least = off; }
+  }
+  if (found) return found;
+  for (const rope of world.ropes) {
+    const { off } = nearest(pathOf(rope), [x, y]);
+    if (off <= least) { found = { knot: null, rope }; least = off; }
+  }
+  return found;
+}
+
+/** Every rope a target takes with it. */
+export const ropesOf = (world: World, { knot, rope }: Target): Rope[] =>
+  knot ? world.ropes.filter(r => r.a.on === knot || r.b.on === knot) : [rope];
+
+const stands = (world: World, { knot, rope }: Target): boolean =>
+  knot ? world.knots.includes(knot) : world.ropes.includes(rope);
+
+const placeOf = ({ knot, rope }: Target, from: Point): Point =>
+  knot ? [knot.x, knot.y] : nearest(pathOf(rope), from).at;
+
+/** Where a bolt's head is after `flown` steps. It flies straight from the mouth to where it is heading. */
+export function headOf(b: Bolt, flown = b.flown): Point {
+  const [x, y] = BOLT.from, share = Math.max(0, Math.min(1, flown / b.steps));
+  return [x + (b.to[0] - x) * share, y + (b.to[1] - y) * share];
+}
+
+/** A press: a bolt leaves the furnace for whatever it would take here, or smoke comes out if no burner is lit. */
+export function fire(world: World, x: number, y: number): void {
+  if (!spend(world.heat)) {
+    world.events.push({ type: 'puff', x, y });
+    return;
+  }
+  const target = aim(world, x, y), to: Point = target ? placeOf(target, [x, y]) : [x, y];
+  const [least, most] = BOLT.seconds, share = Math.min(1, Math.hypot(to[0] - BOLT.from[0], to[1] - BOLT.from[1]) / BOLT.far);
+  const shortest = Math.ceil(least * STEPS_PER_SECOND), longest = Math.floor(most * STEPS_PER_SECOND);
+  const bolt: Bolt = { target, aim: [x, y], to, steps: Math.round(shortest + (longest - shortest) * share), flown: 0, warmed: [] };
+  world.bolts.push(bolt);
+  world.events.push({ type: 'fired', bolt });
+}
+
+/** Reports each piece of glass the bolt passes, once. */
+function warm(world: World, b: Bolt, from: Point, to: Point): void {
+  const passed = (g: Glass) => !b.warmed.includes(g.id) && g.placed.some(o => crosses(o, from, to));
+  for (const glass of world.glass.filter(passed)) {
+    b.warmed.push(glass.id);
+    world.events.push({ type: 'warmed', glass });
+  }
+}
+
+function land(world: World, b: Bolt): void {
+  const { target } = b, [x, y] = b.to;
+  if (!target || !stands(world, target)) {
+    world.events.push({ type: 'missed', bolt: b, x, y });
+    return;
+  }
+  world.events.push({ type: 'landed', bolt: b, x, y });
+  if (target.knot) undo(world, target.knot);
+  else part(world, target.rope, nearest(pathOf(target.rope), b.aim).segment, x, y);
+}
+
+/** Moves every bolt on by one step. It follows its target, and keeps its course if something else frees that first. */
+export function fly(world: World): void {
+  for (const b of world.bolts) {
+    if (b.target && stands(world, b.target)) b.to = placeOf(b.target, b.aim);
+    const from = headOf(b);
+    b.flown++;
+    warm(world, b, from, headOf(b));
+    if (b.flown >= b.steps) land(world, b);
+  }
+  world.bolts = world.bolts.filter(b => b.flown < b.steps);
+}

@@ -4,21 +4,27 @@ import { part, pathOf } from '../src/rules/hanging/ropes.ts';
 import { toyRoom } from '../src/rules/hanging/toy-room.ts';
 import { step } from '../src/rules/step.ts';
 import { pick } from '../src/rules/random.ts';
-import type { World } from '../src/rules/world.ts';
+import type { Point, World } from '../src/rules/world.ts';
 
 export interface RunReport { seconds: number; hung: number; smashed: number; stillUp: number; lost: number; world: World }
+
+/** A player: given the room before a step, where it presses, if anywhere. */
+export type Hand = (world: World) => Point | null;
 
 const SECONDS_BETWEEN_CUTS = 1;
 const LONGEST = 60;
 
-/** Lets a hand act on a room before each step, until no rope is left and everything lies still, or for `longest` seconds. */
-function play(seed: number, hand: (world: World) => void, longest: number): RunReport {
+/** Something is still on its way: a bolt, glass about to fly apart, or loose glass that hasn't settled. */
+export const moving = (world: World): boolean =>
+  world.bolts.length > 0 || world.glass.some(g => g.going || (g.free && Math.hypot(g.vx, g.vy) > 45));
+
+/** Lets a hand play a room for `acts` seconds, or until no rope is left, then gives it `settles` at most to lie still. */
+export function play(seed: number, hand: Hand, acts: number, settles: number): RunReport {
   const world = toyRoom(seed), hung = world.glass.length;
   let smashed = 0;
-  const moving = () => world.glass.some(g => g.free && Math.hypot(g.vx, g.vy) > 45);
-  while (world.step < longest * STEPS_PER_SECOND && (world.ropes.length || moving())) {
-    hand(world);
-    step(world);
+  const acting = () => world.ropes.length > 0 && world.step < acts * STEPS_PER_SECOND;
+  while (world.step < (acts + settles) * STEPS_PER_SECOND && (acting() || moving(world))) {
+    step(world, acting() ? hand(world) : null);
     smashed += world.events.filter(e => e.type === 'shattered').length;
     world.events = [];
   }
@@ -34,9 +40,10 @@ function play(seed: number, hand: (world: World) => void, longest: number): RunR
 export function wholeRun(seed: number): RunReport {
   const dice = { state: seed ^ 0x5bd1e995 };
   return play(seed, world => {
-    if (world.ropes.length && world.step % (SECONDS_BETWEEN_CUTS * STEPS_PER_SECOND) === 0) {
+    if (world.step % (SECONDS_BETWEEN_CUTS * STEPS_PER_SECOND) === 0) {
       const rope = pick(dice, world.ropes), [a, b] = pathOf(rope);
       part(world, rope, 1, (a![0] + b![0]) / 2, (a![1] + b![1]) / 2);
     }
-  }, LONGEST);
+    return null;
+  }, LONGEST, 0);
 }

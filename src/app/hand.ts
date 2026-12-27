@@ -7,7 +7,7 @@ import { playPlace } from './screen.ts';
 export class Hand {
   private at: Point | null = null;
 
-  constructor(stage: Stage, press: (x: number, y: number) => void) {
+  constructor(stage: Stage, press: (at: Point) => void) {
     const room = document.querySelector<HTMLElement>('#room')!;
     const follow = (e: PointerEvent) => {
       this.at = playPlace(stage, e);
@@ -17,7 +17,7 @@ export class Hand {
     room.addEventListener('pointerdown', e => {
       if (e.button !== 0) return;
       follow(e);
-      press(...this.at!);
+      press(this.at!);
     });
     const gone = () => { this.at = null; };
     room.addEventListener('pointerleave', gone);

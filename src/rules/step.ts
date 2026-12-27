@@ -1,11 +1,17 @@
-import { swingOn } from './acting/hammer.ts';
+import { HAMMER_LINE } from '../data/room.ts';
+import { fire, fly } from './acting/bolt.ts';
+import { swingAt, swingOn } from './acting/hammer.ts';
 import { aftermath } from './breaking/aftermath.ts';
 import { move } from './moving/step.ts';
-import type { World } from './world.ts';
+import { relight } from './paying/heat.ts';
+import type { Point, World } from './world.ts';
 
-/** One step of the whole room. */
-export function step(world: World): void {
+/** One step of the whole room. `press` is where the player has pressed since the step before, if anywhere. */
+export function step(world: World, press?: Point | null): void {
+  relight(world.heat);
   swingOn(world);
+  if (press) (press[1] < HAMMER_LINE ? fire : swingAt)(world, ...press);
   move(world);
   aftermath(world);
+  fly(world);
 }
