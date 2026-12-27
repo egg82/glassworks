@@ -1,7 +1,7 @@
 /** Everything drawn as a lit solid or as light itself. One vertex: place, place within the shape, colour, and kind with two numbers. */
 export const PROP_SIZES = [2, 2, 4, 3];
 export const PROP_NAMES = ['p', 'l', 'c', 'k'];
-export const KIND = { bar: 0, rope: 1, wood: 2, head: 3, disc: 4, glow: 5, flame: 6, sky: 7, fire: 8, bead: 9 } as const;
+export const KIND = { bar: 0, rope: 1, wood: 2, head: 3, disc: 4, glow: 5, flame: 6, sky: 7, fire: 8, bead: 9, streak: 10, smoke: 11 } as const;
 
 export const PROP_VERTEX = `
 in vec2 p,l;in vec4 c;in vec3 k;out vec2 L,P;out vec4 C;flat out vec3 K;
@@ -40,4 +40,6 @@ void main(){int m=int(K.x+.5);
   if(m<=2)o=bar(m);else if(m==3)o=head();else if(m==4)o=disc();
   else if(m==5){float g=max(0.,1.-length(L));o=vec4(C.rgb*C.a*g*g,0);}
   else if(m==6)o=flame();else if(m==7)o=sky();else if(m==8)o=fire();
+  else if(m==10){float g=max(0.,1.-L.x*L.x);o=vec4(C.rgb*C.a*g*g*g,0);}
+  else if(m==11){float g=max(0.,1.-length(L));g*=g*C.a;o=vec4(C.rgb*(lightOn(vec3(P,0.),vec3(0,0,1),1.)*.5+.35)*g,g);}
   else{float d=abs(L.x)*.9+abs(L.y),a=smoothstep(1.,.5,d);o=vec4(C.rgb*C.a*a,a*.5*min(1.,C.a));}}`;

@@ -12,5 +12,5 @@ export function placeOn(at: Pose, x: number, y: number): Point {
   return [at.x + x * c - y * s, at.y + x * s + y * c];
 }
 
-const endOf = (e: End, part: number): Point => (e.on ? placeOn(poseOf(e.on, part), e.x, e.y) : [e.x, e.y]);
+export const endOf = (e: End, part: number): Point => (e.on ? placeOn(poseOf(e.on, part), e.x, e.y) : [e.x, e.y]);
 export const ropePath = (r: Rope, part: number): Point[] => [endOf(r.a, part), ...r.over, endOf(r.b, part)];

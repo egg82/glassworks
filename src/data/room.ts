@@ -7,3 +7,5 @@ export const BEAM = 50;
 export const FLOOR = PLAY.height - 40;
 /** The hammer reaches up to here; above it the pointer is a flame. */
 export const HAMMER_LINE = PLAY.height * 0.58;
+/** The burners that count bolts, up the right pier above the furnace. */
+export const BURNERS = { x: PLAY.width + 118, lowest: 930, apart: 104 } as const;

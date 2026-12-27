@@ -21,7 +21,7 @@ void main(){float a=cos(t.x),b=sin(t.x);sc=t.y;turn=vec2(a,b);vec2 z=q*sc;P=c+ve
 
 /** What glass does with light: how it bends, colours and mirrors. */
 const OPTICS = `
-in vec2 l,P;flat in vec4 K;in vec2 X;flat in vec2 turn;flat in float sc;uniform sampler2D F,S;out vec4 o; // K: colour, kind, -, seed
+in vec2 l,P;flat in vec4 K;in vec2 X;flat in vec2 turn;flat in float sc;uniform sampler2D F,S;out vec4 o; // K: colour, kind, how warm, seed
 vec4 prof(float y){return texture(F,vec2((y+110.)/220.,(K.y+.5)/${KIND_NAMES.length}.));}
 vec3 tintOf(float h){return h<.5?vec3(.78,.035,.06):h<1.5?vec3(.93,.45,.04):h<2.5?vec3(.06,.58,.24):vec3(.06,.17,.80);}
 vec3 soaks(){vec3 c=tintOf(K.x);c=mix(c,c.gbr,.07*(h1(vec2(K.w,3.))-.3));return -log(clamp(c,.02,.97));}
@@ -61,6 +61,7 @@ void main(){
   if(cav>0.)c+=mirror(at,normalize(vec3(-N.xy*1.1,max(nz,.12))),run)*T*tint*.030; // the far wall mirrors too, through the colour
   c+=mirror(at,N,run)*fr*(1.-.4*cut);
   float rim=smoothstep(3.,.3,bd);vec3 near=lightOn(at,N,1.);c+=tint*cut*near*.5+mix(tint,vec3(1),.35)*rim*(near*.22+lightAround(at)*.05);
+  c+=vec3(1.,.36,.09)*K.z*K.z*(.10+.55*pow(1.-nz,1.5)+.22*sol);
   c*=1.+bub;float al=clamp(bd*1.1,0.,1.);o=vec4(c*al,al);}`;
 
 export const SHARD_FRAGMENT = `${OPTICS}flat in vec3 M0,M1,M2;

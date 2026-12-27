@@ -31,10 +31,19 @@ export class Props {
 
   /** A round bar from one place to another, `r` thick on each side. */
   bar(x0: number, y0: number, x1: number, y1: number, r: number, c: Rgb, kind: 'bar' | 'rope' | 'wood' = 'bar'): void {
+    this.strip(x0, y0, x1, y1, r, c, 1, KIND[kind]);
+  }
+
+  /** A line of light, soft at its sides. */
+  streak(x0: number, y0: number, x1: number, y1: number, r: number, c: Rgb, strength: number): void {
+    this.strip(x0, y0, x1, y1, r, c, strength, KIND.streak);
+  }
+
+  private strip(x0: number, y0: number, x1: number, y1: number, r: number, c: Rgb, alpha: number, kind: number): void {
     const l = Math.hypot(x1 - x0, y1 - y0) || 1, nx = -(y1 - y0) / l, ny = (x1 - x0) / l, turn = Math.atan2(ny, nx), wide = 1 + 1 / r;
     for (const [i, j] of STRIP) {
       const reach = r * i * wide;
-      this.batch.add(x0 + (x1 - x0) * j + nx * reach, y0 + (y1 - y0) * j + ny * reach, i * wide, j * l, ...c, 1, KIND[kind], turn, r);
+      this.batch.add(x0 + (x1 - x0) * j + nx * reach, y0 + (y1 - y0) * j + ny * reach, i * wide, j * l, ...c, alpha, kind, turn, r);
     }
   }
 
@@ -45,6 +54,7 @@ export class Props {
   /** `dished` is 1 for a wheel or a ring, with a dark hole in the middle. */
   disc(x: number, y: number, r: number, c: Rgb, dished = 0): void { this.square(x, y, r, r, c, 1, KIND.disc, dished); }
   glow(x: number, y: number, r: number, c: Rgb, strength: number): void { this.square(x, y, r, r, c, strength, KIND.glow); }
+  smoke(x: number, y: number, r: number, c: Rgb, thick: number): void { this.square(x, y, r, r, c, thick, KIND.smoke); }
   /** A flame `size` tall whose foot is at the given place. */
   flame(x: number, y: number, size: number, seed: number, strength = 1): void {
     this.square(x, y - size, size * 0.5, size, [1, 1, 1], strength, KIND.flame, seed);
