@@ -1,7 +1,7 @@
 # Glassworks
 
 A short, active incremental game for the browser: burn the ropes, smash the glass that falls, melt it, and build a
-stained-glass window. **There is no game code yet**, only playable toys in `toys/`.
+stained-glass window. The game is in `src/` and `bot/`, and is being built one slice at a time. `toys/` holds earlier playable toys.
 Read `README.md`, then `docs/decisions.md` (settled) and `docs/design.md` (the proposed game), before designing
 anything. What is being built now: `docs/slice-1.md`. How code is built and shipped: `docs/engineering.md`. The inventory of systems: `docs/systems.md`.
 The queue is this repo's issues; a change that finishes one says `Closes #n`.
@@ -23,10 +23,12 @@ The queue is this repo's issues; a change that finishes one says `Closes #n`.
 - **A secret comes from the environment or the secret store**, never from a file in git or a command line; print that it is
   set, never its value.
 - **Small files, each doing one thing**; the limits are in `docs/engineering.md`.
+- `npm run check` runs everything CI does: types, gates, tests and the build.
 
 ## Only here
 
-- **No game code before the design doc is agreed.** The owner argues over it first. Toys that answer a question are fine.
+- **No game code before its slice of the design is agreed.** The owner argues over it first. Slice 1 is agreed; toys that answer a
+  question are always fine.
 - **A look is judged on a real frame of running code**, never on generated or painted pictures.
 - **Sound is judged by a person listening.** An agent can check levels and timing, and never reports a sound as good.
 - **This repo is public.** No paid assets, personal details or machine paths.

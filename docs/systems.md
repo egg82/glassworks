@@ -4,7 +4,7 @@ The inventory an agent checks before building something new (`CLAUDE.md`, the fi
 row below already answers that question? Extend or combine that system; add a row only when none fits, and say why in the
 issue's "Fits into:" line. Update this file in the change that adds, merges or retires a system.
 
-**There is no game code yet**, so every row below is planned. The toys are not systems.
+A row is planned until the inventory at the end names its code. The toys are not systems.
 
 ## The idea: six bases, and everything else is built from them
 
