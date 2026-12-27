@@ -71,23 +71,27 @@ Late in the game the bolt becomes a **streak** you draw by hand, as in the rope 
 You keep everything you've earned. **Each place changes one basic rule of smashing**, so the same tools are good for something
 different, and an upgrade you'd half forgotten becomes the one you need.
 
-| | Workshop | Greenhouse | Ballroom | Lighthouse |
+| | Workshop | Greenhouse | Ballroom | Ship |
 |---|---|---|---|---|
-| **The twist** | None: glass falls and breaks | **The floor is soft,** soil and a pond. A fall breaks nothing | **Mirrors bounce your fire** | **The room sways in a storm** |
-| **So you think about** | Which rope brings down the most | What glass hits on the way down | How to reach a rope behind something, and whether to keep a mirror or smash it | When to fire: catch the swing and throw glass across the room |
-| **Tools that shine** | Hammer | Spikes, pegs, saw; the hammer, for what floats | Piercing bolt, fireball | Trampoline, crossbow, anything on the walls |
+| **The twist** | None: glass falls and breaks | **The floor is soft,** soil and a pond. A fall breaks nothing | **Everything hangs in balance.** Each piece has a partner over a pulley: when one drops, the other shoots up and smashes | **A storm.** The ship rolls, and all the glass swings with it |
+| **So you think about** | Which rope brings down the most | What glass hits on the way down | What flies up when something comes down, and a heavy piece against a light one | When to fire: catch the swing and throw glass across the room |
+| **Tools that shine** | Hammer | Spikes, pegs, saw; the hammer, for what floats | Fireball, piercing bolt, anything set high | Trampoline, crossbow, anything on the walls |
 | **Glass** | Bottles, bulbs, jars, flasks | Panes, cloches, terrariums, watering cans | Goblets on trays, mirrors, decanters, baubles | Lenses, floats, storm lamps, glass bricks |
 | **New traps** | Pegs, spikes, crossbow | Fan, trampoline, saw on a rail | Swinging hammer, spring fist, rolling press | Tesla coil, pendulum blade |
 | **What's inside** | Lamp oil | Fireflies, a bell | Hourglass sand, quicksilver | Lightning, steel marbles |
-| **The big ones** | A demijohn, a rack of flasks, a furnace door | An aquarium, the roof itself, pane by pane | A chandelier, a grandfather clock, a glass piano | The lamp, ring by ring |
-| **Look** | Brick, embers, night | Wet green, morning mist | Gold, candles, dust | Storm, sea, a turning beam |
+| **The big ones** | A demijohn, a rack of flasks, a furnace door | An aquarium, the roof itself, pane by pane | A chandelier, a grandfather clock, a glass piano | The lighthouse lens in its crate, ring by ring |
+| **Look** | Brick, embers, night | Wet green, morning mist | Gold, candles, dust | A tall ship's stern: black timber, rain, lightning far off |
 | **Panes** | 20 | 24 | 26 | 24 |
 
 New glass is thicker and worth more, which is what keeps a full set of traps from clearing a new place at once. Every place has
 room for every trap. The last run of the game uses all three twists together.
 
-The soft floor is the risky one: it takes away the smash on landing, so what replaces it must feel as good, a heavy splash for a
-start. All three twists should be tried in the rope toy before a place is built on them.
+The soft floor and the storm have been played in `toys/twists`, and each makes you play differently. The soft floor is still the
+risky one: it takes away the smash on landing, so what replaces it must feel as good, a heavy splash for a start. The balance has
+not been built, but it grows out of the rope puzzles the owner likes most.
+
+**Mirrors** are glass to smash, in the ballroom. Break one and it is seven strikes of bad luck, for the glass: the next seven
+pieces break at the slightest touch.
 
 Steel marbles, which let you smash hanging glass for five seconds, can turn up anywhere once found, and stay rare.
 Prince Rupert's drops hide in the ballroom: the hammer does nothing until it finds the tail. Nothing explains them.
@@ -101,7 +105,7 @@ Something that changes play should come every five to eight minutes. Runs averag
 | Workshop | 20 | 3.2 | 48 min |
 | Greenhouse | 24 | 3.8 | 68 min |
 | Ballroom | 26 | 4.2 | 82 min |
-| Lighthouse | 24 | 4.5 | 81 min |
+| Ship | 24 | 4.5 | 81 min |
 
 That is about 4.7 hours for a brisk player and nearer 6 for a relaxed one (*guess*, until people play it).
 
@@ -159,8 +163,10 @@ A new trap places itself in a good spot. Moving it is worth a little and never n
 
 ## The ending
 
-The last pane goes in and the lighthouse lamp lights for the first time. The beam sweeps across all four windows, each ringing
-its chord. Then one last run with no clock, with everything you've unlocked, every twist at once, and glass as far up as you can see. When it's over, the
+The ship is carrying a new lens through the storm to a lighthouse that has gone dark. You see it through the unfinished window, a
+black shape getting nearer. The last pane goes in, the ship arrives, and the lamp lights for the first time. The beam sweeps across
+all four windows, each ringing its chord. Then one last run with no clock, everything you've unlocked and every twist at once, with
+glass as far up as you can see. When it's over, the
 credits, then the places stay open to play in as you like.
 
 **A light story, with nothing to read:** each window is a picture, and you only learn what it shows as you fill it. The four
@@ -191,7 +197,7 @@ Build in slices, and stop to play after each one:
 | 1 | Bolt, hammer, heat, clock, one big one, breaking | Is a run fun with nothing unlocked? |
 | 2 | Pile, sweep, window, the first ten workshop panes | Do you want one more run? |
 | 3 | The whole workshop, sound, saving | Would you play an hour? |
-| 4 | Greenhouse, then the ballroom, then the lighthouse and ending | Does each place feel new? |
+| 4 | Greenhouse, then the ballroom, then the ship and the ending | Does each place feel new? |
 
 ## What could go wrong
 
@@ -208,7 +214,8 @@ Build in slices, and stop to play after each one:
 
 ## Open questions
 
-- Are the three twists fun? Soft floor, mirrors, storm: try them as switches in the rope toy.
+- Is glass landing in water as satisfying as glass smashing on stone? Does the balance work? Answer both before those places are
+  built.
 - Traps that place themselves: right, or should placing be the player's?
 - Would a room taller than the screen, with the view following the glass, feel better? Aiming gets harder. Test in slice 1.
 - Does choosing a pane feel good? Untested: the rope toy's window fills by itself. Make a toy of it before slice 2.
@@ -221,7 +228,9 @@ Build in slices, and stop to play after each one:
 - `toys/ropes`: dropping and breaking glass is very satisfying. Glass fell too fast to hammer in the air, so it now has thick
   pieces that bounce, plus spikes, a trampoline and a crossbow. The crossbow must wait for a target: on a timer, about 16% of
   its arrows hit; waiting, 75 of 84 did. Not yet judged by the owner.
-- `toys/twists`: soft floor, mirrors and storm as switches, not yet judged by the owner. Glass broken without the hammer, played by
+- `toys/twists`: soft floor, mirrors and storm as switches. Each does something of its own, but bouncing fire off mirrors has
+  little point when a line can be drawn anywhere, so that is out; smashing them stays. A storm needs a ship, since buildings don't
+  rock. The hammer must grow with the room. Glass broken without the hammer, played by
   a bot, by careful cuts (random cuts): no twist 52% (32%), soft floor 51% (21%), mirrors 46% (29%), storm 64% (34%). In the
   storm the same cut breaks 2.2 pieces at the best moment of the swing and 1.1 at the worst.
 - Speed: drawn 1760 pixels wide with the room and window baked, `toys/ropes` takes about 5 ms of GPU time a frame on the target

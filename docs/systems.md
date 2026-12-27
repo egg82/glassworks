@@ -57,10 +57,13 @@ the value.
 | Counterweights, tied pieces, the big one | Hanging | several supports; what freeing one does to the rest |
 | Soft floor, pond | a change to Moving | the floor's surface |
 | Storm | a change to Moving | a sideways force that swings back and forth |
-| Mirrors | Moving, Acting | glass whose surface turns a line |
+| Everything in balance | a change to Hanging | supports come in pairs over pulleys |
+| Smashing a mirror | a change to Breaking | the next seven pieces break at a touch |
 
-**What strains it:** a mirror needs lines that bend off surfaces, which nothing else asks for, so it is the dearest twist. The
-sweep, the pour and the ending are scenes between runs, not part of these six.
+The sweep, the pour and the ending are scenes between runs, not part of these six.
+
+**Tried and left out:** fire that bounces off mirrors. It was the only idea that needed lines to bend, and it added little when a
+line can be drawn anywhere.
 
 **When something new doesn't fit,** change the idea until it does. Widen a base only when several ideas need the same thing.
 
