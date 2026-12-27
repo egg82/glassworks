@@ -7,7 +7,7 @@ when it does. Numbers marked *guess* are starting points to be measured, not pro
 
 You run fire along ropes to bring glass crashing down, hammer what survives, and let the room you've built catch the rest. The
 broken glass piles up. Push the pile into the furnace and it becomes panes of a stained-glass window, and every pane changes
-how you smash. Four places, four windows, then an ending.
+how you smash. Four places, each with a rule of its own, four windows, then an ending.
 
 - **Every second:** aim fire up high, or hammer down low.
 - **Every run, up to 40 seconds:** clear the room if you can, big one and all, or stop when you like.
@@ -64,18 +64,26 @@ Late in the game the bolt becomes a **streak** you draw by hand, as in the rope 
 
 ## The four places
 
-Fire and hammer come with you. **Traps are bolted to the room, but you may carry three to the next place.** Each place has a new
-problem that your old setup doesn't solve.
+You keep everything you've earned. **Each place changes one basic rule of smashing**, so the same tools are good for something
+different, and an upgrade you'd half forgotten becomes the one you need.
 
 | | Workshop | Greenhouse | Ballroom | Lighthouse |
 |---|---|---|---|---|
-| **The new problem** | None: learn to drop and smash | Big flat panes drift, and break where they're hit | Chains fire can't burn, and pulleys that move things across the room | Everything at once, hung from everything else |
+| **The twist** | None: glass falls and breaks | **The floor is soft,** soil and a pond. A fall breaks nothing | **Mirrors bounce your fire** | **The room sways in a storm** |
+| **So you think about** | Which rope brings down the most | What glass hits on the way down | How to reach a rope behind something, and whether to keep a mirror or smash it | When to fire: catch the swing and throw glass across the room |
+| **Tools that shine** | Hammer | Spikes, pegs, saw; the hammer, for what floats | Piercing bolt, fireball | Trampoline, crossbow, anything on the walls |
 | **Glass** | Bottles, bulbs, jars, flasks | Panes, cloches, terrariums, watering cans | Goblets on trays, mirrors, decanters, baubles | Lenses, floats, storm lamps, glass bricks |
-| **Traps** | Pegs, spikes, crossbow | Fan, trampoline, saw on a rail | Swinging hammer, spring fist, rolling press | Tesla coil, pendulum blade |
+| **New traps** | Pegs, spikes, crossbow | Fan, trampoline, saw on a rail | Swinging hammer, spring fist, rolling press | Tesla coil, pendulum blade |
 | **What's inside** | Lamp oil | Fireflies, a bell | Hourglass sand, quicksilver | Lightning, steel marbles |
 | **The big ones** | A demijohn, a rack of flasks, a furnace door | An aquarium, the roof itself, pane by pane | A chandelier, a grandfather clock, a glass piano | The lamp, ring by ring |
 | **Look** | Brick, embers, night | Wet green, morning mist | Gold, candles, dust | Storm, sea, a turning beam |
 | **Panes** | 20 | 24 | 26 | 24 |
+
+New glass is thicker and worth more, which is what keeps a full set of traps from clearing a new place at once. Every place has
+room for every trap. The last run of the game uses all three twists together.
+
+The soft floor is the risky one: it takes away the smash on landing, so what replaces it must feel as good, a heavy splash for a
+start. All three twists should be tried in the rope toy before a place is built on them.
 
 Steel marbles, which let you smash hanging glass for five seconds, can turn up anywhere once found, and stay rare.
 Prince Rupert's drops hide in the ballroom: the hammer does nothing until it finds the tail. Nothing explains them.
@@ -148,7 +156,7 @@ A new trap places itself in a good spot. Moving it is worth a little and never n
 ## The ending
 
 The last pane goes in and the lighthouse lamp lights for the first time. The beam sweeps across all four windows, each ringing
-its chord. Then one last run with no clock, with everything you've unlocked and glass as far up as you can see. When it's over, the
+its chord. Then one last run with no clock, with everything you've unlocked, every twist at once, and glass as far up as you can see. When it's over, the
 credits, then the places stay open to play in as you like.
 
 **A light story, with nothing to read:** each window is a picture, and you only learn what it shows as you fill it. The four
@@ -190,11 +198,12 @@ Build in slices, and stop to play after each one:
 | Hunting the last bottle is a chore | Players stop with one or two pieces left. End the run for them, or let the last ones fall |
 | One upgrade shape always wins | Players never swap |
 | The room plays itself | The bot earns over half a player's glass with its hands off |
-| Losing traps between places hurts | Players say so, or the first runs in a new place feel weak |
+| A twist annoys instead of surprising | Players like the last place better than the new one |
+| Old traps make a new place too easy | The first runs there clear the room before the clock |
 
 ## Open questions
 
-- Carry three traps to the next place, or all of them?
+- Are the three twists fun? Soft floor, mirrors, storm: try them as switches in the rope toy.
 - Traps that place themselves: right, or should placing be the player's?
 - Would a room taller than the screen, with the view following the glass, feel better? Aiming gets harder. Test in slice 1.
 - Which clicks and breaks sound right? Make a page of several to choose by ear, before slice 3.
