@@ -52,6 +52,10 @@ Any pane touching one you've set can be set next, so the window grows outward al
 - **You see the shape of what's coming.** Unset panes show a faint symbol; the ones next in reach show their name and price.
 - **Nothing is missable.** Finishing a window means setting every pane.
 
+**There is no menu box.** The view moves up until the window fills the screen, and the window is the menu. Panes you can afford
+glow as if lit from behind. A large pane carries its picture in lead and colour: a hammer, spikes, a flame. Its name, one line and
+its price show on a small brass plate on the sill. Setting it throws its colour across the floor.
+
 **Shapes, not sizes.** Upgrades that hit several things differ in shape, so each changes what you aim for. You can own both of a
 pair and wear one, swapping between runs:
 
@@ -207,6 +211,7 @@ Build in slices, and stop to play after each one:
 - Are the three twists fun? Soft floor, mirrors, storm: try them as switches in the rope toy.
 - Traps that place themselves: right, or should placing be the player's?
 - Would a room taller than the screen, with the view following the glass, feel better? Aiming gets harder. Test in slice 1.
+- Does choosing a pane feel good? Untested: the rope toy's window fills by itself. Make a toy of it before slice 2.
 - Which clicks and breaks sound right? Make a page of several to choose by ear, before slice 3.
 - What do the four pictures show?
 - Where is it released: its own site, itch.io, Steam?
