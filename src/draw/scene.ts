@@ -1,6 +1,7 @@
+import { HEAT } from '../data/bolt.ts';
 import { GLASS } from '../data/glass.ts';
 import { FURNACE, WINDOW } from '../data/light.ts';
-import { BEAM, HAMMER_LINE, PLAY } from '../data/room.ts';
+import { BEAM, BURNERS, HAMMER_LINE, PLAY } from '../data/room.ts';
 import { PROFILES } from '../rules/moving/profile.ts';
 import { SHAPES } from '../rules/moving/shape.ts';
 import type { Glass, Mass, World } from '../rules/world.ts';
@@ -11,13 +12,29 @@ import type { Fires } from './fires.ts';
 import type { Stage } from './stage.ts';
 
 /** What is built into the room: the window's sky, the furnace's fire, and the brackets at the hammer's reach. */
-export function fittings(props: Props, furnace: number): void {
+export function fittings(props: Props, furnace: number, bolts: number = HEAT.burners): void {
+  burners(props, bolts);
   props.sky(WINDOW.x, (WINDOW.top + WINDOW.bottom) / 2, WINDOW.halfWidth, (WINDOW.bottom - WINDOW.top) / 2);
   props.fire(FURNACE.x, FURNACE.foot - FURNACE.height / 2, FURNACE.halfWidth, FURNACE.height / 2, furnace);
   for (const [wall, out] of [[0, -1], [PLAY.width, 1]] as const) {
     props.bar(wall + out * 4, HAMMER_LINE, wall + out * 74, HAMMER_LINE, 6, COLOUR.iron);
     props.bar(wall + out * 70, HAMMER_LINE, wall + out * 70, HAMMER_LINE + 56, 5, COLOUR.iron);
     props.bar(wall + out * 14, HAMMER_LINE + 4, wall + out * 68, HAMMER_LINE + 48, 3.5, COLOUR.iron);
+  }
+}
+
+/** Five small burners up the pier, on a pipe from the furnace. They light from the bottom, and the next one glows as it comes back. */
+function burners(props: Props, lit: number): void {
+  const { x, lowest, apart } = BURNERS, at = (i: number) => lowest - i * apart;
+  props.bar(x + 26, lowest + 90, x + 26, at(HEAT.burners - 1) + 14, 5, COLOUR.iron);
+  for (let i = 0; i < HEAT.burners; i++) {
+    const y = at(i), share = Math.max(0, Math.min(1, lit - i + 1e-6));
+    props.bar(x + 26, y + 14, x, y + 14, 4, COLOUR.iron);
+    props.disc(x, y + 11, 12, COLOUR.brass, 1);
+    if (share >= 1) {
+      props.glow(x, y - 8, 75, COLOUR.flame, 0.5);
+      props.flame(x, y + 8, 27, i * 2.3);
+    } else if (share > 0) props.glow(x, y + 6, 24 + 16 * share, [1, 0.26, 0.05], 0.4 + 1.1 * share);
   }
 }
 

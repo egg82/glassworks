@@ -2,6 +2,7 @@ import { STEPS_PER_SECOND } from '../src/data/motion.ts';
 import { PLAY } from '../src/data/room.ts';
 import { part, pathOf } from '../src/rules/hanging/ropes.ts';
 import { toyRoom } from '../src/rules/hanging/toy-room.ts';
+import { moving } from '../src/rules/run.ts';
 import { step } from '../src/rules/step.ts';
 import { pick } from '../src/rules/random.ts';
 import type { Point, World } from '../src/rules/world.ts';
@@ -13,10 +14,6 @@ export type Hand = (world: World) => Point | null;
 
 const SECONDS_BETWEEN_CUTS = 1;
 const LONGEST = 60;
-
-/** Something is still on its way: a bolt, glass about to fly apart, or loose glass that hasn't settled. */
-export const moving = (world: World): boolean =>
-  world.bolts.length > 0 || world.glass.some(g => g.going || (g.free && Math.hypot(g.vx, g.vy) > 45));
 
 /** Lets a hand play a room for `acts` seconds, or until no rope is left, then gives it `settles` at most to lie still. */
 export function play(seed: number, hand: Hand, acts: number, settles: number): RunReport {

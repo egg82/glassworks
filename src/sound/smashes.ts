@@ -34,6 +34,11 @@ export class Smashes {
     else this.light(weight, share, climb, up, hard, pan);
   }
 
+  /** The room is clear: five notes of the scale, close together. */
+  chord(): void {
+    [0, 2, 4, 5, 7].forEach((step, i) => this.voices.chime(note(step), i * .06, 1.8, .07));
+  }
+
   private heavy(share: number, climb: number, up: number, hard: number, pan: number): void {
     this.voices.play('big', share * hard, jitter(.08) * up, pan);
     this.voices.play('thud', .85 * share, .52, pan * .5);

@@ -100,8 +100,22 @@ export type RuleEvent =
   /** `chain` counts the breaks that have followed each other closely, this one included. */
   | { type: 'shattered'; glass: Glass; blow: Blow; chain: number }
   | { type: 'land'; body: Glass; speed: number; x: number; y: number }
+  | { type: 'fireOut' }
+  | { type: 'over'; how: 'cleared' | 'stopped' | 'out' }
+  /** A press after the run is over. */
+  | { type: 'idle'; x: number; y: number }
   /** The hammer came down here. `struck` is empty when it met nothing. */
   | { type: 'swung'; x: number; y: number; struck: Glass[] };
+
+/** One round, from the first press to the count. */
+export interface Run {
+  /** The step the clock started on, or null while it waits for the first press. */
+  begun: number | null;
+  hung: number; smashed: number;
+  /** The fire has gone out, and how many seconds everything has lain still since. */
+  out: boolean; quiet: number;
+  over: { how: 'cleared' | 'stopped' | 'out'; step: number } | null;
+}
 
 export interface World {
   dice: Dice;
@@ -112,6 +126,7 @@ export interface World {
   ropes: Rope[];
   bolts: Bolt[];
   heat: Heat;
+  run: Run;
   /** What happened since somebody last emptied this. */
   events: RuleEvent[];
   /** The pieces that met during the last step, two by two. */
@@ -123,6 +138,7 @@ export interface World {
 
 export const emptyWorld = (seed: number): World =>
   ({
-    dice: { state: seed >>> 0 }, step: 0, glass: [], knots: [], ropes: [], bolts: [], heat: fullHeat(), hammer: { rest: 0, kept: null },
+    dice: { state: seed >>> 0 }, step: 0, glass: [], knots: [], ropes: [], bolts: [], heat: fullHeat(),
+    run: { begun: null, hung: 0, smashed: 0, out: false, quiet: 0, over: null }, hammer: { rest: 0, kept: null },
     events: [], touching: [], nextId: 0,
   });

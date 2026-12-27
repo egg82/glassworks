@@ -52,6 +52,7 @@ export function aftermath(world: World): void {
   for (const g of world.glass) {
     if (!g.going || (g.going.left -= DT) > 0) continue;
     takeAway(world, g);
+    world.run.smashed++;
     world.events.push({ type: 'shattered', glass: g, blow: g.going.blow, chain: payFor(world, g) });
   }
 }

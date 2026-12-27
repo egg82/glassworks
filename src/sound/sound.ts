@@ -3,7 +3,7 @@
 import { GLASS } from '../data/glass.ts';
 import type { RuleEvent } from '../rules/world.ts';
 import { crack, hit, knock, snap, swish, thump } from './blows.ts';
-import { breath, cough, splash } from './flame.ts';
+import { breath, cough, lastBreath, splash } from './flame.ts';
 import { Pile } from './pile.ts';
 import { panAt } from './place.ts';
 import { Smashes } from './smashes.ts';
@@ -23,6 +23,11 @@ export class Sound {
   wake(): void { this.voices.wake(); }
 
   mute(on: boolean): void { this.voices.mute(on); }
+
+  pause(on: boolean): void { this.voices.pause(on); }
+
+  /** The furnace's roar. It falls away faster than the fire does, so the guttering is heard as a sputter. */
+  roar(burning: number): void { this.voices.fireAt(.07 * burning ** 2, 150 + 260 * burning); }
 
   get muted(): boolean { return this.voices.muted; }
 
@@ -71,6 +76,15 @@ export class Sound {
         break;
       case 'puff':
         cough(voices);
+        break;
+      case 'fireOut':
+        lastBreath(voices);
+        break;
+      case 'over':
+        if (event.how === 'cleared') this.smashes.chord();
+        break;
+      case 'idle':
+        voices.play('tick', .10, 1.2, panAt(event.x));
         break;
       // a bolt that lands is heard as the ropes it parts
       case 'landed':
