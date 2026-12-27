@@ -19,11 +19,14 @@ export const GLASS_VERTEX = `
 in vec2 c,q,m,t;in vec4 k;in vec2 x;out vec2 l,P;flat out vec4 K;out vec2 X;flat out vec2 turn;flat out float sc;
 void main(){float a=cos(t.x),b=sin(t.x);sc=t.y;turn=vec2(a,b);vec2 z=q*sc;P=c+vec2(z.x*a-z.y*b,z.x*b+z.y*a);l=m+q;K=k;X=x;gl_Position=vec4(P*uMap.xy+uMap.zw,0,1);}`;
 
+/** The four colours glass comes in. */
+export const TINT = `vec3 tintOf(float h){return h<.5?vec3(.78,.035,.06):h<1.5?vec3(.93,.45,.04):h<2.5?vec3(.06,.58,.24):vec3(.06,.17,.80);}`;
+
 /** What glass does with light: how it bends, colours and mirrors. */
 const OPTICS = `
 in vec2 l,P;flat in vec4 K;in vec2 X;flat in vec2 turn;flat in float sc;uniform sampler2D F,S;out vec4 o; // K: colour, kind, how warm, seed
 vec4 prof(float y){return texture(F,vec2((y+110.)/220.,(K.y+.5)/${KIND_NAMES.length}.));}
-vec3 tintOf(float h){return h<.5?vec3(.78,.035,.06):h<1.5?vec3(.93,.45,.04):h<2.5?vec3(.06,.58,.24):vec3(.06,.17,.80);}
+${TINT}
 vec3 soaks(){vec3 c=tintOf(K.x);c=mix(c,c.gbr,.07*(h1(vec2(K.w,3.))-.3));return -log(clamp(c,.02,.97));}
 vec3 behind(vec2 d,float split,float blur){vec2 u=gl_FragCoord.xy/uPicture.xy,k=vec2(d.x,-d.y)*uPicture.z/uPicture.xy;return vec3(textureLod(S,u+k*(1.-split),blur).r,textureLod(S,u+k,blur).g,textureLod(S,u+k*(1.+split),blur).b);}
 // Light carried inside the glass, coloured by it. It goes in on the side that faces a light and pools on the far side, and some
@@ -75,7 +78,7 @@ void main(){
   vec3 c=behind(mix(N.xy*12.,B.xy*30.,K.z),.07,1.1*(1.-K.z))*exp(-s*(g/26.+.06))*2.0+carried(s,g,edge,.10,at,mix(N,B,K.z))*1.2;
   c+=mirror(at,B,l.y*sc*.0095*(1.-K.z))*(.045+.7*pow(1.-clamp(B.z,0.,1.),3.))*mix(tint,vec3(1),.5)+shineOn(at,B,110.,1.)*mix(tint,vec3(1),.5)*.07;
   c+=mix(tint,vec3(1),.30)*(1.-smoothstep(.4,2.2,e))*(lightOn(at,normalize(vec3(ge,.3)),1.)*.55+lightAround(at)*.05);
-  float al=clamp(e*1.2,0.,1.)*clamp((r-ax)*sc,0.,1.);if(X.y>0.)al*=mix(1.,smoothstep(0.,16.,e)*.72,X.y);o=vec4(c*al,al);}`;
+  float al=clamp(e*1.2,0.,1.)*clamp((r-ax)*sc,0.,1.);al*=X.y>0.?mix(1.,smoothstep(0.,16.,e)*.72,X.y):1.+X.y;o=vec4(c*al,al);}`;
 
 /** A crack: place, place in the vessel, then across it from -1 to 1 with which way across is, how wide, and look with how new it is. */
 export const CRACK_SIZES = [2, 2, 4, 4];

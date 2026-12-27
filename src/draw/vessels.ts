@@ -10,7 +10,7 @@ import {
 import { LIBRARY } from './shaders/library.ts';
 import type { CrackSheet } from '../rules/breaking/sheet.ts';
 import type { Pose } from './pose.ts';
-import { fan, type Shard } from './shards.ts';
+import { faded, fan, type Shard } from './shards.ts';
 
 const SAMPLES = 880;
 const MOST_VERTICES = 120000;
@@ -46,7 +46,7 @@ function profiles(gl: GL): WebGLTexture {
 /** Seconds in which a shard stops looking like part of the vessel. */
 const LOOSE_AFTER = 0.12;
 
-const seedOf = (g: Glass) => (g.id * 7.31) % 97;
+export const seedOf = (g: Glass) => (g.id * 7.31) % 97;
 
 /** Everything made of glass: whole pieces, the cracks in them, and shards. */
 export class Vessels {
@@ -54,7 +54,7 @@ export class Vessels {
   private cracks: Batch;
   private shards: Batch;
   private programs: { body: Program; crack: Program; shard: Program };
-  private profiles: WebGLTexture;
+  readonly profiles: WebGLTexture;
 
   constructor(gl: GL) {
     this.programs = {
@@ -98,7 +98,7 @@ export class Vessels {
   }
 
   shard(s: Shard): void {
-    const g = s.glass, row = KIND_NAMES.indexOf(g.kind), size = GLASS[g.kind].scale * s.near, blurred = Math.max(0, Math.min(1, (s.near - 1.1) * 3));
+    const g = s.glass, row = KIND_NAMES.indexOf(g.kind), size = GLASS[g.kind].scale * s.near, blurred = Math.max(0, Math.min(1, (s.near - 1.1) * 3)) - faded(s);
     const loose = Math.min(1, s.flown / LOOSE_AFTER);
     for (const [[x, y], inside] of fan(s.outline)) {
       this.shards.add(s.x, s.y, x, y, ...s.middle, s.turn, size, s.axis, s.tilt, g.hue, row, loose, seedOf(g), inside, blurred);
