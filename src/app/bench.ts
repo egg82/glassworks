@@ -1,7 +1,8 @@
 import { GLASS, type KindName } from '../data/glass.ts';
 import { COLOUR } from '../draw/props.ts';
 import { Broken } from '../draw/broken.ts';
-import { drawWorld, fittings, sledge } from '../draw/scene.ts';
+import { drawWorld, fittings } from '../draw/scene.ts';
+import { sledge } from '../draw/sledge.ts';
 import type { Flame } from '../draw/shared.ts';
 import { drop } from '../rules/hanging/hang.ts';
 import { step } from '../rules/step.ts';

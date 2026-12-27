@@ -86,8 +86,8 @@ also stops the refill for a second.
 
 ## Hammer
 
-- **One press in the lower 42% of the room swings it once**, at most 3.6 times a second. A press during a swing is kept, one at most,
-  and lands where it was made.
+- **One press in the lower 42% of the room swings it once.** Blows are at least 0.08 seconds apart. A press inside that gap is kept, the
+  first one only, and lands where it was made. Holding does nothing more; swinging for as long as it is held comes with a pane in slice 2.
 - The tool is chosen at the moment of the press, by where the pointer is.
 - **Anything that dips below the line can be hit,** even if it still hangs.
 - The head is about as wide as a jar, sized to the room.
@@ -95,6 +95,8 @@ also stops the refill for a second.
   The help is `near()` in `toys/ropes/sim.js`: 92 units for moving glass, 78 for glass lying still, allowing for where it was and
   will be a tenth of a second either way.
 - One swing hits the nearest piece, and any other within 34 units.
+- **Glass flies up and away from where it was hit.** Struck on its left side, it goes right. How the pointer was moving doesn't matter, so a
+  finger throws the same way as a mouse.
 
 ## Glass
 

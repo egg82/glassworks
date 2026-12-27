@@ -1,0 +1,76 @@
+import { GLASS } from '../../data/glass.ts';
+import { AIM, ALSO_WITHIN, BETWEEN_BLOWS, BLOW, LOOKS, THROWN } from '../../data/hammer.ts';
+import { DT } from '../../data/motion.ts';
+import { HAMMER_LINE } from '../../data/room.ts';
+import { hit } from '../breaking/hit.ts';
+import { holds, place } from '../moving/outline.ts';
+import { SHAPES } from '../moving/shape.ts';
+import { between } from '../random.ts';
+import type { Glass, Point, World } from '../world.ts';
+
+const REST_STEPS = Math.ceil(BETWEEN_BLOWS / DT);
+const within = (v: number, least: number, most: number) => Math.max(least, Math.min(most, v));
+
+/** How far a place is from a piece, at its nearest within a tenth of a second either way. Less than 0 is over it. */
+function distance(g: Glass, x: number, y: number): number {
+  const { top, foot, halfWidth } = SHAPES[g.kind], c = Math.cos(g.a), s = Math.sin(g.a);
+  let least = Infinity;
+  for (const t of LOOKS) for (const v of [top * 0.6, 0, foot * 0.55]) {
+    least = Math.min(least, Math.hypot(g.x + g.vx * t - v * s - x, g.y + g.vy * t + v * c - y));
+  }
+  return least - halfWidth * 0.9;
+}
+
+interface Aimed { glass: Glass; inside: boolean; off: number }
+
+/** What a swing at a place would hit, nearest first. */
+function aimed(world: World, x: number, y: number): Aimed[] {
+  const found: Aimed[] = [];
+  for (const g of world.glass) {
+    if (g.going || g.y + SHAPES[g.kind].foot <= HAMMER_LINE) continue;
+    place(SHAPES[g.kind].outline, g.placed, g);
+    const inside = g.placed.some(o => holds(o, x, y)), still = g.free && Math.hypot(g.vx, g.vy) < AIM.stillBelow;
+    const off = inside ? -Infinity : distance(g, x, y);
+    if (off < (still ? AIM.still : AIM.moving)) found.push({ glass: g, inside, off });
+  }
+  return found.sort((a, b) => a.off - b.off).filter((a, i) => i === 0 || a.off <= ALSO_WITHIN);
+}
+
+/** Hits one piece, and throws it up and away from the pointer if it survives. Returns where the hammer met it. */
+function strike(world: World, { glass: g, inside }: Aimed, x: number, y: number): Point {
+  const { top, foot, halfWidth } = SHAPES[g.kind], kind = GLASS[g.kind];
+  const side = within((g.x - x) / halfWidth, -1, 1) * 0.8, long = Math.hypot(side, 1.3), ux = side / long, uy = -1.3 / long;
+  const at = {
+    x: within(x, g.x - halfWidth * 0.8, g.x + halfWidth * 0.8),
+    y: Math.max(HAMMER_LINE, within(y, g.y + top * 0.8, g.y + foot * 0.8)),
+  };
+  // The pause after a crack is there so one touch isn't counted twice. A swing is never that.
+  g.spared = 0;
+  if (hit(world, g, { speed: inside ? BLOW.full : BLOW.clip, ...at, by: 'hammer' })) return [at.x, at.y];
+  const thrown = THROWN[kind.class];
+  g.vx = g.vx * 0.2 + ux * thrown;
+  g.vy = Math.min(0, g.vy) * 0.2 + uy * thrown;
+  g.w = ux * 5 + between(world.dice, -2.5, 2.5);
+  g.hops = Math.min(g.hops, 1);
+  return [at.x, at.y];
+}
+
+function swing(world: World, x: number, y: number): void {
+  const struck = aimed(world, x, y), [met = [x, y]] = struck.map(a => strike(world, a, x, y));
+  world.hammer = { rest: REST_STEPS, kept: null };
+  world.events.push({ type: 'swung', x: met[0], y: met[1], struck: struck.map(a => a.glass) });
+}
+
+/** A press below the hammer's line. It swings at once, or waits if the last blow has only just landed. Only one can wait. */
+export function press(world: World, x: number, y: number): void {
+  if (y < HAMMER_LINE) return;
+  if (world.hammer.rest > 0) world.hammer.kept ??= [x, y];
+  else swing(world, x, y);
+}
+
+/** Readies the hammer again, and swings it if a press is waiting. */
+export function swingOn(world: World): void {
+  const { hammer } = world;
+  if (hammer.rest > 0) hammer.rest--;
+  if (hammer.rest === 0 && hammer.kept) swing(world, ...hammer.kept);
+}

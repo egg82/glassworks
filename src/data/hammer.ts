@@ -1,2 +1,12 @@
 /** The change of speed a swing forces on glass: with the pointer inside it, and only near it. */
 export const BLOW = { full: 800, clip: 440 } as const;
+/** One press is one blow, and blows are at least this many seconds apart. */
+export const BETWEEN_BLOWS = 0.08;
+/** How far outside glass a swing still finds it, moving or lying still, and how slow counts as still. */
+export const AIM = { moving: 92, still: 78, stillBelow: 140 } as const;
+/** The help allows for where glass was and will be, this many seconds either way. */
+export const LOOKS = [-0.1, -0.05, 0, 0.05, 0.1] as const;
+/** After the nearest piece, a swing also hits any other this close to the pointer. */
+export const ALSO_WITHIN = 34;
+/** How fast it throws what survives. */
+export const THROWN = { thin: 420, middle: 420, thick: 1280 } as const;
