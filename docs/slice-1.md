@@ -31,10 +31,11 @@ shorter, so its percentages don't apply.
 - Gravity is 2100 units per second squared. A fall from the hanging glass to the floor takes about a second.
 - **The floor never rises.** The pile is only drawn: about 100 units deep in the middle, banked higher at the sides, and glass sinks
   into it a little. If the pile were solid, a few runs' worth would shorten every fall and glass would stop breaking.
-- **Only things the player or the glass can hit stand in the middle.** Everything else is at the sides or flat on the back wall.
+- **Only things the player or the glass can hit stand in the middle.** Everything else is at the sides,
+  on the floor at the back, or flat on the back wall, and dimmer than the glass.
 - **The furnace is at the foot of the right side,** its arched mouth about 300 high and facing into the room. It replaces the toy's
   floor grates. Daylight comes from the high window on the left, so the two lights cross.
-- **Back wall:** brick, as in the toy, and dimmer than the glass. The big round window in it stays dark in this slice.
+- **Back wall:** brick, as in the toy. The big round window in it stays dark in this slice.
 - An iron bracket on each side wall marks how high the hammer reaches. The toy's beam and its row of candles are gone. The pointer is
   a flame above that height and the hammer below it.
 - Everything hanging sways a little, always, in the rules and not only in the drawing.

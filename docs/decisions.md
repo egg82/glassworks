@@ -35,7 +35,7 @@ glass and never breaks it, as in any glassworks.
 ## The middle of the room is for things you can hit
 
 Anything in the middle looks like something the player or the glass can touch, so only such things go there. The furnace, the count
-of bolts left, the mark for the hammer's reach and all other fittings stay at the sides.
+of bolts left, the mark for the hammer's reach and all other fittings stay at the sides, or on the floor at the back.
 
 ## Burning ropes are for looks
 
