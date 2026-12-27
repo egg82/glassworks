@@ -31,11 +31,12 @@ shorter, so its percentages don't apply.
 - Gravity is 2100 units per second squared. A fall from the hanging glass to the floor takes about a second.
 - **The floor never rises.** The pile is only drawn: about 100 units deep in the middle, banked higher at the sides, and glass sinks
   into it a little. If the pile were solid, a few runs' worth would shorten every fall and glass would stop breaking.
-- **Back wall:** brick, as in the toy. The furnace mouth is a low arch at floor level in the middle, about 360 wide and 160 high, and
-  replaces the toy's floor grates. The big round window above it stays dark in this slice. Daylight comes from the high window on the
-  left.
-- A plain beam marks how high the hammer reaches. The toy's row of candles on it is gone. The pointer is a flame above the beam and
-  the hammer below.
+- **Only things the player or the glass can hit stand in the middle.** Everything else is at the sides or flat on the back wall.
+- **The furnace is at the foot of the right side,** its arched mouth about 300 high and facing into the room. It replaces the toy's
+  floor grates. Daylight comes from the high window on the left, so the two lights cross.
+- **Back wall:** brick, as in the toy, and dimmer than the glass. The big round window in it stays dark in this slice.
+- An iron bracket on each side wall marks how high the hammer reaches. The toy's beam and its row of candles are gone. The pointer is
+  a flame above that height and the hammer below it.
 - Everything hanging sways a little, always, in the rules and not only in the drawing.
 
 ## Bolt
@@ -56,18 +57,20 @@ shorter, so its percentages don't apply.
 - A bolt already in the air always lands, whatever ends the run, and what it frees counts.
 
 **The developer switch** replaces the bolt with the toy's drawn streak, in the same rooms. The owner's praise was for the streak, so
-both get played. A stroke costs one spark when it crosses its first rope, carries 250 units further, and parts a knot it passes
+both get played. A stroke costs one burner when it crosses its first rope, carries 250 units further, and parts a knot it passes
 within 40 units of. A stroke that crosses nothing is free, as in the toy.
 
 ## Heat
 
 **Five quick shots, then a breath.** Heat is there to stop spraying, and somebody who aims should never notice it.
 
-- Five bolts, shown as **five sparks circling the pointer's flame,** where the player is already looking. Each shot takes one, and with
-  none left the flame shrinks to a smoking wick. On a touch screen they circle the last place touched.
-- Every run starts full, and a bolt needs one whole spark.
+- Five bolts, shown as **five small burners up the right wall, fed by the furnace.** Each shot puts one out, and they relight from the
+  bottom.
+- The player is looking at the ropes, so the pointer says the one thing that matters: with no bolt ready, its flame shrinks to a
+  smoking wick.
+- Every run starts full, and a bolt needs one whole burner lit.
 - One comes back every 1.5 seconds, without pause.
-- Broken glass gives some back: 0.25 of a spark for thin and middle glass, 0.75 for thick. Each further break within a second of the
+- Broken glass gives some back: 0.25 of a burner for thin and middle glass, 0.75 for thick. Each further break within a second of the
   last adds 0.1, up to twice the piece's own amount. The rising notes of a chain use the same count.
 - Pressing with none left spits a puff of smoke at once, with a sound. Nothing is ever silently ignored.
 
