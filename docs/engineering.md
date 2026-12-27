@@ -48,6 +48,7 @@ node through Vitest. GitHub Actions runs types, gates and tests. The build is st
   bolt or streak, and each press with the step it came on, counted from when the room was hung.
 - **The rules report events** (a rope parted, glass cracked, glass shattered, a chain grew); drawing and sound listen.
 - `bench.html` shows every kind of glass, the hammer and a flame that follows the pointer, for judging a look.
+- `cracks.html` has a jar and a bottle to hit lightly, and the same two to hit hard, for judging cracks.
 - `?seed=` starts with a generated room, later rooms follow from it, and `?streak` turns on the drawn streak.
 
 ## Structural gates

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Glassworks: cracks</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/src/app/page.css">
+<style>
+.pair { position: fixed; bottom: 9vh; transform: translateX(-50%); text-align: center; pointer-events: none; font-size: 24px; text-shadow: 0 2px 12px #000, 0 0 3px #000; }
+.keys { position: fixed; right: 16px; top: 14px; display: flex; gap: 10px; }
+button { font: inherit; font-size: 17px; color: inherit; cursor: pointer; background: #000b; border: 1px solid #fff4; border-radius: 6px; min-height: 42px; padding: 4px 14px; }
+button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+</style>
+</head>
+<body>
+<canvas id="room" aria-label="A jar and a bottle to hit lightly, and the same two to hit hard"></canvas>
+<div class="pair" id="light">Light hit</div>
+<div class="pair" id="hard">Hard hit</div>
+<div class="keys"><button id="size">Show at game size</button><button id="fresh">Fresh glass</button></div>
+<pre id="meter" hidden></pre>
+<script type="module" src="/src/app/cracks.ts"></script>
+</body>
+</html>
