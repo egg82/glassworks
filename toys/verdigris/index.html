@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Verdigris</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#050708;overflow:hidden;overscroll-behavior:none}
+body{font:16px/1.25 "Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;color:#cbbd9f;-webkit-user-select:none;user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:none;touch-action:none}
+#bank{position:fixed;left:28px;top:20px;pointer-events:none;text-shadow:0 1px 6px #000}#bank b{font-weight:400;font-size:34px;color:#f4e3c1;font-variant-numeric:tabular-nums;margin-right:8px}
+button{min-height:44px;padding:0 14px;background:none;border:0;color:#b9ab90;font:inherit;cursor:pointer;text-shadow:0 1px 5px #000;transition:color .15s}button:hover{color:#fff0cf}
+button:focus-visible{outline:2px solid #f0b765;outline-offset:-2px;border-radius:4px}
+#mute{position:fixed;right:16px;top:18px}
+#tools{position:fixed;right:16px;bottom:18px;display:flex;flex-direction:column;align-items:flex-end}
+#tools button{display:flex;align-items:center;gap:12px;font-size:18px}#tools b{font-weight:400}
+#tools s{width:11px;height:11px;border-radius:50%;border:1.5px solid #8c7a58;transition:background .15s,border-color .15s,box-shadow .15s}
+#tools [aria-pressed=true]{color:#ffe3ae}#tools [aria-pressed=true] s,#head s{background:#f0ac52;border-color:#f0ac52;box-shadow:0 0 9px #e08a2c99}#head{color:#ffe3ae}
+#hint{position:fixed;left:0;right:0;bottom:3vh;text-align:center;font-size:21px;color:#f6e5c3;text-shadow:0 1px 8px #000,0 0 3px #000;opacity:0;transition:opacity .5s;pointer-events:none}#hint.show{opacity:1}
+@media (max-aspect-ratio:1/1){#tools{left:0;right:0;bottom:6px;flex-direction:row;flex-wrap:wrap;justify-content:center}#tools button{font-size:16px;padding:0 10px;gap:8px}#hint{bottom:108px}}
+</style></head><body>
+<canvas id="c" aria-label="A crusted bronze disc. Hold to draw the mallet back, release to strike."></canvas>
+<div id="bank"><b>0</b>flakes</div><button id="mute" type="button">Sound on</button>
+<div id="tools"><button id="head" type="button"><b></b><s></s></button><button id="second" type="button" aria-pressed="false"><b>Second mallet</b><s></s></button><button id="cut" type="button" aria-pressed="false"><b>Undercut</b><s></s></button><button id="ram" type="button" aria-pressed="false"><b>Ram on the fourth</b><s></s></button></div>
+<div id="hint" role="status"></div>
+<script src="rules.js"></script><script src="shaders.js"></script><script src="view.js"></script><script src="sound.js"></script><script src="main.js"></script>
+</body></html>

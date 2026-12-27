@@ -1,0 +1,44 @@
+# Engineering
+
+How the code is built and shipped. Design rules are in `docs/decisions.md`. **There is no game code yet**, so this holds only
+what is already settled; the pipeline, gates and stack are filled in with the first game code.
+
+## Toys
+
+Each folder in `toys/` answers one question about feel. Plain HTML and JavaScript, no build step, opened from any static
+server. They are throwaway: no tests, no gates, and the game does not import them. What is worth keeping is ported.
+In most of them the rules sit apart from the drawing (`sim.js`, `rules.js`), so a script can play them in node.
+
+## Rules from the first line of game code
+
+- **The rules never import drawing or sound**, and run in node, so a bot can play them.
+- **Randomness is seeded and time is passed in**, so a run can be replayed.
+- **Latch every press.** A tap between two frames counts; never poll a "down" flag.
+- **Saved games still load after an update.** This is a kept test.
+- **Reduced motion removes movement, never information.** No full-screen flashes.
+- **Static types, checked in CI.**
+
+## How code gets written
+
+- **A rule that can be a gate is one.** Prose rules drift; gated rules hold. Every gate proves it can fail in the change that
+  adds it.
+- **Comments only where an implementer needs them.** History goes in the commit and `docs/decisions.md`.
+- **A refactor goes in byte-identical first**; a fix found on the way is its own commit.
+
+## Structural gates
+
+To add with the first game code, with held lists that start empty and stay empty: file size (300 lines), function size (80
+lines), import boundaries (rules never import drawing), and that paths named in `docs/systems.md` resolve.
+
+## Scope and test budget
+
+A single-player browser game with no server. **Per-PR budget: about 2 minutes of wall clock.** A check is throwaway: show that
+the change works, then delete it. Kept, because the break would be silent or can't be undone:
+
+| Tier | Code | Kept tests |
+|---|---|---|
+| Logic | saves, the economy, unlock order | one of each rule over many cases |
+| Whole runs | the rules, played by a bot | one or two seeded runs: nothing stuck, no dead end |
+| Look and feel | drawing, sound, effects | none: render it, look, play |
+
+Pacing is a readout, never a gate. Played hours come from people playing, not from a bot.

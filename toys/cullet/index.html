@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Cullet</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark;--ink:#efe4d2;--dim:#a99a86}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:#0b0808;color:var(--ink);font:500 19px/1.35 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:none}
+canvas.shop{cursor:default}canvas.hot{cursor:pointer}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#hud{position:fixed;inset:14px 20px auto;display:flex;justify-content:space-between;align-items:center;pointer-events:none;text-shadow:0 1px 8px #000,0 0 2px #000;font-variant-numeric:tabular-nums}
+#hud>*{flex:1}
+#cash{font-size:30px;font-weight:700}#cash small{font-size:18px;font-weight:500;color:var(--dim);margin-left:7px}
+#clock{font-size:40px;font-weight:700;line-height:1;text-align:center}
+#opt{text-align:right}
+#mute{pointer-events:auto;background:#0009;border:1px solid #fff3;border-radius:6px;min-height:42px;padding:4px 14px;font-size:17px}
+#shop{position:fixed;right:4.2vw;bottom:7vh;width:min(292px,24vw);opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+#shop.on{opacity:1;visibility:visible;transition:opacity .4s}
+#card{background:#120d0ce0;border:1px solid #ffffff24;border-radius:8px;padding:18px 20px 20px;min-height:196px}
+h1{font-size:29px;line-height:1.1;margin:0 0 6px;font-weight:700}
+#text{margin:0 0 14px;min-height:2.7em}
+#bar{height:8px;background:#ffffff1f;border-radius:4px;overflow:hidden}#bar i{display:block;height:100%;background:#e9b45f}
+#cost{margin-top:7px;color:var(--dim);font-variant-numeric:tabular-nums}
+#next{display:block;width:100%;min-height:54px;margin-top:12px;border:0;border-radius:8px;font-size:23px;font-weight:700;background:#b8482a;color:#fff}
+#start{position:fixed;inset:auto 0 7vh;text-align:center;pointer-events:none;font-size:25px;text-shadow:0 2px 14px #000,0 0 3px #000;transition:opacity .4s}
+#start b{display:block;font-size:clamp(60px,9vw,112px);line-height:.95;margin-bottom:8px}
+#start.off{opacity:0}
+#end{position:fixed;inset:auto 0 4.5vh;text-align:center;font-size:23px;text-shadow:0 2px 14px #000,0 0 3px #000;opacity:0;visibility:hidden;transition:opacity 1.6s 3s}
+#end.on{opacity:1;visibility:visible}
+@media(max-width:900px){#shop{right:14px;left:14px;width:auto;bottom:14px}#card{min-height:0;padding:12px 16px}#text{min-height:0;margin-bottom:8px}h1{font-size:24px}#clock{font-size:32px}}
+@media(prefers-reduced-motion:reduce){#shop,#start,#end{transition:none}}
+</style></head><body>
+<canvas id="c" aria-label="The workshop. Tap or hold on hanging glass to smash it."></canvas>
+<div id="hud"><div id="cash"></div><div id="clock"></div><div id="opt"><button id="mute">Sound on</button></div></div>
+<div id="start"><b>Cullet</b>Tap or hold to smash</div>
+<section id="shop" aria-label="The window"><div id="card"><h1 id="name"></h1><p id="text"></p><div id="bar"><i></i></div><div id="cost"></div></div><button id="next">Next shift</button></section>
+<div id="end"></div>
+<script src="sim.js"></script><script src="sound.js"></script><script src="draw.js"></script><script src="game.js"></script>
+</body></html>

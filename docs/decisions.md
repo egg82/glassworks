@@ -1,0 +1,80 @@
+# Decisions
+
+**North star: smashing glass that feels so good you finish the game.** One core loop that keeps changing, for four to six
+hours of real play, with a proper ending. Not an idle game: nothing progresses while you are away. What is only proposed,
+or still open, is in `docs/design.md`.
+
+## Words used here
+
+- **Run:** one round of bringing glass down and smashing it.
+- **Pile:** the broken glass on the floor, kept between runs.
+- **Pane:** one piece of the stained-glass window, and one upgrade.
+- **Trap:** anything the player places in the room that breaks or moves glass.
+- **The big one:** the giant piece each run ends on.
+
+## One core loop, not two games
+
+Everything serves one loop: burn it down, smash it, let the pile grow, push it into the furnace, set a pane.
+
+- **Rejected:** joining two of the first toys into one game. Each half would get half the time, and neither gets deep.
+
+## Glass hangs out of reach
+
+The glass hangs near the ceiling and the player stands on the floor, so it has to be brought down before the hammer can hit
+it. Whatever can be reached can be broken, with no exceptions.
+
+- **Rejected:** a rule that hanging glass can't be broken. It felt contrived.
+
+## Fire above, hammer below
+
+In the upper part of the room the pointer aims fire at the ropes; in the lower part it is the hammer. No mode button.
+
+- **Rejected:** arrows for the ropes. An arrow would shatter glass, which needs another made-up rule. Arrows are a trap.
+
+## Burning ropes are for looks
+
+A rope parts the moment it is hit. Its ends then burn, but fire never spreads and never delays a fall.
+
+## The ropes are small puzzles
+
+Two ropes on one piece, pieces tied together, pulleys: which rope brings down the most is the choice. Swinging is wanted.
+
+## A tall room and a long drop
+
+A fall alone breaks small glass, so the first cut pays with nothing unlocked. The fall stays fast.
+
+## Breaking glass is the point
+
+Pieces explode when they break. Hammering cracked glass that lies on the floor is as satisfying as the drop, so traps must
+leave some for the player.
+
+## Thick glass flies
+
+Glass that survives a hit flies off the way it was hit, and may smash what still hangs. It is chaos to enjoy, not a feature
+to teach.
+
+## The pile pays when it burns
+
+Broken glass is worth nothing until the player pushes it into the furnace, and then it buys upgrades.
+
+- **Rejected:** a sweep after every run. Satisfying at first, then repetitive.
+
+## Automation takes over what the hand was doing
+
+Upgrades hand the player's work to the room: spikes on the floor, arrows across the screen, pegs that bounce glass. Some
+upgrades hit several targets at once, for combos.
+
+## All sorts of glass
+
+Many kinds of object, not variations on a bottle. Some hold something that acts as a one-off power-up when they break; one
+of those lets the player hit hanging glass for a moment.
+
+## The big one is different every time
+
+Each run has a giant piece on several ropes that lurches as each rope goes.
+
+## A pane clicks into place
+
+Setting a pane should feel like a mechanism in The Room.
+
+- **Rejected:** holding a button to pour each pane. Repetitive by the tenth.

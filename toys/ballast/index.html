@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Ballast</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+html,body{margin:0;height:100%;background:#3a2a1e;overflow:hidden;color:#fbe9c8;font:600 16px "Avenir Next","Segoe UI",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:none}
+#tip{position:fixed;transform:translate(-50%,-50%);font-size:22px;letter-spacing:.02em;text-shadow:0 1px 3px #0009,0 0 18px #0007;pointer-events:none;transition:opacity .5s;white-space:nowrap}
+#row{position:fixed;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:10px;pointer-events:none;transition:opacity 1s}
+button{font:inherit;color:inherit;background:#1d120ccc;border:1px solid #fbe9c833;border-radius:8px;min-height:44px;padding:6px 14px;cursor:pointer;text-align:left}
+#row button{pointer-events:auto;min-width:150px;opacity:0;transform:translateY(14px);transition:opacity .4s,transform .4s,border-color .15s,background .15s}
+#row button.on{opacity:1;transform:none}#row button[aria-pressed=true]{border-color:#ffc56e;background:#5a3516e0}
+#row small{display:block;font-weight:400;font-size:13px;opacity:.85}
+#mute{position:fixed;right:16px;top:16px}
+button:focus-visible{outline:2px solid #ffc56e;outline-offset:2px}
+@media(max-width:760px){#row{gap:6px}#row button{min-width:0;padding:6px 10px;font-size:14px}#row small{display:none}}
+</style></head><body>
+<canvas id="c" aria-label="A floating island heaped with junk. Grab a thing and fling it over the edge."></canvas>
+<div id="tip"></div><div id="row"></div><button id="mute" aria-pressed="false">Mute</button>
+<script src="sim.js"></script><script src="art.js"></script><script src="draw.js"></script><script src="sound.js"></script><script src="game.js"></script>
+</body></html>
