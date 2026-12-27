@@ -36,11 +36,18 @@ export function aim(world: World, x: number, y: number): Target | null {
 export const ropesOf = (world: World, { knot, rope }: Target): Rope[] =>
   knot ? world.ropes.filter(r => r.a.on === knot || r.b.on === knot) : [rope];
 
-const stands = (world: World, { knot, rope }: Target): boolean =>
+export const stands = (world: World, { knot, rope }: Target): boolean =>
   knot ? world.knots.includes(knot) : world.ropes.includes(rope);
 
 const placeOf = ({ knot, rope }: Target, from: Point): Point =>
   knot ? [knot.x, knot.y] : nearest(pathOf(rope), from).at;
+
+/** Fire reaches a target: a knot comes undone, and a rope parts on this stretch of it. */
+export function take(world: World, target: Target, segment: number, x: number, y: number): void {
+  world.events.push({ type: 'landed', target, x, y });
+  if (target.knot) undo(world, target.knot);
+  else part(world, target.rope, segment, x, y);
+}
 
 /** Where a bolt's head is after `flown` steps. It flies straight from the mouth to where it is heading. */
 export function headOf(b: Bolt, flown = b.flown): Point {
@@ -77,9 +84,7 @@ function land(world: World, b: Bolt): void {
     world.events.push({ type: 'missed', bolt: b, x, y });
     return;
   }
-  world.events.push({ type: 'landed', bolt: b, x, y });
-  if (target.knot) undo(world, target.knot);
-  else part(world, target.rope, nearest(pathOf(target.rope), b.aim).segment, x, y);
+  take(world, target, target.rope ? nearest(pathOf(target.rope), b.aim).segment : 0, x, y);
 }
 
 /** Moves every bolt on by one step. It follows its target, and keeps its course if something else frees that first. */

@@ -45,7 +45,7 @@ export class Fires {
       } else if (e.type === 'landed') {
         sparks.glint(e.x, e.y, 110);
         sparks.embers(e.x, e.y, 14, 420, 0, -60);
-        if (e.bolt.target?.knot && !e.bolt.target.knot.im) this.rings.push(e.bolt.target.knot);
+        if (e.target.knot && !e.target.knot.im) this.rings.push(e.target.knot);
       } else if (e.type === 'missed') {
         sparks.glint(e.x, e.y, 80, 0.22);
         sparks.embers(e.x, e.y, 26, 560, 0, -90);

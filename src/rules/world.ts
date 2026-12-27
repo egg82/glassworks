@@ -86,8 +86,8 @@ export interface Heat {
 
 export type RuleEvent =
   | { type: 'fired'; bolt: Bolt }
-  /** It reached its target, which `parted` then reports rope by rope. */
-  | { type: 'landed'; bolt: Bolt; x: number; y: number }
+  /** Fire reached a target, which `parted` then reports rope by rope. */
+  | { type: 'landed'; target: Target; x: number; y: number }
   | { type: 'missed'; bolt: Bolt; x: number; y: number }
   /** A press with no burner lit. */
   | { type: 'puff'; x: number; y: number }
