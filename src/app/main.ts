@@ -25,7 +25,7 @@ const screen = openScreen((stage, now) => {
   jolt.advance(real);
   for (const seen of [broken, tool, fires, jolt]) seen.hear(world.events);
   world.events = [];
-  broken.shards.advance(passed);
+  broken.advance(passed, world.glass);
   tool.advance(real);
   fires.advance(passed, world, part, flame);
   stage.begin({ seconds: now / 1000, furnace: 1, flames: fires.lights(world, part, flame, passed) }, () => {});
