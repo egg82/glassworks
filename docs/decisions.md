@@ -32,10 +32,11 @@ glass and never breaks it, as in any glassworks.
 
 - **Rejected:** arrows for the ropes. An arrow would shatter glass, which needs another made-up rule. Arrows are a trap.
 
-## The middle of the room is for things you can hit
+## The play area is for things you can hit
 
-Anything in the middle looks like something the player or the glass can touch, so only such things go there. The furnace, the count
-of bolts left, the mark for the hammer's reach and all other fittings stay at the sides, or on the floor at the back.
+Anything in the play area looks like something the player or the glass can touch, so only such things go there. The furnace, the
+count of bolts left, the mark for the hammer's reach and all other fittings stay out of it: at the sides, on the floor at the back,
+or on the back wall, as long as they plainly read as background.
 
 ## Burning ropes are for looks
 
