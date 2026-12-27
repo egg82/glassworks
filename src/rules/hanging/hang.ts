@@ -1,40 +1,63 @@
-import { GLASS, type KindName } from '../../data/glass.ts';
+import { GLASS, KNOT_WEIGHT, type KindName } from '../../data/glass.ts';
 import { BEAM } from '../../data/room.ts';
 import { copyOutline } from '../moving/outline.ts';
 import { SHAPES } from '../moving/shape.ts';
 import { roll } from '../random.ts';
-import type { Body, World } from '../world.ts';
+import type { End, Glass, Mass, World } from '../world.ts';
 import { tie } from './ropes.ts';
 
 export const COLOURS = 4;
 
-export function addGlass(world: World, kind: KindName, x: number, y: number): Body {
+export function addGlass(world: World, kind: KindName, x: number, y: number): Glass {
   const s = SHAPES[kind];
-  const body: Body = {
+  const body: Glass = {
     id: world.nextId++, kind, hue: Math.floor(roll(world.dice) * COLOURS),
     x, y, a: 0, vx: 0, vy: 0, w: 0, ox: x, oy: y, oa: 0,
     im: 1 / GLASS[kind].weight, ii: 1 / s.inertia, placed: s.outline.map(copyOutline),
     free: false, onFloor: false, hops: 0,
   };
-  world.bodies.push(body);
+  world.glass.push(body);
   return body;
 }
 
+/** Where a piece's rope is tied. */
+export const neckOf = (g: Glass): End => ({ on: g, x: 0, y: SHAPES[g.kind].tie });
+
 /** One rope from the beam to a piece's neck; `dx` sets the rope's top aside. */
-export const toBeam = (world: World, body: Body, dx = 0) =>
-  tie(world, { body: null, x: body.x + dx, y: BEAM }, { body, x: 0, y: SHAPES[body.kind].tie });
+export const toBeam = (world: World, g: Glass, dx = 0) =>
+  tie(world, { on: null, x: g.x + dx, y: BEAM }, neckOf(g));
+
+function addKnot(world: World, x: number, y: number, im: number): Mass {
+  const k: Mass = { id: world.nextId++, x, y, a: 0, vx: 0, vy: 0, w: 0, ox: x, oy: y, oa: 0, im, ii: 0, free: false };
+  world.knots.push(k);
+  return k;
+}
+
+/** A ring fixed to the wall just under the beam, for ropes that fan out from it. */
+export const ring = (world: World, x: number, y: number): Mass => addKnot(world, x, y, 0);
+
+/** Ties a piece to a ring by a rope that runs over a hook on the beam, straight above the piece. */
+export const fromRing = (world: World, from: Mass, g: Glass) =>
+  tie(world, { on: from, x: 0, y: 0 }, neckOf(g), [[g.x, BEAM]]);
+
+/** A knot on one rope from the beam. */
+export function knot(world: World, x: number, y: number): Mass {
+  const k = addKnot(world, x, y, 1 / KNOT_WEIGHT);
+  tie(world, { on: null, x, y: BEAM }, { on: k, x: 0, y: 0 });
+  return k;
+}
 
 /** A piece on one rope from the beam. */
-export function drop(world: World, kind: KindName, x: number, y: number): Body {
+export function drop(world: World, kind: KindName, x: number, y: number): Glass {
   const body = addGlass(world, kind, x, y);
   toBeam(world, body);
   return body;
 }
 
 /** A piece tied under another. */
-export function under(world: World, above: Body, kind: KindName, gap: number): Body {
+export function under(world: World, above: Glass, kind: KindName, gap: number): Glass {
   const up = SHAPES[above.kind], s = SHAPES[kind];
   const body = addGlass(world, kind, above.x, above.y + up.foot + gap - s.tie);
-  tie(world, { body: above, x: 0, y: up.foot - 2 }, { body, x: 0, y: s.tie });
+  tie(world, { on: above, x: 0, y: up.foot - 2 }, neckOf(body));
   return body;
 }

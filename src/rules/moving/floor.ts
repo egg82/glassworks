@@ -2,14 +2,14 @@ import { HOPS } from '../../data/motion.ts';
 import { GLASS } from '../../data/glass.ts';
 import { FLOOR, PLAY } from '../../data/room.ts';
 import { between, roll } from '../random.ts';
-import type { Body, World } from '../world.ts';
+import type { Glass, World } from '../world.ts';
 import { meet, type Contact } from './contacts.ts';
 import { SHAPES } from './shape.ts';
 import type { Touch } from './touch.ts';
 
 type Spot = Touch['at'][number];
 
-function below(body: Body): Spot[] {
+function below(body: Glass): Spot[] {
   const out: Spot[] = [];
   for (const o of body.placed) {
     for (const [x, y] of o.round ? [[o.x, o.y + o.r] as const] : o.v) if (y > FLOOR) out.push([x, y, y - FLOOR]);
@@ -18,7 +18,7 @@ function below(body: Body): Spot[] {
 }
 
 /** Thick glass comes down whole and tumbles back up, twice at most. */
-function hop(world: World, b: Body, x: number, y: number): boolean {
+function hop(world: World, b: Glass, x: number, y: number): boolean {
   const speed = b.vy, up = HOPS[b.hops];
   if (GLASS[b.kind].class !== 'thick' || !b.free || speed < 240 || up === undefined) return false;
   world.events.push({ type: 'land', body: b, speed, x, y });
@@ -31,8 +31,8 @@ function hop(world: World, b: Body, x: number, y: number): boolean {
   return true;
 }
 
-export function meetFloor(world: World, list: Contact[], b: Body): void {
-  if (b.y + SHAPES[b.kind].reach <= FLOOR - 67) return;
+export function meetFloor(world: World, list: Contact[], b: Glass): void {
+  if (b.y + SHAPES[b.kind].reach <= FLOOR) return;
   const spots = below(b), first = spots[0];
   if (!first) return;
   b.onFloor = true;
@@ -41,7 +41,7 @@ export function meetFloor(world: World, list: Contact[], b: Body): void {
   meet(world, list, b, null, { n: [0, 1], at: second ? [first, second] : [first] }, 'floor');
 }
 
-export function meetWalls(world: World, list: Contact[], b: Body): void {
+export function meetWalls(world: World, list: Contact[], b: Glass): void {
   const { reach } = SHAPES[b.kind], left = b.x < reach;
   if (!left && b.x <= PLAY.width - reach) return;
   let most: Spot | null = null;

@@ -15,5 +15,8 @@ export const SURFACE = {
   wall: { e: 0.4, mu: 0.2 },
 } as const;
 
+/** The air never quite rests, so nothing hanging does either: the push, and how fast each of its two waves turns. */
+export const SWAY = { push: 26, waves: [1.1, 1.9], across: 0.0021 } as const;
+
 /** Thick glass comes back up off the floor at these speeds, once each. */
 export const HOPS = [780, 420] as const;

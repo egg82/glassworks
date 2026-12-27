@@ -85,6 +85,8 @@ Filled in as code lands. The six bases above are the plan.
 
 | System | Owns (the question it answers) | Where | Pattern | Who asks, how |
 |---|---|---|---|---|
+| Hanging | What holds this up, and what lets it go? Ropes, knots, rings, wheels and hooks | `src/rules/hanging/` | Constraint rows, solved with the contacts | The step solves them; acting calls `part` and `undo` |
+| Moving | Which way is it pushed, and what does it land on? | `src/rules/moving/` | Fixed step over plain data | The loop and the bot call `move` |
 
 ## Rules copied by hand
 

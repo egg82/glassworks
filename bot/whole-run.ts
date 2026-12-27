@@ -1,0 +1,32 @@
+import { STEPS_PER_SECOND } from '../src/data/motion.ts';
+import { PLAY } from '../src/data/room.ts';
+import { part, pathOf } from '../src/rules/hanging/ropes.ts';
+import { toyRoom } from '../src/rules/hanging/toy-room.ts';
+import { move } from '../src/rules/moving/step.ts';
+import { pick } from '../src/rules/random.ts';
+import type { World } from '../src/rules/world.ts';
+
+export interface RunReport { seconds: number; hung: number; stillUp: number; lost: number; world: World }
+
+const SECONDS_BETWEEN_CUTS = 1;
+const LONGEST = 60;
+
+/** Parts a rope a second, at random, until none are left and everything lies still. */
+export function wholeRun(seed: number): RunReport {
+  const world = toyRoom(seed), dice = { state: seed ^ 0x5bd1e995 }, hung = world.glass.length;
+  const moving = () => world.glass.some(g => g.free && Math.hypot(g.vx, g.vy) > 45);
+  while (world.step < LONGEST * STEPS_PER_SECOND && (world.ropes.length || moving())) {
+    if (world.ropes.length && world.step % (SECONDS_BETWEEN_CUTS * STEPS_PER_SECOND) === 0) {
+      const rope = pick(dice, world.ropes), [a, b] = pathOf(rope);
+      part(world, rope, 1, (a![0] + b![0]) / 2, (a![1] + b![1]) / 2);
+    }
+    move(world);
+    world.events = [];
+  }
+  const inside = (x: number, y: number) => x > -60 && x < PLAY.width + 60 && y > -200 && y < PLAY.height + 60;
+  return {
+    seconds: world.step / STEPS_PER_SECOND, hung, world,
+    stillUp: world.glass.filter(g => !g.free).length,
+    lost: world.glass.filter(g => !inside(g.x, g.y)).length,
+  };
+}

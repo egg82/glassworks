@@ -1,0 +1,24 @@
+import { expect, test } from 'vitest';
+import { toyRoom } from '../src/rules/hanging/toy-room.ts';
+import { move } from '../src/rules/moving/step.ts';
+import { wholeRun } from './whole-run.ts';
+
+const places = (seed: number) => {
+  const world = toyRoom(seed);
+  for (let i = 0; i < 2000; i++) move(world);
+  return world.glass.map(g => [g.kind, g.x, g.y, g.a]);
+};
+
+test('a seed always hangs and swings the same room', () => {
+  expect(places(7)).toEqual(places(7));
+  expect(places(7)).not.toEqual(places(8));
+});
+
+test('a whole run ends, with everything down and nothing lost', () => {
+  for (const seed of [1, 2]) {
+    const { world, ...run } = wholeRun(seed);
+    expect(run).toMatchObject({ stillUp: 0, lost: 0 });
+    expect(run.seconds).toBeLessThan(60);
+    expect(world.glass.length).toBe(run.hung);
+  }
+});

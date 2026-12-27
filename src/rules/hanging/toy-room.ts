@@ -4,7 +4,7 @@ import { move } from '../moving/step.ts';
 import { SHAPES } from '../moving/shape.ts';
 import { between, pick, roll } from '../random.ts';
 import { emptyWorld, type Point, type World } from '../world.ts';
-import { addGlass, drop, toBeam, under } from './hang.ts';
+import { addGlass, drop, neckOf, toBeam, under } from './hang.ts';
 import { tie } from './ropes.ts';
 
 /** Rooms like the toy's, one group beside the next, until the puzzle rooms take over. */
@@ -50,7 +50,7 @@ const BUILD: Record<Group, (w: World, p: Place) => void> = {
     const light = addGlass(w, pick(w.dice, SMALL), at(0), height(between(w.dice, 370, 420)));
     const heavy = addGlass(w, pick(w.dice, ['jar', 'demijohn'] as const), at(2), height(between(w.dice, 250, 275)));
     const wheels: Point[] = [[at(0), BEAM + 26], [at(2) - facing * 10, BEAM + 26]];
-    tie(w, { body: light, x: 0, y: SHAPES[light.kind].tie }, { body: heavy, x: 0, y: SHAPES[heavy.kind].tie }, wheels);
+    tie(w, neckOf(light), neckOf(heavy), wheels, true);
     toBeam(w, heavy, facing * 34);
     drop(w, pick(w.dice, SMALL), at(1), height(between(w.dice, 260, 400)));
   },
@@ -85,7 +85,7 @@ function hangsWell(w: World): boolean {
   for (let i = 0; i < SETTLE_STEPS; i++) {
     move(w);
     if (w.touched) return false;
-    for (const b of w.bodies) {
+    for (const b of w.glass) {
       const s = SHAPES[b.kind];
       if (b.x < s.halfWidth + 8 || b.x > PLAY.width - s.halfWidth - 8 || b.y + s.foot > HAMMER_LINE - 8) return false;
     }
@@ -96,12 +96,12 @@ function hangsWell(w: World): boolean {
 export function toyRoom(seed: number): World {
   const w = emptyWorld(seed);
   for (let i = 0; i < TRIES; i++) {
-    w.bodies = [];
+    w.glass = [];
     w.ropes = [];
     rig(w);
     if (hangsWell(w)) break;
   }
-  for (const b of w.bodies) b.vx = b.vy = b.w = 0;
+  for (const b of w.glass) b.vx = b.vy = b.w = 0;
   w.step = 0;
   w.events = [];
   return w;
