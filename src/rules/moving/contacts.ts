@@ -1,9 +1,9 @@
 import { STEPS_PER_SECOND, SURFACE } from '../../data/motion.ts';
-import type { Body, Point, World } from '../world.ts';
+import type { Glass, Mass, Point, World } from '../world.ts';
 import type { Touch } from './touch.ts';
 
 /** The part of a body the solver pushes on. The room itself is one that never gives. */
-type Pushed = Pick<Body, 'x' | 'y' | 'vx' | 'vy' | 'w' | 'im' | 'ii'>;
+type Pushed = Pick<Mass, 'x' | 'y' | 'vx' | 'vy' | 'w' | 'im' | 'ii'>;
 
 /** One place where two things press on each other, for one step. */
 export interface Contact {
@@ -23,7 +23,7 @@ const closing = (a: Pushed, b: Pushed, n: Point, x: number, y: number) =>
   (a.vx - a.w * (y - a.y) - b.vx + b.w * (y - b.y)) * n[0] + (a.vy + a.w * (x - a.x) - b.vy - b.w * (x - b.x)) * n[1];
 
 /** Two things have met: report it, and add what the solver needs to keep them apart. */
-export function meet(world: World, list: Contact[], a: Body, other: Body | null, t: Touch, on: keyof typeof SURFACE): void {
+export function meet(world: World, list: Contact[], a: Glass, other: Glass | null, t: Touch, on: keyof typeof SURFACE): void {
   const b = other ?? room(), { n } = t, { e, mu } = SURFACE[on];
   if (other) world.touched = true;
   let speed = 0, hx = 0, hy = 0;

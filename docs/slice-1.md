@@ -53,7 +53,9 @@ the same on every screen. The bots play at this size.
   first, the bolt counts as a miss.
 - **On a touch screen** the target lights when the finger lands, follows it, and the bolt goes when it lifts. The hammer always
   strikes on landing.
-- **A knot is where several ropes meet,** a small point with almost no weight. Burn it and all of them let go.
+- **A knot is where several ropes meet.** Burn it and all of them let go. Most are an iron ring fixed 60 to 100 units below the beam,
+  from which the ropes fan out over hooks on the beam and hang straight down. Pieces tied to one loose knot swing in and pile up under
+  it. A loose knot weighs 2, only so that the ropes under it don't stretch.
 - **It passes in front of glass and warms it.** The glass glows for a moment and is not harmed: fire softens glass, it doesn't
   smash it.
 - **A miss** splashes embers on the wall, and costs a bolt.

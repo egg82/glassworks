@@ -20,10 +20,12 @@ class Recent {
 export class Meter {
   private on: { frame: Recent; script: Recent; gpu: Recent; timer: GpuTimer | null; next: number } | null = null;
   private last = 0;
-  private gl: WebGL2RenderingContext;
+  private canvas: HTMLCanvasElement;
+  private gl: WebGL2RenderingContext | null;
   private out: HTMLElement;
 
-  constructor(gl: WebGL2RenderingContext, out: HTMLElement) {
+  constructor(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext | null, out: HTMLElement) {
+    this.canvas = canvas;
     this.gl = gl;
     this.out = out;
     addEventListener('keydown', e => {
@@ -33,7 +35,7 @@ export class Meter {
 
   private toggle(): void {
     this.on = this.on ? null
-      : { frame: new Recent(), script: new Recent(), gpu: new Recent(), timer: gpuTimer(this.gl), next: 0 };
+      : { frame: new Recent(), script: new Recent(), gpu: new Recent(), timer: this.gl && gpuTimer(this.gl), next: 0 };
     this.last = 0;
     this.out.hidden = !this.on;
   }
@@ -51,7 +53,7 @@ export class Meter {
     m.script.add(performance.now() - from);
     if (now < m.next) return;
     m.next = now + 500;
-    const { width, height } = this.gl.canvas;
+    const { width, height } = this.canvas;
     this.out.textContent = [
       `frame ${m.frame.text()}`, `script ${m.script.text()}`,
       m.timer ? `GPU ${m.gpu.text()}` : 'no GPU timer', `${width} x ${height}`,

@@ -54,6 +54,8 @@ const kinds = {
 export type KindName = keyof typeof kinds;
 export const GLASS: Record<KindName, GlassKind> = kinds;
 export const KIND_NAMES = Object.keys(kinds) as KindName[];
+/** A knot is a point where ropes meet. Much lighter than this, and a jar under it stretches its ropes. */
+export const KNOT_WEIGHT = 2;
 export const SMALL = KIND_NAMES.filter(k => GLASS[k].class !== 'thick');
 export const THICK = KIND_NAMES.filter(k => GLASS[k].class === 'thick');
 /** How far above its lip the rope is tied. */

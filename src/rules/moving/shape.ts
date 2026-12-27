@@ -23,6 +23,9 @@ function span(kind: KindName, from: number, to: number, slices: number): Outline
   return convex(hull(points));
 }
 
+const furthest = (outline: Outline[]) =>
+  Math.max(...outline.flatMap(o => o.round ? [Math.hypot(o.x, o.y) + o.r] : o.v.map(p => Math.hypot(p[0], p[1]))));
+
 function shape(kind: KindName): Shape {
   const g = GLASS[kind], p = PROFILES[kind], s = g.scale;
   const top = p.top * s, foot = p.foot * s, halfWidth = p.widest * s;
@@ -32,7 +35,7 @@ function shape(kind: KindName): Shape {
   else outline = [span(kind, p.top + 1, p.foot - 0.5, 7)];
   return {
     outline, top, foot, halfWidth,
-    reach: Math.max(-top, foot, halfWidth) + 2,
+    reach: furthest(outline) + 2,
     tie: top - TIE_ABOVE[g.class],
     inertia: (g.weight * ((foot - top) ** 2 + (2 * halfWidth) ** 2)) / 12,
   };
