@@ -65,6 +65,12 @@ through more. It is chaos to enjoy, not a feature to teach. Numbers: `docs/slice
 
 - **Rejected:** a special case for thick glass, as in `toys/ropes`.
 
+## Cracks grow from where the glass was hit
+
+They run outward, fork, and splinter off in places, as in `toys/ice`, and the glass then breaks along them.
+
+- **Rejected:** the even cells of `toys/ropes`. They look like a game effect.
+
 ## Height decides whether glass survives the fall
 
 Thin glass always shatters on landing, thick glass never does, and the glass between them shatters from high up and only cracks

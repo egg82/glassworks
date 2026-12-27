@@ -94,6 +94,24 @@ toy's rules, shattered every time from high up and only cracked from low down.
 Eight colours, against the toy's four. **Nine kinds make the slice playable;** the retort, the lamp chimney and the string of vials
 come last and never hold it up.
 
+## Cracks
+
+A crack shows where the glass was hit and grows from there, as in `toys/ice`. The rope toy divides a piece into cells of much the
+same size, all at once, and the owner finds that too even.
+
+- **It starts at the hit,** with a small crushed star, and three to six cracks run outward from it. They take about a tenth of a
+  second, so the eye can follow them.
+- **They wander, fork and thin out.** Fine hairlines splinter off the sides and stop partway. Some cracks reach the edge of the
+  glass and some don't.
+- **It is uneven on purpose:** crowded near the hit, with large clear areas far from it.
+- **A harder hit runs further.** A second hit makes its own star, and old cracks grow on from where they stopped.
+- **The glass breaks along the cracks the player saw:** slivers near the hit, big pieces far from it. Glass that shatters at once
+  starts to go at the hit and the break runs outward.
+- **A crack catches the light** along its edge, using the room's one set of lights.
+
+`toys/ice` does this by running each crack along the edges of a fine mesh, and hairlines are drawn on top. The same will work here,
+with each piece of broken glass a group of mesh cells. Cracks come from the seed, because they decide the pieces.
+
 ## The big one
 
 A giant demijohn, about two and a half times a jar, on four ropes with no knot: four bolts.
