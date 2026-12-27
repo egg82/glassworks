@@ -84,8 +84,8 @@ Each run has a giant piece on several ropes that lurches as each rope goes.
 
 ## A few base systems, and everything else built on them
 
-The core ideas are base systems. Tools, traps, objects, power-ups and places are made from them, so a twist is a change to a
-base and never a special case. The six proposed bases are in `docs/systems.md`.
+The core ideas are six base systems: hanging, moving, breaking, acting, paying and unlocking (`docs/systems.md`). Tools, traps,
+objects, power-ups and places are made from them, so a twist is a change to a base and never a special case.
 
 ## A new place twists the rules, and takes nothing away
 
