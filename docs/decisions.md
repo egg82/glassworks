@@ -41,7 +41,8 @@ Two ropes on one piece, pieces tied together, pulleys: which rope brings down th
 
 ## A tall room and a long drop
 
-A fall alone breaks small glass, so the first cut pays with nothing unlocked. The fall stays fast.
+A fall alone breaks small glass, so the first cut pays with nothing unlocked. The fall stays fast but long: about a second
+in the air, as in `toys/ropes`. More time comes from height, never from slowing the glass.
 
 ## Breaking glass is the point
 
@@ -61,12 +62,13 @@ Broken glass is worth nothing until the player pushes it into the furnace, and t
 
 ## Automation takes over what the hand was doing
 
-Upgrades hand the player's work to the room: spikes on the floor, arrows across the screen, pegs that bounce glass. Some
-upgrades hit several targets at once, for combos.
+Upgrades hand the player's work to the room: spikes on the floor, arrows across the screen, pegs that bounce glass. A trap
+works by itself, run after run; the player never loads, aims or triggers it. Some upgrades hit several targets at once, for
+combos.
 
 ## All sorts of glass
 
-Many kinds of object, not variations on a bottle. Some hold something that acts as a one-off power-up when they break; one
+Many kinds of object and many more colours than the toy's four, not variations on a bottle. Some hold something that acts as a one-off power-up when they break; one
 of those lets the player hit hanging glass for a moment.
 
 ## The big one is different every time

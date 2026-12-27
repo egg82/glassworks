@@ -21,6 +21,8 @@ move it there and delete it here.
 - **Traps are breakers or movers,** and the fun is combining them. Floor: spikes (a patch, never the whole floor),
   trampoline, rolling press. Walls: crossbows, spring fists, fans. Air: pegs, anvils, swinging hammer, pendulum blade, saw on
   a rail, tesla coil. Glass broken by a trap or a chain is worth more than glass hammered.
+- **A new trap places itself** in a good spot, so runs never wait on setup. The player may move traps between runs; doing so is
+  worth a little, never needed. The owner is unsure about automatic placing.
 - **The hammer gets thick glass:** it lands cracked and bounces, about a second to hit it in the air.
 - **Sweeping** is allowed between any two runs. A bigger load gives a small bonus, and the pile is never lost. A late upgrade
   sweeps for you.
@@ -44,6 +46,7 @@ move it there and delete it here.
 ## Open questions
 
 - Pick one of each multi-hit pair, or stack them all?
+- Would a room taller than the screen, with the view following the glass, feel better? It makes aiming harder; test first.
 - Music while smashing, or not?
 - A light story? One idea: each window is a picture that only shows what it is as it fills.
 - Which clicks and breaks sound right? Make a page of several to choose by ear.
