@@ -95,7 +95,10 @@ of those lets the player hit hanging glass for a moment.
 
 ## The big one is different every time
 
-Each run has a giant piece on several ropes that lurches as each rope goes.
+Each run has a giant piece on several ropes that lurches as each rope goes. It is made of parts that snap off, swing and smash
+things on their own. The first is a giant glass still.
+
+- **Rejected:** a chandelier first. It belongs to the ballroom. A giant bottle was the other choice, and has no parts to lose.
 
 ## A few base systems, and everything else built on them
 

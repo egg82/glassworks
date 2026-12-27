@@ -79,7 +79,7 @@ different, and an upgrade you'd half forgotten becomes the one you need.
 | **Glass** | Bottles, bulbs, jars, flasks | Panes, cloches, terrariums, watering cans | Goblets on trays, mirrors, decanters, baubles | Lenses, floats, storm lamps, glass bricks |
 | **New traps** | Pegs, spikes, crossbow | Fan, trampoline, saw on a rail | Swinging hammer, spring fist, rolling press | Tesla coil, pendulum blade |
 | **What's inside** | Lamp oil | Fireflies, a bell | Hourglass sand, quicksilver | Lightning, steel marbles |
-| **The big ones** | A demijohn, a rack of flasks, a furnace door | An aquarium, the roof itself, pane by pane | A chandelier, a grandfather clock, a glass piano | The lighthouse lens in its crate, ring by ring |
+| **The big ones** | A giant still, a rack of flasks, a furnace door | An aquarium, the roof itself, pane by pane | A chandelier, a grandfather clock, a glass piano | The lighthouse lens in its crate, ring by ring |
 | **Look** | Brick, embers, night | Wet green, morning mist | Gold, candles, dust | A tall ship's stern: black timber, rain, lightning far off |
 | **Panes** | 20 | 24 | 26 | 24 |
 

@@ -4,8 +4,7 @@ The first playable piece of the game. It answers one question: **is a run fun wi
 `docs/design.md`, and what is settled is in `docs/decisions.md`. Numbers here are where to start, and most of them came from
 running the rules of `toys/ropes`. Change one when play says so, and change it here too.
 
-**Status: waiting for the owner to agree to it.** Two things in it are his to choose: the furnace as the clock, and which big one comes
-first.
+**Status: waiting for the owner to agree to it.** One thing in it is still his to choose: the furnace as the clock.
 
 It is finished when the owner has played it on the target laptop, with sound, beside `toys/ropes`, and the fall and the break are
 at least as satisfying as they are there.
@@ -143,16 +142,22 @@ with each piece of broken glass a group of mesh cells. Cracks come from the seed
 
 ## The big one
 
-**The owner is choosing between this and a chandelier.** A giant demijohn, about two and a half times a jar and 40 in weight, on four
-ropes with no knot: four bolts.
+**A giant glass still,** the kind an old laboratory would have: a great round belly with a long bent neck, a coil of glass tube down
+one side, and three flasks hanging off its arms. It is about as wide as four jars and hangs on four ropes with no knot: four bolts.
 
-- Each cut drops a corner, and it swings into its neighbours.
+- **It breaks up part by part.** Each part is a body of its own, held to the belly by a **glass joint**. A joint is one more kind of
+  support, like a rope: fire frees a rope, and a hard hit or a hard jerk snaps a joint. What snaps off swings, falls and smashes
+  things like any other glass.
+- **Each rope that goes drops a corner.** The still lurches into its neighbours, and the jerk should snap at least one part off
+  somewhere before the last rope.
 - **A corner dropping should break something within 1.5 seconds, four times in five,** because four bolts is a third of the room's.
   The bot counts it. If it falls short, hang it on three ropes.
-- Its neck has toughness 350 and can be knocked off in the air. Its body has 450, low enough that its own fall always breaks it.
-- **The body comes apart into five chunks,** cut in advance: base, two of belly, two of shoulder. They are thick glass that is already
-  cracked, so one full blow finishes each. A full blow in the air breaks the body up early.
+- The flasks, the neck and the coil are thin glass. The coil goes ring by ring, running away from where it was hit.
+- **The belly** weighs 40 and has toughness 450, low enough that its own fall always breaks it. It comes apart into five chunks, cut in
+  advance, which tumble and knock into other glass. They are thick glass that is already cracked, so one full blow finishes each. A
+  full blow in the air breaks the belly up early.
 - Sound drops to a fifth for about 0.4 seconds as its last rope goes.
+- For the count it is one piece, smashed when its last chunk is.
 
 ## Rooms are puzzles
 

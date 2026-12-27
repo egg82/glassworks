@@ -12,7 +12,7 @@ A tool, trap, object, power-up, place or upgrade is **data that uses these six**
 
 | Base | The question it answers | What it knows |
 |---|---|---|
-| **Hanging** | What holds this up, and what lets it go? | Supports (rope, chain, tie, pulley), and what frees each kind |
+| **Hanging** | What holds this up, and what lets it go? | Supports (rope, chain, tie, pulley, glass joint), and what frees each kind |
 | **Moving** | Which way is it pushed, and what does it land on? | Forces (gravity, push, sway, time) and surfaces (hard, soft, springy, water) |
 | **Breaking** | How hard was the hit, and what does it do to this glass? | Toughness of each part; crack, break off here, pop, fly |
 | **Acting** | What happened, where, and to what? | One sentence: **when, in what shape, do what** |
