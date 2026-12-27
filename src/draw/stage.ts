@@ -1,0 +1,87 @@
+import { MOST_PIXELS, ROOM_SCALE } from '../data/light.ts';
+import { compile, discard, FULL, into, pass, target, type GL, type Program, type Target } from './gl.ts';
+import { Props } from './props.ts';
+import { BLUR, COPY, GRADE } from './shaders/finish.ts';
+import { LIBRARY } from './shaders/library.ts';
+import { LIGHT, PAINT } from './shaders/room.ts';
+import { Shared, type Glow } from './shared.ts';
+import { Vessels } from './vessels.ts';
+import { viewFor, type View } from './view.ts';
+
+interface Targets { painted: Target; room: Target; main: Target; near: [Target, Target]; wide: [Target, Target] }
+
+/** The picture: the painted room lit afresh every frame, with props and glass over it. */
+export class Stage {
+  view: View = viewFor(1, 1);
+  readonly props: Props;
+  readonly vessels: Vessels;
+  private gl: GL;
+  private shared: Shared;
+  private programs: Record<'paint' | 'light' | 'blur' | 'copy' | 'grade', Program>;
+  private targets: Targets | null = null;
+
+  constructor(gl: GL) {
+    if (!gl.getExtension('EXT_color_buffer_float')) throw new Error('This needs WebGL 2 with float textures.');
+    gl.getExtension('OES_texture_float_linear');
+    this.gl = gl;
+    const full = (fragment: string) => compile(gl, LIBRARY, FULL, fragment);
+    this.programs = { paint: full(PAINT), light: full(LIGHT), blur: full(BLUR), copy: full(COPY), grade: full(GRADE) };
+    this.shared = new Shared(gl);
+    this.props = new Props(gl);
+    this.vessels = new Vessels(gl);
+  }
+
+  /** Fits the picture to a window, given in page pixels, and paints the room again for it. */
+  resize(width: number, height: number, density: number): void {
+    const { gl } = this, k = Math.min(density, 2, MOST_PIXELS / Math.max(width, height));
+    const w = (gl.canvas.width = Math.round(width * k)), h = (gl.canvas.height = Math.round(height * k));
+    this.view = viewFor(w, h);
+    if (this.targets) for (const t of Object.values(this.targets).flat() as Target[]) discard(gl, t);
+    const light = [gl.R11F_G11F_B10F];
+    this.targets = {
+      painted: target(gl, w * ROOM_SCALE, h * ROOM_SCALE, [gl.RGBA8, gl.RGBA8]),
+      room: target(gl, w * ROOM_SCALE, h * ROOM_SCALE, light, true),
+      main: target(gl, w, h, light),
+      near: [target(gl, w / 4, h / 4, light), target(gl, w / 4, h / 4, light)],
+      wide: [target(gl, w / 16, h / 16, light), target(gl, w / 16, h / 16, light)],
+    };
+    pass(gl, this.programs.paint, this.targets.painted, { R: this.span() });
+  }
+
+  /** What the picture covers, in play units: its size, then its top left corner. */
+  private span(): number[] {
+    const { scale, x, y, width, height } = this.view;
+    return [width / scale, height / scale, -x / scale, -y / scale];
+  }
+
+  /** Lights the room. `far` adds what the glass should see behind it. */
+  begin(glow: Glow, far: () => void): void {
+    const { gl, targets: t, programs: p } = this;
+    if (!t) throw new Error('resize the stage before drawing');
+    this.shared.send(this.view, glow);
+    pass(gl, p.light, t.room, { A: t.painted.textures[0]!, B: t.painted.textures[1]!, R: this.span() });
+    far();
+    into(gl, t.room);
+    this.props.flush();
+    gl.bindTexture(gl.TEXTURE_2D, t.room.textures[0]!);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    pass(gl, p.copy, t.main, { s: t.room.textures[0]! });
+  }
+
+  /** Puts everything added since the last call onto the picture, props first and then glass. */
+  layer(): void {
+    this.props.flush();
+    this.vessels.flush(this.targets!.room.textures[0]!);
+  }
+
+  finish(): void {
+    const { gl, programs: p } = this, t = this.targets!, picture = t.main.textures[0]!;
+    const blur = (from: Target, [a, b]: [Target, Target], cut: number) => {
+      pass(gl, p.blur, a, { s: from.textures[0]!, d: [1 / a.width, 0], cut });
+      pass(gl, p.blur, b, { s: a.textures[0]!, d: [0, 1 / b.height], cut: 0 });
+    };
+    blur(t.main, t.near, 0.8);
+    blur(t.near[1], t.wide, 0);
+    pass(gl, p.grade, null, { s: picture, near: t.near[1].textures[0]!, wide: t.wide[1].textures[0]!, zoom: 1, shake: [0, 0] });
+  }
+}

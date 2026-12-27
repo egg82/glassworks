@@ -1,0 +1,43 @@
+/** Everything drawn as a lit solid or as light itself. One vertex: place, place within the shape, colour, and kind with two numbers. */
+export const PROP_SIZES = [2, 2, 4, 3];
+export const PROP_NAMES = ['p', 'l', 'c', 'k'];
+export const KIND = { bar: 0, rope: 1, wood: 2, head: 3, disc: 4, glow: 5, flame: 6, sky: 7, fire: 8, bead: 9 } as const;
+
+export const PROP_VERTEX = `
+in vec2 p,l;in vec4 c;in vec3 k;out vec2 L,P;out vec4 C;flat out vec3 K;
+void main(){L=l;C=c;K=k;P=p;gl_Position=vec4(p*uMap.xy+uMap.zw,0,1);}`;
+
+export const PROP_FRAGMENT = `
+in vec2 L,P;in vec4 C;flat in vec3 K;out vec4 o;
+float box(vec2 p,vec2 h){vec2 d=abs(p)-h;return max(max(d.x,d.y),(d.x+d.y+9.)*.7071);}
+// al: its colour. tight: how polished it is. shine: how much it mirrors.
+vec3 solid(vec3 N,float z,vec3 al,float tight,float shine){vec3 at=vec3(P,z);return al*lightOn(at,N,.8)+shineOn(at,N,tight,.8)*shine;}
+vec4 bar(int m){ // K.y: which way it runs across, K.z: half its width
+  float x=L.x,w=fwidth(x);if(abs(x)>1.+w)discard;float a=clamp((1.-abs(x))/max(w,.001)+.5,0.,1.);x=clamp(x,-1.,1.);vec2 d=vec2(cos(K.y),sin(K.y));vec3 al=C.rgb,N;
+  if(m==1){float s=fract(L.y*.13*3./max(K.z,1.5)+x*.42);al*=.45+.9*sin(s*3.1416);N=normalize(vec3(d*(x*.8+(s-.5)*.5),1.-x*x*.6));return vec4(solid(N,K.z,al,4.,.01)*a,a);}
+  N=vec3(d*x,sqrt(max(0.,1.-x*x)));
+  if(m==2){al*=.55+.8*fbm(vec2(x*3.,L.y*.05));return vec4(solid(N,K.z,al,12.,.05)*a,a);}
+  return vec4(solid(N,K.z,al,26.,.22)*a,a);}
+vec4 head(){ // a sledge head. C.xy: half its size, C.z: how it is turned
+  vec2 h=C.xy;float d=box(L,h);if(d>1.)discard;float e=.6;vec2 g=vec2(box(L+vec2(e,0),h)-box(L-vec2(e,0),h),box(L+vec2(0,e),h)-box(L-vec2(0,e),h))/(2.*e);
+  float bv=smoothstep(-8.,-1.,d),ca=cos(C.z),sa=sin(C.z);vec3 N=normalize(vec3(g*bv*1.1+(vec2(ns(L*.22),ns(L*.22+7.))-.5)*.38+vec2(0.,L.y/h.y*.42),1.));N.xy=mat2(ca,sa,-sa,ca)*N.xy;
+  float w=fbm(L*.13+3.),face=smoothstep(h.x-9.,h.x-3.,abs(L.x));vec3 al=mix(vec3(.15,.145,.15),vec3(.36,.35,.35),max(face,smoothstep(-3.5,-1.,d)*.8))*(.45+.95*w);
+  al*=1.-.55*smoothstep(2.,0.,abs(abs(L.x)-h.x*.60)-1.);float a=clamp(.5-d,0.,1.);return vec4(solid(N,14.,al*1.6,22.,.16+face*.2)*a,a);}
+vec4 disc(){ // a round of iron or brass, domed
+  float d=length(L);if(d>1.)discard;float a=smoothstep(1.,1.-fwidth(d)*1.5,d);vec2 n=L/max(d,.01);vec3 N=normalize(vec3(n*(smoothstep(.55,1.,d)*1.3-smoothstep(.45,.2,d)*K.y*1.2)+(vec2(ns(L*7.),ns(L*7.+4.))-.5)*.3,1.));
+  vec3 al=C.rgb*(.6+.7*fbm(L*4.+P*.01));al*=mix(1.,.05,K.y*smoothstep(.46,.40,d));return vec4(solid(N,8.,al,24.,.3)*a,a);}
+vec4 flame(){
+  vec2 q=L;float t=uPicture.w;q.x+=sin(t*7.+K.y*9.)*.10*(1.-q.y)+(ns(vec2(t*5.,K.y*9.))-.5)*.25*(1.-q.y);float y=(1.-q.y)*.5,w=.52*sqrt(max(0.,y))*(1.-y)*1.9,g=smoothstep(1.,.2,abs(q.x)/max(w,.01))*step(y,1.);
+  return vec4(mix(vec3(1.,.42,.08),vec3(1.,.86,.55),g*(1.-y*.4))*g*2.6*C.a,g*.3*C.a);}
+float mouth(vec2 q,float k){float w=1./k,top=-1.+w;q.x*=w;return q.y<top?length(q-vec2(0,top))-w:max(abs(q.x)-w,q.y-1.);} // an arch filling -1..1, k times as tall as wide
+vec4 sky(){float d=mouth(L,K.y);if(d>0.)discard;float bars=smoothstep(.03,.07,abs(L.x))*smoothstep(.012,.03,abs(fract(L.y*2.5)-.5)/2.5);
+  vec3 c=mix(vec3(.62,.80,1.),vec3(.40,.56,.86),L.y*.5+.5)*(.75+.5*fbm(L*2.+3.))*1.5;return vec4(mix(vec3(.02),c,bars*smoothstep(0.,-.03,d)),1);}
+vec4 fire(){ // the furnace mouth. K.z: how hard it burns
+  float d=mouth(L,K.y);if(d>0.)discard;float t=uPicture.w,up=(1.-L.y)*.5;vec2 q=vec2(L.x*2.,L.y*3.+t*1.6);
+  float n=fbm(q+vec2(ns(q*1.5+t)*.7,0.)),burn=smoothstep(.45,1.25,n+K.z*.95-up*1.0),bed=smoothstep(.20,.0,up)*(.35+.65*K.z)*(.55+.9*fbm(L*vec2(9.,14.)));
+  vec3 c=vec3(1.,.16,.02)*.05*(.3+K.z)+mix(vec3(1.,.22,.03),vec3(1.,.72,.30),burn*burn)*burn*.95*min(1.,K.z*1.6)+vec3(1.,.27,.04)*bed*.42;return vec4(c*mix(.25,1.,smoothstep(0.,-.10,d)),1);}
+void main(){int m=int(K.x+.5);
+  if(m<=2)o=bar(m);else if(m==3)o=head();else if(m==4)o=disc();
+  else if(m==5){float g=max(0.,1.-length(L));o=vec4(C.rgb*C.a*g*g,0);}
+  else if(m==6)o=flame();else if(m==7)o=sky();else if(m==8)o=fire();
+  else{float d=abs(L.x)*.9+abs(L.y),a=smoothstep(1.,.5,d);o=vec4(C.rgb*C.a*a,a*.5*min(1.,C.a));}}`;

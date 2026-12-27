@@ -1,0 +1,68 @@
+import type { Rgb } from '../data/light.ts';
+import { Batch, compile, type GL, type Program } from './gl.ts';
+import { LIBRARY } from './shaders/library.ts';
+import { KIND, PROP_FRAGMENT, PROP_NAMES, PROP_SIZES, PROP_VERTEX } from './shaders/props.ts';
+
+export const COLOUR = {
+  rope: [0.4, 0.3, 0.19], iron: [0.13, 0.12, 0.12], brass: [0.42, 0.28, 0.1], wood: [0.36, 0.2, 0.1], char: [0.045, 0.035, 0.03],
+  flame: [1, 0.5, 0.14],
+} as const satisfies Record<string, Rgb>;
+
+const SQUARE = [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]] as const;
+const STRIP = [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]] as const;
+const MOST_VERTICES = 60000;
+
+/** Solid things that aren't glass, and light that is seen for itself. They are drawn in the order they are added. */
+export class Props {
+  private batch: Batch;
+  private program: Program;
+
+  constructor(gl: GL) {
+    this.program = compile(gl, LIBRARY, PROP_VERTEX, PROP_FRAGMENT, PROP_NAMES);
+    this.batch = new Batch(gl, PROP_SIZES, MOST_VERTICES);
+  }
+
+  private square(x: number, y: number, rx: number, ry: number, c: Rgb, alpha: number, kind: number, k1 = 0, k2 = 0, turn = 0, lx = 1, ly = 1): void {
+    const co = Math.cos(turn), si = Math.sin(turn);
+    for (const [i, j] of SQUARE) {
+      this.batch.add(x + i * rx * co - j * ry * si, y + i * rx * si + j * ry * co, i * lx, j * ly, ...c, alpha, kind, k1, k2);
+    }
+  }
+
+  /** A round bar from one place to another, `r` thick on each side. */
+  bar(x0: number, y0: number, x1: number, y1: number, r: number, c: Rgb, kind: 'bar' | 'rope' | 'wood' = 'bar'): void {
+    const l = Math.hypot(x1 - x0, y1 - y0) || 1, nx = -(y1 - y0) / l, ny = (x1 - x0) / l, turn = Math.atan2(ny, nx), wide = 1 + 1 / r;
+    for (const [i, j] of STRIP) {
+      const reach = r * i * wide;
+      this.batch.add(x0 + (x1 - x0) * j + nx * reach, y0 + (y1 - y0) * j + ny * reach, i * wide, j * l, ...c, 1, KIND[kind], turn, r);
+    }
+  }
+
+  rope(path: readonly (readonly [number, number])[], r: number, c: Rgb = COLOUR.rope): void {
+    for (let i = 1; i < path.length; i++) this.bar(...path[i - 1]!, ...path[i]!, r, c, 'rope');
+  }
+
+  /** `dished` is 1 for a wheel or a ring, with a dark hole in the middle. */
+  disc(x: number, y: number, r: number, c: Rgb, dished = 0): void { this.square(x, y, r, r, c, 1, KIND.disc, dished); }
+  glow(x: number, y: number, r: number, c: Rgb, strength: number): void { this.square(x, y, r, r, c, strength, KIND.glow); }
+  /** A flame `size` tall whose foot is at the given place. */
+  flame(x: number, y: number, size: number, seed: number, strength = 1): void {
+    this.square(x, y - size, size * 0.5, size, [1, 1, 1], strength, KIND.flame, seed);
+  }
+  bead(x: number, y: number, r: number, c: Rgb, strength: number, turn: number): void {
+    this.square(x, y, r, r, c, strength, KIND.bead, 0, 0, turn);
+  }
+  head(x: number, y: number, halfWidth: number, halfHeight: number, turn: number, size = 1): void {
+    const w = halfWidth + 2, h = halfHeight + 2;
+    this.square(x, y, w * size, h * size, [halfWidth, halfHeight, turn], 1, KIND.head, 0, 0, turn, w, h);
+  }
+  sky(x: number, y: number, halfWidth: number, halfHeight: number): void {
+    this.square(x, y, halfWidth, halfHeight, [1, 1, 1], 1, KIND.sky, halfHeight / halfWidth);
+  }
+  fire(x: number, y: number, halfWidth: number, halfHeight: number, burning: number): void {
+    this.square(x, y, halfWidth, halfHeight, [1, 1, 1], 1, KIND.fire, halfHeight / halfWidth, burning);
+  }
+
+  /** Draws everything added so far over the current target. */
+  flush(): void { this.batch.flush(this.program, {}); }
+}
