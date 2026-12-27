@@ -47,6 +47,7 @@ node through Vitest. GitHub Actions runs types, gates and tests. The build is st
 - **The rules step at a fixed 180 times a second,** and drawing smooths between steps. A run replays from its seed,
   bolt or streak, and each press with the step it came on, counted from when the room was hung.
 - **The rules report events** (a rope parted, glass cracked, glass shattered, a chain grew); drawing and sound listen.
+- `bench.html` shows every kind of glass, the hammer and a flame that follows the pointer, for judging a look.
 - `?seed=` starts with a generated room, later rooms follow from it, and `?streak` turns on the drawn streak.
 
 ## Structural gates

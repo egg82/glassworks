@@ -87,6 +87,7 @@ Filled in as code lands. The six bases above are the plan.
 |---|---|---|---|---|
 | Hanging | What holds this up, and what lets it go? Ropes, knots, rings, wheels and hooks | `src/rules/hanging/` | Constraint rows, solved with the contacts | The step solves them; acting calls `part` and `undo` |
 | Breaking | How hard was the hit, and what does it do to this glass? | `src/rules/breaking/` | One rule, numbers in data | Contacts, wheels and tools call `hit` |
+| Light | What light falls here, and what is mirrored here? | `src/draw/shaders/library.ts`, numbers in `src/data/light.ts` | One shared block that every program reads | Every material calls `lightOn` and `shineOn`; glass also mirrors the same lights |
 | Moving | Which way is it pushed, and what does it land on? | `src/rules/moving/` | Fixed step over plain data | The loop and the bot call `step` in `src/rules/step.ts` |
 
 ## Rules copied by hand
