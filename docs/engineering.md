@@ -43,10 +43,10 @@ node through Vitest. GitHub Actions runs types, gates and tests. The build is st
 | `src/app/` | Input, the frame loop, starting and ending a run | Everything |
 | `bot/` | Players for the rules, and their report | Rules, data |
 
-- **The rules step at a fixed 180 times a second,** and drawing smooths between steps. The seed and the timed list of presses are
-  enough to replay a run.
+- **The rules step at a fixed 180 times a second,** and drawing smooths between steps. A run replays from its seed,
+  the room's size, bolt or streak, and each press with the step it came on, counted from when the room was hung.
 - **The rules report events** (a rope parted, glass cracked, glass shattered, a chain grew); drawing and sound listen.
-- `?seed=` picks the room and `?streak` turns on the drawn streak.
+- `?seed=` picks the first room, later rooms follow from it, and `?streak` turns on the drawn streak.
 
 ## Structural gates
 

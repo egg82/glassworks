@@ -195,7 +195,7 @@ Build in slices, and stop to play after each one. Slice 1 is specified in `docs/
 | Slice | Holds | The question it answers |
 |---|---|---|
 | 1 | Bolt, hammer, heat, clock, breaking, one big one, and the toy's sound | Is a run fun with nothing unlocked? |
-| 2 | Pile, sweep, window, the first ten workshop panes | Do you want one more run? |
+| 2 | Earning, sweep, window, the first ten workshop panes | Do you want one more run? |
 | 3 | The whole workshop, sound chosen by ear to replace the toy's, saving | Would you play an hour? |
 | 4 | Greenhouse, then the ballroom, then the ship and the ending | Does each place feel new? |
 
