@@ -1,55 +1,204 @@
-# Design: proposed and open
+# Design
 
-Nothing here is settled; what is settled is in `docs/decisions.md`. This becomes the design doc. When a proposal is agreed,
-move it there and delete it here.
+The proposed game, for the owner to argue with. Nothing here is settled until it moves to `docs/decisions.md`; delete it here
+when it does. Numbers marked *guess* are starting points to be measured, not promises.
 
-## Still to design
+## The game in one page
 
-- The economy: what glass is worth, what panes cost, how many panes there are.
-- Run length, and how fire refills.
-- The full list of panes, in order, and when each new thing appears across four to six hours.
-- Screens, settings, saving, touch and phones, and where the game is released.
+You run fire along ropes to bring glass crashing down, hammer what survives, and let the room you've built catch the rest. The
+broken glass piles up. Push the pile into the furnace and it becomes panes of a stained-glass window, and every pane changes
+how you smash. Four places, four windows, then an ending.
 
-## Proposed
+- **Every second:** aim fire up high, or hammer down low.
+- **Every run, up to 40 seconds:** clear what you like, then bring down the big one.
+- **Every few runs:** sweep the pile into the furnace and choose a pane.
+- **Every hour or so:** finish a window, and move to a place where your old habits don't work.
 
-- **Runs** have a time limit. Fire costs furnace heat, and breaking glass refills it. No stamina. Glass still falling when
-  time runs out counts.
-- **Fire grows:** one bolt, then through several ropes, then splitting, then a streak drawn by hand.
-- **Multi-hit upgrades differ in shape:** fireball (circle) or piercing bolt (line); shockwave hammer (ring) or
-  follow-through hammer (sweep). The player picks one of each pair and may swap between runs.
-- **Combo:** breaks within about a second chain. Notes climb a scale, longer chains return more heat.
-- **Traps are breakers or movers,** and the fun is combining them. Floor: spikes (a patch, never the whole floor),
-  trampoline, rolling press. Walls: crossbows, spring fists, fans. Air: pegs, anvils, swinging hammer, pendulum blade, saw on
-  a rail, tesla coil. Glass broken by a trap or a chain is worth more than glass hammered.
-- **A new trap places itself** in a good spot, so runs never wait on setup. The player may move traps between runs; doing so is
-  worth a little, never needed. The owner is unsure about automatic placing.
-- **The hammer gets thick glass:** it lands cracked and bounces, about a second to hit it in the air.
-- **Sweeping** is allowed between any two runs. A bigger load gives a small bonus, and the pile is never lost. A late upgrade
-  sweeps for you.
-- **A pane** costs one click: slide, clunk, click, then it rings its own note and lights up, in about a second and without
-  blocking play. The window becomes a chord. Only a window's last pane gets a full slow pour.
-- **Frequent moments are quick; rare ones go all out.**
-- **Every main upgrade changes what is seen or done,** not only a number.
-- **Several places,** each with its own window, glass and rigging: workshop, greenhouse, ballroom, lighthouse.
-- **A new object falls or breaks differently:** pops (bulbs, baubles), rolls (marbles, floats), drifts (panes, mirrors),
-  shatters in a row (goblets on a tray, a champagne tower), takes several hits (jars, glass bricks), releases something (snow
-  globes, lanterns, hourglasses).
-- **Big pieces break where they are hit** and the rest keeps hanging, as in Smash Hit. Small ones pop whole.
-- **Power-ups** act on the spot, last at most that run, and can be seen while hanging, one or two at a time: steel marbles
-  (rare; throw them at hanging glass for about five seconds), oil (blast), fireflies (burn ropes), lightning (jumps along),
-  quicksilver (hammer hits twice), hourglass sand (slow motion), a bell (cracks what still hangs).
-- **Big ones:** chandelier, aquarium, grandfather clock, glass piano, greenhouse roof, lighthouse lens.
-- **Prince Rupert's drops** (a maybe): the hammer does nothing until the thin tail is hit, then a spectacular blast.
-- **Sound:** ambience always, its own per place. No music during a run, a few notes between runs that grow with the window,
-  and one full piece when a window is finished. Quiet just before the big one falls. Separate volumes.
+You can't lose. A bad run is a smaller pile.
+
+## A run
+
+1. **It starts at once.** No setup, no countdown. The room is already hung.
+2. **Fire above, hammer below.** A bolt costs heat. Broken glass gives heat back, more in a chain, so good shooting feeds
+   itself. Empty means waiting a second or two for a bolt, never a dead stop.
+3. **The room restocks.** New glass is winched down as hooks empty, until the clock runs out.
+4. **The big one ends it.** It hangs from the start on several ropes. Bring it down and the run is over; leave it, and at 40
+   seconds its last ropes give way by themselves. Whatever is still falling counts.
+
+**The player chooses how long a run is, and time is never sold as an upgrade.** Many players find short runs more fun or more
+efficient, and a longer clock would be an upgrade that makes the game worse for them. For the choice to be honest, a quick run
+and a full one must earn about the same per minute:
+
+- The big one is worth a share of what the run has already broken, so rushing it pays little.
+- The first seconds of a run are the richest, since the room is full, so staying to the end isn't always better either.
+- A bot plays both ways. If either earns over 10% more per minute, that is a bug.
+
+## Between runs
+
+About five seconds, or as long as you like. The view tilts up to the window; the pile glitters below it.
+
+- **Start again:** one press, always in the same place.
+- **Sweep:** one drag pushes the whole pile into the fire. Any time, never required. A bigger load burns hotter, up to 15% extra.
+  Nothing on the floor is ever lost.
+- **Set a pane:** the ones you can afford glimmer. Point at one to read its name and one line. One click sets it.
+- **Move a trap,** if you feel like it.
+
+## The window is the upgrade tree
+
+Any pane touching one you've set can be set next, so the window grows outward along a path you choose.
+
+- **Large panes** change what you see or do. About four in ten.
+- **Small panes** fill the space between: more glass hanging, hotter fire, richer jars. Never the only thing on offer.
+- **You see the shape of what's coming.** Unset panes show a faint symbol; the ones next in reach show their name and price.
+- **Nothing is missable.** Finishing a window means setting every pane.
+
+**Shapes, not sizes.** Upgrades that hit several things differ in shape, so each changes what you aim for. You can own both of a
+pair and wear one, swapping between runs:
+
+| | One | Or the other |
+|---|---|---|
+| Fire | **Fireball:** a circle, for ropes bunched together | **Piercing bolt:** a line, for ropes in a row |
+| Hammer | **Shockwave:** a ring, for glass landing together | **Follow-through:** a sweep, for glass falling side by side |
+
+Late in the game the bolt becomes a **streak** you draw by hand, as in the rope toy. It is the biggest upgrade in the game.
+
+## The four places
+
+Fire and hammer come with you. **Traps are bolted to the room, but you may carry three to the next place.** Each place has a new
+problem that your old setup doesn't solve.
+
+| | Workshop | Greenhouse | Ballroom | Lighthouse |
+|---|---|---|---|---|
+| **The new problem** | None: learn to drop and smash | Big flat panes drift, and break where they're hit | Chains fire can't burn, and pulleys that move things across the room | Everything at once, hung from everything else |
+| **Glass** | Bottles, bulbs, jars, flasks | Panes, cloches, terrariums, watering cans | Goblets on trays, mirrors, decanters, baubles | Lenses, floats, storm lamps, glass bricks |
+| **Traps** | Pegs, spikes, crossbow | Fan, trampoline, saw on a rail | Swinging hammer, spring fist, rolling press | Tesla coil, pendulum blade |
+| **What's inside** | Lamp oil | Fireflies, a bell | Hourglass sand, quicksilver | Lightning, steel marbles |
+| **The big ones** | A demijohn, a rack of flasks, a furnace door | An aquarium, the roof itself, pane by pane | A chandelier, a grandfather clock, a glass piano | The lamp, ring by ring |
+| **Look** | Brick, embers, night | Wet green, morning mist | Gold, candles, dust | Storm, sea, a turning beam |
+| **Panes** | 20 | 24 | 26 | 24 |
+
+Steel marbles, which let you smash hanging glass for five seconds, can turn up anywhere once found, and stay rare.
+Prince Rupert's drops hide in the ballroom: the hammer does nothing until it finds the tail. Nothing explains them.
+
+## When new things arrive
+
+Something that changes play should come every five to eight minutes. Runs average about 45 seconds from start to start.
+
+| Place | Panes | Runs per pane | Time |
+|---|---|---|---|
+| Workshop | 20 | 3.2 | 48 min |
+| Greenhouse | 24 | 3.8 | 68 min |
+| Ballroom | 26 | 4.2 | 82 min |
+| Lighthouse | 24 | 4.5 | 81 min |
+
+That is about 4.7 hours for a brisk player and nearer 6 for a relaxed one (*guess*, until people play it).
+
+**The workshop in order,** as the pattern for the rest. A brisk player's path; others will differ.
+
+| About | Something new |
+|---|---|
+| 0 min | One bolt, one rope, one small hammer. The first shot must already be a joy |
+| 2 min | The first sweep and the first pane: hold to keep swinging |
+| 5 min | Pegs. Glass starts hitting other glass |
+| 9 min | Thick jars that crack and bounce |
+| 14 min | Fireball or piercing bolt |
+| 19 min | Spikes |
+| 25 min | Lamp oil, the first thing worth hunting for |
+| 31 min | Shockwave or follow-through hammer |
+| 37 min | The crossbow |
+| 43 min | A longer handle: more of the room is yours |
+| 48 min | The last pane. The slow pour, the sun, the music |
+
+## What things cost
+
+**One currency: glass, by weight.** Colour is only for beauty. The pile on the floor is the only counter during a run.
+
+- Small glass is worth 3, thick glass 15 (*guess*). Glass broken by a trap or in a chain is worth more than the same piece
+  hammered on the floor.
+- **Prices are worked out, not invented.** A pane costs *the runs we want it to take* times *what a run earns at that point*, taken
+  from the table above and from bot runs. Changing the pacing means changing the table.
+- Earnings should rise about 12% per pane (*guess*). That takes a run from about 30 glass at the start to over a million by the
+  end, so numbers stay readable.
+- In each new place, earnings dip for the first few runs, then pass the old place's best.
+
+## Taking over from the hand
+
+The room does more as you go, but never everything:
+
+- **Early:** the player finishes most pieces by hand.
+- **Middle:** traps catch the small glass, and the hand is for thick glass and combos.
+- **Late:** one good shot sets off the whole room. The next place then brings glass the traps can't handle.
+
+The best a room can do unaided stays under half of what a player earns with it, so it never plays itself.
+
+A new trap places itself in a good spot. Moving it is worth a little and never needed.
+
+## How it should feel
+
+- **Breaking comes first.** A crack you can just catch, then a burst scaled to the piece. Big pieces break where they're hit and
+  the rest hangs on; small ones pop.
+- **Frequent moments are quick; rare ones go all out.** A pane sets in a second and never blocks play. A window's last pane gets
+  the full slow pour.
+- **The click:** slide, clunk, click, then the pane rings its own note. The window becomes a chord.
+- **Chains climb a scale,** a note for every break within about a second of the last. A very long chain ends with the furnace
+  roaring and the pile jumping.
+- **Sound:** ambience always, its own for each place. No music during a run. Between runs, a few notes that grow with the
+  window. One full piece when it is finished. Everything drops quiet just before the big one falls.
+
+## The ending
+
+The last pane goes in and the lighthouse lamp lights for the first time. The beam sweeps across all four windows, each ringing
+its chord. Then one last run with no clock, with everything you've unlocked and glass as far up as you can see. When it's over, the
+credits, then the places stay open to play in as you like.
+
+**A light story, with nothing to read:** each window is a picture, and you only learn what it shows as you fill it. The four
+together say who made all this glass, and why it had to be broken. The pictures are still to be designed.
+
+## Screens, saving and devices
+
+- **Title:** the room, hanging and swaying. Press to start. No menu first.
+- **Settings:** three volumes (glass, ambience, music), reduced motion, hold or toggle for the hammer, and quality, automatic by
+  default. Start over asks twice.
+- **Teaching:** no tutorial. The first room holds one bottle on one rope, then three, then the hammer's moment. A few words
+  appear only if someone is stuck for several seconds.
+- **Saves** live in the browser, after every run, with a file you can download and load. Panes are saved by name, so an update that
+  moves or reprices one never breaks a save; a removed pane pays back its glass.
+- **Desktop first.** Touch works in landscape with the same two halves. Nothing needs hover.
+- **Colour never carries meaning alone:** what's inside a bottle has its own shape and movement.
+
+## How it's built
+
+TypeScript and WebGL 2 with no engine: the look already runs this way at about 5 ms of graphics time a frame on the target
+laptop. The rules are a separate part that never touches drawing or sound, so a bot can play whole games. No server.
+
+Build in slices, and stop to play after each one:
+
+| Slice | Holds | The question it answers |
+|---|---|---|
+| 1 | Bolt, hammer, heat, clock, one big one, breaking | Is a run fun with nothing unlocked? |
+| 2 | Pile, sweep, window, the first ten workshop panes | Do you want one more run? |
+| 3 | The whole workshop, sound, saving | Would you play an hour? |
+| 4 | Greenhouse, then the ballroom, then the lighthouse and ending | Does each place feel new? |
+
+## What could go wrong
+
+| Worry | What would show it |
+|---|---|
+| It gets samey | A player stops before the first window. Ask when, not whether |
+| Aiming high and hammering low is too much at once | New players ignore one half for whole runs |
+| Rushing the big one is best, or worst | The bot's glass per minute, quick runs against full ones |
+| One upgrade shape always wins | Players never swap |
+| The room plays itself | The bot earns over half a player's glass with its hands off |
+| Losing traps between places hurts | Players say so, or the first runs in a new place feel weak |
 
 ## Open questions
 
-- Pick one of each multi-hit pair, or stack them all?
-- Would a room taller than the screen, with the view following the glass, feel better? It makes aiming harder; test first.
-- Music while smashing, or not?
-- A light story? One idea: each window is a picture that only shows what it is as it fills.
-- Which clicks and breaks sound right? Make a page of several to choose by ear.
+- Carry three traps to the next place, or all of them?
+- Traps that place themselves: right, or should placing be the player's?
+- Would a room taller than the screen, with the view following the glass, feel better? Aiming gets harder. Test in slice 1.
+- Which clicks and breaks sound right? Make a page of several to choose by ear, before slice 3.
+- What do the four pictures show?
+- Where is it released: its own site, itch.io, Steam?
 
 ## What the toys taught
 

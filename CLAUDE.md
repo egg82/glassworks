@@ -2,7 +2,7 @@
 
 A short, active incremental game for the browser: burn the ropes, smash the glass that falls, melt it, and build a
 stained-glass window. **There is no game code yet**, only playable toys in `toys/`.
-Read `README.md`, then `docs/decisions.md` (settled) and `docs/design.md` (proposed and open), before designing
+Read `README.md`, then `docs/decisions.md` (settled) and `docs/design.md` (the proposed game), before designing
 anything. How code is built and shipped: `docs/engineering.md`. The inventory of systems: `docs/systems.md`.
 The queue is this repo's issues; a change that finishes one says `Closes #n`.
 **Load the `agentic-engineering` skill before changing game code**, and `game-design` before a design or feel change.

@@ -33,7 +33,7 @@ Then open http://localhost:8000/toys/ropes/ and turn the sound on.
 ## Where things are
 
 - [docs/decisions.md](docs/decisions.md): what is settled about the game, and why
-- [docs/design.md](docs/design.md): ideas and open questions
+- [docs/design.md](docs/design.md): the proposed game, start to finish
 - [docs/engineering.md](docs/engineering.md): how the code will be built
 
 ## License

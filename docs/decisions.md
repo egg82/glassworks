@@ -39,6 +39,10 @@ A rope parts the moment it is hit. Its ends then burn, but fire never spreads an
 
 Two ropes on one piece, pieces tied together, pulleys: which rope brings down the most is the choice. Swinging is wanted.
 
+## Longer runs are not an upgrade
+
+Many players prefer short runs, because they feel better or earn more. The game never assumes a longer run is a reward.
+
 ## A tall room and a long drop
 
 A fall alone breaks small glass, so the first cut pays with nothing unlocked. The fall stays fast but long: about a second
