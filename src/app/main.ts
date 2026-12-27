@@ -45,7 +45,7 @@ function advance(now: number): number {
   broken.advance(passed, world.glass);
   sound.shardsLanded(broken.shards.rested, broken.shards.restedX);
   sound.frame(passed);
-  sound.roar(game.begun && !world.run.over ? fireAt(game.clock(part)) : 0);
+  sound.roar(game.begun && !world.run.over ? fireAt(game.clock(part)).light : 0);
   tool.advance(real);
   fires.advance(passed, world, part, hand?.flameAt ?? null);
   controls.show(world);
@@ -54,9 +54,9 @@ function advance(now: number): number {
 
 const screen = openScreen((stage: Stage, now) => {
   const part = advance(now), { world } = game, flame = hand?.flameAt ?? null;
-  const furnace = fireAt(game.clock(part), calm.matches) * (1 + 0.5 * fires.flare(calm.matches));
-  stage.begin({ seconds: now / 1000, furnace: Math.max(0.03, furnace), flames: fires.lights(world, part, flame, clock.passed) }, () => {});
-  fittings(stage.props, furnace, world.heat.lit);
+  const furnace = fireAt(game.clock(part), calm.matches), blaze = 1 + 0.5 * fires.flare(calm.matches), light = Math.max(0.03, furnace.light * blaze);
+  stage.begin({ seconds: now / 1000, furnace: light, thrown: furnace.thrown, flames: fires.lights(world, part, flame, clock.passed) }, () => {});
+  fittings(stage.props, furnace.height * blaze, world.heat.lit);
   drawWorld(stage, world, part, broken, fires);
   tool.draw(stage.props, hand?.hammerAt ?? null);
   fires.draw(stage.props, world, part, flame, calm.matches);
