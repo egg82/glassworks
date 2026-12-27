@@ -4,7 +4,8 @@ The first playable piece of the game. It answers one question: **is a run fun wi
 `docs/design.md`, and what is settled is in `docs/decisions.md`. Numbers here are where to start, and most of them came from
 running the rules of `toys/ropes`. Change one when play says so, and change it here too.
 
-**Status: waiting for the owner to agree to it.**
+**Status: agreed by the owner, so its code can be written.** The rest of `docs/design.md` is still a proposal, and nothing from slice 2 is
+started early.
 
 It is finished when the owner has played it on the target laptop, with sound, beside `toys/ropes`, and the fall and the break are
 at least as satisfying as they are there.
