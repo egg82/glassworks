@@ -91,7 +91,8 @@ also stops the refill for a second.
 - The tool is chosen at the moment of the press, by where the pointer is.
 - **Anything that dips below the line can be hit,** even if it still hangs.
 - The head is about as wide as a jar, sized to the room.
-- **Where it lands matters.** Pointer inside the glass is a full blow of 800. Outside it, but within the aiming help, is a clip of 440.
+- **Where it lands matters.** Pointer inside the glass is a full blow of 800, and moving glass counts where it was up to 0.05 seconds
+  ago, because that is what the player saw. Outside it, but within the aiming help, is a clip of 440.
   The help is `near()` in `toys/ropes/sim.js`: 92 units for moving glass, 78 for glass lying still, allowing for where it was and
   will be a tenth of a second either way.
 - One swing hits the nearest piece, and any other within 34 units.

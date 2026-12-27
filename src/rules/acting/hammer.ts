@@ -1,5 +1,5 @@
 import { GLASS } from '../../data/glass.ts';
-import { AIM, ALSO_WITHIN, BETWEEN_BLOWS, BLOW, LOOKS, THROWN } from '../../data/hammer.ts';
+import { AIM, ALSO_WITHIN, BETWEEN_BLOWS, BLOW, LOOKS, SEEN, THROWN } from '../../data/hammer.ts';
 import { DT } from '../../data/motion.ts';
 import { HAMMER_LINE } from '../../data/room.ts';
 import { hit } from '../breaking/hit.ts';
@@ -21,7 +21,8 @@ function distance(g: Glass, x: number, y: number): number {
   return least - halfWidth * 0.9;
 }
 
-interface Aimed { glass: Glass; inside: boolean; off: number }
+/** `x` and `y` are the place on the glass that the player aimed at, which has moved along with it. */
+interface Aimed { glass: Glass; inside: boolean; off: number; x: number; y: number }
 
 /** What a swing at a place would hit, nearest first. */
 function aimed(world: World, x: number, y: number): Aimed[] {
@@ -29,15 +30,16 @@ function aimed(world: World, x: number, y: number): Aimed[] {
   for (const g of world.glass) {
     if (g.going || g.y + SHAPES[g.kind].foot <= HAMMER_LINE) continue;
     place(SHAPES[g.kind].outline, g.placed, g);
-    const inside = g.placed.some(o => holds(o, x, y)), still = g.free && Math.hypot(g.vx, g.vy) < AIM.stillBelow;
-    const off = inside ? -Infinity : distance(g, x, y);
-    if (off < (still ? AIM.still : AIM.moving)) found.push({ glass: g, inside, off });
+    const still = g.free && Math.hypot(g.vx, g.vy) < AIM.stillBelow, ago = still ? [0] : SEEN;
+    const seen = ago.map((t): Point => [x + g.vx * t, y + g.vy * t]).find(p => g.placed.some(o => holds(o, ...p)));
+    const off = seen ? -Infinity : distance(g, x, y), [ax, ay] = seen ?? [x, y];
+    if (off < (still ? AIM.still : AIM.moving)) found.push({ glass: g, inside: !!seen, off, x: ax, y: ay });
   }
   return found.sort((a, b) => a.off - b.off).filter((a, i) => i === 0 || a.off <= ALSO_WITHIN);
 }
 
 /** Hits one piece, and throws it up and away from the pointer if it survives. Returns where the hammer met it. */
-function strike(world: World, { glass: g, inside }: Aimed, x: number, y: number): Point {
+function strike(world: World, { glass: g, inside, x, y }: Aimed): Point {
   const { top, foot, halfWidth } = SHAPES[g.kind], kind = GLASS[g.kind];
   const side = within((g.x - x) / halfWidth, -1, 1) * 0.8, long = Math.hypot(side, 1.3), ux = side / long, uy = -1.3 / long;
   const at = {
@@ -56,7 +58,7 @@ function strike(world: World, { glass: g, inside }: Aimed, x: number, y: number)
 }
 
 function swing(world: World, x: number, y: number): void {
-  const struck = aimed(world, x, y), [met = [x, y]] = struck.map(a => strike(world, a, x, y));
+  const struck = aimed(world, x, y), [met = [x, y]] = struck.map(a => strike(world, a));
   world.hammer = { rest: REST_STEPS, kept: null };
   world.events.push({ type: 'swung', x: met[0], y: met[1], struck: struck.map(a => a.glass) });
 }
