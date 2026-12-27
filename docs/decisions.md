@@ -27,7 +27,8 @@ it. Whatever can be reached can be broken, with no exceptions.
 
 ## Fire above, hammer below
 
-In the upper part of the room the pointer aims fire at the ropes; in the lower part it is the hammer. No mode button.
+In the upper part of the room the pointer aims fire at the ropes; in the lower part it is the hammer. No mode button. Fire warms
+glass and never breaks it, as in any glassworks.
 
 - **Rejected:** arrows for the ropes. An arrow would shatter glass, which needs another made-up rule. Arrows are a trap.
 
@@ -48,7 +49,7 @@ better or earn more. What was smashed always counts.
 
 ## A tall room and a long drop
 
-A fall alone breaks small glass, so the first cut pays with nothing unlocked. The fall stays fast but long: about a second
+A fall alone breaks thin glass, so the first cut pays with nothing unlocked. The fall stays fast but long: about a second
 in the air, as in `toys/ropes`. More time comes from height, never from slowing the glass.
 
 ## Breaking glass is the point
@@ -56,10 +57,18 @@ in the air, as in `toys/ropes`. More time comes from height, never from slowing 
 Pieces explode when they break. Hammering cracked glass that lies on the floor is as satisfying as the drop, so traps must
 leave some for the player.
 
-## Thick glass flies
+## One rule for breaking, and glass breaks glass
 
-Glass that survives a hit flies off the way it was hit, and may smash what still hangs. It is chaos to enjoy, not a feature
-to teach.
+Every piece has a toughness. A hit above it shatters the piece; a weaker one cracks it and throws it the way it was hit, into
+whatever still hangs. Glass that hits glass does this to both. Tough glass is the same rule with a bigger number, so it smashes
+through more. It is chaos to enjoy, not a feature to teach. Numbers: `docs/slice-1.md`.
+
+- **Rejected:** a special case for thick glass, as in `toys/ropes`.
+
+## Height decides whether glass survives the fall
+
+Thin glass always shatters on landing, thick glass never does, and the glass between them shatters from high up and only cracks
+from low down. The player can see which it will be, and the hammer always has something left to do.
 
 ## The pile pays when it burns
 

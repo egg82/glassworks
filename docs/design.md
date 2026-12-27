@@ -19,8 +19,8 @@ You can't lose. A bad run is a smaller pile.
 ## A run
 
 1. **It starts at once.** No setup, no countdown. The room is already hung.
-2. **Fire above, hammer below.** A bolt costs heat. Broken glass gives heat back, more in a chain, so good shooting feeds
-   itself. Empty means waiting a second or two for a bolt, never a dead stop.
+2. **Fire above, hammer below.** A bolt costs heat. It comes back by itself, and faster when glass breaks. It is there to stop
+   spraying: five quick shots, then a breath (`docs/slice-1.md`).
 3. **The big one** hangs among the rest on several ropes, worth more than anything else in the room. Save it for last, or drop it
    early to take out half of what hangs below.
 4. **The run ends** when everything is smashed, when the clock runs out, or when you stop it, whichever comes first
@@ -190,13 +190,13 @@ TypeScript and WebGL 2 with no engine: the look already runs this way at about 5
 laptop. The rules are a separate part that never touches drawing or sound, so a bot can play whole games. No server. They rest on
 six base systems, with every tool, trap and place as data on top (`docs/systems.md`).
 
-Build in slices, and stop to play after each one:
+Build in slices, and stop to play after each one. Slice 1 is specified in `docs/slice-1.md`:
 
 | Slice | Holds | The question it answers |
 |---|---|---|
-| 1 | Bolt, hammer, heat, clock, one big one, breaking | Is a run fun with nothing unlocked? |
+| 1 | Bolt, hammer, heat, clock, breaking, one big one, and the toy's sound | Is a run fun with nothing unlocked? |
 | 2 | Pile, sweep, window, the first ten workshop panes | Do you want one more run? |
-| 3 | The whole workshop, sound, saving | Would you play an hour? |
+| 3 | The whole workshop, sound chosen by ear to replace the toy's, saving | Would you play an hour? |
 | 4 | Greenhouse, then the ballroom, then the ship and the ending | Does each place feel new? |
 
 ## What could go wrong
@@ -206,7 +206,7 @@ Build in slices, and stop to play after each one:
 | It gets samey | A player stops before the first window. Ask when, not whether |
 | Aiming high and hammering low is too much at once | New players ignore one half for whole runs |
 | Stopping early is always best, or never | The bot's glass per minute, quick runs against full ones |
-| Hunting the last bottle is a chore | Players stop with one or two pieces left. End the run for them, or let the last ones fall |
+| Hunting the last bottle is a chore | Players stop with one or two pieces left. The first answer is to keep loose glass on top of the pile and lit |
 | One upgrade shape always wins | Players never swap |
 | The room plays itself | The bot earns over half a player's glass with its hands off |
 | A twist annoys instead of surprising | Players like the last place better than the new one |
@@ -217,7 +217,7 @@ Build in slices, and stop to play after each one:
 - Is glass landing in water as satisfying as glass smashing on stone? Does the balance work? Answer both before those places are
   built.
 - Traps that place themselves: right, or should placing be the player's?
-- Would a room taller than the screen, with the view following the glass, feel better? Aiming gets harder. Test in slice 1.
+- Would a room taller than the screen, with the view following the glass, feel better? Aiming gets harder. A toy could answer it.
 - Does choosing a pane feel good? Untested: the rope toy's window fills by itself. Make a toy of it before slice 2.
 - Which clicks and breaks sound right? Make a page of several to choose by ear, before slice 3.
 - What do the four pictures show?

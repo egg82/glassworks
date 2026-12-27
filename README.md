@@ -35,6 +35,7 @@ Then open http://localhost:8000/toys/ropes/ and turn the sound on.
 
 - [docs/decisions.md](docs/decisions.md): what is settled about the game, and why
 - [docs/design.md](docs/design.md): the proposed game, start to finish
+- [docs/slice-1.md](docs/slice-1.md): the first playable piece, in detail
 - [docs/engineering.md](docs/engineering.md): how the code will be built
 
 ## License

@@ -1,7 +1,7 @@
 # Engineering
 
 How the code is built and shipped. Design rules are in `docs/decisions.md`. **There is no game code yet**, so this holds only
-what is already settled; the pipeline, gates and stack are filled in with the first game code.
+what is already settled; details are filled in with the first game code.
 
 ## Toys
 
@@ -29,6 +29,24 @@ In most of them the rules sit apart from the drawing (`sim.js`, `rules.js`), so 
   adds it.
 - **Comments only where an implementer needs them.** History goes in the commit and `docs/decisions.md`.
 - **A refactor goes in byte-identical first**; a fix found on the way is its own commit.
+
+## Stack and layout
+
+TypeScript in strict mode, built with Vite, with no game engine and no runtime dependencies. The bot and the few kept tests run in
+node through Vitest. GitHub Actions runs types, gates and tests. The build is static files.
+
+| Folder | Holds | May import |
+|---|---|---|
+| `src/rules/` | The bases slice 1 needs, one folder each: hanging, moving, breaking, acting, paying | Itself and `src/data/` |
+| `src/data/` | Glass, colours, tools, room pieces and every tunable number | Types only |
+| `src/draw/`, `src/sound/` | What is seen and heard, from the rules' state and events | Rules, data |
+| `src/app/` | Input, the frame loop, starting and ending a run | Everything |
+| `bot/` | Players for the rules, and their report | Rules, data |
+
+- **The rules step at a fixed 180 times a second,** and drawing smooths between steps. The seed and the timed list of presses are
+  enough to replay a run.
+- **The rules report events** (a rope parted, glass cracked, glass shattered, a chain grew); drawing and sound listen.
+- `?seed=` picks the room and `?streak` turns on the drawn streak.
 
 ## Structural gates
 
