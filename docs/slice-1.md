@@ -4,7 +4,7 @@ The first playable piece of the game. It answers one question: **is a run fun wi
 `docs/design.md`, and what is settled is in `docs/decisions.md`. Numbers here are where to start, and most of them came from
 running the rules of `toys/ropes`. Change one when play says so, and change it here too.
 
-**Status: agreed by the owner, so its code can be written.** The rest of `docs/design.md` is still a proposal, and nothing from slice 2 is
+**Status: agreed by the owner, so its code can be written;** for this slice, that is the agreement `CLAUDE.md` asks for. The rest of `docs/design.md` is still a proposal, and nothing from slice 2 is
 started early.
 
 It is finished when the owner has played it on the target laptop, with sound, beside `toys/ropes`, and the fall and the break are
@@ -23,22 +23,24 @@ at least as satisfying as they are there.
 
 ## The room
 
-Sizes are in room units. The page keeps the room's area at 3.4 million square units and fits it to the window's shape, as the toy
-does, so a common laptop window is about 2460 by 1383. **Bots play at that size.** The toy's bot played 1600 by 900, where falls are
-shorter, so its percentages don't apply.
+**The play area is always 2460 by 1383 units,** whatever the window. Every height below is measured in it, so glass falls and breaks
+the same on every screen. The bots play at this size.
 
-- The shape stays between 4:3 and 21:9, with bars beyond that. **The size is fixed when a room is hung;** resizing the window during a
-  run only scales the picture.
+- **A brick pier 200 units wide stands at each side of it.** The piers are the walls glass bounces off, and they hold the fittings. The
+  page shows the play area and both piers as large as they fit; a wider or taller window shows more wall or more ceiling around them.
+  Resizing never touches a run.
 - Gravity is 2100 units per second squared. A fall from the hanging glass to the floor takes about a second.
-- **The floor never rises.** The pile is only drawn: about 100 units deep in the middle, banked higher at the sides, and glass sinks
-  into it a little. If the pile were solid, a few runs' worth would shorten every fall and glass would stop breaking.
-- **Only things the player or the glass can hit stand in the play area.** Everything else is at the sides,
-  on the floor at the back, or flat on the back wall, and dimmer than the glass.
-- **The furnace is at the foot of the right side,** its arched mouth about 300 high and facing into the room. It replaces the toy's
-  floor grates. Daylight comes from the high window on the left, so the two lights cross.
+- **Ropes hang from the roof beam,** 50 units from the top, as in the toy.
+- **The floor is 40 units above the bottom edge and never rises.** The pile is only drawn. It grows to at most 100 units deep in the
+  middle and 160 at the sides, and glass lands in it up to its ankles. If the pile were solid, a few runs' worth would shorten every
+  fall and glass would stop breaking.
+- **Only things the player or the glass can hit stand in the play area.** Everything else is on the piers, on the floor at the back, or
+  flat on the back wall, and dimmer than the glass.
+- **The furnace is in the foot of the right pier:** an arched mouth about 160 wide and 300 high. It replaces the toy's floor grates.
+  Daylight comes from the high window on the left, so the two lights cross.
 - **Back wall:** brick, as in the toy. The big round window in it stays dark in this slice.
-- An iron bracket on each side wall marks how high the hammer reaches. The toy's beam and its row of candles are gone. The pointer is
-  a flame above that height and the hammer below it.
+- An iron bracket on each pier marks how high the hammer reaches. The toy's rail at that height, with its row of candles, is gone. The
+  pointer is a flame above that height and the hammer below it.
 - Everything hanging sways a little, always, in the rules and not only in the drawing.
 
 ## Bolt
@@ -66,7 +68,7 @@ within 40 units of. A stroke that crosses nothing is free, as in the toy.
 
 **Five quick shots, then a breath.** Heat is there to stop spraying, and somebody who aims should never notice it.
 
-- Five bolts, shown as **five small burners up the right wall, fed by the furnace.** Each shot puts one out, and they relight from the
+- Five bolts, shown as **five small burners up the right pier, fed by the furnace.** Each shot puts one out, and they relight from the
   bottom.
 - The player is looking at the ropes, so the pointer says the one thing that matters: with no bolt ready, its flame shrinks to a
   smoking wick.
@@ -112,8 +114,10 @@ jar pops a bulb and carries on.
 The floor passes on 0.31 of the landing speed: about 635 for the longest falls and 470 for the shortest. A single bottle at
 toughness 550, dropped in the toy's rules, always shattered when its foot hung less than about 450 units from the top, and only
 cracked from 650 down. The hammer's two numbers are arithmetic against this table, and nobody has played them yet.
+Thick glass that was already cracked in the air does shatter on landing.
 
-- **Thrown and bouncing speeds** start from the toy's: 420 for thin and middle glass, 1280 for thick. Thick glass bounces twice, at 780
+- **The hammer throws** what survives it at the toy's speeds: 420 for thin and middle glass, 1280 for thick. Any other hit moves glass by
+  the push alone. Thick glass bounces twice, at 780
   and then 420.
 - **Two of the toy's other breaks stay:** a piece snatched into a pulley wheel, and a piece jammed in the air for 0.35 seconds. Flying
   shards don't harm other glass.
@@ -124,7 +128,8 @@ cracked from 650 down. The hammer's two numbers are arithmetic against this tabl
 - **Come apart:** a crack takes a part off middle glass and the body carries on: the bottle's neck snaps, the decanter's stopper
   flies, the chimney loses a ring. A hit that shatters it does both, a few hundredths of a second apart.
 - **Burst:** thick glass cracks where it was hit, then goes all at once.
-- **Split:** the glass brick breaks in two, and each half must be shattered.
+- **Split:** the glass brick cracks like the rest, but the blow that finishes it splits it in two. Each half is thick glass that is
+  already cracked, and must be shattered.
 
 Eight colours, against the toy's four. **Nine kinds make the slice playable;** the retort, the lamp chimney and the string of vials
 come last and never hold it up.
@@ -153,17 +158,17 @@ with each piece of broken glass a group of mesh cells. Cracks come from the seed
 one side, and three flasks hanging off its arms. It is about as wide as four jars and hangs on four ropes with no knot: four bolts.
 
 - **It breaks up part by part.** Each part is a body of its own, held to the belly by a **glass joint**. A joint is one more kind of
-  support, like a rope: fire frees a rope, and a hard hit or a hard jerk snaps a joint. What snaps off swings, falls and smashes
-  things like any other glass.
+  support, like a rope: fire frees a rope, and a hard hit or a hard jerk snaps a joint. It starts at 300: a hit or a jerk that
+  changes the speed between its two sides by more than that. What snaps off swings, falls and smashes things like any other glass.
 - **Each rope that goes drops a corner.** The still lurches into its neighbours, and the jerk should snap at least one part off
   somewhere before the last rope.
 - **A corner dropping should break something within 1.5 seconds, four times in five,** because four bolts is a third or more of the room's.
-  The bot counts it. If it falls short, hang it on three ropes.
+  The bot counts it, leaving out the still's own parts. If it falls short, hang it on three ropes.
 - The flasks, the neck and the coil are thin glass. The coil goes ring by ring, running away from where it was hit.
 - **The belly** weighs 40 and has toughness 450. Its foot hangs no lower than 640 units down, a fall that gives about 530, so landing
   always breaks it. It comes apart into five chunks, cut in
   advance, which tumble and knock into other glass. They are thick glass that is already cracked, so one full blow finishes each. A
-  full blow in the air breaks the belly up early.
+  full blow in the air breaks the belly up early, and its chunks then shatter when they land.
 - Sound drops to a fifth for about 0.4 seconds as its last rope goes.
 - For the count it is one piece, smashed when its last chunk is.
 
@@ -182,21 +187,23 @@ more than two alike, and at most two single pieces.
 | Jar tied back, to swing through three neighbours | 480 | 2 | 4 |
 | Single piece | 130 | 1 | 1 |
 
-- **The generator picks only what fits:** the big one takes about 520 of a 2460 room, and every piece needs about 30 of space beside
+- **The generator picks only what fits:** the big one takes about 520 of the 2460, and every piece needs about 30 of space beside
   it. The widths are estimates from the toy's spacing. Measure them once the pieces hang, and correct them here. By this table, 84
   of the 85 mixes that fit free two or more pieces a bolt.
 - **16 to 20 pieces besides the big one,** about half thin, a quarter middle and a quarter thick.
 - **Every foot starts at least 40 units above the hammer's line,** so nothing can be hit before it is brought down. Within that, glass
   hangs at every height. At least two middle pieces have their feet between 650 and 760 units down, low enough to crack.
-- **The first room is made by hand,** with an obvious knot near the middle. The first shot must already be a joy.
-- A room more than a quarter short of either of the first two rows below is thrown away and hung again.
+- **The first room is made by hand** from the same set pieces, with an obvious knot near the middle, and the big one once that exists.
+  The first shot must already be a joy. `?seed=` skips it and starts with a generated room.
+- **The game hangs whatever fits these rules,** with no trial shots, so the next run starts at once. The bot reports how many of 200
+  rooms fall more than a quarter short of either of the first two rows below. If it is over one in ten, fix the recipe.
 
 | The bot reports | Aim for |
 |---|---|
 | Pieces brought down or smashed by the aimer's bolt, leaving out the big one and its bolts | 2 or more |
 | The best rope against a random one, leaving out the same | at least twice as much |
 | Bolts to clear the room | 9 to 13, four of them for the big one |
-| Pieces left for the hammer | 4 to 6, before the big one's chunks |
+| Pieces left for the hammer | 5 to 7, before the big one's chunks |
 
 ## The run
 
@@ -210,7 +217,7 @@ more than two alike, and at most two single pieces.
 5. **Space, or one button that never moves, starts the next run at once and stops the current one,** except in the first second, so a
    double tap can't end a run by accident. The button must not also answer the Space key by itself.
 
-**What counts.** The total is what was hung, the big one included. A piece counts when its last thick part is smashed: brick halves
+**What counts.** The total is what was hung, the big one included. A piece counts when its body, and every thick part of it, is smashed: brick halves
 and the big one's chunks must be broken, while necks, stoppers and rings are debris. After a stop the end shows at once and the room
 keeps moving, so the count can still rise as falling glass lands.
 
@@ -250,7 +257,7 @@ different places, and a flame lights neither.
 
 The room is painted once, as surface direction and colour instead of a finished look, and lit as it is drawn. If that is too slow,
 draw the moving flames' light at half size. **Budget: a frame under 8 ms of graphics time on the target laptop,** at the 95th
-percentile on the P readout, while the big one lands.
+percentile on the P readout, while the big one lands. Take a first reading at the plain run, and the final one at the end of the slice.
 
 **The check, on a real frame:** carry a flame past the hammer, a jar and the wall. All three brighten on the side facing it.
 
@@ -260,7 +267,7 @@ percentile on the P readout, while the big one lands.
   and slow motion slow the clock too. The rising score numbers don't.
 - **The toy's sounds come along as they are.** New ones are built from its parts: the bolt leaving, a miss, a puff of smoke, the fire guttering, a neck
   snapping, the big one breaking, the clear room's chord.
-- **Reduced motion** keeps the room still until the first press and drops shake, ripple, slow motion, embers and the pile's jump. The
+- **Reduced motion** doesn't start the rules until the first press, so the first room hangs still. Later rooms sway as usual. It drops shake, ripple, slow motion, embers and the pile's jump. The
   flourish becomes a slow brightening. Nothing the player needs to know is lost.
 - **Words on screen:** the title until the first press, the count at the end, and labels on Again, Stop and Mute.
 

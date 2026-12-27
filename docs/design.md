@@ -177,7 +177,8 @@ together say who made all this glass, and why it had to be broken. The pictures 
 - **Title:** the room, hanging and swaying. Press to start. No menu first.
 - **Settings:** three volumes (glass, ambience, music), reduced motion, hold or toggle for the hammer, and quality, automatic by
   default. Start over asks twice.
-- **Teaching:** no tutorial. The first room holds one bottle on one rope, then three, then the hammer's moment. A few words
+- **Teaching:** no tutorial. The first room holds one bottle on one rope, then three, then the hammer's moment
+  (slice 3; slice 1 starts with a full room). A few words
   appear only if someone is stuck for several seconds.
 - **Saves** live in the browser, after every run, with a file you can download and load. Panes are saved by name, so an update that
   moves or reprices one never breaks a save; a removed pane pays back its glass.

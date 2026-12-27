@@ -83,7 +83,7 @@ They run outward, fork, and splinter off in places, as in `toys/ice`, and the gl
 
 ## Height decides whether glass survives the fall
 
-Thin glass always shatters on landing, thick glass never does, and the glass between them shatters from high up and only cracks
+Thin glass always shatters on landing, whole thick glass never does, and the glass between them shatters from high up and only cracks
 from low down. The player can see which it will be, and the hammer always has something left to do.
 
 ## The pile pays when it burns
