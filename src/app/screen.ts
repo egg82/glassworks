@@ -1,6 +1,12 @@
 import { Stage } from '../draw/stage.ts';
 import { Meter } from './meter.ts';
 
+/**
+ * A frame that comes sooner than this after the last one is skipped, so a screen of 120 a second draws every other one, evenly.
+ * Pressing F draws them all.
+ */
+const LEAST_MS = 9.5;
+
 /** The canvas, the stage on it, and the frame loop. Returns null after telling the player why there is nothing to see. */
 export function openScreen(frame: (stage: Stage, now: number) => void): Stage | null {
   const canvas = document.querySelector<HTMLCanvasElement>('#room')!;
@@ -16,10 +22,14 @@ export function openScreen(frame: (stage: Stage, now: number) => void): Stage | 
   }
   const meter = new Meter(canvas, gl, document.querySelector<HTMLElement>('#meter')!);
   const fit = () => stage.resize(innerWidth, innerHeight, devicePixelRatio || 1);
+  let last = 0, held = true;
   const tick = (now: number) => {
-    meter.around(now, () => frame(stage, now));
     requestAnimationFrame(tick);
+    if (held && now - last < LEAST_MS) return;
+    last = now;
+    meter.around(now, () => frame(stage, now));
   };
+  addEventListener('keydown', e => { if (e.key.toLowerCase() === 'f' && !e.repeat) held = !held; });
   addEventListener('resize', fit);
   fit();
   requestAnimationFrame(tick);

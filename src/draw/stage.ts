@@ -76,14 +76,15 @@ export class Stage {
     this.vessels.flush(this.targets!.room.textures[0]!);
   }
 
-  finish(): void {
-    const { gl, programs: p } = this, t = this.targets!, picture = t.main.textures[0]!;
+  /** Puts the picture on the screen. `jolt` moves it, in play units. */
+  finish(jolt: { zoom: number; shake: [number, number] } = { zoom: 1, shake: [0, 0] }): void {
+    const { gl, programs: p } = this, t = this.targets!, picture = t.main.textures[0]!, { scale: u, width, height } = this.view;
     const blur = (from: Target, [a, b]: [Target, Target], cut: number) => {
       pass(gl, p.blur, a, { s: from.textures[0]!, d: [1 / a.width, 0], cut });
       pass(gl, p.blur, b, { s: a.textures[0]!, d: [0, 1 / b.height], cut: 0 });
     };
     blur(t.main, t.near, 0.8);
     blur(t.near[1], t.wide, 0);
-    pass(gl, p.grade, null, { s: picture, near: t.near[1].textures[0]!, wide: t.wide[1].textures[0]!, zoom: 1, shake: [0, 0] });
+    pass(gl, p.grade, null, { s: picture, near: t.near[1].textures[0]!, wide: t.wide[1].textures[0]!, zoom: jolt.zoom, shake: [jolt.shake[0] * u / width, jolt.shake[1] * u / height] });
   }
 }
