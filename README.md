@@ -5,8 +5,8 @@ pieces into a stained-glass window.
 
 ![Ropes on fire as bottles and jars fall in a dark brick workshop](docs/images/ropes.jpg)
 
-**This is an early prototype.** The game itself doesn't exist yet. What's here is a set of small toys, each built to find out
-whether one action feels good, and the design notes that came out of them. It's a one-person project, made mostly with Claude
+**This is an early prototype.** The game itself is only just begun and there is nothing to play in it yet. What you can play is a
+set of small toys, each built to find out whether one action feels good. It's a one-person project, made mostly with Claude
 Code.
 
 ## Try the toys
@@ -36,7 +36,7 @@ Then open http://localhost:8000/toys/ropes/ and turn the sound on.
 - [docs/decisions.md](docs/decisions.md): what is settled about the game, and why
 - [docs/design.md](docs/design.md): the proposed game, start to finish
 - [docs/slice-1.md](docs/slice-1.md): the first playable piece, in detail
-- [docs/engineering.md](docs/engineering.md): how the code will be built
+- [docs/engineering.md](docs/engineering.md): how the code is built
 
 ## License
 

@@ -1,7 +1,7 @@
 # Engineering
 
-How the code is built and shipped. Design rules are in `docs/decisions.md`. **There is no game code yet**, so this holds only
-what is already settled; details are filled in with the first game code.
+How the code is built and shipped. Design rules are in `docs/decisions.md`. `npm run dev` serves the game while you work, and
+`npm run check` runs everything CI runs.
 
 ## Toys
 
@@ -42,6 +42,7 @@ node through Vitest. GitHub Actions runs types, gates and tests. The build is st
 | `src/draw/`, `src/sound/` | What is seen and heard, from the rules' state and events | Rules, data |
 | `src/app/` | Input, the frame loop, starting and ending a run | Everything |
 | `bot/` | Players for the rules, and their report | Rules, data |
+| `gates/` | The structural checks | Nothing of the game |
 
 - **The rules step at a fixed 180 times a second,** and drawing smooths between steps. A run replays from its seed,
   bolt or streak, and each press with the step it came on, counted from when the room was hung.
@@ -50,8 +51,9 @@ node through Vitest. GitHub Actions runs types, gates and tests. The build is st
 
 ## Structural gates
 
-To add with the first game code, with held lists that start empty and stay empty: file size (300 lines), function size (80
-lines), import boundaries (rules never import drawing), and that paths named in `docs/systems.md` resolve. They skip `toys/`.
+`gates/structure.test.ts` checks file size (300 lines), function size (80 lines), the import table above, and that paths named in
+`docs/systems.md` resolve. There is no list of exceptions, and `toys/` is skipped. `src/rules/` and `src/data/` are also type-checked
+without the browser's types, so they can't use the page.
 
 ## Scope and test budget
 
