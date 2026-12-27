@@ -14,7 +14,7 @@ import { Hand } from './hand.ts';
 import { openScreen } from './screen.ts';
 
 const asked = new URLSearchParams(location.search).get('seed');
-const game = new Game(asked === null ? Math.floor(Math.random() * 2 ** 32) : Number(asked));
+const game = new Game(asked === null ? null : Number(asked));
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const clock = new Clock(), broken = new Broken(), tool = new Sledge(), jolt = new Jolt(), fires = new Fires(new Sparks(() => calm.matches)), sound = new Sound();
 let hand: Hand | null = null;

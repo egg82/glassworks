@@ -1,4 +1,5 @@
 import { DT } from '../data/motion.ts';
+import { firstRoom } from '../rules/hanging/first-room.ts';
 import { toyRoom } from '../rules/hanging/toy-room.ts';
 import { clockOf, stop } from '../rules/run.ts';
 import { step } from '../rules/step.ts';
@@ -12,9 +13,10 @@ export class Game {
   /** Nothing has been pressed since the page opened. */
   private untouched = true;
 
-  constructor(seed: number) {
-    this.seed = seed;
-    this.world = toyRoom(seed);
+  /** Without a seed it opens on the room made by hand, and goes on from a seed of its own. */
+  constructor(seed: number | null) {
+    this.seed = seed ?? Math.floor(Math.random() * 2 ** 32);
+    this.world = seed === null ? firstRoom(this.seed) : toyRoom(seed);
   }
 
   press(at: Point): void { this.presses.push(at); }
