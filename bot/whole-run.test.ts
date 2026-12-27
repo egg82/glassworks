@@ -1,11 +1,11 @@
 import { expect, test } from 'vitest';
 import { toyRoom } from '../src/rules/hanging/toy-room.ts';
-import { move } from '../src/rules/moving/step.ts';
+import { step } from '../src/rules/step.ts';
 import { wholeRun } from './whole-run.ts';
 
 const places = (seed: number) => {
   const world = toyRoom(seed);
-  for (let i = 0; i < 2000; i++) move(world);
+  for (let i = 0; i < 2000; i++) step(world);
   return world.glass.map(g => [g.kind, g.x, g.y, g.a]);
 };
 
@@ -19,6 +19,7 @@ test('a whole run ends, with everything down and nothing lost', () => {
     const { world, ...run } = wholeRun(seed);
     expect(run).toMatchObject({ stillUp: 0, lost: 0 });
     expect(run.seconds).toBeLessThan(60);
-    expect(world.glass.length).toBe(run.hung);
+    expect(run.smashed).toBeGreaterThan(run.hung / 2);
+    expect(world.glass.length + run.smashed).toBe(run.hung);
   }
 });

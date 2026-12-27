@@ -1,4 +1,6 @@
 export const STEPS_PER_SECOND = 180;
+/** Seconds in one step. */
+export const DT = 1 / STEPS_PER_SECOND;
 export const GRAVITY = 2100;
 
 /** How quickly air and rope slow things, as a share per second. */
@@ -8,11 +10,11 @@ export const DRAG = {
   onFloor: { move: 2.5, turn: 5 },
 } as const;
 
-/** e: how much of the speed comes back. mu: grip. */
+/** e: how much of the speed comes back. mu: grip. passes: how much of a landing's speed the glass itself feels. */
 export const SURFACE = {
-  glass: { e: 0.25, mu: 0.2 },
-  floor: { e: 0.12, mu: 0.6 },
-  wall: { e: 0.4, mu: 0.2 },
+  glass: { e: 0.25, mu: 0.2, passes: 1 },
+  floor: { e: 0.12, mu: 0.6, passes: 0.31 },
+  wall: { e: 0.4, mu: 0.2, passes: 0.3 },
 } as const;
 
 /** The air never quite rests, so nothing hanging does either: the push, and how fast each of its two waves turns. */
