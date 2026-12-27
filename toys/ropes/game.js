@@ -1,10 +1,10 @@
 {
-  const { Sim, PROFILES, FIX, BEAM, BLOW, CUTS, TAU } = window.Cullet, S = window.Sound, $ = id => document.getElementById(id);
+  const { Sim, PROFILES, FIX, BEAM, BLOW, CUTS, PANES, TAU } = window.Cullet, S = window.Sound, $ = id => document.getElementById(id);
   const TINT = [[1, .20, .22], [1, .62, .16], [.22, .92, .50], [.30, .48, 1]], FIRE = [1, .50, .14], calm = matchMedia('(prefers-reduced-motion: reduce)');
   const canvas = $('c'), D = window.makeDraw(canvas), N = $('n').getContext('2d'); if (!D) $('start').textContent = 'This needs WebGL 2 with float textures.';
 
   let t = 0, dpr = 1, mode = 'play', titled = true, meltT = 0, heat = 0, dawn = 0, shop = 0, glow = .5, soft = 1, shown = 0, lift = 0, sink = 0, rise = 1, R = [0, 0, 1], showT = 0, fresh = 0;
-  let shake = 0, punch = 0, stop = 0, slow = 0, slowed = false, swing = 9, waves = [], bits = [], glints = [], settled = [], pops = [], trail = [], drag = null, seated = 0, crowd = 0, lit = new Float32Array(9), none = new Float32Array(9), dirty = true, lastSay = '';
+  let shake = 0, punch = 0, stop = 0, slow = 0, slowed = false, swing = 9, waves = [], bits = [], glints = [], settled = [], pops = [], trail = [], drag = null, seated = 0, crowd = 0, lit = new Float32Array(PANES), setAt = [], gap = .45, fly = [-1, 0, 0, 1], dirty = true, boxes = null, lastSay = '', blow = [0, 0];
   const hand = { x: 800, y: 300, px: 800, py: 300, vx: 0, vy: 0, down: false, fire: false, taps: [], seen: false, cool: 0, hx: 800 }, pan = x => Math.max(-.75, Math.min(.75, x / sim.W * 2 - 1)), low = y => y >= sim.reach;
   const say = s => { if (s !== lastSay) { lastSay = s; if (s) $('say').textContent = s; $('say').classList.toggle('on', !!s); } };
 
@@ -15,7 +15,7 @@
   const wave = (x, y, a, sp) => { waves.push({ x, y, a, sp, t: 0 }); if (waves.length > 4) waves.shift(); };
   const sim = new Sim(1600, 900, {
     part(x, y, n) { S.snap(n, pan(x)); glints.push({ x, y, r: 34, c: [1, .7, .35], t: 0, l: .14 }); for (let i = 0; i < 9; i++) ember(x, y, (Math.random() - .5) * 260 + hand.vx * .12, (Math.random() - .6) * 220 + hand.vy * .12); if (titled) { titled = false; $('start').classList.remove('on'); } },
-    strike(x, y, n) { swing = 0; if (n) { S.hit(pan(x), false); shake = Math.min(7, shake + 1.2); stop = Math.max(stop, .02); } else S.swish(); },
+    strike(x, y, n, ax, ay) { swing = 0; blow = [ax, ay]; if (n) { S.hit(pan(x), false); shake = Math.min(7, shake + 1.2); stop = Math.max(stop, .02); } else S.swish(); },
     crack(p, x, y, go) { S.crack(pan(p.x), p.sh.big); spray(x, y, TINT[p.hue], go ? 5 : 9, 230); if (go) glints.push({ x, y, r: (p.sh.big ? 120 : 64) * (.7 + Math.min(.6, p.blow.dv / 1500)), c: [1, .97, .9], t: 0, l: p.sh.big ? .16 : .11 }); },
     shatter(p, b, worth) {
       const big = p.sh.big, hard = Math.min(1.5, .6 + b.dv / 1100); crowd += big ? 2.5 : 1; const thin = 1 / (1 + Math.max(0, crowd - 2) * .45), c = TINT[p.hue], still = calm.matches;
@@ -27,12 +27,15 @@
       pops.push({ x: p.x, y: p.y - 10, n: worth, t: 0, dull: b.by === 'hammer', k: Math.min(1, (sim.chain - 1) / 8) + (big ? .5 : 0) });
     },
     knock(v, x, y, a, b) { S.knock(v, pan(x), b.type || (b.sh ? 'glass' : 'heap')); if (b.type === 'anvil') for (let i = 0; i < 7; i++) ember(x, y, (Math.random() - .5) * 420, -Math.random() * 260); },
+    land(p, x, y, v) { const k = Math.min(1, v / 1900); S.thump(k, pan(x)); shake = Math.min(7, shake + 3.2 * k); dust(x, y, [.5, .42, .36], 16 * k, 150, 0, -50); for (let i = 0; i < 12 * k; i++) { const c = TINT[Math.floor(Math.random() * 4)]; bits.push({ x: x + (Math.random() - .5) * 90, y: y - 4, vx: (Math.random() - .5) * 420, vy: -120 - Math.random() * 330 * k, g: 1500, d: .6, t: 0, l: .3 + Math.random() * .35, r: 1.6 + Math.random() * 3.4, c, ph: Math.random() * TAU, sp: 12 }); } },
+    draw(h, len) { S.draw(len, pan(h.x)); }, loose(h) { S.loose(pan(h.x)); shake = Math.min(7, shake + 1); }, stuck(a) { S.stuck(pan(a.x)); dust(a.x, a.y, [.5, .4, .34], 9, 90, -a.d * 70, 0); },
+    pierce(a, p) { spray(a.x, a.y, [1, 1, 1], 9, 420, a.d * 500, 0); }, fling(h, p) { S.fling(pan(h.x)); shake = Math.min(7, shake + (p.sh.big ? 2.5 : 1)); },
     settle(s) { settled.push(s); S.land(pan(s.x)); }, done() { mode = 'melt'; meltT = 0; S.melt(); say(`${sim.broke} of ${sim.hung} broken`); },
   }, (Math.random() * 2 ** 32) >>> 0);
 
   function fit() {
     const cw = innerWidth, ch = innerHeight, a = cw / ch, H = Math.round(Math.sqrt(2.6e6 / a)), W = Math.round(H * a);
-    dpr = Math.min(devicePixelRatio || 1, 2, 2560 / Math.max(cw, ch)); R = D.size(cw, ch, dpr, W, H); const n = $('n'); n.width = Math.round(cw * dpr); n.height = Math.round(ch * dpr); sim.resize(W, H); sim.hang(); mode = mode === 'end' ? 'end' : 'play'; settled = []; fillBed(); dirty = true;
+    dpr = Math.min(devicePixelRatio || 1, 2, 1760 / Math.max(cw, ch)); R = D.size(cw, ch, dpr, W, H); const n = $('n'); n.width = Math.round(cw * dpr); n.height = Math.round(ch * dpr); sim.resize(W, H); sim.hang(); mode = mode === 'end' ? 'end' : 'play'; settled = []; fillBed(); dirty = true; boxes = null;
   }
   // the old stock under the new: laid from the surface down, so nearer pieces overlap farther ones
   function fillBed() {
@@ -44,19 +47,19 @@
   }
 
   // ---- the hand. High up it carries fire; low down, the hammer
-  const spot = i => { const l = sim.fix.filter(f => f.at === null), k = l.indexOf(sim.fix[i]); return [sim.W / 2 + (k - (l.length - 1) / 2) * 190, sim.H - 74]; };
-  const where = i => { const f = sim.fix[i]; return f.at === null ? spot(i) : [sim.sockets[f.at].x, sim.sockets[f.at].y]; };
+  const spot = i => { const l = sim.fix.filter(f => f.at === null), k = l.indexOf(sim.fix[i]); return [sim.W / 2 + (k - (l.length - 1) / 2) * 230, sim.H - 74]; };
+  const where = i => { const f = sim.fix[i]; if (f.at === null) return spot(i); const s = sim.sockets[f.at]; return [s.on === 'wall' ? Math.abs(s.x - 60) : s.x, s.y - (s.on === 'floor' ? 26 : 0)]; };
   const over = (x, y) => { if (mode !== 'play' || sim.phase !== 'place') return -1; let b = -1, d = 62; sim.fix.forEach((f, i) => { const p = where(i), h = f.type === 'hammer', q = Math.min(Math.hypot(p[0] - x, p[1] - y), h && f.at !== null ? Math.hypot(p[0] + 88 - x, p[1] + 45 - y) : 99); if (q < d) { d = q; b = i; } }); return b; };
-  const socketAt = (x, y) => { let b = null, d = 95; sim.sockets.forEach((s, i) => { const q = Math.hypot(s.x - x, s.y - y); if (q < d) { d = q; b = i; } }); return b; };
+  const kindOf = type => FIX[type].on || 'air', socketAt = (x, y, type) => { let b = null, d = kindOf(type) === 'air' ? 95 : 170; sim.sockets.forEach((s, i) => { if (s.on !== kindOf(type)) return; const q = Math.hypot(s.x - x, s.y - y); if (q < d) { d = q; b = i; } }); return b; };
   function press(x, y) {
-    S.wake(); hand.x = hand.px = x; hand.y = hand.py = y; hand.seen = true; hand.vx = hand.vy = 0; if (mode === 'show') showT = Math.max(showT, 9); if (mode !== 'play') return; const i = over(x, y);
-    if (i >= 0) { drag = { i, x, y }; S.pick(); } else if (low(y)) { hand.down = true; if (hand.taps.length < 4) hand.taps.push({ x, y }); } else { hand.fire = true; trail = [{ x, y, t: 0, l: 0 }]; sim.begin(); if (!sim.canCut) S.no(); }
+    S.wake(); hand.x = hand.px = x; hand.y = hand.py = y; hand.seen = true; hand.vx = hand.vy = 0; if (mode === 'show') gap = Math.min(gap, .12); if (mode !== 'play') return; const i = over(x, y);
+    if (i >= 0) { drag = { i, x, y, x0: x, y0: y }; S.pick(); } else if (low(y)) { hand.down = true; if (hand.taps.length < 4) hand.taps.push({ x, y }); } else { hand.fire = true; trail = [{ x, y, t: 0, l: 0 }]; sim.begin(); if (!sim.canCut) S.no(); }
   }
   function moveTo(x, y) {
     const l = Math.hypot(x - hand.x, y - hand.y); if (hand.fire && mode === 'play') { if (sim.canCut && sim.stroke && sim.stroke.left > 0) { sim.slice(hand.x, hand.y, x, y); const q = trail[trail.length - 1]; trail.push({ x, y, t: 0, l: (q ? q.l : 0) + l }); if (trail.length > 90) trail.shift(); if (Math.random() < l / 26) ember(x, y, (Math.random() - .5) * 90, -Math.random() * 90); } }
     hand.x = x; hand.y = y; hand.seen = true; if (drag) { drag.x = x; drag.y = y; }
   }
-  function release() { hand.down = false; hand.fire = false; sim.stroke = null; if (drag) { const at = socketAt(drag.x, drag.y); if (sim.move(drag.i, at)) { if (at !== null) { S.seat(); seated = 1; } else S.pick(); } drag = null; } }
+  function release() { hand.down = false; hand.fire = false; sim.stroke = null; if (drag) { const f = sim.fix[drag.i], at = Math.hypot(drag.x - drag.x0, drag.y - drag.y0) < 40 ? f.at : socketAt(drag.x, drag.y, f.type); if (sim.move(drag.i, at)) { if (at !== null) { S.seat(); seated = 1; } else S.pick(); } drag = null; } }
   const at = e => [e.clientX / innerWidth * sim.W, e.clientY / innerHeight * sim.H];
   canvas.addEventListener('pointerdown', e => { try { canvas.setPointerCapture(e.pointerId); } catch { } press(...at(e)); });
   canvas.addEventListener('pointermove', e => { const l = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const q of l.length ? l : [e]) moveTo(...at(q)); });
@@ -66,12 +69,12 @@
 
   // ---- time
   let last = performance.now(), fps = 60, rail = 0;
-  const ease = (a, b, s, dt) => a + (b - a) * (1 - Math.exp(-dt * s)), ORDER = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+  const ease = (a, b, s, dt) => a + (b - a) * (1 - Math.exp(-dt * s)), ORDER = [...Array(12).keys()].flatMap(i => [(i + 7) % 12, 12 + (i + 7) % 12]).concat(24);
   function advance(dt) {
     t += dt; swing += dt; seated = Math.max(0, seated - dt * 3); let k = dt; if (stop > 0) { stop -= dt; k = 0; } else if (slow > 0) { slow -= dt; k = dt * .30; }
     crowd *= Math.exp(-dt * 3.5); if (sim.breakAge > 1) slowed = false;
     const sp = Math.hypot(hand.x - hand.px, hand.y - hand.py) / dt; hand.vx = ease(hand.vx, (hand.x - hand.px) / dt, 25, dt); hand.vy = ease(hand.vy, (hand.y - hand.py) / dt, 25, dt); hand.px = hand.x; hand.py = hand.y; const live = hand.fire && mode === 'play' && sim.canCut && sim.stroke && sim.stroke.left > 0; S.flame(live ? 200 + sp : 0);
-    hand.cool -= dt; if (mode === 'play') { const gap = 1 / BLOW, q = hand.taps[0]; if (q && hand.cool <= gap - .08) { hand.taps.shift(); sim.strike(q.x, q.y, hand.vx, hand.vy); hand.cool = gap; } else if (hand.down && hand.cool <= 0 && low(hand.y)) { sim.strike(hand.x, hand.y, hand.vx, hand.vy); hand.cool = gap; } } else hand.taps = [];
+    hand.cool -= dt; if (mode === 'play') { const gap = 1 / BLOW, q = hand.taps[0]; if (q && hand.cool <= gap - .08) { hand.taps.shift(); sim.strike(q.x, q.y, hand.vx, hand.vy); hand.cool = gap; } else if (hand.down && hand.cool <= 0) { const y = Math.max(hand.y, sim.reach + 8); if (hand.cool < -.10 || sim.near(hand.x, y).length) { sim.strike(hand.x, y, hand.vx, hand.vy); hand.cool = gap; } } } else hand.taps = [];
     if (k) {
       if (mode !== 'show') sim.step(k);
       for (const b of bits) { b.t += k; b.vy += b.g * k; const d = Math.exp(-k * b.d); b.vx *= d; b.vy *= d; if (b.fine) b.vx += Math.sin(t * 2 + b.ph) * 10 * k; b.x += b.vx * k; b.y += b.vy * k; } bits = bits.filter(b => b.t < b.l);
@@ -83,13 +86,15 @@
     if (mode === 'melt') { meltT += dt / 1.5; heat = Math.sin(Math.min(1, meltT) * Math.PI); lift = -760 * Math.min(1, meltT) ** 2; sink = 420 * Math.min(1, meltT) ** 2; if (meltT >= 1) { sim.pieces = []; sim.ropes = []; sim.tails = []; sim.shards = []; settled = []; D.clearHeap(); rise = 0; mode = 'show'; showT = 0; } }
     else heat = ease(heat, 0, 3, dt);
     if (mode === 'show') { // the broken glass sets itself in the window
-      showT += dt; if (showT > .35) { const before = Math.floor(shown / sim.need * 9), rate = Math.max(28, sim.haul / 1.5); shown = Math.min(sim.bank, shown + dt * rate); const now = Math.min(9, Math.floor(shown / sim.need * 9 + 1e-6)); if (now > before) S.set(now); else if (shown < sim.bank && Math.random() < dt * 9) S.pick(); }
-      if (shown >= sim.bank) { if (sim.whole) { mode = 'end'; S.dawn(); say(`${sim.stats.broken} pieces, ${sim.stats.shards.toLocaleString()} shards, best chain ${sim.stats.best}`); } else if (showT > (sim.haul / 28 > 1.5 ? 2.9 : 2.4)) { sim.next(); mode = 'play'; lift = -720; sink = 0; fillBed(); fresh = 1; say(''); } }
+      showT += dt; const want = sim.panes, left = want - setAt.length, last = setAt[setAt.length - 1]; if (showT > .35 && left > 0 && (!setAt.length || t - last >= gap)) { if (!setAt.length || t - last > 1) gap = Math.min(.45, 2.4 / left); setAt.push(t); S.slide(gap); }
+      if (left <= 0 && showT > .8 && (!setAt.length || t - last > gap + .8)) shown = sim.bank;
+      if (shown >= sim.bank) { if (sim.whole) { mode = 'end'; S.dawn(); say(`${sim.stats.broken} pieces, ${sim.stats.shards.toLocaleString()} shards, best chain ${sim.stats.best}`); } else if (showT > 1.5) { sim.next(); mode = 'play'; lift = -720; sink = 0; fillBed(); fresh = 1; say(''); } }
     }
-    if (mode === 'play') { lift = Math.abs(lift) < .3 ? 0 : ease(lift, 0, 6, dt); rise = Math.min(1, rise + dt * 1.6); say(sim.phase === 'place' && sim.fix.some(f => f.at === null) && !drag ? 'Drag it into a socket' : ''); }
+    if (mode === 'play') { lift = Math.abs(lift) < .3 ? 0 : ease(lift, 0, 6, dt); rise = Math.min(1, rise + dt * 1.6); say(!titled && sim.phase === 'place' && sim.fix.some(f => f.at === null) && !drag ? 'Drag them into place' : ''); }
     const sh = mode === 'show' || mode === 'end' || (mode === 'melt' && meltT > .5); rail = ease(rail || sim.reach, sim.reach, 9, dt); hand.hx = ease(hand.hx, hand.x, low(hand.y) ? 60 : 9, dt);
-    dawn = ease(dawn, mode === 'end' ? 1 : 0, .7, dt); shop = ease(shop, sh ? 1 : 0, 4, dt); soft = ease(soft, sh ? 0 : 1, 5, dt); glow = .38 + shop * .52 + dawn * .62;
-    for (let i = 0; i < 9; i++) { const L = Math.max(0, Math.min(1, shown / sim.need * 9 - i)); if (Math.abs(L - lit[i]) > 1e-4) { lit[i] = L; dirty = true; } }
+    dawn = ease(dawn, mode === 'end' ? 1 : 0, .7, dt); shop = ease(shop, sh ? 1 : 0, 4, dt); soft = ease(soft, sh ? 0 : .32, 5, dt); glow = .20 + shop * .67 + dawn * .45;
+    // a pane slides over its opening, drops in with a click, and then the daylight finds it
+    const mid = (i, k) => i === 24 ? [0, 0] : [Math.sin(i % 12 * Math.PI / 6) * k, -Math.cos(i % 12 * Math.PI / 6) * k]; if (!dirty) boxes = []; if (fly[0] >= 0) { dirty = true; boxes && boxes.push([...mid(fly[0], fly[0] < 12 ? .46 : .84), .75]); } fly[0] = -1; for (let n = 0; n < setAt.length; n++) { const i = ORDER[n], u = t - setAt[n]; if (lit[i] >= 1) continue; if (u < gap) { const k = u / gap, e = 1 - (1 - Math.min(1, k / .72)) ** 3, drop = Math.max(0, (k - .72) / .28) ** 2, an = i % 12 * Math.PI / 6, far = i === 24 ? .3 : .34; fly = [i, Math.sin(an) * far * (1 - e), -Math.cos(an) * far * (1 - e) - (i === 24 ? far * (1 - e) : 0), 1 + .10 * (1 - drop)]; } else { if (!lit[i]) S.set(n); lit[i] = Math.min(1, Math.max(.001, (u - gap - .05) / .60)); } dirty = true; boxes && boxes.push([...mid(i, i < 12 ? .46 : .84), u < gap ? .75 : .36]); }
     S.frame(dt);
   }
 
@@ -128,20 +133,33 @@
     for (let i = 0; i < CUTS; i++) D.bar(pilot(i), y - 5 + gone, pilot(i), y - 13 + gone, 5 * a, [.62, .40, .13]);
   }
   function pilots(far) { if (shop > .5) return; for (let i = 0; i < lit6(); i++) { const x = pilot(i), y = rail - 12; if (far) D.glow(x, y - 10, 70, FIRE, .20); else { D.flame(x, y + 3, 15 + (calm.matches ? 0 : Math.sin(t * 9 + i * 2) * .8), i * .7); D.glow(x, y - 9, 34, FIRE, .22); } } }
-  function fixture(type, x, y, a, hit, k = 1) {
-    if (type === 'peg') { D.disc(11, x + 5, y + 9, 30, 0, .55); D.disc(8, x, y, 20 * k, hit); }
+  const STEEL = [.42, .42, .44], shaft = (x, y, d, len = 92) => { const e = x - d * len; D.bar(e, y, x - d * 16, y, 2.6, [.62, .45, .26], 2); D.spike(x - d * 8, y, 6.5, 13, d * Math.PI / 2); for (const v of [-1, 1]) for (const u of [0, 9]) D.bar(e + d * (u + 11), y, e + d * u - d * 4, y + v * 8, 1.7, [.55, .10, .08]); };
+  function fixture(type, x, y, a, hit, k = 1, h = null) {
+    if (type === 'spikes') { D.bar(x - 104, y + 3, x + 104, y + 3, 8, IRON); for (let i = 0; i < 9; i++) D.spike(x - 90 + i * 22.5, y - 20, 9, 25, 0, hit * .4); for (let i = 0; i < 10; i++) D.spike(x - 101 + i * 22.5, y - 14, 10, 23, 0, hit); }
+    else if (type === 'trampoline') {
+      const s = h ? h.since : 9, hx = h && s < 2 ? Math.max(-.8, Math.min(.8, (h.hx - x) / 84)) : 0, A = calm.matches ? 0 : 36 * Math.exp(-s * 5) * Math.cos(s * 27), Y = u => y - 50 + 5 * (1 - u * u) + A * (u < hx ? (u + 1) / (hx + 1) : (1 - u) / (1 - hx));
+      for (const v of [-1, 1]) { D.bar(x + v * 104, y + 12, x + v * 104, y - 56, 5.5, IRON); D.bar(x + v * 104, y - 22, x + v * 70, y + 10, 3.5, IRON); D.disc(7, x + v * 104, y - 54, 9, 0); for (let i = 0; i < 5; i++) D.bar(x + v * (100 - i * 3.4), y - 53 + (i % 2 ? 5 : -5), x + v * (100 - (i + 1) * 3.4), y - 53 + (i % 2 ? -5 : 5), 1.5, STEEL); }
+      for (let i = 0; i < 14; i++) { const u = i / 7 - 1, w = u + 1 / 7; D.bar(x + u * 84, Y(u), x + w * 84, Y(w), 5, i % 2 ? [.50, .13, .09] : [.60, .48, .30], 1); }
+    }
+    else if (type === 'crossbow') {
+      const d = h ? h.dir : x > sim.W / 2 ? -1 : 1, X = x - (h ? 0 : d * 60), p = h ? h.pull : 0, kick = h && !calm.matches ? 9 * Math.exp(-h.since * 9) : 0, B = X - d * kick, nock = B + d * (84 - p * 58), tx = B + d * (88 - p * 24), shake_ = h && h.since < .5 ? 5 * Math.exp(-h.since * 9) * Math.sin(h.since * 90) : 0;
+      D.bar(X + d * 7, y - 36, X + d * 7, y + 36, 8, IRON); D.bar(X + d * 8, y + 28, B + d * 62, y + 7, 4, IRON); D.bar(B + d * 6, y + 5, B + d * 128, y + 5, 7.5, WOOD, 2); D.bar(B + d * 92, y + 5, B + d * 104, y + 5, 11, IRON);
+      for (const v of [-1, 1]) { const Q = [[B + d * 100, y + v * 4], [B + d * 104, y + v * 26], [B + d * (100 - p * 9), y + v * 46], [tx, y + v * (66 - p * 9)]]; for (let i = 1; i < 4; i++) D.bar(...Q[i - 1], ...Q[i], 5.4 - i * .9, STEEL); D.bar(tx, y + v * (66 - p * 9), nock + d * shake_, y, 1.5, [.70, .60, .44]); }
+      if (!h || h.since > .7 || h.t < 1 && h.since > 5) { shaft(nock + d * 96, y - 2, d); if (p > 0) D.glow(nock + d * 90, y - 2, 20 + 26 * p, [1, .75, .4], .5 * p); }
+    }
+    else if (type === 'peg') { D.disc(11, x + 5, y + 9, 30, 0, .55); D.disc(8, x, y, 20 * k, hit); }
     else if (type === 'anvil') { D.quad(x + 6, y + 14, 78, 38, [0, 0, 0], .5, 11); D.anvil(x, y, k, hit); }
     else { const L = FIX.hammer.arm, s = Math.sin(a), c = Math.cos(a), hx = x - s * L, hy = y + c * L; D.disc(11, hx + 6, hy + 10, 58, 0, .45); D.bar(x, y, hx, hy, 6.5, WOOD, 2); D.disc(7, x, y, 13, 0); D.head(hx, hy, 38, 21, a); }
   }
   function wall() {
-    const a = 1 - shop; if (a < .02) return; const over_ = drag ? socketAt(drag.x, drag.y) : null;
+    const a = 1 - shop; if (a < .02) return; const over_ = drag ? socketAt(drag.x, drag.y, sim.fix[drag.i].type) : null, want = drag && kindOf(sim.fix[drag.i].type);
     for (const y of [sim.sockets[0].y, sim.sockets[5].y]) D.bar(sim.W * .06, y, sim.W * .94, y, 4 * a, [.075, .065, .062]);
-    sim.sockets.forEach((s, i) => D.disc(7, s.x, s.y, 15 * a, drag ? (i === over_ ? 1 : .35) : 0));
-    sim.fix.forEach((f, i) => { if (f.at === null || drag && drag.i === i) return; const s = sim.sockets[f.at], h = sim.things.find(q => q.x === s.x && q.y === s.y); if (a > .5) fixture(f.type, s.x, s.y, h ? h.a : 0, h ? h.hit : 0); });
+    sim.sockets.forEach((s, i) => { if (s.on !== 'air' && sim.phase !== 'place') return; const x = s.on === 'wall' ? Math.abs(s.x - 24) : s.x, y = s.y - (s.on === 'floor' ? 12 : 0), hot = want === s.on; if (hot) D.glow(x, y, i === over_ ? 130 : 70, [1, .7, .35], i === over_ ? .5 : .22); D.disc(7, x, y, (s.on === 'air' ? 15 : 19) * a, hot ? (i === over_ ? 1 : .45) : 0); });
+    sim.fix.forEach((f, i) => { if (f.at === null || drag && drag.i === i) return; const s = sim.sockets[f.at], h = sim.things.find(q => q.at === f.at); if (a > .5) fixture(f.type, s.x, h && s.on === 'floor' ? h.y : s.y, h ? h.a : 0, h ? h.hit : 0, 1, h); });
   }
   function tray() {
     if (mode !== 'play' || sim.phase !== 'place') return; const l = sim.fix.map((f, i) => i).filter(i => sim.fix[i].at === null && !(drag && drag.i === i)); const n = sim.fix.filter(f => f.at === null).length, y = sim.H - 40 + (1 - rise) * 160;
-    if (n) { const w = n * 95 + 20; D.quad(sim.W / 2, y + 4, w + 40, 60, [0, 0, 0], .75, 11); D.bar(sim.W / 2 - w, y, sim.W / 2 + w, y, 8, WOOD, 2); for (const i of l) { const p = spot(i), type = sim.fix[i].type; D.glow(p[0], p[1] + 5, 120, [1, .7, .35], .16 + (calm.matches ? .05 : .07 * Math.sin(t * 3.5))); fixture(type, p[0], p[1] + (type === 'hammer' ? -76 : type === 'peg' ? 6 : -2) + (1 - rise) * 160, 0, 0); } }
+    if (n) { const w = n * 115 + 10; D.quad(sim.W / 2, y + 4, w + 40, 60, [0, 0, 0], .75, 11); D.bar(sim.W / 2 - w, y, sim.W / 2 + w, y, 8, WOOD, 2); for (const i of l) { const p = spot(i), type = sim.fix[i].type; D.glow(p[0], p[1] + 5, 120, [1, .7, .35], .16 + (calm.matches ? .05 : .07 * Math.sin(t * 3.5))); fixture(type, p[0], p[1] + (type === 'hammer' ? -76 : type === 'peg' ? 6 : type === 'spikes' ? 20 : type === 'trampoline' ? 24 : -2) + (1 - rise) * 160, 0, 0); } }
     if (drag) fixture(sim.fix[drag.i].type, drag.x, drag.y, 0, .3);
   }
   function hang() {
@@ -151,11 +169,12 @@
       D.quad(K[0], K[1], S_.big ? 6 : 3.6, S_.big ? 7 : 4.4, [1, 1, 1], 1, 2, 4);
     }
   }
-  function collars() { for (const p of sim.pieces) { if (p.kind === 'float') continue; const s = p.sh.s, P = PROFILES[p.sh.parts[0].k], o = down(p), y = (P.top + (p.sh.big ? 19 : 12.5)) * s, w = P.at(y / s) * s + 1, co = Math.cos(p.a), si = Math.sin(p.a), T = p.sh.big ? 2.6 : 1.6; for (const e of [0, T * 1.7]) D.bar(p.x - w * co - (y + e) * si, p.y - w * si + (y + e) * co + o, p.x + w * co - (y + e) * si, p.y + w * si + (y + e) * co + o, T, ROPE, 1); } }
+  function collars() { for (const p of sim.pieces) { if (p.kind === 'float') continue; const s = p.sh.s, P = PROFILES[p.sh.parts[0].k], o = down(p), y = (P.top + (p.sh.big ? 19 : 12.5)) * s, w = P.at(y / s) * s + 1, co = Math.cos(p.a), si = Math.sin(p.a), T = p.sh.big ? 2.6 : 1.6; for (const e of [0, T * 1.7]) D.bar(p.x - w * co - (y + e) * si, p.y - w * si + (y + e) * co + o, p.x + w * co - (y + e) * si, p.y + w * si + (y + e) * co + o, T, ROPE, 1); if (p.kind === 'brick') { const u = P.top * s, v = P.foot * s; D.bar(p.x - u * si, p.y + u * co + o, p.x - v * si, p.y + v * co + o, T, ROPE, 1); } } }
   function sledge() {
-    // the blow lands on the frame of the press; everything after is recoil. The handle runs down to the floor, so the arm's length shows.
-    const high = !low(hand.y), s = swing, back = Math.min(1, s / .13), rest = 1 - (1 - back) ** 3, wob = Math.exp(-s * 13) * Math.sin(s * 46) * .10, a = -.62 + rest * .30 + wob, hw = 34, hh = 19, y = high ? sim.reach + 34 : hand.y, x = high ? hand.hx : hand.x, off = 6 + rest * 24, X = x + off, Y = y - off * .2, co = Math.cos(a), si = Math.sin(a), L = sim.H - sim.reach + 70;
-    const P = (u, v) => [X + (u + hw) * co - v * si, Y + (u + hw) * si + v * co]; D.bar(...P(0, -hh - 7), ...P(8, L), 7.4, WOOD, 2); D.bar(...P(6, L * .62), ...P(8, L), 8.6, [.13, .07, .05], 1); D.head(...P(0, 0), hw, hh, a);
+    // carried small beside the pointer, so it hides nothing. The blow lands full size on the frame of the press; everything after is recoil.
+    const s = swing, up = 1 - Math.min(1, Math.max(0, (s - .12) / .13)), big = up * up * (3 - 2 * up), k = .42 + .58 * big, back = Math.min(1, s / .13), rest = 1 - (1 - back) ** 3, wob = Math.exp(-s * 13) * Math.sin(s * 46) * .10, a = -.62 + rest * .30 + wob, hw = 34, hh = 19;
+    const hy = Math.max(hand.y, sim.reach), x = hand.x + 3 + (blow[0] + rest * 24 - hand.x - 3) * big, y = hy + 3 + (blow[1] - rest * 5 - hy - 3) * big, co = Math.cos(a), si = Math.sin(a), L = 265;
+    const P = (u, v) => [x + ((u + hw) * co - v * si) * k, y + ((u + hw) * si + v * co) * k]; D.bar(...P(0, -hh - 7), ...P(4, L), 7.4 * k, WOOD, 2); D.bar(...P(3, L * .66), ...P(4, L), 8.6 * k, [.13, .07, .05], 1); D.head(...P(0, 0), hw, hh, a, k);
   }
   function numbers() {
     const n = $('n'), k = n.width / sim.W; N.clearRect(0, 0, n.width, n.height); N.textAlign = 'center'; N.lineJoin = 'round';
@@ -167,7 +186,7 @@
       for (const s of settled) { const th = Math.max(-1, Math.min(1, ((s.th + 1.57) % 3.14) - 1.57)); D.chip(s.v, s.m, s.k, s.x, s.y, s.rot, s.ph, th, s.s, s.hue, 1, s.seed + s.x); if (Math.random() < .4) { const r = 2 + Math.random() * 5; D.chip([[-r, -r * .5], [r * .8, -r * .7], [r * .2, r]], [0, 0], 'bottle', s.x + (Math.random() - .5) * 26, s.y + Math.random() * 6, Math.random() * TAU, 0, Math.random() - .5, 1, s.hue, 2, Math.random() * 99); } }
       settled = []; D.layHeap();
     }
-    if (dirty) { D.window(lit, none, t); dirty = false; }
+    if (dirty) { D.window(lit, fly, t, boxes); dirty = false; boxes = []; }
     const fire = mode === 'play' && hand.seen && !drag && !low(hand.y), can = sim.cuts > 0 || hand.fire && sim.canCut, held = hand.fire;
     D.begin(st, () => { pilots(true); burning(true); ribbon(true); if (fire && can) D.glow(hand.x, hand.y - 8, 130, FIRE, .34); });
     beam(); pilots(false); wall(); ropes(); hang(); ribbon(false); D.props(st.flick);
@@ -176,14 +195,14 @@
       if (p.cells) { const g = 1.012 + p.hurt * .02 + go * .035; for (const c of p.cells) { const q = at(c.m[0] * c.s * g, c.m[1] * c.s * g); D.chip(c.v, c.m, c.k, q[0], q[1], a + (p.hurt * .10 + go * .12) * c.tl, c.ph, c.tl * .35, c.s, c.hue, 0, p.seed + c.ph, p.hurt + go * .9); } }
       else for (const c of p.sh.parts) D.body(c.k, p.x, p.y + o, a, c.s, p.hue, p.seed, p.hurt);
     }
-    D.glass(st, false); collars(); burning(false); D.props(st.flick);
+    D.glass(st, false); collars(); burning(false); for (const a of sim.arrows) { if (!a.stuck) { D.bar(a.x - a.d * 330, a.y, a.x - a.d * 90, a.y, 1.6, [.5, .45, .4]); shaft(a.x, a.y, a.d); } else shaft(a.x, a.y + (calm.matches ? 0 : Math.sin(a.t * 80) * 3 * Math.exp(-a.t * 9)), a.d); } D.props(st.flick);
     if (mode !== 'show' && mode !== 'end') D.heap(sim.heap, mode === 'melt' ? meltT : -(1 - rise), t, heat);
     for (const s of sim.shards) if (!s.vz) D.chip(s.v, s.m, s.k, s.x, s.y, s.rot, s.ph, s.th, s.s, s.hue, 1, s.seed); D.glass(st, true);
     for (const b of bits) { const k = 1 - b.t / b.l, tw = Math.max(0, Math.sin(b.ph + b.t * b.sp)); if (b.hot) { D.crumb(b.x, b.y, b.r * 1.3, [1, .30 + .35 * k, .06 + .12 * k], 2.4 * k, b.ph); continue; } const f = b.fine ? (.16 + 2.4 * tw ** 10) * Math.min(1, k * 1.6) : (.22 + 2.6 * tw ** 6) * Math.min(1, k * 2); D.crumb(b.x, b.y, b.r * (b.fine ? 1 : .5 + .5 * k), b.c.map(v => v * .8 + .12), f, b.ph + b.t * b.sp * .4); }
     for (const g of glints) { const k = 1 - g.t / g.l; if (g.soft) D.glow(g.x, g.y, g.r, g.c, k * k * .9); else D.disc(13, g.x, g.y, g.r * (.6 + .4 * k), 0, k * k * 1.7, g.c); }
     // what the flame is about to cross takes the light first
     if (held && can && sim.stroke) { const v = Math.hypot(hand.vx, hand.vy), n = Math.min(110, sim.stroke.left); if (v > 60 && n > 0) for (const h of sim.across(hand.x, hand.y, hand.x + hand.vx / v * n, hand.y + hand.vy / v * n)) D.glow(h.x, h.y, 26, [1, .62, .25], .55); }
-    if (mode === 'play' && hand.seen && !drag && over(hand.x, hand.y) < 0) { sledge(); if (fire) { if (can) { D.glow(hand.x, hand.y - 6, 40, FIRE, .4); D.flame(hand.x, hand.y + 9, held ? 19 : 15, .3); } else D.glow(hand.x, hand.y, 10, [.7, .3, .12], .8); } }
+    if (mode === 'play' && hand.seen && !drag && over(hand.x, hand.y) < 0) { if (low(hand.y) || hand.down || swing < .25) sledge(); if (fire && !hand.down) { if (can) { D.glow(hand.x, hand.y - 6, 40, FIRE, .4); D.flame(hand.x, hand.y + 9, held ? 19 : 15, .3); } else D.glow(hand.x, hand.y, 10, [.7, .3, .12], .8); } }
     tray(); D.props(st.flick);
     // thrown at the eye, out of focus, over everything
     let near = 0; for (const s of sim.shards) if (s.vz && near++ < 40) D.chip(s.v, s.m, s.k, s.x, s.y, s.rot, s.ph, s.th, s.s * s.z, s.hue, s.z > 1.35 ? 2 : 1, s.seed); D.glass(st, true);
@@ -191,7 +210,15 @@
     D.end({ t, shade: 0, zoom: 1 - (calm.matches ? 0 : punch * .014) - (s ? .008 : 0), sx: (Math.random() - .5) * s, sy: (Math.random() - .5) * s, wave: wv }); numbers();
     const c = drag ? 'held' : over(hand.x, hand.y) >= 0 ? 'grab' : ''; if (canvas.className !== c) canvas.className = c;
   }
+  // P: what a frame costs on this machine
+  let meter = null; const med = (a, p) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.floor(s.length * p))].toFixed(1) : '-'; }, keep = (a, v) => { a.push(v); if (a.length > 180) a.shift(); };
+  addEventListener('keydown', e => { if (e.key.toLowerCase() !== 'p' || e.repeat) return; meter = meter ? null : { gap: [], js: [], gpu: [], timer: D.timer(), next: 0 }; $('meter').hidden = !meter; });
   function frame(now) {
+    const M = meter, from = M && performance.now(); if (M) { keep(M.gap, now - last); M.timer && M.timer.start(); }
+    tickFrame(now);
+    if (M) { M.timer && M.timer.stop(v => keep(M.gpu, v)); keep(M.js, performance.now() - from); if (now > M.next) { M.next = now + 500; $('meter').textContent = `frame ${med(M.gap, .5)} ms, 95th ${med(M.gap, .95)}\nscript ${med(M.js, .5)} ms, 95th ${med(M.js, .95)}\n${M.timer ? `GPU ${med(M.gpu, .5)} ms, 95th ${med(M.gpu, .95)}` : 'no GPU timer'}\n${canvas.width} x ${canvas.height}`; } }
+  }
+  function tickFrame(now) {
     const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now; if (dt > 0) fps += (1 / dt - fps) * .05; sim.flat = calm.matches;
     if (!window.toy.hold && dt) { const k = Math.max(1, Math.ceil(dt / (1 / 60) - .01)); for (let i = 0; i < k; i++) advance(dt / k); render(); } requestAnimationFrame(frame);
   }

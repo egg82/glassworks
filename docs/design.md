@@ -50,7 +50,11 @@ move it there and delete it here.
 
 ## What the toys taught
 
-- `toys/ropes`: dropping and breaking glass is very satisfying. Glass falls too fast to hammer in the air.
+- `toys/ropes`: dropping and breaking glass is very satisfying. Glass fell too fast to hammer in the air, so it now has thick
+  pieces that bounce, plus spikes, a trampoline and a crossbow. The crossbow must wait for a target: on a timer, about 16% of
+  its arrows hit; waiting, 75 of 84 did. Not yet judged by the owner.
+- Speed: drawn 1760 pixels wide with the room and window baked, `toys/ropes` takes about 5 ms of GPU time a frame on the target
+  laptop, so this look fits the budget.
 - `toys/cullet`: good feel, but the breaking could be more satisfying, and smashing bottles alone has been done.
 - `toys/ice`: drawing a line and letting physics finish it is the best part. Tapping did almost nothing.
 - `toys/ballast`: funny, but no core mechanic, and swinging one big thing cleared everything.

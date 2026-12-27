@@ -68,6 +68,8 @@ window.Sound = (() => {
       if (weight > 3) { play('big', k * hard, jit(.08) * up, pan); play('thud', .85 * k, .52, pan * .5); play('small', .4 * k, .8 * up, pan, .035); [0, 2].forEach((n, i) => chime(note(c + n - 5), .006 + i * .05, 1.5, .09 * k)); return; }
       const low = 1.12 - weight * .16; play('small', .82 * k * hard, jit(.10) * low * up * 1.04, pan); play('thud', .26 * k * hard, 1.05 * low, pan); chime(note(c + (weight > 1.05 ? 0 : 1)), .004, .5 + weight * .25, .062 * k);
     },
+    // thick glass coming down whole: the floor's thump, and the vessel booming once
+    thump(k, pan) { play('thud', .35 + .55 * k, .62, pan); play('crack', .30 * k, .62, pan); [1, 2.7].forEach((m, i) => tone(196 * jit(.06) * m, .002, .34 / (1 + i), .10 * k / (1 + i), pan)); },
     land(pan) { land++; const now = ac ? ac.currentTime : 0; if (now - lastTick < .035) return; lastTick = now; play('tick', .10 + Math.random() * .16, jit(.4), pan); },
     // called every frame
     frame(dt) { if (!ac) return; land *= Math.exp(-dt * 7); pourG.gain.setTargetAtTime(Math.min(.55, Math.max(0, land - 5) * .010), ac.currentTime, .04); },
@@ -75,9 +77,15 @@ window.Sound = (() => {
     flame(speed) { if (!ac) return; const v = Math.min(1, speed / 2600); fire.gain.setTargetAtTime(v ? .05 + v * .22 : 0, ac.currentTime, v ? .03 : .09); fireF.frequency.setTargetAtTime(260 + v * 900, ac.currentTime, .04); },
     snap(n, pan) { play('crack', .20, 1.5 + n * .06, pan); hiss(0, .05, .16, 3200, .8); tone(150 + n * 14, 0, .11, .20, pan, 'triangle', 74); hiss(.01, .5, .05, 900, .6, 'bandpass', .03); },
     knock(v, pan, what) { const a = Math.min(1, v / 900); if (what === 'anvil') { play('thud', .7 * a + .2, .8, pan); for (const [m, g, l] of [[1, .10, .5], [2.76, .08, .35], [5.4, .05, .2]]) tone(612 * m * jit(.01), 0, l, g * (a + .3), pan); return; } if (what === 'glass') { for (const [m, g] of [[1, .07], [2.3, .04]]) tone(1750 * jit(.3) * m, 0, .12, g * (a + .25), pan); play('tick', .22 * a + .05, .8, pan); return; } play('thud', (what === 'peg' ? .42 : .30) * a + .05, what === 'peg' ? 1.5 : what === 'hammer' ? .7 : .85, pan); },
+    draw(len, pan) { for (let i = 0; i < 9; i++) hiss(i * len / 10, .03, .05 + i * .006, 500 + i * 70, 5); },
+    loose(pan) { play('thud', .4, 1.7, pan); tone(118, 0, .22, .16, pan, 'triangle', 92); hiss(.01, .28, .10, 2600, 1.2, 'bandpass', .02); },
+    stuck(pan) { play('thud', .42, 1.9, pan); tone(240, .004, .16, .05, pan, 'triangle'); },
+    fling(pan) { play('thud', .55, .9, pan); tone(92, 0, .34, .24, pan, 'sine', 215); tone(184, .01, .26, .06, pan, 'triangle', 420); },
     melt() { hiss(0, 1.9, .30, 180, .6, 'bandpass', .5); tone(55, 0, 1.9, .22, 0, 'sine', 80); hiss(.3, 1.4, .05, 1300, 1, 'bandpass', .4); },
     pick() { play('tick', .10, 1.2); },
-    set(n) { play('thud', .35, 1.5); play('crack', .16, .6); [0, 2, 4].forEach((k, i) => chime(note(n % 5 + k), .05 + i * .08, 1.9, .10)); },
+    slide(len) { hiss(0, len * .75, .07, 1100, 1.6, 'bandpass', len * .3); play('tick', .08, .6); },
+    // clunk, click, then the pane's own note
+    set(n) { play('thud', .42, 1.25); play('tick', .30, .55, 0, .045); chime(note(n % 10), .07, 1.8, .10); chime(note(n % 10 + 2), .15, 1.4, .045); },
     no() { hiss(0, .16, .06, 500, .8); },
     seat() { play('thud', .45, 1.35); tone(330, 0, .09, .07, 0, 'triangle'); },
     dawn() { [-10, -5, -3, 0, 2, 4, 5, 7, 9, 10, 12, 14].forEach((k, i) => { chime(note(k), i * .20, 5, .085); tone(note(k) * 1.003, i * .20, 5, .04); }); },

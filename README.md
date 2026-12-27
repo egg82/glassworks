@@ -15,7 +15,7 @@ Start with `ropes`, which is where the game is heading. The others are earlier i
 
 | Toy | What you do |
 |---|---|
-| `ropes` | Drag fire across the ropes, hammer what lands, place pegs and anvils between rounds |
+| `ropes` | Drag fire across the ropes, hammer what lands, and place traps between rounds. P shows its speed |
 | `cullet` | Smash hanging glass with a hammer |
 | `dross` | Skim the crust off molten metal |
 | `verdigris` | Strike a corroded bronze disc until it shines |

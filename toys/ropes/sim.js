@@ -11,6 +11,9 @@
     decanter: { wall: 6, base: 14, facet: 5, pts: [[-70, 0], [-67, 9], [-58, 13.5], [-49, 9], [-46, 7], [-43, 15], [-39, 15], [-35, 9.5], [-24, 10], [-14, 20], [-2, 33], [10, 36], [44, 34], [52, 35], [58, 32], [60, 0]] },
     float: { wall: 4, base: 5, pts: [[-41, 0], [-40, 8], [-36, 17], [-28, 28], [-16, 37], [0, 41], [16, 37], [28, 28], [36, 17], [40, 8], [41, 0]] },
     carboy: { wall: 7, base: 15, pts: [[-98, 41], [-95, 46], [-86, 46], [-82, 40], [-74, 40], [-66, 48], [-54, 65], [-40, 72], [-26, 74], [66, 74], [82, 71], [92, 62], [96, 0]] },
+    demijohn: { wall: 9, base: 16, pts: [[-96, 15], [-93, 20], [-84, 20], [-80, 14.5], [-64, 15.5], [-54, 27], [-38, 54], [-18, 70], [6, 75], [36, 73], [62, 62], [80, 45], [88, 32], [91, 0]] },
+    // facet 1: a flat pressed slab, not spun
+    brick: { wall: 60, base: 0, facet: 1, pts: [[-47, 0], [-46, 54], [-42, 60], [-36, 62], [36, 62], [42, 60], [46, 54], [47, 0]] },
     drop: { wall: 60, base: 0, facet: 3, pts: [[-40, 0], [-34, 5], [-26, 6], [-10, 11], [8, 18], [20, 19], [30, 14], [38, 0]] },
     bead: { wall: 60, base: 0, facet: 3, pts: [[-20, 0], [-16, 12], [-6, 19], [6, 19], [16, 12], [20, 0]] },
     column: { wall: 60, base: 0, facet: 4, pts: [[-90, 7], [-80, 18], [-72, 8], [-58, 10], [-34, 24], [-20, 27], [-6, 14], [4, 10], [12, 25], [26, 32], [40, 22], [52, 9], [62, 14], [72, 9], [80, 0]] },
@@ -40,7 +43,12 @@
     decanter: { m: 1.3, tough: 430, worth: 3, cells: 27, parts: one('decanter') },
     float: { m: .8, tough: 340, worth: 3, cells: 23, parts: one('float') },
     carboy: { m: 7, tough: 620, worth: 15, cells: 74, big: true, parts: one('carboy', .85) },
+    demijohn: { m: 7, tough: 620, worth: 15, cells: 70, big: true, parts: one('demijohn', .88) },
+    brick: { m: 6, tough: 620, worth: 15, cells: 60, big: true, parts: one('brick', .92) },
   };
+  // big glass is thick: it takes three harms to break. A landing is one, once; so is a blow of the hammer in the air. At rest one blow
+  // finishes it. HOP: how fast it comes back up, px/s
+  const LIFE = 3, HOP = [780, 420], HARM = [1, .62, .30], FLING = 1280;
   const SMALL = ['bottle', 'flask', 'wine', 'decanter', 'float'];
   // solid outline: a convex neck and a convex body, or a ball
   const hull = pts => {
@@ -59,10 +67,14 @@
     anvil: { solid: [{ v: [[-54, -24], [70, -24], [50, -6], [-54, -6]] }, { v: [[-26, -6], [26, -6], [40, 28], [-40, 28]] }], R: 78, soft: 3, e: .2, mu: .3 },
     // the pendulum's own point is its pin; it only turns
     hammer: { solid: [{ v: [[-38, 78], [38, 78], [38, 120], [-38, 120]] }], R: 128, soft: 1.15, e: .35, mu: .2, arm: 99 },
+    // traps that work by themselves. `on` says where they go; half = half width on the floor
+    spikes: { on: 'floor', solid: [], R: 0, half: 105 }, trampoline: { on: 'floor', solid: [], R: 0, half: 105 }, crossbow: { on: 'wall', solid: [], R: 0 },
   };
-  const GIFTS = ['anvil', 'hammer', 'peg', 'anvil', 'hammer', 'peg', 'anvil', 'peg'];
-  const G = 2100, NEED = 430, CUTS = 6, REACH = 250, BEAM = 50, ARM = .58, LONG = .47, BLOW = 3.6, LINGER = 2.8;
+  const GIFTS = ['anvil', 'hammer', 'spikes', 'anvil', 'crossbow', 'hammer', 'peg', 'anvil'];
+  const G = 2100, NEED = 700, PANES = 25, CUTS = 6, REACH = 250, AIM = 92, BEAM = 50, ARM = .58, LONG = .47, BLOW = 3.6, LINGER = 3.4;
 
+  // the crossbow: seconds from shot to shot, seconds of it spent drawing, arrow speed, and how many pieces one goes through
+  const BOW = 2.2, DRAW = .95, ARROW = 2600, THROUGH = 3;
   const areaOf = p => { let a = 0; for (let i = 0; i < p.length; i++) { const q = p[(i + 1) % p.length]; a += p[i][0] * q[1] - q[0] * p[i][1]; } return Math.abs(a / 2); };
   const centre = p => { let x = 0, y = 0; for (const v of p) { x += v[0]; y += v[1]; } return [x / p.length, y / p.length]; };
   // keep the part of `poly` nearer to a than to b
@@ -114,18 +126,22 @@
   class Sim {
     constructor(W, H, on = {}, seed = 1) {
       this.on = on; this.seed = seed >>> 0; this.bank = 0; this.shift = 0; this.time = 0; this.long = false; this.dressed = true; // dressed: also move the loose rope ends
-      this.fix = [{ type: 'peg', at: 2 }, { type: 'peg', at: 6 }]; this.things = [];
+      this.fix = [{ type: 'peg', at: 2 }, { type: 'peg', at: 6 }, { type: 'spikes', at: null }, { type: 'trampoline', at: null }, { type: 'crossbow', at: null }]; this.arrows = []; this.things = [];
       this.stats = { broken: 0, shards: 0, hung: 0, best: 0 }; this.resize(W, H); this.hang();
     }
     rnd() { let t = this.seed = this.seed + 0x6D2B79F5 | 0; t = Math.imul(t ^ t >>> 15, 1 | t); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
     // a separate copy, for trying a cut out
     copy() { const { on, ...d } = this; return Object.assign(Object.create(Sim.prototype), structuredClone(d), { on: {}, dressed: false }); }
-    get need() { return NEED; } get whole() { return this.bank >= NEED; }
+    get need() { return NEED; } get panes() { return Math.min(PANES, Math.floor(this.bank / NEED * PANES + 1e-6)); } get whole() { return this.bank >= NEED; }
     // the hammer is swung from the floor, so it reaches only so high
+    // drawn, a crossbow waits: it looses when something falling is about to cross its line
+    sees(h) {
+      return this.pieces.some(p => { const d = (p.x - h.x) * h.dir, s = Math.max(0, d - 130) / ARROW; return p.free && d > 150 && Math.abs(p.vy) > 60 && Math.abs(p.y + p.vy * s + G * s * s / 2 - h.y) < p.sh.foot * .55; });
+    }
     get reach() { return this.H * (this.long ? LONG : ARM); }
     resize(W, H) {
       this.W = W; this.H = H; this.floor = H - 6; this.cw = 8; this.heap = new Float32Array(Math.ceil(W / this.cw) + 1); this.bed();
-      this.sockets = []; for (let r = 0; r < 2; r++) for (let c = 0; c < 5; c++) this.sockets.push({ x: W * (.5 + (c - 2) * .172 + (r ? .043 : -.043)), y: H * (r ? .775 : .650) });
+      this.sockets = []; for (let r = 0; r < 2; r++) for (let c = 0; c < 5; c++) this.sockets.push({ x: W * (.5 + (c - 2) * .172 + (r ? .043 : -.043)), y: H * (r ? .775 : .650), on: 'air' }); for (const f of [.15, .30, .70, .85]) this.sockets.push({ x: W * f, y: H - this.top(W * f), on: 'floor' }); for (const x of [0, W]) this.sockets.push({ x, y: H * .745, on: 'wall' });
     }
     // the old stock the shift starts with: a thin bed, banked up at both sides
     bed() { const n = this.heap.length; for (let i = 0; i < n; i++) { const a = Math.abs(i / (n - 1) * 2 - 1); this.heap[i] = 40 + 150 * Math.max(0, a - .50) ** 1.5 * 2.2 + 7 * Math.sin(i * .21) + 5 * Math.sin(i * .53 + 1); } }
@@ -138,33 +154,34 @@
       this.phase = 'place'; this.cuts = CUTS; this.haul = 0; this.broke = 0; this.hung = this.pieces.length; this.by = { glass: 0, fix: 0, floor: 0, hammer: 0 }; this.log = []; this.cutAge = 9; this.breakAge = 9; this.rest = 0; this.chain = 0; this.stroke = null; this.wait = 0;
       this.build();
     }
-    glass(kind, x, y) { const sh = SHAPES[kind], p = { kind, sh, solid: sh.solid, R: sh.R, x, y, a: 0, vx: 0, vy: 0, w: 0, im: 1 / sh.m, ii: 1 / sh.I, bm: 1 / sh.m, hue: Math.floor(this.rnd() * 4), seed: this.rnd() * 97, cells: null, hurt: 0, cool: 0, doom: 0, dead: false, free: false, id: this.pieces.length }; this.pieces.push(p); return p; }
+    glass(kind, x, y) { const sh = SHAPES[kind], p = { kind, sh, solid: sh.solid, R: sh.R, x, y, a: 0, vx: 0, vy: 0, w: 0, im: 1 / sh.m, ii: 1 / sh.I, bm: 1 / sh.m, hue: Math.floor(this.rnd() * 4), seed: this.rnd() * 97, cells: null, sites: null, life: sh.big ? LIFE : 1, hops: 0, landed: false, hurt: 0, cool: 0, doom: 0, dead: false, free: false, id: this.pieces.length }; this.pieces.push(p); return p; }
     // ends are [body, x, y] in the body's own frame, or [null, x, y] in the room
     rope(a, c, via = null) { const r = { a, c, via, L: 0, on: true }; r.L = this.span(r); this.ropes.push(r); return r; }
     small() { return SMALL[Math.floor(this.rnd() * 5)]; }
+    thick(n = 3) { return ['carboy', 'demijohn', 'brick'][Math.floor(this.rnd() * n)]; }
     rig() {
-      this.pieces = []; this.ropes = []; this.shards = []; this.tails = []; this.wheels = []; this.bed();
+      this.pieces = []; this.ropes = []; this.shards = []; this.tails = []; this.wheels = []; this.arrows = []; this.bed();
       const R = (a, b) => a + this.rnd() * (b - a), n = Math.max(4, Math.floor((this.W - 90) / 146)), pitch = (this.W - 90) / n, X = c => 45 + pitch * (c + .5), k = Math.min(1, this.H / 900), Y = v => BEAM + (v - BEAM) * k;
       const drop = (kind, x, y) => { const p = this.glass(kind, x, Y(y)); this.rope([null, x, BEAM], [p, 0, p.sh.knot]); return p; };
       const tie = (up, kind, gap) => { const s = SHAPES[kind], p = this.glass(kind, up.x, up.y + up.sh.foot + gap - s.knot); this.rope([up, 0, up.sh.foot - 2], [p, 0, s.knot]); return p; };
       const wide = { swing: 4, pulley: 3, jar: 1, one: 1, stack: 1 }, set = n >= 8 ? ['swing', 'pulley'] : [this.rnd() < .5 ? 'swing' : 'pulley']; let left = n - set.reduce((a, q) => a + wide[q], 0);
-      let jars = n >= 8 ? 1 : 0; while (left-- > 0) set.push(jars-- > 0 ? 'jar' : this.rnd() < .5 ? 'stack' : 'one');
+      let jars = n >= 12 ? 3 : n >= 8 ? 1 : 0; while (left-- > 0) set.push(jars-- > 0 ? 'jar' : this.rnd() < .5 ? 'stack' : 'one');
       for (let i = set.length; i-- > 1;) { const j = Math.floor(this.rnd() * (i + 1)); [set[i], set[j]] = [set[j], set[i]]; }
       let c = 0; for (const g of set) {
         const flip = this.rnd() < .5, w = wide[g], at = i => X(flip ? c + w - 1 - i : c + i), s = flip ? -1 : 1;
         if (g === 'one') { if (this.rnd() < .35) { const x = at(0), p = this.glass(this.small(), x, Y(R(230, 400))); this.rope([null, x - R(35, 60), BEAM], [p, 0, p.sh.knot]); this.rope([null, x + R(35, 60), BEAM], [p, 0, p.sh.knot]); } else drop(this.small(), at(0), R(210, 420)); }
         if (g === 'stack') tie(drop(this.small(), at(0), R(195, 225)), this.small(), R(14, 40));
-        if (g === 'jar') { const p = drop('carboy', at(0), R(225, 260)); if (this.rnd() < .6) tie(p, this.small(), 10); }
+        if (g === 'jar') { const p = drop(this.thick(), at(0), R(225, 260)); if (this.rnd() < .6) tie(p, this.small(), 10); }
         // a jar held up to one side on a long rope: cut the short one and it swings through its neighbours
-        if (g === 'swing') { const p = this.glass('carboy', at(0) + s * 6, Y(R(272, 292))); this.rope([null, p.x - s * 46, BEAM], [p, 0, p.sh.knot]); this.rope([null, at(1.95), BEAM], [p, 0, p.sh.knot]); drop(this.small(), at(1.12), R(395, 425)); drop(this.small(), at(2), R(400, 435)); if (this.rnd() < .7) drop(this.small(), at(3), R(350, 420)); else tie(drop(this.small(), at(3), R(195, 215)), this.small(), 20); }
+        if (g === 'swing') { const p = this.glass(this.thick(2), at(0) + s * 6, Y(R(272, 292))); this.rope([null, p.x - s * 46, BEAM], [p, 0, p.sh.knot]); this.rope([null, at(1.95), BEAM], [p, 0, p.sh.knot]); drop(this.small(), at(1.12), R(395, 425)); drop(this.small(), at(2), R(400, 435)); if (this.rnd() < .7) drop(this.small(), at(3), R(350, 420)); else tie(drop(this.small(), at(3), R(195, 215)), this.small(), 20); }
         // a small piece balanced against a held jar: let the jar go and the small one is snatched up into the wheel
-        if (g === 'pulley') { const a = at(0), b = at(2), p = this.glass(this.small(), a, Y(R(370, 420))), q = this.glass('carboy', b, Y(R(250, 275))), V = [[a, BEAM + 26], [b - s * 10, BEAM + 26]]; this.wheels.push(...V); this.rope([p, 0, p.sh.knot], [q, 0, q.sh.knot], V); this.rope([null, b + s * 34, BEAM], [q, 0, q.sh.knot]); drop(this.small(), at(1), R(260, 400)); }
+        if (g === 'pulley') { const a = at(0), b = at(2), p = this.glass(this.small(), a, Y(R(370, 420))), q = this.glass(this.thick(2), b, Y(R(250, 275))), V = [[a, BEAM + 26], [b - s * 10, BEAM + 26]]; this.wheels.push(...V); this.rope([p, 0, p.sh.knot], [q, 0, q.sh.knot], V); this.rope([null, b + s * 34, BEAM], [q, 0, q.sh.knot]); drop(this.small(), at(1), R(260, 400)); }
         c += w;
       }
     }
     // ---- fixtures
-    build() { this.things = []; for (const f of this.fix) if (f.at !== null) { const F = FIX[f.type], s = this.sockets[f.at], h = f.type === 'hammer', o = { type: f.type, solid: F.solid, R: F.R, x: s.x, y: s.y, a: h ? 1.1 : 0, vx: 0, vy: 0, w: 0, im: 0, ii: h ? 1 / (6 * F.arm ** 2) : 0, bm: h ? 1 / 6 : 0, hit: 0 }; place(o); this.things.push(o); } }
-    move(i, at) { const f = this.fix[i]; if (this.phase !== 'place') return false; const o = at === null ? null : this.fix.find(q => q !== f && q.at === at); if (o) o.at = f.at; f.at = at; this.build(); return true; }
+    build() { this.things = []; for (const f of this.fix) if (f.at !== null) { const F = FIX[f.type], s = this.sockets[f.at], h = f.type === 'hammer', o = { type: f.type, solid: F.solid, R: F.R, x: s.x, y: s.y, a: h ? 1.1 : 0, vx: 0, vy: 0, w: 0, im: 0, ii: h ? 1 / (6 * F.arm ** 2) : 0, bm: h ? 1 / 6 : 0, hit: 0, at: f.at, dir: s.x ? -1 : 1, t: .9, pull: 0, since: 9, hx: 0 }; place(o); this.things.push(o); } }
+    move(i, at) { const f = this.fix[i]; if (this.phase !== 'place' || at !== null && this.sockets[at].on !== (FIX[f.type].on || 'air')) return false; const o = at === null ? null : this.fix.find(q => q !== f && q.at === at); if (o) o.at = f.at; f.at = at; this.build(); return true; }
     next() { this.shift++; const g = GIFTS[this.shift - 1]; if (g) this.fix.push({ type: g, at: null }); this.hang(); return g; }
 
     // ---- ropes
@@ -206,25 +223,51 @@
       }
     }
 
-    // ---- the hammer: breaks any glass it can get to. The aim is generous, and allows for where the glass was a moment ago.
+    // ---- the hammer. The aim is generous, more so for glass on the move: it allows for where that was a moment ago and will be in a moment.
+    // Anything small, or lying still, goes at one blow. Thick glass caught in the air flies off the way it was hit, and breaks what it meets.
+    lying(p) { return p.free && p.bed && Math.hypot(p.vx, p.vy) < 140; }
+    near(x, y) {
+      const top = this.reach, out = []; if (y < top) return out;
+      for (const p of this.pieces) if (!p.doom && p.y + p.sh.foot > top) { let d = 1e9; for (const k of [-.10, -.05, 0, .05, .10]) { const px = p.x + p.vx * k, py = p.y + p.vy * k, c = Math.cos(p.a), s = Math.sin(p.a); for (const v of [p.sh.top * .6, 0, p.sh.foot * .55]) d = Math.min(d, Math.hypot(px - v * s - x, py + v * c - y) - p.sh.wide * .9); } if (d < (this.lying(p) ? 78 : AIM)) out.push([d, p]); }
+      return out.sort((a, b) => a[0] - b[0]);
+    }
     strike(x, y, dx = 0, dy = 0) {
-      const top = this.reach, near = []; if (y < top) return 0;
-      for (const p of this.pieces) if (!p.doom && p.y + p.sh.foot > top) { let d = 1e9; for (const k of [0, .04, .08]) { const px = p.x - p.vx * k, py = p.y - p.vy * k, c = Math.cos(p.a), s = Math.sin(p.a); for (const v of [p.sh.top * .6, 0, p.sh.foot * .55]) d = Math.min(d, Math.hypot(px - v * s - x, py + v * c - y) - p.sh.wide * .9); } if (d < 78) near.push([d, p]); }
-      near.sort((a, b) => a[0] - b[0]); const l = Math.hypot(dx, dy), ux = l > 150 ? dx / l : -.86, uy = l > 150 ? dy / l : -.35; let n = 0;
-      for (const [d, p] of near) { if (n && d > 34) break; n++; const k = p.sh.big ? 150 : 420, bx = p.x - ux * p.sh.wide * .8, by = Math.max(top, Math.min(p.y + p.sh.foot, Math.max(p.y + p.sh.top, y))); p.vx += ux * k; p.vy += uy * k; p.w -= ux * (by - p.y) * .02; p.cool = 0; const whole = p.sh.big && !p.cells; this.strain(p, p.sh.tough * (whole ? .6 : 1.6), bx, by, 'hammer'); p.cool = 0; }
-      this.on.strike && this.on.strike(x, y, n); return n;
+      const top = this.reach, near = this.near(x, y), l = Math.hypot(dx, dy); let n = 0, ax = x, ay = y;
+      for (const [d, p] of near) {
+        if (n && d > 34) break; const still = this.lying(p), fly = p.sh.big && !still; let ux = l > 150 ? dx / l : -.86, uy = l > 150 ? dy / l : -.35;
+        if (fly) { ux = l > 250 ? dx / l : Math.max(-1, Math.min(1, (p.x - x) / p.sh.wide)) * .8; uy = (l > 250 ? dy / l : -.7) - .6; if (uy > -.3) uy = -.3; const m = Math.hypot(ux, uy); ux /= m; uy /= m; }
+        const bx = p.x - ux * p.sh.wide * .8, by = Math.max(top, Math.min(p.y + p.sh.foot, Math.max(p.y + p.sh.top, y))); if (!n++ && !still) { ax = bx; ay = by; }
+        if (fly) { p.vx = p.vx * .2 + ux * FLING; p.vy = Math.min(0, p.vy) * .2 + uy * FLING; p.w = Math.max(-9, Math.min(9, ux * 5 + (this.rnd() - .5) * 5)); p.hops = Math.min(p.hops, 1); } else { const k = p.sh.big ? 150 : 420; p.vx += ux * k; p.vy += uy * k; p.w -= ux * (by - p.y) * .02; }
+        p.cool = 0; this.strain(p, p.sh.tough * (p.sh.big ? .8 : 1.6), bx, by, 'hammer', fly ? 1 : p.life);
+      }
+      this.on.strike && this.on.strike(x, y, n, ax, ay); return n;
     }
     // ---- breaking. The hit decides: the change of speed it forces on the glass.
-    strain(p, dv, x, y, by) {
+    strain(p, dv, x, y, by, harm = 0) {
+      if (p.sh.big) return this.wear(p, dv, x, y, by, harm);
       if (p.doom || p.dead || this.phase === 'still') return false; const T = p.sh.tough, go = dv >= T * (p.cells ? .5 : 1); if (by === 'fix') p.met = true;
       if (p.cool > 0 || !go && (p.cells || dv < T * .42)) return false;
       const c = Math.cos(p.a), s = Math.sin(p.a), dx = x - p.x, dy = y - p.y; this.crack(p, dx * c + dy * s, dy * c - dx * s); p.hurt = 1; p.cool = .10;
       if (go) { p.doom = p.sh.big ? .075 : .040; p.blow = { x, y, dv, by: by === 'floor' && p.met ? 'fix' : by }; } // seen cracked for an instant, then it goes
       this.on.crack && this.on.crack(p, x, y, go); return go;
     }
+    // thick glass is worn down, one harm at a time. Returns whether it gives way
+    wear(p, dv, x, y, by, harm) {
+      if (p.doom || p.dead || this.phase === 'still') return false; if (by === 'fix') p.met = true;
+      if (!harm) { if (by === 'floor' || p.cool > 0 || dv < p.sh.tough * (by === 'fix' ? .7 : 1)) return false; harm = 1; }
+      p.life -= harm; const go = p.life <= 0, c = Math.cos(p.a), s = Math.sin(p.a), dx = x - p.x, dy = y - p.y; this.crack(p, dx * c + dy * s, dy * c - dx * s); p.hurt = 1; p.cool = .25;
+      if (go) { p.doom = .075; p.blow = { x, y, dv, by }; } this.on.crack && this.on.crack(p, x, y, go); return go;
+    }
+    // it comes down whole, cracks, and tumbles back up, twice at most
+    land(p, x, y) {
+      const v = p.vy; if (v < 240 || p.hops > 1) return false;
+      if (!p.landed && v > 500) { p.landed = true; this.strain(p, v, x, y, 'floor', 1); } this.on.land && this.on.land(p, x, y, v); if (p.doom) return true;
+      const side = p.x < this.W * .15 ? 1 : p.x > this.W * .85 ? -1 : this.rnd() < .5 ? -1 : 1;
+      p.vy = -HOP[p.hops++] * Math.min(1, v / 1100) * (.94 + this.rnd() * .12); p.vx = p.vx * .35 + side * (40 + this.rnd() * 130); p.w = side * (1.2 + this.rnd() * 3.2); return true;
+    }
     // cut a piece into cells around the point it was hit; each cell remembers where in the vessel it came from
     crack(p, hx, hy) {
-      const cells = [], bands = [];
+      const cells = [], bands = [], more = p.sh.big ? HARM[Math.max(0, p.life)] : 1, had = p.sites || (p.sites = []); // harmed again, the old cracks stay and new ones run between them
       for (const part of p.sh.parts) {
         const P = PROFILES[part.k];
         for (const [y0, y1] of P.cut ? [[P.top, P.cut], [P.cut, P.foot]] : [[P.top, P.foot]]) {
@@ -233,10 +276,10 @@
         }
       }
       const total = bands.reduce((a, b) => a + b.a, 0);
-      for (const { part, P, r, y0, y1, a } of bands) {
-        const k = Math.max(p.sh.parts.length > 1 ? 1 : 3, Math.round(p.sh.cells * a / total)), sites = [], poly = [[-r, y0], [r, y0], [r, y1], [-r, y1]];
+      for (const [b, { part, P, r, y0, y1, a }] of bands.entries()) {
+        const k = Math.max(p.sh.parts.length > 1 ? 1 : 3, Math.round(p.sh.cells * more * a / total)), sites = had[b] || (had[b] = []), poly = [[-r, y0], [r, y0], [r, y1], [-r, y1]];
         const lx = (hx - part.x) / part.s, ly = (hy - part.y) / part.s;
-        for (let i = 0; i < k; i++) {
+        for (let i = sites.length; i < k; i++) {
           const y = y0 + (y1 - y0) * this.rnd(); let s = [(this.rnd() * 2 - 1) * P.at(y), y];
           if (i % 5 > 1) { const q = i % 5 === 2 ? .45 : .74; s = [s[0] + (Math.max(-r, Math.min(r, lx)) - s[0]) * q, s[1] + (Math.max(y0, Math.min(y1, ly)) - s[1]) * q]; }
           sites.push(s);
@@ -254,7 +297,7 @@
     }
     shatter(p) {
       p.dead = true; const S = p.sh, b = p.blow, co = Math.cos(p.a), si = Math.sin(p.a), dust = b.by === 'hammer';
-      this.chain = this.breakAge < 1 ? this.chain + 1 : 1; const worth = dust ? S.worth / 3 : S.worth + Math.min(5, this.chain - 1);
+      this.chain = this.breakAge < 1 ? this.chain + 1 : 1; const worth = dust ? S.worth * (S.big ? 2 : 1) / 3 : S.worth + Math.min(5, this.chain - 1);
       this.haul += worth; this.bank += worth; this.broke++; this.by[b.by]++; this.stats.broken++; this.stats.shards += p.cells.length; this.breakAge = 0; this.stats.best = Math.max(this.stats.best, this.chain);
       const g = this.log[this.log.length - 1]; if (g && !dust) { g.last = this.time - g.at; g.broke++; g.worth += worth; }
       const push = .70 + Math.min(1.6, b.dv / 650), mid = p.cells.reduce((a, c) => a + c.a, 0) / p.cells.length, room = Math.max(0, 1 - this.shards.length / 1600);
@@ -266,6 +309,30 @@
       this.ropes = this.ropes.filter(r => r.on); this.pieces = this.pieces.filter(q => q !== p); this.loose(); this.on.shatter && this.on.shatter(p, b, worth);
     }
 
+    // ---- the traps
+    traps(dt) {
+      for (const h of this.things) {
+        h.since += dt; const F = FIX[h.type]; if (F.on === 'floor') h.y = this.H - (this.top(h.x - 60) + this.top(h.x) + this.top(h.x + 60)) / 3;
+        if (F.on !== 'wall') continue; const was = h.t; h.t = Math.min(BOW, h.t + dt); if (was < BOW - DRAW && h.t >= BOW - DRAW) this.on.draw && this.on.draw(h, DRAW); h.pull = Math.max(0, Math.min(1, (h.t - BOW + DRAW) / (DRAW - .12)));
+        if (h.t >= BOW && this.sees(h)) { h.t = 0; h.since = 0; h.pull = 0; this.arrows.push({ x: h.x + h.dir * 130, y: h.y, d: h.dir, hit: [], t: 0, stuck: false }); this.on.loose && this.on.loose(h); }
+      }
+      for (const a of this.arrows) {
+        a.t += dt; if (a.stuck) continue; const x0 = a.x; a.x += a.d * ARROW * dt; const l = Math.min(x0, a.x) - 6, r = Math.max(x0, a.x) + 6, box = { v: [[l, a.y - 6], [r, a.y - 6], [r, a.y + 6], [l, a.y + 6]], n: [[0, -1], [1, 0], [0, 1], [-1, 0]] };
+        for (const p of this.pieces) if (!p.doom && !a.hit.includes(p.id) && Math.abs(p.y - a.y) < p.R && p.x + p.R > l && p.x - p.R < r && a.hit.length < THROUGH && p.w8.some(s => touch(box, s))) { a.hit.push(p.id); p.cool = 0; p.vx += a.d * 160; this.strain(p, p.sh.tough * 1.6, a.x, a.y, 'fix', 2); this.on.pierce && this.on.pierce(a, p); }
+        if (a.x < 14 || a.x > this.W - 14) { a.stuck = true; a.t = 0; a.x = a.x < 14 ? 10 : this.W - 10; this.on.stuck && this.on.stuck(a); }
+      }
+      this.arrows = this.arrows.filter(a => a.stuck ? a.t < 5 : a.hit.length < THROUGH);
+    }
+    // glass coming down on spikes breaks, whatever it is; a trampoline throws it back up, and each time further aside
+    trap(p) {
+      for (const h of this.things) {
+        const F = FIX[h.type]; if (F.on !== 'floor' || Math.abs(p.x - h.x) > F.half + p.R) continue; let q = null; for (const s of p.w8) for (const v of s.v || [[s.x, s.y + s.r]]) if (Math.abs(v[0] - h.x) < F.half && (!q || v[1] > q[1])) q = v; if (!q || q[1] < h.y - (h.type === 'spikes' ? 40 : 48)) continue;
+        if (h.type === 'spikes') { p.cool = 0; this.strain(p, p.sh.tough * 1.6, q[0], q[1], 'fix', LIFE); h.hit = 1; return true; }
+        if (!p.free || p.vy < -50 || p.flung > 5) return false; const n = p.flung = (p.flung || 0) + 1, side = p.x < this.W * .1 ? 1 : p.x > this.W * .9 ? -1 : Math.abs(p.x - h.x) > 25 ? Math.sign(p.x - h.x) : this.rnd() < .5 ? -1 : 1;
+        p.vy = -Math.max(1180, Math.min(1560, p.vy * .84)) * .94 ** (n - 1); p.vx = p.vx * .5 + side * (n > 3 ? 420 : (30 + this.rnd() * 60) * n); p.w = side * (1 + this.rnd() * 3); if (n > 4) { p.vy = -700; p.vx = side * 520; } h.since = 0; h.hx = q[0]; this.on.fling && this.on.fling(h, p); return true;
+      }
+      return false;
+    }
     // ---- time
     step(dt) { if (dt < 1e-4) return; const n = Math.max(1, Math.ceil(dt * 170)); for (let i = 0; i < n; i++) this.tick(dt / n); }
     top(x) { const f = Math.max(0, Math.min(this.heap.length - 1.001, x / this.cw)), i = Math.floor(f); return 6 + this.heap[i] + (this.heap[i + 1] - this.heap[i]) * (f - i); }
@@ -273,6 +340,7 @@
       this.time += dt; this.touched = false; const B = this.pieces, C = [], calm = this.phase === 'still' || this.phase === 'place';
       for (const p of B) { p.vy += G * dt; const d = p.free ? .05 : .30, r = p.free ? .25 : 1.3; p.vx *= 1 - d * dt; p.vy *= 1 - d * dt; p.w *= 1 - r * dt; p.cool -= dt; p.hurt = Math.max(0, p.hurt - dt * 4.5); p.bed = false; place(p); }
       for (const h of this.things) { h.hit = Math.max(0, h.hit - dt * 5); if (h.ii && !calm) { const L = FIX.hammer.arm, E = .5 * h.w * h.w + G / L * (1 - Math.cos(h.a)), want = G / L * (1 - Math.cos(1.1)); h.w -= G / L * Math.sin(h.a) * dt; h.w += Math.sign(h.w || -1) * Math.min(3, Math.max(-6, (want - E) * .12)) * dt; place(h); } }
+      if (this.phase === 'cut') this.traps(dt);
       const meet = (a, b, t, soft, e, mu, by) => {
         let vn = 0, hx = 0, hy = 0; const n = t.n; if (a.sh && b.sh) this.touched = true;
         for (const q of t.p) { const v = (a.vx - a.w * (q[1] - a.y) - b.vx + b.w * (q[1] - b.y)) * n[0] + (a.vy + a.w * (q[0] - a.x) - b.vy - b.w * (q[0] - b.x)) * n[1]; if (v >= vn) { vn = v; hx = q[0]; hy = q[1]; } }
@@ -295,10 +363,11 @@
         const p = B[i]; if (p.doom) continue;
         for (let j = i + 1; j < B.length; j++) { const q = B[j]; if (p.doom || q.doom || (p.x - q.x) ** 2 + (p.y - q.y) ** 2 > (p.R + q.R) ** 2) continue; for (const s of p.w8) for (const u of q.w8) { if (p.doom || q.doom) break; const t = touch(s, u); if (t) meet(p, q, t, 1, .25, .2, 'glass'); } }
         for (const h of this.things) { if (p.doom || (p.x - h.x) ** 2 + (p.y - h.y) ** 2 > (p.R + h.R) ** 2) continue; const F = FIX[h.type]; for (const s of p.w8) for (const u of h.w8) { if (p.doom) break; const t = touch(s, u); if (t) meet(p, h, t, F.soft, F.e, F.mu, 'fix'); } }
+        if (!calm && !p.doom && this.trap(p)) continue;
         // the heap gives: only what is already cracked, or falls very fast, breaks on it
         if (!p.doom && p.y + p.R > this.H - this.top(p.x) - 60) {
           const pts = []; for (const s of p.w8) { let v = s.v; if (!v) { const k = (this.top(s.x + 24) - this.top(s.x - 24)) / 48, l = Math.hypot(k, 1); v = [[s.x + k / l * s.r, s.y + s.r / l]]; } for (const q of v) { const d = q[1] - (this.H - this.top(q[0]) + 7); if (d > 0) pts.push([q[0], q[1], d]); } }
-          if (pts.length) { pts.sort((a, b) => b[2] - a[2]); const two = [pts[0]], far = pts.find(q => Math.hypot(q[0] - pts[0][0], q[1] - pts[0][1]) > 14), k = (this.top(p.x + 40) - this.top(p.x - 40)) / 80, l = Math.hypot(k, 1); if (far) two.push(far); p.bed = true; meet(p, still, { n: [k / l, 1 / l], p: two }, .31, .12, .6, 'floor'); }
+          if (pts.length) { pts.sort((a, b) => b[2] - a[2]); const two = [pts[0]], far = pts.find(q => Math.hypot(q[0] - pts[0][0], q[1] - pts[0][1]) > 14), k = (this.top(p.x + 40) - this.top(p.x - 40)) / 80, l = Math.hypot(k, 1); if (far) two.push(far); p.bed = true; if (!(p.sh.big && p.free && this.land(p, pts[0][0], pts[0][1]))) meet(p, still, { n: [k / l, 1 / l], p: two }, p.flung ? .5 : .31, .12, .6, 'floor'); }
         }
         if (!p.doom && (p.x < p.R || p.x > this.W - p.R)) { let m = null; for (const s of p.w8) for (const v of s.v || [[s.x - s.r, s.y], [s.x + s.r, s.y]]) { const d = p.x < p.R ? -v[0] : v[0] - this.W; if (d > 0 && (!m || d > m[2])) m = [v[0], v[1], d]; } if (m) meet(p, still, { n: [p.x < p.R ? -1 : 1, 0], p: [m] }, .3, .4, .2, 'floor'); }
       }
@@ -343,6 +412,7 @@
         if (s.sharp > 0 && s.t > .02) {
           s.sharp -= dt; for (const p of this.pieces) if (p.id !== s.from && !p.doom && p.cutBy !== s.from) { const dx = s.x - p.x, dy = s.y - p.y, r = p.sh.wide + 6; if (dx * dx + dy * dy < r * r) { p.cutBy = s.from; this.strain(p, 60 + Math.hypot(s.vx - p.vx, s.vy - p.vy) * .28, s.x, s.y, 'glass'); s.vx *= .3; s.vy *= .3; s.sharp = 0; break; } }
         }
+        if (s.vy > 260 && !s.vz) for (const h of this.things) if (h.type === 'trampoline' && Math.abs(s.x - h.x) < 100 && s.y > h.y - 50 && s.y < h.y) { s.vy *= -.72; s.vx += (this.rnd() - .5) * 160; h.since = Math.min(h.since, .12); h.hx = s.x; }
         if (s.vz) { if (s.y < this.H + 90) keep.push(s); continue; } // thrown toward the eye: falls past in front
         for (const h of this.things) { const dx = s.x - h.x, dy = s.y - h.y, r = h.type === 'peg' ? 22 : h.type === 'anvil' ? 30 : 0; if (r && dx * dx + dy * dy < r * r) { const d = Math.hypot(dx, dy) || 1, v = (s.vx * dx + s.vy * dy) / d; if (v < 0) { s.vx -= 1.45 * v * dx / d; s.vy -= 1.45 * v * dy / d; } s.x = h.x + dx / d * r; s.y = h.y + dy / d * r; } }
         const c = Math.max(0, Math.min(this.heap.length - 1, Math.round(s.x / this.cw))), top = this.floor - this.heap[c];
@@ -363,5 +433,5 @@
       }
     }
   }
-  root.Cullet = { Sim, HUES, SHAPES, PROFILES, NAMES, FIX, GIFTS, CUTS, REACH, BEAM, BLOW, NEED, TAU, place, touch };
+  root.Cullet = { Sim, HUES, SHAPES, PROFILES, NAMES, FIX, GIFTS, CUTS, REACH, BEAM, BLOW, AIM, LIFE, PANES, BOW, NEED, TAU, place, touch };
 })(typeof window !== 'undefined' ? window : globalThis);

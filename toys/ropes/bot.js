@@ -41,7 +41,7 @@ function moved(kit, rigs, ways) { const out = []; for (let i = 0; i < rigs; i++)
 // a whole game: fixtures go where the coming glass hangs thickest
 function game(choose, o, seed) {
   const s = new Sim(1600, 900, {}, seed); s.dressed = false; const line = []; let T = 0; const r = rng(seed);
-  while (!s.whole && s.shift < 30) { if (o.place) { const free = new Set(s.sockets.keys()), load = i => s.pieces.reduce((a, p) => a + (Math.abs(p.x - s.sockets[i].x) < 60 ? p.sh.worth : 0), 0); for (const f of s.fix) f.at = null; for (const f of [...s.fix].sort((a, b) => 'ahp'.indexOf(a.type[0]) - 'ahp'.indexOf(b.type[0]))) { const b = [...free].sort((x, y) => load(y) - load(x))[0]; if (b === undefined) break; free.delete(b); f.at = b; } s.build(); } T += shift(s, r, choose, o) + 5; line.push({ haul: s.haul, by: { ...s.by }, broke: s.broke, hung: s.hung }); s.next(); }
+  while (!s.whole && s.shift < 30) { if (o.place) { const free = new Set(s.sockets.keys()), load = i => s.pieces.reduce((a, p) => a + (Math.abs(p.x - s.sockets[i].x) < 60 ? p.sh.worth : 0), 0); for (const f of s.fix) f.at = null; for (const f of [...s.fix].sort((a, b) => 'ahp'.indexOf(a.type[0]) - 'ahp'.indexOf(b.type[0]))) { const b = [...free].filter(i => s.sockets[i].on === (FIX[f.type].on || 'air')).sort((x, y) => load(y) - load(x))[0]; if (b === undefined) continue; free.delete(b); f.at = b; } s.build(); } T += shift(s, r, choose, o) + 5; line.push({ haul: s.haul, by: { ...s.by }, broke: s.broke, hung: s.hung }); s.next(); }
   return { n: line.length, T, line };
 }
 module.exports = { eye, moved, game, run, shift, any, best, rng, LAY, FLAWS, q, mean };
