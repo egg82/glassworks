@@ -3,10 +3,11 @@ import { FURNACE, WINDOW } from '../data/light.ts';
 import { BEAM, HAMMER_LINE, PLAY } from '../data/room.ts';
 import { PROFILES } from '../rules/moving/profile.ts';
 import { SHAPES } from '../rules/moving/shape.ts';
-import type { Glass, World } from '../rules/world.ts';
+import type { Glass, Mass, World } from '../rules/world.ts';
 import { placeOn, poseOf, ropePath, type Pose } from './pose.ts';
 import { COLOUR, type Props } from './props.ts';
 import type { Broken } from './broken.ts';
+import type { Fires } from './fires.ts';
 import type { Stage } from './stage.ts';
 
 /** What is built into the room: the window's sky, the furnace's fire, and the brackets at the hammer's reach. */
@@ -34,10 +35,13 @@ function ropes(props: Props, world: World, part: number): void {
       } else props.disc(x, y, 6, COLOUR.iron);
     }
   }
-  for (const k of world.knots) {
-    const at = poseOf(k, part);
-    props.disc(at.x, at.y, k.im ? 7 : 15, k.im ? COLOUR.rope : COLOUR.iron, k.im ? 0 : 1);
-  }
+  for (const k of world.knots) ring(props, k, part);
+}
+
+/** A knot is a lump of rope, or an iron ring when it is fixed in place. */
+function ring(props: Props, k: Mass, part: number): void {
+  const at = poseOf(k, part);
+  props.disc(at.x, at.y, k.im ? 7 : 15, k.im ? COLOUR.rope : COLOUR.iron, k.im ? 0 : 1);
 }
 
 /** The loop a piece hangs by, from its tie down to both sides of its neck. */
@@ -58,13 +62,15 @@ function collar(props: Props, g: Glass, at: Pose): void {
 }
 
 /** Everything that hangs or lies in the room, `part` of the way to the next step. */
-export function drawWorld(stage: Stage, world: World, part: number, broken: Broken): void {
+export function drawWorld(stage: Stage, world: World, part: number, broken: Broken, fires?: Fires): void {
   const { props, vessels } = stage;
   ropes(props, world, part);
+  fires?.tails.draw(props);
+  for (const r of fires?.rings ?? []) ring(props, r, part);
   const poses = world.glass.map(g => [g, poseOf(g, part)] as const);
   for (const [g, at] of poses) yoke(props, g, at);
   for (const [g, at] of poses) {
-    vessels.whole(g, at);
+    vessels.whole(g, at, fires?.warmthOf(g.id));
     if (g.cracked) vessels.cracked(g, at, broken.sheets.of(g), world.step + part);
   }
   stage.layer();

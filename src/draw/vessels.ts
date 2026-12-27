@@ -68,11 +68,12 @@ export class Vessels {
     this.profiles = profiles(gl);
   }
 
-  whole(g: Glass, at: Pose): void {
+  /** `warm` is 1 as a bolt passes it, and fades to 0. */
+  whole(g: Glass, at: Pose, warm = 0): void {
     const p = PROFILES[g.kind], r = p.widest + 1, row = KIND_NAMES.indexOf(g.kind);
     for (const [i, j] of CORNERS) {
       const x = i ? r : -r, y = j ? p.foot + 1 : p.top - 1;
-      this.bodies.add(at.x, at.y, x, y, 0, 0, at.a, GLASS[g.kind].scale, g.hue, row, 0, seedOf(g), 0, 0);
+      this.bodies.add(at.x, at.y, x, y, 0, 0, at.a, GLASS[g.kind].scale, g.hue, row, warm, seedOf(g), 0, 0);
     }
   }
 
