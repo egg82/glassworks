@@ -1,9 +1,8 @@
 import { GLASS } from '../data/glass.ts';
 import { GRAVITY } from '../data/motion.ts';
 import { FLOOR, PLAY } from '../data/room.ts';
-import { areaOf } from '../rules/breaking/sheet.ts';
+import { areaOf, type Piece } from '../rules/breaking/sheet.ts';
 import type { Blow, Glass, Point } from '../rules/world.ts';
-import type { Sheets } from './sheets.ts';
 
 /** One piece of broken glass in the air. Only for looks: it harms nothing. */
 export interface Shard {
@@ -32,9 +31,9 @@ export class Shards {
   all: Shard[] = [];
 
   /** Sends a piece flying apart, away from where the last blow landed. */
-  burst(g: Glass, blow: Blow, sheets: Sheets): void {
+  burst(g: Glass, blow: Blow, pieces: Piece[]): void {
     const scale = GLASS[g.kind].scale, thick = GLASS[g.kind].class === 'thick', c = Math.cos(g.a), s = Math.sin(g.a);
-    const pieces = sheets.of(g).pieces(), usual = pieces.reduce((t, p) => t + p.area, 0) / pieces.length;
+    const usual = pieces.reduce((t, p) => t + p.area, 0) / pieces.length;
     const push = (0.7 + Math.min(1.6, blow.speed / 650)) * (thick ? 1.25 : 1), room = Math.max(0, 1 - this.all.length / MOST);
     pieces.forEach((p, i) => {
       if (room < 0.3 && i % 2) return;

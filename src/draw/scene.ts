@@ -73,11 +73,12 @@ export function drawWorld(stage: Stage, world: World, part: number, broken: Brok
   ropes(props, world, part);
   fires?.tails.draw(props);
   for (const r of fires?.rings ?? []) ring(props, r, part, false);
-  const poses = world.glass.map(g => [g, poseOf(g, part)] as const);
+  const poses = [...world.glass.map(g => [g, poseOf(g, part)] as const), ...broken.waiting().map(g => [g, poseOf(g, 1)] as const)];
   for (const [g, at] of poses) yoke(props, g, at);
   for (const [g, at] of poses) {
     vessels.whole(g, at, fires?.warmthOf(g.id));
-    if (g.cracked) vessels.cracked(g, at, broken.sheets.of(g), world.step + part);
+    const sheet = g.cracked && broken.sheets.of(g);
+    if (sheet) vessels.cracked(g, at, sheet, world.step + part);
   }
   stage.layer();
   for (const [g, at] of poses) collar(props, g, at);

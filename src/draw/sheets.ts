@@ -1,16 +1,57 @@
-import { CrackSheet } from '../rules/breaking/sheet.ts';
+import { CrackSheet, type Piece } from '../rules/breaking/sheet.ts';
 import type { Glass } from '../rules/world.ts';
 
-/** Keeps each cracked piece's pattern, adding hits as they come, so it is worked out once and not every frame. */
-export class Sheets {
-  private kept = new Map<number, { sheet: CrackSheet; marks: number }>();
+/** Once a frame has spent this many milliseconds on cracks, the rest waits for the next one. */
+const ENOUGH_MS = 2;
 
-  of(g: Glass): CrackSheet {
-    let k = this.kept.get(g.id);
-    if (!k) this.kept.set(g.id, (k = { sheet: new CrackSheet(g.kind, g.seed), marks: 0 }));
-    while (k.marks < g.marks.length) k.sheet.hit(g.marks[k.marks++]!);
-    return k.sheet;
+interface Kept { sheet: CrackSheet; marks: number; pieces: Piece[] | null }
+
+/**
+ * Every piece's cracks, each worked out once. Building a sheet and shattering it are slow, so they are done a job at a time:
+ * sheets are built while the glass still hangs, and what is breaking goes first. The rules never wait for any of it.
+ */
+export class Sheets {
+  private kept = new Map<number, Kept>();
+
+  /** Its cracks so far, or nothing if its sheet isn't built yet. */
+  of(g: Glass): CrackSheet | undefined {
+    const k = this.kept.get(g.id);
+    if (k) this.crack(k, g);
+    return k?.sheet;
   }
+
+  /** What it broke into, or nothing until that has been worked out. */
+  pieces(g: Glass): Piece[] | null { return this.kept.get(g.id)?.pieces ?? null; }
+
+  /** Does some of the work that is due, in the order the glass is given. */
+  work(glass: Glass[]): void {
+    const enough = performance.now() + ENOUGH_MS;
+    for (const g of glass) {
+      while (this.job(g)) if (performance.now() >= enough) return;
+    }
+  }
+
+  /** Does the next slow thing for a piece. Returns false when there is none. */
+  private job(g: Glass): boolean {
+    const k = this.kept.get(g.id);
+    if (!k) {
+      this.kept.set(g.id, { sheet: new CrackSheet(g.kind, g.seed), marks: 0, pieces: null });
+      return true;
+    }
+    this.crack(k, g);
+    const last = g.marks[k.marks];
+    if (!last) return false;
+    k.marks++;
+    k.sheet.hit(last);
+    k.pieces = k.sheet.pieces();
+    return true;
+  }
+
+  /** Adds the hits that only crack it, which is quick. */
+  private crack(k: Kept, g: Glass): void {
+    for (let m = g.marks[k.marks]; m && !m.shatters; m = g.marks[++k.marks]) k.sheet.hit(m);
+  }
+
   forget(g: Glass): void { this.kept.delete(g.id); }
   clear(): void { this.kept.clear(); }
 }

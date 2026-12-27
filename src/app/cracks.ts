@@ -44,7 +44,7 @@ const stage = openScreen((s, now) => {
   }
   world.events = [];
   while (due[0] && due[0][0] <= world.step) hang(due.shift()![1]);
-  broken.shards.advance(clock.passed);
+  broken.advance(clock.passed, world.glass);
   s.begin({ seconds: now / 1000, furnace: 1, flames: [] }, () => {});
   fittings(s.props, 1);
   drawWorld(s, world, part, broken);
@@ -76,7 +76,7 @@ if (stage) {
   };
   document.querySelector<HTMLButtonElement>('#fresh')!.onclick = () => {
     world.glass = []; world.ropes = []; due.length = 0;
-    broken.sheets.clear();
+    broken.clear();
     HUNG.forEach((_, i) => hang(i));
   };
 }
