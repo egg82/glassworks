@@ -12,6 +12,8 @@ export interface Shard {
   turn: number; spin: number; axis: number; tilt: number; tumble: number;
   /** Seconds before the break reaches it, and seconds since it came to rest. */
   wait: number; resting: number;
+  /** Seconds since it broke loose. */
+  flown: number;
   /** How near the eye it is. A few are thrown right at the player. */
   near: number; nearing: number;
 }
@@ -45,7 +47,7 @@ export class Shards {
         vx: (g.vx - g.w * ry) * 0.9 + (dx / d) * f + (Math.random() - 0.5) * 120,
         vy: (g.vy + g.w * rx) * 0.9 + (dy / d) * f - 40 - Math.random() * 130,
         turn: g.a, spin: g.w * 0.6 + (Math.random() - 0.5) * 12, axis: Math.random() * Math.PI * 2, tilt: 0, tumble: either() * (3 + Math.random() * 14),
-        wait: d / BREAK_SPEED, resting: 0, near: 1, nearing: Math.random() < (thick ? 0.1 : 0.05) * room ? 1.1 + Math.random() * 1.8 : 0,
+        wait: d / BREAK_SPEED, resting: 0, flown: 0, near: 1, nearing: Math.random() < (thick ? 0.1 : 0.05) * room ? 1.1 + Math.random() * 1.8 : 0,
       });
     });
   }
@@ -54,6 +56,7 @@ export class Shards {
     for (const s of this.all) {
       if (s.wait > 0) { s.wait -= dt; continue; }
       if (s.resting) { s.resting += dt; continue; }
+      s.flown += dt;
       s.vy += GRAVITY * 0.92 * dt;
       s.x += s.vx * dt; s.y += s.vy * dt;
       s.turn += s.spin * dt; s.tilt += s.tumble * dt; s.near += s.nearing * dt;
