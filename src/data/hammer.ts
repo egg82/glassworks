@@ -6,6 +6,8 @@ export const BETWEEN_BLOWS = 0.08;
 export const AIM = { moving: 92, still: 78, stillBelow: 140 } as const;
 /** The help allows for where glass was and will be, this many seconds either way. */
 export const LOOKS = [-0.1, -0.05, 0, 0.05, 0.1] as const;
+/** Glass has moved on by the time a player who saw it presses. A blow aimed at where it was this many seconds ago still counts. */
+export const SEEN = [0, 0.0125, 0.025, 0.0375, 0.05] as const;
 /** After the nearest piece, a swing also hits any other this close to the pointer. */
 export const ALSO_WITHIN = 34;
 /** How fast it throws what survives. */
