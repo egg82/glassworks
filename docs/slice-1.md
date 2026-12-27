@@ -150,10 +150,11 @@ one side, and three flasks hanging off its arms. It is about as wide as four jar
   things like any other glass.
 - **Each rope that goes drops a corner.** The still lurches into its neighbours, and the jerk should snap at least one part off
   somewhere before the last rope.
-- **A corner dropping should break something within 1.5 seconds, four times in five,** because four bolts is a third of the room's.
+- **A corner dropping should break something within 1.5 seconds, four times in five,** because four bolts is a third or more of the room's.
   The bot counts it. If it falls short, hang it on three ropes.
 - The flasks, the neck and the coil are thin glass. The coil goes ring by ring, running away from where it was hit.
-- **The belly** weighs 40 and has toughness 450, low enough that its own fall always breaks it. It comes apart into five chunks, cut in
+- **The belly** weighs 40 and has toughness 450. Its foot hangs no lower than 640 units down, a fall that gives about 530, so landing
+  always breaks it. It comes apart into five chunks, cut in
   advance, which tumble and knock into other glass. They are thick glass that is already cracked, so one full blow finishes each. A
   full blow in the air breaks the belly up early.
 - Sound drops to a fifth for about 0.4 seconds as its last rope goes.
@@ -162,20 +163,32 @@ one side, and three flasks hanging off its arms. It is about as wide as four jar
 ## Rooms are puzzles
 
 In the toy's rooms, always shooting the rope that frees most, a bolt frees one piece on average and 27% of bolts free nothing. That
-is a shot per bottle, with nothing to choose. So slice 1 hangs new rooms, from a seed.
+is a shot per bottle, with nothing to choose. So slice 1 hangs new rooms, from a seed: the big one, four or five set pieces with no
+more than two alike, and at most two single pieces.
 
-- **Each room is the big one and four or five of these,** no more than two alike: a chain of three; a rack on two ropes with bottles
-  under it; a jar tied back so it swings through its neighbours; a counterweight over a pulley; three pieces on one knot. Single
-  pieces fill the gaps.
-- **About 18 pieces besides the big one:** 9 thin, 5 middle, 4 thick.
-- **Hung at every height,** centres from 175 units down to the hammer's line, with at least two middle pieces low enough to crack.
-- A room that misses the first three rows below by more than a quarter is thrown away and hung again.
+| Set piece | Width | Bolts | Pieces |
+|---|---|---|---|
+| Chain of three | 130 | 1 | 3 |
+| Four pieces on one knot | 300 | 1 | 4 |
+| Counterweight over a pulley, one side a jar | 330 | 1 | 2 |
+| Rack on two ropes, bottles under it | 360 | 2 | 4 |
+| Jar tied back, to swing through three neighbours | 480 | 2 | 4 |
+| Single piece | 130 | 1 | 1 |
+
+- **The generator picks only what fits:** the big one takes about 520 of a 2460 room, and every piece needs about 30 of space beside
+  it. The widths are estimates from the toy's spacing. Measure them once the pieces hang, and correct them here. By this table, 84
+  of the 85 mixes that fit free two or more pieces a bolt.
+- **16 to 20 pieces besides the big one,** about half thin, a quarter middle and a quarter thick.
+- **Every foot starts at least 40 units above the hammer's line,** so nothing can be hit before it is brought down. Within that, glass
+  hangs at every height. At least two middle pieces have their feet between 650 and 760 units down, low enough to crack.
+- **The first room is made by hand,** with an obvious knot near the middle. The first shot must already be a joy.
+- A room more than a quarter short of either of the first two rows below is thrown away and hung again.
 
 | The bot reports | Aim for |
 |---|---|
-| Pieces freed by the aimer's bolt | 2 or more |
-| The best rope against a random one | frees at least twice as much |
-| Bolts to clear the room | about 12, four of them for the big one |
+| Pieces brought down or smashed by the aimer's bolt, leaving out the big one and its bolts | 2 or more |
+| The best rope against a random one, leaving out the same | at least twice as much |
+| Bolts to clear the room | 9 to 13, four of them for the big one |
 | Pieces left for the hammer | 4 to 6, before the big one's chunks |
 
 ## The run
@@ -241,6 +254,7 @@ percentile on the P readout, while the big one lands.
 
 ## How it's checked
 
-- **By the owner, playing.** Bolt against streak; the hammer's share; whether small glass should ever fly when hammered.
+- **By the owner, three times.** One cracked jar and bottle, early. Then a whole run with plain drawing and the toy's sounds, before
+  the rest is built on it. Then the finished slice: bolt against streak; the hammer's share; whether small glass should ever fly when hammered.
 - **By the bot,** at the page's room size: the tables above, a sprayer against an aimer, and that no run gets stuck.
 - **On the target laptop,** with P: 60 frames a second, inside the budget above. Numbers from a desktop graphics card don't count.
