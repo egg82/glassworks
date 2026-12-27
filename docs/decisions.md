@@ -45,7 +45,11 @@ Two ropes on one piece, pieces tied together, pulleys: which rope brings down th
 Whichever comes first. The clock is a limit, never something to upgrade: many players prefer short runs, because they feel
 better or earn more. What was smashed always counts.
 
+**The furnace is the clock.** Bolts come out of it and its fire burns down through the run, so no fire means no bolts. It must be
+obvious when it is about to go out.
+
 - **Rejected:** bringing down the big one ends the run. An exit the player would have to learn.
+- **Rejected:** a timer on screen, and the row of candles that counted shots. The room shows both.
 
 ## A tall room and a long drop
 

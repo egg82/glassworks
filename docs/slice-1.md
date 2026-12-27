@@ -4,7 +4,7 @@ The first playable piece of the game. It answers one question: **is a run fun wi
 `docs/design.md`, and what is settled is in `docs/decisions.md`. Numbers here are where to start, and most of them came from
 running the rules of `toys/ropes`. Change one when play says so, and change it here too.
 
-**Status: waiting for the owner to agree to it.** One thing in it is still his to choose: the furnace as the clock.
+**Status: waiting for the owner to agree to it.**
 
 It is finished when the owner has played it on the target laptop, with sound, beside `toys/ropes`, and the fall and the break are
 at least as satisfying as they are there.
@@ -34,8 +34,8 @@ shorter, so its percentages don't apply.
 - **Back wall:** brick, as in the toy. The furnace mouth is a low arch at floor level in the middle, about 360 wide and 160 high, and
   replaces the toy's floor grates. The big round window above it stays dark in this slice. Daylight comes from the high window on the
   left.
-- A beam marks how high the hammer reaches and carries the five pilot flames, as in the toy. The pointer is a flame above it and the
-  hammer below.
+- A plain beam marks how high the hammer reaches. The toy's row of candles on it is gone. The pointer is a flame above the beam and
+  the hammer below.
 - Everything hanging sways a little, always, in the rules and not only in the drawing.
 
 ## Bolt
@@ -56,18 +56,20 @@ shorter, so its percentages don't apply.
 - A bolt already in the air always lands, whatever ends the run, and what it frees counts.
 
 **The developer switch** replaces the bolt with the toy's drawn streak, in the same rooms. The owner's praise was for the streak, so
-both get played. A stroke costs one flame when it crosses its first rope, carries 250 units further, and parts a knot it passes
+both get played. A stroke costs one spark when it crosses its first rope, carries 250 units further, and parts a knot it passes
 within 40 units of. A stroke that crosses nothing is free, as in the toy.
 
 ## Heat
 
 **Five quick shots, then a breath.** Heat is there to stop spraying, and somebody who aims should never notice it.
 
-- Five flames. Every run starts full, and a bolt needs one whole flame.
+- Five bolts, shown as **five sparks circling the pointer's flame,** where the player is already looking. Each shot takes one, and with
+  none left the flame shrinks to a smoking wick. On a touch screen they circle the last place touched.
+- Every run starts full, and a bolt needs one whole spark.
 - One comes back every 1.5 seconds, without pause.
-- Broken glass gives some back: 0.25 of a flame for thin and middle glass, 0.75 for thick. Each further break within a second of the
+- Broken glass gives some back: 0.25 of a spark for thin and middle glass, 0.75 for thick. Each further break within a second of the
   last adds 0.1, up to twice the piece's own amount. The rising notes of a chain use the same count.
-- Pressing with no flame lit coughs a few sparks at once, with a sound. Nothing is ever silently ignored.
+- Pressing with none left spits a puff of smoke at once, with a sound. Nothing is ever silently ignored.
 
 The bot checks it. A sprayer fires at random points as fast as heat allows; an aimer tries 16 shots in a copy of the room and takes
 the best, as `best(16)` does in the toy's bot. Over 200 rooms the sprayer should break under 60% of what the aimer does. If not, a miss
@@ -220,14 +222,19 @@ get lost is a jar in the pile, so **whole or cracked glass is always drawn on to
 
 ## The clock is the furnace
 
-**Waiting on the owner.** The fire burns down over 40 seconds, and the room dims with it. No number is shown. When it dies there are
-no more bolts, and the hammer still works until everything loose has settled.
+The bolts come out of the furnace, and its fire burns down over 40 seconds. No number is shown. When it goes out there are no more
+bolts, and the hammer still works until everything loose has settled.
 
-- **Only the furnace's light falls.** The daylight stays, and is bright enough on glass and ropes to play by, so they are as easy to see
-  at the end as at the start.
+**The end must be obvious without looking at the furnace,** because the player is looking up at the ropes:
+
+- For most of the run the fire sinks slowly and steadily, and the room dims a little with it.
+- **In the last 8 seconds it gutters.** It drops low, then flares and sinks again and again, quicker towards the end, and the light on
+  the whole back wall goes with it. The fire's roar breaks into a sputter.
+- Then it goes out with a last puff of sparks, and only embers and daylight are left.
+- The pulses stay under three a second. With reduced motion the light steps down in stages instead, and the sputter still plays.
+- **Only the furnace's light falls.** The daylight stays, and is bright enough on glass and ropes to play by, so they are as easy to
+  see at the end as at the start.
 - Broken glass feeds the bolts and never the burn-down, so smashing doesn't make a run longer.
-
-If the answer is no, a plain 40 second clock ends the bolts in the same way.
 
 ## Light
 
@@ -246,7 +253,7 @@ percentile on the P readout, while the big one lands.
 
 - **The toy's effects come along:** the freeze on impact, slow motion once in a long chain, shake, ripple, splinters and dust. Freezes
   and slow motion slow the clock too. The rising score numbers don't.
-- **The toy's sounds come along as they are.** New ones are built from its parts: the bolt leaving, a miss, a cough of sparks, a neck
+- **The toy's sounds come along as they are.** New ones are built from its parts: the bolt leaving, a miss, a puff of smoke, the fire guttering, a neck
   snapping, the big one breaking, the clear room's chord.
 - **Reduced motion** keeps the room still until the first press and drops shake, ripple, slow motion, embers and the pile's jump. The
   flourish becomes a slow brightening. Nothing the player needs to know is lost.
