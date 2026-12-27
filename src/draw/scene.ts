@@ -72,12 +72,3 @@ export function drawWorld(stage: Stage, world: World, part: number, broken: Brok
   for (const s of broken.shards.all) vessels.shard(s);
   stage.layer();
 }
-
-/** The sledge, with its head at the given place. */
-export function sledge(props: Props, x: number, y: number, turn = -0.62, size = 1): void {
-  const c = Math.cos(turn), s = Math.sin(turn), w = 34, h = 19, long = 265;
-  const at = (u: number, v: number) => [x + ((u + w) * c - v * s) * size, y + ((u + w) * s + v * c) * size] as const;
-  props.bar(...at(0, -h - 7), ...at(4, long), 7.4 * size, COLOUR.wood, 'wood');
-  props.bar(...at(3, long * 0.66), ...at(4, long), 8.6 * size, [0.13, 0.07, 0.05], 'rope');
-  props.head(...at(0, 0), w, h, turn, size);
-}

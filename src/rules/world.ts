@@ -68,7 +68,9 @@ export type RuleEvent =
   /** The blow has landed; the glass flies apart a moment later. */
   | { type: 'going'; glass: Glass; blow: Blow }
   | { type: 'shattered'; glass: Glass; blow: Blow }
-  | { type: 'land'; body: Glass; speed: number; x: number; y: number };
+  | { type: 'land'; body: Glass; speed: number; x: number; y: number }
+  /** The hammer came down here. `struck` is empty when it met nothing. */
+  | { type: 'swung'; x: number; y: number; struck: Glass[] };
 
 export interface World {
   dice: Dice;
@@ -81,8 +83,10 @@ export interface World {
   events: RuleEvent[];
   /** The pieces that met during the last step, two by two. */
   touching: [Glass, Glass][];
+  /** Steps until it can swing again, and the press waiting for that. */
+  hammer: { rest: number; kept: Point | null };
   nextId: number;
 }
 
 export const emptyWorld = (seed: number): World =>
-  ({ dice: { state: seed >>> 0 }, step: 0, glass: [], knots: [], ropes: [], events: [], touching: [], nextId: 0 });
+  ({ dice: { state: seed >>> 0 }, step: 0, glass: [], knots: [], ropes: [], events: [], touching: [], hammer: { rest: 0, kept: null }, nextId: 0 });

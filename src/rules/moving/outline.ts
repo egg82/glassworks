@@ -57,3 +57,7 @@ export function place(own: Outline[], into: Outline[], at: { x: number; y: numbe
     face(w);
   });
 }
+
+/** Whether a place in the room lies inside an outline that has been moved there. */
+export const holds = (o: Outline, x: number, y: number): boolean =>
+  o.round ? Math.hypot(x - o.x, y - o.y) <= o.r : o.v.every((p, i) => (x - p[0]) * o.n[i]![0] + (y - p[1]) * o.n[i]![1] <= 0);
