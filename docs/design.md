@@ -221,6 +221,9 @@ Build in slices, and stop to play after each one:
 - `toys/ropes`: dropping and breaking glass is very satisfying. Glass fell too fast to hammer in the air, so it now has thick
   pieces that bounce, plus spikes, a trampoline and a crossbow. The crossbow must wait for a target: on a timer, about 16% of
   its arrows hit; waiting, 75 of 84 did. Not yet judged by the owner.
+- `toys/twists`: soft floor, mirrors and storm as switches, not yet judged by the owner. Glass broken without the hammer, played by
+  a bot, by careful cuts (random cuts): no twist 52% (32%), soft floor 51% (21%), mirrors 46% (29%), storm 64% (34%). In the
+  storm the same cut breaks 2.2 pieces at the best moment of the swing and 1.1 at the worst.
 - Speed: drawn 1760 pixels wide with the room and window baked, `toys/ropes` takes about 5 ms of GPU time a frame on the target
   laptop, so this look fits the budget.
 - `toys/cullet`: good feel, but the breaking could be more satisfying, and smashing bottles alone has been done.

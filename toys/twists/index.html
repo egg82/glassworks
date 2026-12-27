@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Glassworks: twists</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark;--ink:#efe4d2;--dim:#a99a86}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:#0b0808;color:var(--ink);font:500 19px/1.35 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:none}
+#c.grab{cursor:grab}#c.held{cursor:grabbing}#n{pointer-events:none}
+#hud{position:fixed;inset:14px 20px auto;display:flex;justify-content:flex-end;gap:10px;pointer-events:none}
+button{font:inherit;color:inherit;cursor:pointer;pointer-events:auto;background:#0009;border:1px solid #fff3;border-radius:6px;min-height:42px;padding:4px 14px;font-size:17px}
+button[aria-pressed=true]{border-color:#e9b45f;color:#ffdca3}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.say{position:fixed;inset:auto 0 7vh;text-align:center;pointer-events:none;font-size:25px;text-shadow:0 2px 14px #000,0 0 3px #000,0 0 26px #000;transition:opacity .4s;opacity:0}
+.say.on{opacity:1}
+#start{bottom:27vh}#start b{display:block;font-size:clamp(56px,8vw,100px);line-height:.95;margin-bottom:8px}
+#say{bottom:17vh}
+#meter{position:fixed;left:14px;top:14px;margin:0;padding:8px 12px;background:#000b;font:14px/1.4 monospace;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.say{transition:none}}
+#hud{top:auto!important;bottom:10px!important;right:14px;gap:6px}#hud button{min-height:36px;padding:2px 11px;font-size:15px}</style></head><body>
+<canvas id="c" aria-label="The workshop. Drag fire across the ropes; hammer the glass that comes down."></canvas><canvas id="n" aria-hidden="true"></canvas>
+<div id="hud"><button id="soft" aria-pressed="false">Soft floor</button><button id="mirrors" aria-pressed="false">Mirrors</button><button id="storm" aria-pressed="false">Storm</button><button id="long" aria-pressed="false">Long handle</button><button id="mute">Sound on</button></div>
+<pre id="meter" hidden></pre>
+<div id="start" class="say on"><b>Glassworks</b>Drag the traps into place, then drag fire across a rope</div>
+<div id="say" class="say" aria-live="polite"></div>
+<script src="sim.js"></script><script src="sound.js"></script><script src="draw.js"></script><script src="game.js"></script>
+</body></html>
