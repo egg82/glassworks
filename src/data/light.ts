@@ -15,6 +15,8 @@ export const DAYLIGHT: Light = { at: [-60, 170, 420], tint: [0.62, 0.76, 1], str
 /** The furnace mouth, an arch in the foot of the right pier. */
 export const FURNACE = { x: 2560, foot: 1330, halfWidth: 80, height: 300 } as const;
 export const FIRELIGHT: Light = { at: [FURNACE.x - 90, FURNACE.foot - 130, 170], tint: [1, 0.42, 0.12], strength: 5.5, reach: 620 };
+/** How far the furnace's light reaches when a dying flare throws it across the room. */
+export const THROWN_REACH = 1350;
 
 /** Flames that move: bolts, burning ropes, the pointer. */
 export const MOST_FLAMES = 8;

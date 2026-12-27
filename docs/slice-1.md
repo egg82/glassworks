@@ -244,11 +244,14 @@ bolts, and the hammer still works until everything loose has settled.
 
 **The end must be obvious without looking at the furnace,** because the player is looking up at the ropes:
 
-- For most of the run the fire sinks slowly and steadily, and the room dims a little with it.
+- For most of the run the fire sinks steadily. **Its height is the clock:** by the last 8 seconds the flames stand at a third of where they
+  began. The room dims only a little with it, to 0.6 of the furnace's light.
 - **In the last 8 seconds it gutters.** It drops low, then flares and sinks again and again, quicker towards the end, and the light on
-  the whole back wall goes with it. The fire's roar breaks into a sputter.
+  the whole back wall goes with it. Each flare throws the furnace's light right across the room, so bare wall is at least a quarter
+  brighter than at the low point before it, on the far left too. The fire's roar breaks into a sputter.
 - Then it goes out with a last puff of sparks, and only embers and daylight are left.
-- The pulses stay under three a second. With reduced motion the light steps down in stages instead, and the sputter still plays.
+- The pulses stay under three a second. With reduced motion the light steps down in stages instead, which
+  also show on the left, and the sputter still plays.
 - **Only the furnace's light falls.** The daylight stays, and is bright enough on glass and ropes to play by, so they are as easy to
   see at the end as at the start.
 - Broken glass feeds the bolts and never the burn-down, so smashing doesn't make a run longer.
