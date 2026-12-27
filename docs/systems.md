@@ -60,6 +60,9 @@ the value.
 | Everything in balance | a change to Hanging | supports come in pairs over pulleys |
 | Smashing a mirror | a change to Breaking | the next seven pieces break at a touch |
 
+**A trap is a real surface at the height it is drawn.** Glass breaks or sticks at the points of the spikes, where the player sees
+it touch. In `toys/twists` with the soft floor, glass seemed to pass through them.
+
 The sweep, the pour and the ending are scenes between runs, not part of these six.
 
 **Tried and left out:** fire that bounces off mirrors. It was the only idea that needed lines to bend, and it added little when a

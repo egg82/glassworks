@@ -93,6 +93,14 @@ A new place adds or changes a mechanic; it is never only new scenery. The player
 
 - **Rejected:** choosing three traps to bring along. It made a place harder by taking toys away.
 
+## No server
+
+The game is static files, and saves live in the browser: it is played alone, and nothing happens while the player is away. A
+save can be downloaded as a file, because browsers sometimes delete stored data and a save does not follow the game to a new web
+address. So the final address is chosen before the game is shared widely.
+
+- **Rejected:** accounts, sync and leaderboards. They are the only things that would need a database or an API.
+
 ## A pane clicks into place
 
 Setting a pane should feel like a mechanism in The Room.
