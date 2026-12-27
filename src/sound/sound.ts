@@ -1,0 +1,87 @@
+/** Hears what the rules report and plays it. */
+
+import { GLASS } from '../data/glass.ts';
+import type { RuleEvent } from '../rules/world.ts';
+import { crack, hit, knock, snap, swish, thump } from './blows.ts';
+import { breath, cough, splash } from './flame.ts';
+import { Pile } from './pile.ts';
+import { panAt } from './place.ts';
+import { Smashes } from './smashes.ts';
+import { Voices } from './voices.ts';
+
+/** Ropes that part within this many seconds of the one before climb together. */
+const TOGETHER = 1;
+
+export class Sound {
+  private voices = new Voices();
+  private smashes = new Smashes(this.voices);
+  private pile = new Pile(this.voices);
+  private parted = 0;
+  private sinceParted = Infinity;
+
+  /** Call on a press: a browser lets no sound start before one. */
+  wake(): void { this.voices.wake(); }
+
+  mute(on: boolean): void { this.voices.mute(on); }
+
+  get muted(): boolean { return this.voices.muted; }
+
+  hear(events: RuleEvent[]): void {
+    for (const event of events) this.one(event);
+  }
+
+  frame(dt: number): void {
+    this.sinceParted += dt;
+    this.pile.frame(dt);
+  }
+
+  /** `count` shards came to rest around `x`. Shards are drawing's, so the page passes this across. */
+  shardsLanded(count: number, x: number): void {
+    for (let i = 0; i < count; i++) this.pile.land(panAt(x));
+  }
+
+  private one(event: RuleEvent): void {
+    const voices = this.voices;
+    switch (event.type) {
+      case 'parted':
+        if (event.burnt) this.snapped(event.x);
+        break;
+      case 'swung':
+        if (event.struck.length) hit(voices, panAt(event.x));
+        else swish(voices);
+        break;
+      case 'cracked':
+      case 'going':
+        crack(voices, panAt(event.glass.x), GLASS[event.glass.kind].class === 'thick');
+        break;
+      case 'shattered':
+        this.smashes.play(GLASS[event.glass.kind].weight, event.chain, panAt(event.glass.x), event.blow.speed);
+        break;
+      case 'land':
+        thump(voices, Math.min(1, event.speed / 1900), panAt(event.x));
+        break;
+      case 'knock':
+        knock(voices, event.speed, panAt(event.x), event.b !== null);
+        break;
+      case 'fired':
+        breath(voices);
+        break;
+      case 'missed':
+        splash(voices, panAt(event.x));
+        break;
+      case 'puff':
+        cough(voices);
+        break;
+      // a bolt that lands is heard as the ropes it parts
+      case 'landed':
+      case 'warmed':
+        break;
+    }
+  }
+
+  private snapped(x: number): void {
+    this.parted = this.sinceParted < TOGETHER ? this.parted + 1 : 1;
+    this.sinceParted = 0;
+    snap(this.voices, this.parted, panAt(x));
+  }
+}

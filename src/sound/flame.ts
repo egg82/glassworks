@@ -1,0 +1,21 @@
+/** The bolt and the burners. */
+
+import { jitter } from './place.ts';
+import type { Voices } from './voices.ts';
+
+/** The bolt leaving the furnace mouth: one short breath. */
+export function breath(voices: Voices): void {
+  voices.hiss(0, .18, .12, 700, .7, 'bandpass', .04);
+}
+
+/** A bolt that met nothing: embers scattering on brick. */
+export function splash(voices: Voices, pan: number): void {
+  voices.hiss(0, .2, .06, 2400, .8, 'bandpass', .01);
+  for (const at of [0, .04, .09]) voices.play('tick', .07, .7 * jitter(.4), pan, at);
+}
+
+/** A press with no burner lit: a cough of smoke. */
+export function cough(voices: Voices): void {
+  voices.hiss(0, .16, .06, 500, .8);
+  voices.hiss(.11, .12, .04, 380, .8);
+}

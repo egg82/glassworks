@@ -1,0 +1,46 @@
+/** Ropes letting go, the hammer, and things meeting that don't shatter. */
+
+import { jitter } from './place.ts';
+import type { Voices } from './voices.ts';
+
+/** A rope parting. `count` is how many have let go close together, this one included. */
+export function snap(voices: Voices, count: number, pan: number): void {
+  voices.play('crack', .20, 1.5 + count * .06, pan);
+  voices.hiss(0, .05, .16, 3200, .8);
+  voices.tone(150 + count * 14, 0, .11, .20, pan, 'triangle', 74);
+  voices.hiss(.01, .5, .05, 900, .6, 'bandpass', .03);
+}
+
+export function hit(voices: Voices, pan: number): void {
+  voices.play('thud', .5, jitter(.12), pan);
+}
+
+export function swish(voices: Voices): void {
+  voices.hiss(0, .12, .05, 700, 1.1, 'bandpass', .03);
+}
+
+export function crack(voices: Voices, pan: number, thick: boolean): void {
+  voices.play('crack', thick ? .6 : .42, jitter(.2) * (thick ? .7 : 1), pan);
+}
+
+/** Thick glass coming down whole: the floor's thump, and the vessel booming once. `force` runs from 0 to 1. */
+export function thump(voices: Voices, force: number, pan: number): void {
+  voices.play('thud', .35 + .55 * force, .62, pan);
+  voices.play('crack', .30 * force, .62, pan);
+  [1, 2.7].forEach((multiple, i) => {
+    voices.tone(196 * jitter(.06) * multiple, .002, .34 / (1 + i), .10 * force / (1 + i), pan);
+  });
+}
+
+/** Glass meeting glass clinks; glass meeting the floor or a wall only thuds. */
+export function knock(voices: Voices, speed: number, pan: number, onGlass: boolean): void {
+  const force = Math.min(1, speed / 900);
+  if (!onGlass) {
+    voices.play('thud', .30 * force + .05, .85, pan);
+    return;
+  }
+  for (const [multiple, level] of [[1, .07], [2.3, .04]] as const) {
+    voices.tone(1750 * jitter(.3) * multiple, 0, .12, level * (force + .25), pan);
+  }
+  voices.play('tick', .22 * force + .05, .8, pan);
+}

@@ -91,6 +91,7 @@ Filled in as code lands. The six bases above are the plan.
 | Moving | Which way is it pushed, and what does it land on? | `src/rules/moving/` | Fixed step over plain data | The loop and the bot call `step` in `src/rules/step.ts` |
 | Acting | What happened, where, and to what? The bolt and the hammer: what a press would take, and what it does | `src/rules/acting/` | One file a tool, numbers in data, plain state in the world | A press goes to `step`, which picks the tool by where it is. The page lights what `aim` and `ropesOf` return, and draws each bolt at `headOf` |
 | Paying | What was that worth, and does it feed the fire? Heat and the chain count | `src/rules/paying/`, numbers in `src/data/bolt.ts` | A few numbers in the world | Acting calls `spend`, breaking calls `payFor`, and the chain count goes out on `shattered` |
+| Sound | What is heard when that happens? Buffers synthesised once, and a few voices built live | `src/sound/` | Listens to the rules' events; its numbers sit beside each sound | The page calls `wake`, `hear`, `frame` and `shardsLanded` |
 
 ## Rules copied by hand
 

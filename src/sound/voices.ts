@@ -1,0 +1,175 @@
+/** The audio context and the ways of making a noise in it. Everything is silent until `wake`. */
+
+import { crack, pour, smash, thud, tick } from './buffers.ts';
+import { buildChain, VOLUME, type Chain } from './chain.ts';
+import { SAMPLE_RATE, type Samples } from './samples.ts';
+
+type BankName = 'small' | 'big' | 'crack' | 'tick' | 'thud' | 'pour';
+type Bank<T> = Record<BankName, T[]>;
+
+interface Live { source: AudioBufferSourceNode; gain: GainNode }
+interface Awake extends Chain { context: AudioContext; bank: Bank<AudioBuffer>; pour: GainNode }
+
+const many = (count: number, make: () => Samples): Samples[] => Array.from({ length: count }, make);
+
+const synthesise = (): Bank<Samples> => ({
+  small: many(7, () => smash(0)),
+  big: many(3, () => smash(1)),
+  crack: many(5, crack),
+  tick: many(12, tick),
+  thud: many(4, thud),
+  pour: many(1, pour),
+});
+
+function load(context: AudioContext, samples: Bank<Samples>): Bank<AudioBuffer> {
+  const wrap = (x: Samples) => {
+    const buffer = context.createBuffer(1, x.length, SAMPLE_RATE);
+    buffer.copyToChannel(x, 0);
+    return buffer;
+  };
+  const entries = Object.entries(samples).map(([name, set]) => [name, set.map(wrap)]);
+  return Object.fromEntries(entries) as Bank<AudioBuffer>;
+}
+
+/** The pouring layer runs all the time, silent until its level is raised. */
+function startPour(context: AudioContext, buffer: AudioBuffer, into: AudioNode): GainNode {
+  const loop = context.createBufferSource();
+  const gain = context.createGain();
+  loop.buffer = buffer;
+  loop.loop = true;
+  loop.loopEnd = 2.3;
+  gain.gain.value = 0;
+  loop.connect(gain);
+  gain.connect(into);
+  loop.start();
+  return gain;
+}
+
+export class Voices {
+  muted = false;
+  private awake: Awake | null = null;
+  // made ahead of the first press, which is all the context has to wait for
+  private samples = synthesise();
+  private live: Live[] = [];
+  private tones = 0;
+  private last: Partial<Record<BankName, number>> = {};
+
+  wake(): void {
+    if (this.awake) {
+      if (this.awake.context.state === 'suspended') void this.awake.context.resume();
+      return;
+    }
+    const context = new AudioContext({ latencyHint: 'interactive' });
+    const chain = buildChain(context, this.muted);
+    const bank = load(context, this.samples);
+    this.awake = { ...chain, context, bank, pour: startPour(context, bank.pour[0]!, chain.input) };
+  }
+
+  mute(on: boolean): void {
+    this.muted = on;
+    this.awake?.input.gain.setTargetAtTime(on ? 0 : VOLUME, this.awake.context.currentTime, .02);
+  }
+
+  get ready(): boolean { return this.awake !== null; }
+
+  /** Seconds on the audio clock, or 0 before there is one. */
+  get now(): number { return this.awake?.context.currentTime ?? 0; }
+
+  pourAt(level: number): void {
+    this.awake?.pour.gain.setTargetAtTime(level, this.awake.context.currentTime, .04);
+  }
+
+  /** Plays one of a bank's buffers, never the same one twice running. `at` is seconds from now. */
+  play(name: BankName, level: number, rate = 1, pan = 0, at = 0): void {
+    if (!this.awake) return;
+    const { context, bank, input } = this.awake;
+    const set = bank[name];
+    let i = Math.floor(Math.random() * set.length);
+    if (set.length > 1 && i === this.last[name]) i = (i + 1) % set.length;
+    this.last[name] = i;
+    if (this.live.length > 26) this.dropOldest(context.currentTime);
+    const source = context.createBufferSource();
+    const gain = context.createGain();
+    const panner = context.createStereoPanner();
+    const voice = { source, gain };
+    source.buffer = set[i]!;
+    source.playbackRate.value = rate;
+    gain.gain.value = level;
+    panner.pan.value = pan;
+    source.connect(gain);
+    gain.connect(panner);
+    panner.connect(input);
+    source.start(context.currentTime + at);
+    this.live.push(voice);
+    source.onended = () => {
+      const j = this.live.indexOf(voice);
+      if (j >= 0) this.live.splice(j, 1);
+    };
+  }
+
+  private dropOldest(now: number): void {
+    const oldest = this.live.shift()!;
+    oldest.gain.gain.setTargetAtTime(0, now, .012);
+    oldest.source.stop(now + .06);
+  }
+
+  /** An oscillator note that starts `after` seconds from now and dies away, sliding to `slide` Hz if given. */
+  tone(
+    frequency: number, after: number, length: number, level: number,
+    pan = 0, type: OscillatorType = 'sine', slide = 0,
+  ): void {
+    if (!this.awake || this.tones > 44) return;
+    const { context, input } = this.awake;
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    const panner = context.createStereoPanner();
+    const start = context.currentTime + after;
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(frequency, start);
+    if (slide) oscillator.frequency.exponentialRampToValueAtTime(slide, start + length);
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(level, start + .003);
+    gain.gain.exponentialRampToValueAtTime(.0001, start + length);
+    panner.pan.value = pan;
+    oscillator.connect(gain);
+    gain.connect(panner);
+    panner.connect(input);
+    this.tones++;
+    oscillator.onended = () => this.tones--;
+    oscillator.start(start);
+    oscillator.stop(start + length + .02);
+  }
+
+  /** A stretch of filtered noise that swells over `rise` seconds and dies away. */
+  hiss(
+    after: number, length: number, level: number, frequency: number, q: number,
+    type: BiquadFilterType = 'bandpass', rise = .002,
+  ): void {
+    if (!this.awake) return;
+    const { context, input, noise } = this.awake;
+    const source = context.createBufferSource();
+    const filter = context.createBiquadFilter();
+    const gain = context.createGain();
+    const start = context.currentTime + after;
+    source.buffer = noise;
+    source.loop = true;
+    filter.type = type;
+    filter.frequency.value = frequency;
+    filter.Q.value = q;
+    gain.gain.setValueAtTime(.0001, start);
+    gain.gain.linearRampToValueAtTime(level, start + rise);
+    gain.gain.exponentialRampToValueAtTime(.0001, start + length);
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(input);
+    source.start(start, Math.random() * .6);
+    source.stop(start + length + .02);
+  }
+
+  /** A struck-glass note: the tone and two quieter partials above it. */
+  chime(frequency: number, after: number, length: number, level: number): void {
+    for (const [multiple, share, lasts] of [[1, 1, 1], [2.32, .32, .55], [4.25, .14, .3]] as const) {
+      this.tone(frequency * multiple, after, length * lasts, level * share);
+    }
+  }
+}

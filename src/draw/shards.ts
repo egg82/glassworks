@@ -29,6 +29,9 @@ function middleOf(outline: Point[]): Point {
 
 export class Shards {
   all: Shard[] = [];
+  /** How many came to rest in the last `advance`, and where the first of them did. */
+  rested = 0;
+  restedX = 0;
 
   /** Sends a piece flying apart, away from where the last blow landed. */
   burst(g: Glass, blow: Blow, pieces: Piece[]): void {
@@ -52,6 +55,7 @@ export class Shards {
   }
 
   advance(dt: number): void {
+    this.rested = 0;
     for (const s of this.all) {
       if (s.wait > 0) { s.wait -= dt; continue; }
       if (s.resting) { s.resting += dt; continue; }
@@ -68,7 +72,10 @@ export class Shards {
       if (s.vy > 420 && Math.random() < 0.45) {
         s.vy *= -0.22; s.vx = s.vx * 0.5 + (Math.random() - 0.5) * 90;
         s.spin *= 0.6; s.tumble *= 0.6;
-      } else s.resting = dt;
+      } else {
+        s.resting = dt;
+        if (!this.rested++) this.restedX = s.x;
+      }
     }
     this.all = this.all.filter(s => s.y < PLAY.height + 200 && s.resting < 4);
   }
