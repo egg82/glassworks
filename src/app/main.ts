@@ -36,11 +36,12 @@ for (const type of ['pointerdown', 'pointerup']) addEventListener(type, () => so
 document.addEventListener('visibilitychange', () => sound.pause(document.hidden));
 
 /** Runs the rules up to now, and lets everything that is seen or heard take in what happened. */
-function advance(now: number): number {
+function advance(stage: Stage, now: number): number {
   const part = clock.tick(now, () => game.step(calm.matches), jolt.frozen), { passed, real } = clock, { world } = game;
   jolt.frozen = Math.max(0, jolt.frozen - real);
   jolt.advance(real);
   for (const seen of [broken, tool, fires, jolt, sound]) seen.hear(world.events);
+  if (!calm.matches && world.events.some(e => e.type === 'over' && e.how === 'cleared')) stage.pile.jump(14);
   world.events = [];
   broken.advance(passed, world.glass);
   sound.shardsLanded(broken.shards.rested, broken.shards.restedX);
@@ -53,7 +54,7 @@ function advance(now: number): number {
 }
 
 const screen = openScreen((stage: Stage, now) => {
-  const part = advance(now), { world } = game, flame = hand?.flameAt ?? null;
+  const part = advance(stage, now), { world } = game, flame = hand?.flameAt ?? null;
   const furnace = fireAt(game.clock(part), calm.matches), blaze = 1 + 0.5 * fires.flare(calm.matches), light = Math.max(0.03, furnace.light * blaze);
   stage.begin({ seconds: now / 1000, furnace: light, thrown: furnace.thrown, flames: fires.lights(world, part, flame, clock.passed) }, () => {});
   fittings(stage.props, furnace.height * blaze, world.heat.lit);
