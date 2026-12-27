@@ -61,7 +61,7 @@ void main(){
   if(cav>0.)c+=mirror(at,normalize(vec3(-N.xy*1.1,max(nz,.12))),run)*T*tint*.030; // the far wall mirrors too, through the colour
   c+=mirror(at,N,run)*fr*(1.-.4*cut);
   float rim=smoothstep(3.,.3,bd);vec3 near=lightOn(at,N,1.);c+=tint*cut*near*.5+mix(tint,vec3(1),.35)*rim*(near*.22+lightAround(at)*.05);
-  c+=vec3(1.,.36,.09)*K.z*K.z*(.10+.55*pow(1.-nz,1.5)+.22*sol);
+  c+=vec3(1.,.36,.09)*K.z*1.4*smoothstep(9.,0.,bd);
   c*=1.+bub;float al=clamp(bd*1.1,0.,1.);o=vec4(c*al,al);}`;
 
 export const SHARD_FRAGMENT = `${OPTICS}flat in vec3 M0,M1,M2;

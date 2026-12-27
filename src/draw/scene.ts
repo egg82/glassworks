@@ -21,6 +21,7 @@ export function fittings(props: Props, furnace: number): void {
   }
 }
 
+const RING = 30;
 const weightOf = (g: Glass) => (GLASS[g.kind].class === 'thick' ? 1 : 0);
 
 function ropes(props: Props, world: World, part: number): void {
@@ -35,13 +36,18 @@ function ropes(props: Props, world: World, part: number): void {
       } else props.disc(x, y, 6, COLOUR.iron);
     }
   }
-  for (const k of world.knots) ring(props, k, part);
+  for (const k of world.knots) ring(props, k, part, true);
 }
 
-/** A knot is a lump of rope, or an iron ring when it is fixed in place. */
-function ring(props: Props, k: Mass, part: number): void {
-  const at = poseOf(k, part);
-  props.disc(at.x, at.y, k.im ? 7 : 15, k.im ? COLOUR.rope : COLOUR.iron, k.im ? 0 : 1);
+/** A knot is a lump of rope, or an iron ring when it is fixed in place. `bound` winds cord round the foot of the ring. */
+function ring(props: Props, k: Mass, part: number, bound: boolean): void {
+  const { x, y } = poseOf(k, part);
+  if (k.im) return props.disc(x, y, 7, COLOUR.rope);
+  props.disc(x, y, RING, COLOUR.iron, 1);
+  for (let i = -3; bound && i <= 3; i++) {
+    const turn = Math.PI / 2 + i * 0.24, c = Math.cos(turn) * RING, s = Math.sin(turn) * RING;
+    props.bar(x + c * 0.36, y + s * 0.36, x + c * 1.12, y + s * 1.12, 3.4, COLOUR.rope, 'rope');
+  }
 }
 
 /** The loop a piece hangs by, from its tie down to both sides of its neck. */
@@ -66,7 +72,7 @@ export function drawWorld(stage: Stage, world: World, part: number, broken: Brok
   const { props, vessels } = stage;
   ropes(props, world, part);
   fires?.tails.draw(props);
-  for (const r of fires?.rings ?? []) ring(props, r, part);
+  for (const r of fires?.rings ?? []) ring(props, r, part, false);
   const poses = world.glass.map(g => [g, poseOf(g, part)] as const);
   for (const [g, at] of poses) yoke(props, g, at);
   for (const [g, at] of poses) {

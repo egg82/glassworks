@@ -11,7 +11,7 @@ import type { Sparks } from './sparks.ts';
 import { Tails } from './tails.ts';
 
 /** Seconds that glass glows after a bolt has passed it. */
-const WARM = 0.7;
+const WARM = 0.3;
 /** How many steps behind its head a bolt's streak reaches. */
 const STREAK = 9;
 
