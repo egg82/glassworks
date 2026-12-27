@@ -10,7 +10,7 @@ or still open, is in `docs/design.md`.
 - **Pile:** the broken glass on the floor, kept between runs.
 - **Pane:** one piece of the stained-glass window, and one upgrade.
 - **Trap:** anything the player places in the room that breaks or moves glass.
-- **The big one:** the giant piece each run ends on.
+- **The big one:** the giant piece in each run.
 
 ## One core loop, not two games
 
@@ -39,9 +39,12 @@ A rope parts the moment it is hit. Its ends then burn, but fire never spreads an
 
 Two ropes on one piece, pieces tied together, pulleys: which rope brings down the most is the choice. Swinging is wanted.
 
-## Longer runs are not an upgrade
+## A run ends when the room is clear, time is up, or the player stops
 
-Many players prefer short runs, because they feel better or earn more. The game never assumes a longer run is a reward.
+Whichever comes first. The clock is a limit, never something to upgrade: many players prefer short runs, because they feel
+better or earn more. What was smashed always counts.
+
+- **Rejected:** bringing down the big one ends the run. An exit the player would have to learn.
 
 ## A tall room and a long drop
 

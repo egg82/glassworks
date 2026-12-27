@@ -10,7 +10,7 @@ broken glass piles up. Push the pile into the furnace and it becomes panes of a 
 how you smash. Four places, four windows, then an ending.
 
 - **Every second:** aim fire up high, or hammer down low.
-- **Every run, up to 40 seconds:** clear what you like, then bring down the big one.
+- **Every run, up to 40 seconds:** clear the room if you can, big one and all, or stop when you like.
 - **Every few runs:** sweep the pile into the furnace and choose a pane.
 - **Every hour or so:** finish a window, and move to a place where your old habits don't work.
 
@@ -21,17 +21,17 @@ You can't lose. A bad run is a smaller pile.
 1. **It starts at once.** No setup, no countdown. The room is already hung.
 2. **Fire above, hammer below.** A bolt costs heat. Broken glass gives heat back, more in a chain, so good shooting feeds
    itself. Empty means waiting a second or two for a bolt, never a dead stop.
-3. **The room restocks.** New glass is winched down as hooks empty, until the clock runs out.
-4. **The big one ends it.** It hangs from the start on several ropes. Bring it down and the run is over; leave it, and at 40
-   seconds its last ropes give way by themselves. Whatever is still falling counts.
+3. **The big one** hangs among the rest on several ropes, worth more than anything else in the room. Save it for last, or drop it
+   early to take out half of what hangs below.
+4. **The run ends** when everything is smashed, when the clock runs out, or when you stop it, whichever comes first
+   (`docs/decisions.md`). Whatever is still falling counts.
 
-**The player chooses how long a run is, and time is never sold as an upgrade.** Many players find short runs more fun or more
-efficient, and a longer clock would be an upgrade that makes the game worse for them. For the choice to be honest, a quick run
-and a full one must earn about the same per minute:
+The room is hung once per run and not refilled. So **getting stronger makes runs shorter by itself**: at first the clock ends
+them, later a clear room does. Panes that hang more glass make them longer again, for players who like that.
 
-- The big one is worth a share of what the run has already broken, so rushing it pays little.
-- The first seconds of a run are the richest, since the room is full, so staying to the end isn't always better either.
-- A bot plays both ways. If either earns over 10% more per minute, that is a bug.
+- **Clearing the room** gets a flourish and a small bonus, about 10% (*guess*).
+- **Stopping** is one key or button, with no question asked. Nothing smashed is lost.
+- A quick run and a full one should earn about the same per minute. A bot plays both ways, and a gap over 10% is a bug.
 
 ## Between runs
 
@@ -186,7 +186,8 @@ Build in slices, and stop to play after each one:
 |---|---|
 | It gets samey | A player stops before the first window. Ask when, not whether |
 | Aiming high and hammering low is too much at once | New players ignore one half for whole runs |
-| Rushing the big one is best, or worst | The bot's glass per minute, quick runs against full ones |
+| Stopping early is always best, or never | The bot's glass per minute, quick runs against full ones |
+| Hunting the last bottle is a chore | Players stop with one or two pieces left. End the run for them, or let the last ones fall |
 | One upgrade shape always wins | Players never swap |
 | The room plays itself | The bot earns over half a player's glass with its hands off |
 | Losing traps between places hurts | Players say so, or the first runs in a new place feel weak |
