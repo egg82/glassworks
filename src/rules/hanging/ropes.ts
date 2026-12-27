@@ -48,15 +48,15 @@ export function takeAway(world: World, gone: Glass): void {
 /** Undoes a knot: every rope that meets there lets go at once. */
 export function undo(world: World, knot: Mass): void {
   if (!world.knots.includes(knot)) return;
-  loosen(world, knot);
+  loosen(world, knot, true);
   letGo(world);
 }
 
-function loosen(world: World, knot: Mass): void {
+function loosen(world: World, knot: Mass, burnt: boolean): void {
   world.knots = world.knots.filter(k => k !== knot);
   for (const r of world.ropes) {
-    if (r.a.on === knot) drop(world, r, 1, knot.x, knot.y);
-    else if (r.b.on === knot) drop(world, r, r.over.length + 1, knot.x, knot.y);
+    if (r.a.on === knot) drop(world, r, 1, knot.x, knot.y, burnt);
+    else if (r.b.on === knot) drop(world, r, r.over.length + 1, knot.x, knot.y, burnt);
   }
 }
 
@@ -75,7 +75,7 @@ export function letGo(world: World): void {
     grew = held.size > before;
   }
   for (const g of world.glass) g.free = !held.has(g);
-  for (const k of world.knots) if (!held.has(k)) loosen(world, k);
+  for (const k of world.knots) if (!held.has(k)) loosen(world, k, false);
 }
 
 interface Pull { on: Mass; ux: number; uy: number; turn: number }
