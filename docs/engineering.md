@@ -16,6 +16,8 @@ In most of them the rules sit apart from the drawing (`sim.js`, `rules.js`), so 
 - **Latch every press.** A tap between two frames counts; never poll a "down" flag.
 - **Saved games still load after an update.** This is a kept test.
 - **Reduced motion removes movement, never information.** No full-screen flashes.
+- **One set of lights, and everything in the room uses it:** glass, tools, traps and stone, drawn by the same path. In the toys
+  the tools and traps are painted flat on top of a lit room, and the owner noticed they don't belong.
 - **Static types, checked in CI.**
 - **It runs at 60 fps on a laptop with integrated graphics and a high-density screen** (the owner's: Radeon 840M, pixel ratio
   2). Measure milliseconds per frame on that machine; a desktop graphics card hides everything. Bake what doesn't move, and
