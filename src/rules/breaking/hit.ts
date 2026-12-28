@@ -10,7 +10,7 @@ export function hit(world: World, g: Glass, blow: Blow): boolean {
   const { scale, stands } = GLASS[g.kind], marked = stands === undefined ? blow.speed >= g.toughness * CRACKS_FROM : WEARS.some(by => by === blow.by);
   if (g.going || (g.spared > 0 && blow.speed <= g.struck) || !marked) return false;
   if (stands !== undefined) g.stood = (g.stood ?? 0) + 1;
-  const force = stands === undefined ? blow.speed / g.toughness : g.stood! / (stands + 1), goes = force >= 1;
+  const force = stands === undefined ? blow.speed / g.toughness : CRACKS_FROM + (1 - CRACKS_FROM) * g.stood! / (stands + 1), goes = stands === undefined ? force >= 1 : g.stood! > stands;
   const dx = (blow.x - g.x) / scale, dy = (blow.y - g.y) / scale, c = Math.cos(g.a), s = Math.sin(g.a);
   g.marks.push({ step: world.step, x: dx * c + dy * s, y: dy * c - dx * s, force, shatters: goes });
   g.spared = SPARED;
