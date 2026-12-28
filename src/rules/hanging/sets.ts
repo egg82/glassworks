@@ -1,7 +1,7 @@
 import { ROOM, SETS } from '../../data/rooms.ts';
 import { BEAM } from '../../data/room.ts';
 import { STILL } from '../../data/still.ts';
-import type { KindName } from '../../data/glass.ts';
+import { GLASS, type KindName } from '../../data/glass.ts';
 import { SHAPES } from '../moving/shape.ts';
 import { between, roll, shuffled, type Dice } from '../random.ts';
 import type { World } from '../world.ts';
@@ -16,7 +16,11 @@ export type SetName = 'chain' | 'knot' | 'counterweight' | 'rack' | 'swing' | 's
 interface Hung { width: number; hang(w: World, left: number): void }
 interface SetPiece { slots: readonly (readonly [takes: Slot['takes'], mayHangLow: boolean])[]; bolts: number; lay(dice: Dice, slots: Slot[]): Hung }
 
-const half = (s: Slot) => SHAPES[s.kind].halfWidth;
+/** Half the width a piece needs, with its arm if it has one. */
+const half = ({ kind }: Slot) => {
+  const { arm } = GLASS[kind];
+  return Math.max(SHAPES[kind].halfWidth, arm ? Math.abs(arm.at[0]) + Math.abs(Math.sin(arm.turn)) * SHAPES[arm.kind].foot + 8 : 0);
+};
 /** The highest a piece's foot can be, tied this far below the top of the room. */
 const highest = (s: Slot, tieAt: number) => tieAt - SHAPES[s.kind].tie + SHAPES[s.kind].foot;
 const footOf = (dice: Dice, s: Slot, [from, to]: readonly [number, number], tieAt = BEAM + ROOM.shortest) =>

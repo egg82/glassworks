@@ -91,9 +91,10 @@ function collar(props: Props, g: Glass, at: Pose): void {
   if (g.kind === 'brick') props.rope([placeOn(at, 0, p.top * k), placeOn(at, 0, p.foot * k)], r);
 }
 
-/** A brass collar where glass is joined to glass. */
+/** A brass collar where glass is joined to glass, save where it was drawn out of the piece itself. */
 function joints(props: Props, world: World, part: number): void {
   for (const { a, b } of world.joints) {
+    if (GLASS[(a.on as Glass).kind].arm) continue;
     const at = poseOf(a.on!, part), [x, y] = placeOn(at, a.x, a.y), to = poseOf(b.on!, part), dx = to.x - x, dy = to.y - y, long = Math.hypot(dx, dy) || 1;
     props.bar(x - (dx / long) * 8, y - (dy / long) * 8, x + (dx / long) * 8, y + (dy / long) * 8, 8, COLOUR.brass);
   }

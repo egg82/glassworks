@@ -32,6 +32,8 @@ export interface GlassKind {
   into?: readonly string[];
   /** What the first crack does to it: this part comes off, thrown at a speed between these two, and the rest carries on as another kind. */
   sheds?: { off: string; leaves: string; push: readonly [number, number] };
+  /** Glass drawn out of its side, held by a glass joint: where its middle is, its turn, and where it is joined. The first crack takes it off. */
+  arm?: { kind: string; at: readonly [number, number]; turn: number; joint: readonly [number, number] };
   /** Snapped off something longer: the stretch of its profile that is left, from lip to foot. */
   keeps?: readonly [number, number];
   /** When it goes, whatever of its own kind is joined to it goes next. */
@@ -42,6 +44,7 @@ const BELLY = [[-92, 20], [-86, 24], [-80, 22], [-72, 28], [-60, 46], [-40, 64],
 const BOTTLE = [[-60, 12], [-58, 14.5], [-52, 14.5], [-49, 10.5], [-36, 10.5], [-29, 14], [-20, 27], [-10, 32], [0, 33], [44, 33], [54, 31.5], [59, 27], [61, 0]] as const;
 const DECANTER = [[-70, 0], [-67, 9], [-58, 13.5], [-49, 9], [-46, 7], [-43, 15], [-39, 15], [-35, 9.5], [-24, 10], [-14, 20], [-2, 33], [10, 36], [44, 34], [52, 35], [58, 32], [60, 0]] as const;
 const BRICK = [[-47, 0], [-46, 54], [-42, 60], [-36, 62], [36, 62], [42, 60], [46, 54], [47, 0]] as const;
+const CHIMNEY = [[-76, 14], [-73, 16], [-66, 13.5], [-36, 13], [-12, 16], [6, 28], [22, 34], [36, 31], [52, 21], [62, 19], [70, 22], [74, 22]] as const;
 const half = (keeps: GlassKind['keeps']) => ({ class: 'thick', weight: 3, toughness: 900, scale: 0.92, profile: BRICK, part: true, keeps }) as const;
 const chunk = (cut: GlassKind['cut']) => ({ class: 'thick', weight: 8, toughness: 900, scale: 1.9, profile: BELLY, part: true, cut }) as const;
 
@@ -70,6 +73,19 @@ const kinds = {
     class: 'middle', weight: 1.2, toughness: 550, scale: 1, profile: DECANTER,
     sheds: { off: 'stopper', leaves: 'decanterBody', push: [380, 560] },
   },
+  chimney: {
+    class: 'middle', weight: 1.2, toughness: 550, scale: 1, profile: CHIMNEY,
+    sheds: { off: 'chimneyRing', leaves: 'chimneyBody', push: [160, 300] },
+  },
+  retort: {
+    class: 'middle', weight: 1.2, toughness: 550, scale: 1,
+    profile: [[-52, 0], [-50, 8], [-44, 11], [-36, 13], [-28, 24], [-12, 38], [6, 43], [24, 40], [38, 28], [46, 14], [49, 0]],
+    arm: { kind: 'spout', at: [49, -8], turn: -0.86, joint: [16, -37] },
+  },
+  vials: {
+    class: 'thin', weight: 0.8, toughness: 340, scale: 1,
+    profile: [[-82, 7], [-79, 9], [-74, 6], [-68, 14], [-36, 15], [-30, 5], [-25, 5], [-19, 14], [13, 15], [19, 5], [24, 5], [30, 14], [62, 15], [68, 10], [70, 0]],
+  },
   jar: {
     class: 'thick', weight: 7, toughness: 900, scale: 0.85,
     profile: [[-98, 41], [-95, 46], [-86, 46], [-82, 40], [-74, 40], [-66, 48], [-54, 65], [-40, 72], [-26, 74], [66, 74], [82, 71], [92, 62], [96, 0]],
@@ -83,6 +99,9 @@ const kinds = {
   brickFoot: half([0, 47]),
   bottleNeck: { class: 'thin', weight: 0.2, toughness: 200, scale: 1, profile: BOTTLE, part: true, keeps: [-60, -31] },
   bottleBody: { class: 'middle', weight: 1, toughness: 550, scale: 1, profile: BOTTLE, part: true, keeps: [-31, 61] },
+  chimneyRing: { class: 'thin', weight: 0.2, toughness: 200, scale: 1, profile: CHIMNEY, part: true, keeps: [-76, -44] },
+  chimneyBody: { class: 'middle', weight: 1, toughness: 550, scale: 1, profile: CHIMNEY, part: true, keeps: [-44, 74] },
+  spout: { class: 'thin', weight: 0.2, toughness: 200, scale: 1, part: true, profile: [[-50, 12], [-44, 14], [-30, 11.5], [0, 7.5], [46, 4.5], [50, 5.5]] },
   stopper: { class: 'thin', weight: 0.2, toughness: 200, scale: 1, profile: DECANTER, part: true, keeps: [-70, -46] },
   decanterBody: { class: 'middle', weight: 1, toughness: 550, scale: 1, profile: DECANTER, part: true, keeps: [-45, 60] },
   belly: { class: 'thick', weight: 40, toughness: 420, scale: 1.9, profile: BELLY, part: true, into: ['crown', 'brow', 'hip', 'keel', 'cheek'] },
@@ -98,7 +117,7 @@ const kinds = {
 } satisfies Record<string, GlassKind>;
 
 export type KindName = keyof typeof kinds;
-type Kind = Omit<GlassKind, 'into' | 'sheds'> & { into?: readonly KindName[]; sheds?: { off: KindName; leaves: KindName; push: readonly [number, number] } };
+type Kind = Omit<GlassKind, 'into' | 'sheds' | 'arm'> & { arm?: Omit<NonNullable<GlassKind['arm']>, 'kind'> & { kind: KindName }; into?: readonly KindName[]; sheds?: { off: KindName; leaves: KindName; push: readonly [number, number] } };
 export const GLASS: Record<KindName, Kind> = kinds as Record<KindName, Kind>;
 export const KIND_NAMES = Object.keys(kinds) as KindName[];
 /** A knot is a point where ropes meet. Much lighter than this, and a jar under it stretches its ropes. */

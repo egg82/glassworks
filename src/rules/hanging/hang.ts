@@ -5,6 +5,7 @@ import { copyOutline } from '../moving/outline.ts';
 import { SHAPES } from '../moving/shape.ts';
 import { roll } from '../random.ts';
 import type { End, Glass, Mass, Rack, World } from '../world.ts';
+import { join } from './joints.ts';
 import { tie } from './ropes.ts';
 
 export function addGlass(world: World, kind: KindName, x: number, y: number): Glass {
@@ -17,7 +18,20 @@ export function addGlass(world: World, kind: KindName, x: number, y: number): Gl
     toughness: GLASS[kind].toughness, cracked: false, spared: 0, struck: 0, jammed: 0, going: null, seed: Math.floor(roll(world.dice) * 2 ** 31), marks: [],
   };
   world.glass.push(body);
+  if (GLASS[kind].arm) addArm(world, body, GLASS[kind].arm);
   return body;
+}
+
+/** Debris that hasn't broken off yet: glass joined to a piece's side. */
+function addArm(world: World, body: Glass, { kind, at, turn, joint }: NonNullable<(typeof GLASS)[KindName]['arm']>): void {
+  const arm = addGlass(world, kind, body.x + at[0], body.y + at[1]);
+  arm.a = arm.oa = turn;
+  arm.hue = body.hue;
+  arm.piece = null;
+  join(world, body, arm, body.x + joint[0], body.y + joint[1]);
+  // one piece from the start, so the two never meet each other
+  arm.group = body.group;
+  arm.gim = body.gim = 1 / (GLASS[body.kind].weight + GLASS[kind].weight);
 }
 
 /** Where a piece's rope is tied. */

@@ -133,14 +133,14 @@ Thick glass that was already cracked in the air does shatter on landing.
 
 - **Pop:** thin glass, all at once and from its middle, into fine bits.
 - **Come apart:** a crack takes a part off middle glass and the body carries on: the bottle's neck snaps, the decanter's stopper
-  flies, the chimney loses a ring. A hit that shatters it does both, a few hundredths of a second apart. A rope tied to the part
+  flies, the chimney loses a ring, the retort loses its spout. A hit that shatters it does both, a few hundredths of a second apart. A rope tied to the part
   lets go, so a hanging bottle that is cracked falls.
 - **Burst:** thick glass cracks where it was hit, stands for a tenth of a second while the cracks run, then goes all at once.
 - **Split:** the glass brick cracks like the rest, but the blow that finishes it splits it in two. Each half is thick glass that is
   already cracked, and must be shattered.
 
-Eight colours, against the toy's four: ruby, amber, green, cobalt, violet, turquoise, rose and lime. **Nine kinds make the slice playable;** the retort, the lamp chimney and the string of vials
-come last and never hold it up.
+Eight colours, against the toy's four: ruby, amber, green, cobalt, violet, turquoise, rose and lime. There are twelve kinds. A string of vials is one piece
+with narrow waists, and the retort's bent spout is a part held by a glass joint, as on the still.
 
 ## Cracks
 
@@ -193,12 +193,12 @@ more than two alike, and at most two single pieces.
 
 | Set piece | Width | Bolts | Pieces |
 |---|---|---|---|
-| Chain of three | 51 to 132 | 1 | 3 |
-| Four pieces on one knot | 288 to 612 | 1 | 4 |
-| Counterweight over a pulley, one side thick glass | 227 to 276 | 1 | 2 |
-| Rack on two ropes, thin and middle glass under it | 276 to 392 | 2 | 4 |
-| Thick glass tied back, to swing through three neighbours | 449 to 473 | 2 | 4 |
-| The big one, with a single thin piece in its reach on each side | 680 to 742 | 5 | 2 and the big one |
+| Chain of three | 30 to 190 | 1 | 3 |
+| Four pieces on one knot | 240 to 767 | 1 | 4 |
+| Counterweight over a pulley, one side thick glass | 206 to 384 | 1 | 2 |
+| Rack on two ropes, thin and middle glass under it | 213 to 831 | 2 | 4 |
+| Thick glass tied back, to swing through three neighbours | 438 to 527 | 2 | 4 |
+| The big one, with a single thin piece in its reach on each side | 638 to 742 | 5 | 2 and the big one |
 
 - **The generator picks only what fits.** Each set piece works out its own width from the glass it was dealt, and 30 units stay free beside
   it. The big one and its two single pieces are in every room, beside four or five others. At their usual widths 43 mixes fit, and 35 of
