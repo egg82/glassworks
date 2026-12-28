@@ -12,7 +12,8 @@ import { placePegs } from './place-pegs.ts';
 import { SET_PIECES, type SetName, type Slot } from './sets.ts';
 
 const PUZZLES = (Object.keys(SET_PIECES) as SetName[]).filter(k => k !== 'still');
-const TRIES = 60;
+/** A room is tried this often with what the last pane brought, and then as often without it, as it was hung before that pane. */
+const TRIES = 150;
 /** A room hangs this many steps before anybody sees it, to be sure that nothing in it touches. */
 const SETTLE_STEPS = 225;
 /** How often in that time the pegs' places are looked for again. */
@@ -67,8 +68,8 @@ function toAnEnd(sets: SetName[]): SetName[] {
 }
 
 /** Hangs one choice of set pieces side by side, with the space left over shared out between them. Returns where no peg may stand, or null if they don't fit. */
-function rig(w: World, choices: SetName[][], fresh: boolean): [number, number][] | null {
-  const order = shuffled(w.dice, pick(w.dice, choices)), sets = w.kit.pegs ? toAnEnd(order) : order, slots = deal(w.dice, sets, w.kit, fresh), laid = sets.map((s, i) => SET_PIECES[s].lay(w.dice, slots[i]!));
+function rig(w: World, choices: SetName[][], kit: Kit, fresh: boolean): [number, number][] | null {
+  const order = shuffled(w.dice, pick(w.dice, choices)), sets = kit.pegs ? toAnEnd(order) : order, slots = deal(w.dice, sets, kit, fresh), laid = sets.map((s, i) => SET_PIECES[s].lay(w.dice, slots[i]!));
   const spare = PLAY.width - laid.reduce((t, l) => t + l.width, 0) - ROOM.apart * (laid.length + 1);
   if (spare < 0) return null;
   const shares = Array.from({ length: laid.length + 1 }, () => 0.3 + roll(w.dice)), all = shares.reduce((a, b) => a + b);
@@ -102,10 +103,16 @@ function hangsWell(w: World, noPegs: [number, number][]): boolean {
 
 /** A room of puzzles from a seed. `clockRuns` starts the run at once, as every room but the first does. `fresh` is for the first room after a pane. */
 export function puzzleRoom(seed: number, kit: Kit, clockRuns = false, fresh = false): World {
-  const w = emptyWorld(seed, kit), choices = choicesFor(kit, fresh);
-  for (let i = 0; i < TRIES; i++) {
+  const w = emptyWorld(seed, kit);
+  let turnedUp = kit, choices = choicesFor(kit, fresh);
+  for (let i = 0; i < 2 * TRIES; i++) {
+    if (i === TRIES) {
+      turnedUp = { ...kit, panes: Math.max(0, kit.panes - 1) };
+      choices = choicesFor(turnedUp, false);
+      if (fresh) w.gaveWay = true;
+    }
     Object.assign(w, { glass: [], ropes: [], joints: [], knots: [], racks: [], pegs: [] });
-    const noPegs = rig(w, choices, fresh);
+    const noPegs = rig(w, choices, turnedUp, fresh && turnedUp === kit);
     if (noPegs && mayHavePegs(w, noPegs) && hangsWell(w, noPegs) && placePegs(w, noPegs)) break;
   }
   dealColours(w);
