@@ -197,12 +197,19 @@ export class CrackSheet {
       for (const t of tips) this.run(t, this.size * 1.5, 2);
     }
     this.rings(at, around, spokes);
-    const whole = this.pieces().reduce((s, p) => s + p.area, 0);
+    // a cut only ever parts a group, so one with the same first cell and as many cells hasn't changed
+    const known = new Map<string, number>(), sized = () => connected(this.mesh).map(g => {
+      const key = `${g[0]} ${g.length}`, area = known.get(key) ?? areaOf(outlineOf(this.mesh, g));
+      known.set(key, area);
+      return [g, area] as const;
+    });
+    let groups = sized();
+    const whole = groups.reduce((s, [, area]) => s + (area > 1 ? area : 0), 0);
     for (let i = 0; i < 14; i++) {
-      const groups = connected(this.mesh).map(g => [g, areaOf(outlineOf(this.mesh, g))] as const).sort((a, b) => b[1] - a[1]);
-      const [group, area] = groups[0] ?? [[], 0];
+      const [group, area] = groups.reduce((most, g) => (g[1] > most[1] ? g : most), [[], 0] as readonly [number[], number]);
       if (area < whole * CRACKS.biggest) break;
-      this.split(group);
+      this.split(group, groups.length);
+      groups = sized();
     }
   }
 
@@ -226,10 +233,10 @@ export class CrackSheet {
     if (path.length > 1) this.record(path, 0.6, this.size * 0.3, 0.02);
   }
 
-  /** Cuts a group of cells across, from one side of it to the other. */
-  private split(group: number[]): void {
+  /** Cuts one of `before` groups of cells across, from one side of it to the other. */
+  private split(group: number[], before: number): void {
     const { mesh, dice } = this, corners = [...new Set(group.flatMap(i => mesh.cells[i]!.corners))];
-    const rim = corners.filter(c => isOpen(mesh, c)), before = connected(mesh).length;
+    const rim = corners.filter(c => isOpen(mesh, c));
     if (rim.length < 4) return;
     const x = group.reduce((t, i) => t + mesh.cells[i]!.x, 0) / group.length, y = group.reduce((t, i) => t + mesh.cells[i]!.y, 0) / group.length;
     for (let i = 0; i < 6; i++) {
