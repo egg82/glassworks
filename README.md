@@ -5,13 +5,25 @@ pieces into a stained-glass window.
 
 ![Ropes on fire as bottles and jars fall in a dark brick workshop](docs/images/ropes.jpg)
 
-**This is an early prototype.** The game itself is only just begun and there is nothing to play in it yet. What you can play is a
-set of small toys, each built to find out whether one action feels good. It's a one-person project, made mostly with Claude
-Code.
+**This is an early prototype.** One room of the game can be played: bring the glass down, smash it, and start again. Nothing can be
+earned or unlocked yet. Beside it is a set of small toys, each built to find out whether one action feels good. It's a one-person
+project, made mostly with Claude Code.
+
+## Play the game so far
+
+It needs Node 24 and a browser with WebGL 2. From this folder:
+
+```sh
+npm install
+npm run dev
+```
+
+Open the address it prints and turn the sound on. Fire is in the upper part of the room and the hammer in the lower part. Space
+stops a run and starts the next.
 
 ## Try the toys
 
-Start with `ropes`, which is where the game is heading. The others are earlier ideas.
+Start with `ropes`, which the game grew out of. The others are earlier ideas.
 
 | Toy | What you do |
 |---|---|
@@ -36,6 +48,7 @@ Then open http://localhost:8000/toys/ropes/ and turn the sound on.
 - [docs/decisions.md](docs/decisions.md): what is settled about the game, and why
 - [docs/design.md](docs/design.md): the proposed game, start to finish
 - [docs/slice-1.md](docs/slice-1.md): the first playable piece, in detail
+- [docs/slice-2.md](docs/slice-2.md): what is proposed next
 - [docs/engineering.md](docs/engineering.md): how the code is built
 
 ## License
