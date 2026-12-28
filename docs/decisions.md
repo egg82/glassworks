@@ -163,7 +163,7 @@ see it.
 
 One press sends a bunch of hot glass flying from the furnace into the pane, all at once. The pieces cool to its colour on the way, land
 with small clinks that climb a scale, and fit together exactly. The last one snaps home like a wooden piece, the lines between them close,
-and the pane rings its own note. What was smashed becomes the window. As built in `toys/window`.
+and the pane rings its own note on a low, soft glass bell that nothing else in the game uses. What was smashed becomes the window. As built in `toys/window`.
 
 - **Rejected:** a whole pane fitted like a jigsaw piece or turned like a key. Good, but it doesn't show where the glass came from.
 - **Rejected:** a pane that slides into place, and lead that closes round it.

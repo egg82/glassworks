@@ -148,7 +148,8 @@ A new trap places itself in a good spot. Moving it is worth a little and never n
   the rest hangs on; small ones pop.
 - **Frequent moments are quick; rare ones go all out.** A pane sets in a second and never blocks play. A window's last pane gets
   the full slow pour.
-- **The click:** a pane snaps into place (`docs/decisions.md`), then rings its own note. The window becomes a chord.
+- **The click:** a pane snaps into place (`docs/decisions.md`), then rings its own note. The window becomes a chord. The opening
+  chord and the singing glass from `toys/window` were close seconds for the ring: try the chord for a window's last pane.
 - **Chains climb a scale,** a note for every break within about a second of the last. A very long chain ends with the furnace
   roaring and the pile jumping.
 - **Sound:** ambience always, its own for each place. No music during a run. Between runs, a few notes that grow with the
