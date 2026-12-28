@@ -59,7 +59,7 @@ export function aftermath(world: World): void {
     takeAway(world, g);
     const into = comeApart(world, g, blow), counts = g.piece !== null && !world.glass.some(q => q.piece === g.piece);
     if (counts) world.run.smashed++;
-    world.run.earned += worthOf(g);
+    world.run.earned += worthOf(g, counts);
     world.events.push({ type: 'shattered', glass: g, blow, chain: payFor(world, g), into, counts });
   }
 }

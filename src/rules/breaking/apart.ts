@@ -53,7 +53,7 @@ function become(world: World, g: Glass, kind: KindName): void {
   for (const e of [...world.ropes, ...world.joints].flatMap(r => [r.a, r.b])) if (e.on === g) e.y -= down;
 }
 
-/** The first crack takes an arm or another part off some kinds. The part is debris, the rest carries on, and what the part was tied by lets go. */
+/** The first crack takes an arm or another part off some kinds. The part is debris, unless the two are alike. The rest carries on, and what the part was tied by lets go. */
 export function shed(world: World, g: Glass): void {
   const { sheds, arm } = GLASS[g.kind], joint = arm && world.joints.find(j => j.a.on === g);
   if (joint) {
@@ -62,7 +62,7 @@ export function shed(world: World, g: Glass): void {
   }
   if (!sheds) return;
   const off = takeOff(world, g, sheds.off, sheds.push);
-  off.piece = null;
+  off.piece = GLASS[off.kind].alike ? g.piece : null;
   become(world, g, sheds.leaves);
   untie(world, g, SHAPES[g.kind].top);
   letGo(world);
