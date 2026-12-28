@@ -122,10 +122,11 @@ a game, and no full list of first upgrades for any of them. So it gives hints, a
 
 The big one is meant to be different every time (`docs/decisions.md`), and so far there is only the still.
 
-- **A sheet of window glass as wide as the still,** in an iron frame on two ropes. Rooms hang one or the other.
+- **A sheet of window glass wider than the whole still,** in an iron frame on two ropes. Rooms hang one or the other.
 - **It breaks where it is hit and the rest hangs on.** A swinging jar or a steel ball leaves a hole with cracks around it. Each further
   hit takes out more, until what is left falls out of the frame in great plates.
-- Drop it whole and it goes all at once, the widest smash in the game.
+- Drop it whole and it is the widest smash in the game: it parts into great plates, and they burst one after another from the floor up,
+  in about half a second.
 - It is the first flat glass. The greenhouse roof and the ballroom's mirrors are made from the same thing later.
 
 ## Prices
