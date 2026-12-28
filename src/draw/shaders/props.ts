@@ -1,7 +1,7 @@
 /** Everything drawn as a lit solid or as light itself. One vertex: place, place within the shape, colour, and kind with two numbers. */
 export const PROP_SIZES = [2, 2, 4, 3];
 export const PROP_NAMES = ['p', 'l', 'c', 'k'];
-export const KIND = { bar: 0, rope: 1, wood: 2, head: 3, disc: 4, glow: 5, flame: 6, sky: 7, fire: 8, bead: 9, streak: 10, smoke: 11 } as const;
+export const KIND = { bar: 0, rope: 1, wood: 2, head: 3, disc: 4, glow: 5, flame: 6, sky: 7, fire: 8, bead: 9, streak: 10, smoke: 11, ember: 12 } as const;
 
 export const PROP_VERTEX = `
 in vec2 p,l;in vec4 c;in vec3 k;out vec2 L,P;out vec4 C;flat out vec3 K;
@@ -29,6 +29,10 @@ vec4 disc(){ // a round of iron or brass, domed
 vec4 flame(){
   vec2 q=L;float t=uPicture.w;q.x+=sin(t*7.+K.y*9.)*.10*(1.-q.y)+(ns(vec2(t*5.,K.y*9.))-.5)*.25*(1.-q.y);float y=(1.-q.y)*.5,w=.52*sqrt(max(0.,y))*(1.-y)*1.9,g=smoothstep(1.,.2,abs(q.x)/max(w,.01))*step(y,1.);
   return vec4(mix(vec3(1.,.42,.08),vec3(1.,.86,.55),g*(1.-y*.4))*g*2.6*C.a,g*.3*C.a);}
+vec4 ember(){ // a coal half as wide as its square. K.y: 1 white-hot, 0 going out
+  float d=length(L);if(d>1.)discard;float a=smoothstep(.5,.5-fwidth(d)*1.5,d),dark=mix(.92*smoothstep(1.,.72,d),.6*smoothstep(1.,.5,d),K.y);
+  vec3 hot=mix(vec3(1.5,.62,.14),vec3(2.2,1.9,1.45),smoothstep(.48,.26,d)),dull=vec3(.55,.045,.016)*(.6+.8*ns(L*5.+uPicture.w*.6));
+  return vec4(mix(dull,hot,K.y)*a,max(a,dark));}
 float mouth(vec2 q,float k){float w=1./k,top=-1.+w;q.x*=w;return q.y<top?length(q-vec2(0,top))-w:max(abs(q.x)-w,q.y-1.);} // an arch filling -1..1, k times as tall as wide
 vec4 sky(){float d=mouth(L,K.y);if(d>0.)discard;float bars=smoothstep(.03,.07,abs(L.x))*smoothstep(.012,.03,abs(fract(L.y*2.5)-.5)/2.5);
   vec3 c=mix(vec3(.62,.80,1.),vec3(.40,.56,.86),L.y*.5+.5)*(.75+.5*fbm(L*2.+3.))*1.5;return vec4(mix(vec3(.02),c,bars*smoothstep(0.,-.03,d)),1);}
@@ -49,4 +53,5 @@ void main(){int m=int(K.x+.5);
   else if(m==6)o=flame();else if(m==7)o=sky();else if(m==8)o=fire();
   else if(m==10){float g=max(0.,1.-L.x*L.x);o=vec4(C.rgb*C.a*g*g*g,0);}
   else if(m==11){float g=max(0.,1.-length(L));g*=g*C.a;o=vec4(C.rgb*(lightOn(vec3(P,0.),vec3(0,0,1),1.)*.5+.35)*g,g);}
+  else if(m==12)o=ember();
   else{float d=abs(L.x)*.9+abs(L.y),a=smoothstep(1.,.5,d);o=vec4(C.rgb*C.a*a,a*.5*min(1.,C.a));}}`;

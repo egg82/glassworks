@@ -5,6 +5,7 @@ import { aim, headOf, ropesOf } from '../rules/acting/bolt.ts';
 import { ready } from '../rules/paying/heat.ts';
 import type { Mass, Point, RuleEvent, World } from '../rules/world.ts';
 import { Planks } from './planks.ts';
+import { drawPointer, lightAbove } from './pointer.ts';
 import { poseOf, ropePath } from './pose.ts';
 import { COLOUR, type Props } from './props.ts';
 import type { Flame } from './shared.ts';
@@ -19,7 +20,7 @@ const FLARES_FOR = 0.9;
 /** How many steps behind its head a bolt's streak reaches. */
 const STREAK = 9;
 
-/** Everything about fire that is only seen: bolts in the air, what they leave behind, the burners, and the flame at the pointer. */
+/** Everything about fire that is only seen: bolts in the air, what they leave behind, the burners, and what burns at the pointer. */
 export class Fires {
   readonly tails = new Tails();
   readonly trail = new Trail();
@@ -30,7 +31,7 @@ export class Fires {
   private warmth = new Map<number, number>();
   /** Seconds since the room was cleared. */
   private cleared = Infinity;
-  /** Seconds until the wick lets go its next wisp. */
+  /** Seconds until a pointer that doesn't burn lets go its next wisp. */
   private wisp = 0;
 
   constructor(sparks: Sparks) { this.sparks = sparks; }
@@ -93,13 +94,13 @@ export class Fires {
 
   warmthOf = (id: number): number => this.warmth.get(id) ?? 0;
 
-  /** Whether the pointer's flame burns: there is a bolt or a stroke to be had, or one is still being drawn. */
+  /** Whether the pointer burns: there is a bolt or a stroke to be had, or one is still being drawn. */
   private burns(world: World): boolean { return ready(world.heat) || this.trail.head !== null; }
 
   /** What throws light: bolts first, then the pointer, then as many burning ends as there is room for. */
   lights(world: World, part: number, pointer: Point | null, dt: number): Flame[] {
     const out: Flame[] = world.bolts.map(b => { const [x, y] = headOf(b, b.flown - 1 + part); return { x, y, strength: 1.5 }; });
-    if (pointer) out.push({ x: pointer[0], y: pointer[1] - 14, strength: this.trail.head ? 1.5 : this.burns(world) ? 1 : 0.15 });
+    if (pointer) out.push({ x: pointer[0], y: pointer[1] - lightAbove(world.fire), strength: this.trail.head ? 1.5 : this.burns(world) ? 1 : 0.15 });
     return [...out, ...this.tails.lights(Math.max(0, MOST_FLAMES - out.length), dt)];
   }
 
@@ -131,14 +132,7 @@ export class Fires {
     }
     this.sparks.draw(props);
     if (!pointer) return;
-    const [x, y] = pointer;
-    if (this.burns(world)) {
-      props.glow(x, y - 6, 60, COLOUR.flame, 0.4);
-      props.flame(x, y + 12, 27 * (1 + 0.8 * flare), 0.3);
-    } else {
-      props.bar(x, y + 9, x, y - 4, 2.2, COLOUR.char);
-      props.glow(x, y - 5, 13, [1, 0.32, 0.08], 1.1);
-    }
+    drawPointer(props, world.fire, ...pointer, this.burns(world), flare);
   }
 }
 
