@@ -49,7 +49,9 @@ const BOTTLE = [[-60, 12], [-58, 14.5], [-52, 14.5], [-49, 10.5], [-36, 10.5], [
 const DECANTER = [[-70, 0], [-67, 9], [-58, 13.5], [-49, 9], [-46, 7], [-43, 15], [-39, 15], [-35, 9.5], [-24, 10], [-14, 20], [-2, 33], [10, 36], [44, 34], [52, 35], [58, 32], [60, 0]] as const;
 const BRICK = [[-47, 0], [-46, 54], [-42, 60], [-36, 62], [36, 62], [42, 60], [46, 54], [47, 0]] as const;
 const CHIMNEY = [[-76, 14], [-73, 16], [-66, 13.5], [-36, 13], [-12, 16], [6, 28], [22, 34], [36, 31], [52, 21], [62, 19], [70, 22], [74, 22]] as const;
+const HOURGLASS = [[-68, 0], [-67, 27], [-60, 29], [-56, 22], [-49, 26], [-35, 33], [-21, 27], [-8, 9], [0, 5], [8, 9], [21, 27], [35, 33], [49, 26], [56, 22], [60, 29], [67, 27], [68, 0]] as const;
 const half = (keeps: GlassKind['keeps']) => ({ class: 'thick', weight: 3, toughness: 900, scale: 0.92, profile: BRICK, part: true, keeps }) as const;
+const bulbOf = (keeps: GlassKind['keeps']) => ({ class: 'middle', weight: 0.6, toughness: 480, scale: 1, profile: HOURGLASS, part: true, keeps }) as const;
 const chunk = (cut: GlassKind['cut']) => ({ class: 'thick', weight: 8, toughness: 900, scale: 1.9, profile: BELLY, part: true, cut }) as const;
 
 const kinds = {
@@ -90,6 +92,10 @@ const kinds = {
     class: 'thin', weight: 0.8, toughness: 340, scale: 1,
     profile: [[-82, 7], [-79, 9], [-74, 6], [-68, 14], [-36, 15], [-30, 5], [-25, 5], [-19, 14], [13, 15], [19, 5], [24, 5], [30, 14], [62, 15], [68, 10], [70, 0]],
   },
+  hourglass: {
+    class: 'middle', after: 2, weight: 1.2, toughness: 700, scale: 1, profile: HOURGLASS,
+    sheds: { off: 'hourglassTop', leaves: 'hourglassFoot', push: [240, 380] },
+  },
   jar: {
     class: 'thick', weight: 7, toughness: 900, scale: 0.85,
     profile: [[-98, 41], [-95, 46], [-86, 46], [-82, 40], [-74, 40], [-66, 48], [-54, 65], [-40, 72], [-26, 74], [66, 74], [82, 71], [92, 62], [96, 0]],
@@ -101,6 +107,8 @@ const kinds = {
   brick: { class: 'thick', weight: 6, toughness: 900, scale: 0.92, profile: BRICK, into: ['brickTop', 'brickFoot'] },
   brickTop: half([-47, 0]),
   brickFoot: half([0, 47]),
+  hourglassTop: bulbOf([-68, 0]),
+  hourglassFoot: bulbOf([0, 68]),
   bottleNeck: { class: 'thin', weight: 0.2, toughness: 200, scale: 1, profile: BOTTLE, part: true, keeps: [-60, -31] },
   bottleBody: { class: 'middle', weight: 1, toughness: 550, scale: 1, profile: BOTTLE, part: true, keeps: [-31, 61] },
   chimneyRing: { class: 'thin', weight: 0.2, toughness: 200, scale: 1, profile: CHIMNEY, part: true, keeps: [-76, -44] },
