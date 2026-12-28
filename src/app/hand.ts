@@ -10,14 +10,14 @@ import { playPlace } from './screen.ts';
  * The player's pointer. Every press is passed on the moment it happens, so a tap between two frames counts. A finger can't
  * hover, so up among the ropes it aims while it is down and the bolt goes when it lifts. With `draw`, a press up there starts a
  * stroke instead, for a finger and a mouse alike, and every move until it lifts is passed on. A press on the floor between runs
- * waits: moved sideways it pushes the pile, and lifted where it was it is a press like any other.
+ * does nothing unless it is moved sideways, which pushes the pile.
  */
 export class Hand {
   private at: Point | null = null;
   /** The finger that is aiming, or the pointer that is drawing, by its id. */
   private aiming: number | null = null;
   /** The pointer that went down on the floor, and whether it has begun to push. */
-  private low: { id: number; x: number; at: Point; pushes: boolean } | null = null;
+  private low: { id: number; x: number; pushes: boolean } | null = null;
 
   /** `away` is true while the player is at the window, where this does nothing. */
   constructor(stage: Stage, press: (at: Point) => void, draw: ((at: Point) => void) | null, away: () => boolean, broom: Broom) {
@@ -37,8 +37,9 @@ export class Hand {
     room.addEventListener('pointerdown', e => {
       if (e.button !== 0 || away()) return;
       const at = playPlace(stage, e);
-      if (at[1] >= SIDE.foot && broom.ready && !this.low && this.aiming === null) {
-        this.low = { id: e.pointerId, x: at[0], at, pushes: false };
+      if (at[1] >= SIDE.foot && broom.idle) {
+        if (!broom.ready || this.low || this.aiming !== null) return;
+        this.low = { id: e.pointerId, x: at[0], pushes: false };
         this.at = at;
         room.setPointerCapture(e.pointerId);
         return;
@@ -54,10 +55,8 @@ export class Hand {
     });
     room.addEventListener('pointerup', e => {
       if (e.pointerId === this.low?.id) {
-        const { pushes, at } = this.low;
+        if (this.low.pushes) broom.release();
         this.low = null;
-        if (pushes) broom.release();
-        else if (broom.ready && !away()) press(at);
       }
       if (e.pointerId === this.aiming) {
         (draw ?? press)(follow(e));
