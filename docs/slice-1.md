@@ -179,8 +179,8 @@ one side, and three flasks hanging off its arms. It is about as wide as four jar
 - The flasks, the neck and the coil are thin glass. The coil goes ring by ring, running away from where it was hit.
 - **The belly** weighs 40 and has toughness 420. Its foot hangs no lower than 640 units down, a fall that gives about 530, so landing
   always breaks it. It comes apart into five chunks, cut in
-  advance, which tumble and knock into other glass. They are thick glass that is already cracked, so one full blow finishes each. A
-  full blow in the air breaks the belly up early, and its chunks then shatter when they land.
+  advance, which tumble and knock into other glass. They are thick glass that is already cracked, so one full blow finishes each. Any
+  blow of the hammer in the air breaks the belly up early, and its chunks then shatter when they land.
 - Sound drops to a fifth for about 0.4 seconds as its last rope goes.
 - For the count it is one piece, smashed when its last chunk is.
 
