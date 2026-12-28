@@ -5,17 +5,21 @@ import { COLOUR, type Props } from './props.ts';
 
 interface Spark { x: number; y: number; vx: number; vy: number; age: number; life: number; size: number; look: 'ember' | 'glint' | 'smoke'; turn: number }
 
-/** A fleck of broken glass. `phase` and `rate` are how it twinkles. */
-interface Bit { x: number; y: number; vx: number; vy: number; age: number; life: number; size: number; colour: Rgb; phase: number; rate: number }
+/** A fleck of broken glass: a splinter, or finer dust that hangs. `phase` and `rate` are how it twinkles. */
+interface Bit { x: number; y: number; vx: number; vy: number; age: number; life: number; size: number; colour: Rgb; phase: number; rate: number; dust: boolean }
 
 const MOST = 900;
 /** No more splinters are thrown once this many flecks are about. */
 const MOST_SPLINTERS = 1500;
+/** No more dust is raised once this many flecks are about, so splinters still have room. */
+const MOST_DUST = 1300;
 /** The light a fleck of each hue gives off. */
 const TINT: readonly Rgb[] = [[1, 0.2, 0.22], [1, 0.62, 0.16], [0.22, 0.92, 0.5], [0.3, 0.48, 1]];
 const WHITE: Rgb = [1, 1, 1];
 /** What pulls a splinter down, and the share of its speed the air takes each second. */
 const FALL = 800, SLOWS = 1.3;
+/** The same for dust, and how hard the air stirs it from side to side. */
+const SETTLES = 46, HANGS = 4.2, STIRS = 10;
 const SMOKE: Rgb = [0.3, 0.28, 0.27];
 const spread = (by: number) => (Math.random() - 0.5) * by;
 
@@ -25,6 +29,7 @@ export class Sparks {
   private bits: Bit[] = [];
   /** How much has broken just now. The more there is, the less each break throws. */
   private crowd = 0;
+  private seconds = 0;
   private calm: () => boolean;
   constructor(calm: () => boolean = () => false) { this.calm = calm; }
 
@@ -58,6 +63,7 @@ export class Sparks {
     const thin = 1 / (1 + Math.max(0, this.crowd - 2) * 0.45), vx = g.vx * 0.5, vy = g.vy * 0.4;
     this.splinters(g.x, g.y, TINT[g.hue]!, (big ? 95 : 34) * thin * hard, (big ? 760 : 520) * hard, vx, vy);
     this.splinters(blow.x, blow.y, WHITE, (big ? 30 : 10) * thin, 700, vx, vy);
+    this.dust(g.x, g.y, TINT[g.hue]!, (big ? 150 : 42) * thin * hard, (big ? 420 : 230) * hard, vx * 0.7, vy * 0.5);
   }
 
   /** Fast flecks thrown every way from one place, two in five of them white. */
@@ -66,7 +72,20 @@ export class Sparks {
       const a = Math.random() * Math.PI * 2, v = speed * (0.12 + Math.random() ** 1.7 * 1.5);
       this.bits.push({
         x, y, vx: Math.cos(a) * v + vx, vy: Math.sin(a) * v - 60 + vy, age: 0, life: 0.3 + Math.random() * 0.7, size: 0.8 + Math.random() ** 3 * 3.6,
-        colour: Math.random() < 0.4 ? WHITE : colour, phase: Math.random() * Math.PI * 2, rate: 8 + Math.random() * 26,
+        colour: Math.random() < 0.4 ? WHITE : colour, phase: Math.random() * Math.PI * 2, rate: 8 + Math.random() * 26, dust: false,
+      });
+    }
+  }
+
+  /** The pale puff: slow, fine flecks that start a little way out and hang in the air. */
+  private dust(x: number, y: number, colour: Rgb, many: number, speed: number, vx: number, vy: number): void {
+    const [r, g, b] = colour, pale: Rgb = [0.45 + r * 0.55, 0.45 + g * 0.55, 0.45 + b * 0.55];
+    for (let i = 0; i < many && this.bits.length < MOST_DUST; i++) {
+      const a = Math.random() * Math.PI * 2, v = speed * Math.random() ** 0.6;
+      this.bits.push({
+        x: x + Math.cos(a) * 16, y: y + Math.sin(a) * 20, vx: Math.cos(a) * v + vx, vy: Math.sin(a) * v + vy,
+        age: 0, life: 0.8 + Math.random() * 1.5, size: 0.7 + Math.random() * 1.1,
+        colour: pale, phase: Math.random() * Math.PI * 2, rate: 3 + Math.random() * 9, dust: true,
       });
     }
   }
@@ -85,11 +104,14 @@ export class Sparks {
   }
 
   private fly(dt: number): void {
-    const keeps = Math.exp(-dt * SLOWS);
+    this.seconds += dt;
+    const flies = Math.exp(-dt * SLOWS), hangs = Math.exp(-dt * HANGS);
     for (const b of this.bits) {
+      const keeps = b.dust ? hangs : flies;
       b.age += dt;
-      b.vy += FALL * dt;
+      b.vy += (b.dust ? SETTLES : FALL) * dt;
       b.vx *= keeps; b.vy *= keeps;
+      if (b.dust) b.vx += Math.sin(this.seconds * 2 + b.phase) * STIRS * dt;
       b.x += b.vx * dt; b.y += b.vy * dt;
     }
     this.bits = this.bits.filter(b => b.age < b.life);
@@ -98,8 +120,9 @@ export class Sparks {
   private drawBits(props: Props): void {
     for (const b of this.bits) {
       const left = 1 - b.age / b.life, twinkle = Math.max(0, Math.sin(b.phase + b.age * b.rate));
-      const bright = (0.22 + 2.6 * twinkle ** 6) * Math.min(1, left * 2), [r, g, bl] = b.colour;
-      props.bead(b.x, b.y, b.size * (0.5 + 0.5 * left), [r * 0.8 + 0.12, g * 0.8 + 0.12, bl * 0.8 + 0.12], bright, b.phase + b.age * b.rate * 0.4);
+      const bright = b.dust ? (0.16 + 2.4 * twinkle ** 10) * Math.min(1, left * 1.6) : (0.22 + 2.6 * twinkle ** 6) * Math.min(1, left * 2);
+      const size = b.size * (b.dust ? 1 : 0.5 + 0.5 * left), [r, g, bl] = b.colour;
+      props.bead(b.x, b.y, size, [r * 0.8 + 0.12, g * 0.8 + 0.12, bl * 0.8 + 0.12], bright, b.phase + b.age * b.rate * 0.4);
     }
   }
 
