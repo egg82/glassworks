@@ -48,3 +48,14 @@ nav button[aria-pressed="true"] { background: var(--ink); color: #120d0b; }
 /* clear of the buttons: under their one row, or under two */
 @media (max-width: 1400px) { #purse { top: 74px; } }
 @media (max-width: 520px) { #purse { top: 126px; } }
+/* On a wide, short screen the beam is at the very top, so the buttons stand in a column on the left wall, where nothing hangs. It is no wider than the wall. */
+@media (min-aspect-ratio: 181/100) {
+  nav { left: 4px; right: auto; top: 8px; width: min(104px, max(7vw, 50vw - 88.3vh) - 8px); flex-direction: column; flex-wrap: nowrap; gap: 8px; }
+  nav button { min-width: 0; min-height: 44px; padding: 4px 0; font-size: clamp(10px, 1.45vw, 19px); line-height: 1.15; }
+  #purse { top: 14px; }
+}
+/* On one that is only small, one low row fits above the beam. */
+@media (max-aspect-ratio: 181/100) and (min-aspect-ratio: 5/4) and (max-height: 480px) {
+  nav { top: 4px; gap: 6px; }
+  nav button { min-height: 38px; padding: 4px 10px; font-size: 16px; }
+}
