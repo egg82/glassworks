@@ -6,7 +6,7 @@ export const PRICES: Readonly<Record<string, number>> = {
   'Fourth burner': 295,
   'Steel balls': 295,
   'More hooks': 355,
-  'Spikes': 435,
+  'Spikes': 440,
   'Hotter fire': 510,
   'Piercing bolt': 585,
   'Lamp oil': 585,
