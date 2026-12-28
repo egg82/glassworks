@@ -4,6 +4,7 @@ import { catches, goesOn, headOf, ropesOf } from '../rules/acting/bolt.ts';
 import { ready } from '../rules/paying/heat.ts';
 import type { Mass, Point, RuleEvent, World } from '../rules/world.ts';
 import { drawAimed } from './balls.ts';
+import { Flares } from './lamps.ts';
 import { Planks } from './planks.ts';
 import { drawPointer, lightAbove } from './pointer.ts';
 import { poseOf, ropePath } from './pose.ts';
@@ -28,6 +29,7 @@ export class Fires {
   readonly trail = new Trail();
   readonly planks = new Planks();
   readonly rounds = new Rings();
+  readonly flares = new Flares();
   readonly sparks: Sparks;
   /** Iron rings whose knot has burnt away. The ring itself stays where it was. */
   readonly rings: Mass[] = [];
@@ -43,6 +45,7 @@ export class Fires {
     this.tails.hear(events);
     this.planks.hear(events);
     this.rounds.hear(events, this.sparks);
+    this.flares.hear(events);
     this.trail.hear(events, this.sparks);
     const { sparks } = this;
     sparks.hear(events);
@@ -71,6 +74,7 @@ export class Fires {
     this.sparks.advance(dt);
     this.planks.advance(dt, this.sparks);
     this.rounds.advance(dt);
+    this.flares.advance(dt);
     this.trail.advance(dt);
     this.cleared += dt;
     for (const [id, w] of this.warmth) if (w > dt / WARM) this.warmth.set(id, w - dt / WARM); else this.warmth.delete(id);
@@ -92,6 +96,7 @@ export class Fires {
     this.tails.clear();
     this.planks.clear();
     this.rounds.clear();
+    this.flares.clear();
     this.trail.clear();
     this.rings.length = 0;
     this.warmth.clear();
@@ -107,6 +112,7 @@ export class Fires {
   lights(world: World, part: number, pointer: Point | null, dt: number): Flame[] {
     const out: Flame[] = world.bolts.map(b => { const [x, y] = headOf(b, b.flown - 1 + part); return { x, y, strength: 1.5 }; });
     if (pointer && !world.steel.left) out.push({ x: pointer[0], y: pointer[1] - lightAbove(world.fire), strength: this.trail.head ? 1.5 : this.burns(world) ? 1 : 0.15 });
+    out.push(...this.flares.lights(part));
     return [...out, ...this.tails.lights(Math.max(0, MOST_FLAMES - out.length), dt)];
   }
 
@@ -123,7 +129,12 @@ export class Fires {
       const path = ropePath(r, part);
       for (let i = 1; i < path.length; i++) props.streak(...path[i - 1]!, ...path[i]!, 7, [1, 0.6, 0.24], 0.85 * much);
     }
-    for (const { knot } of found) {
+    for (const { knot, lamp } of found) {
+      if (lamp) {
+        const at = poseOf(lamp, part);
+        circle(props, at.x, at.y, world.kit.flares, 2.5, 0.3 * much);
+        props.glow(at.x, at.y, 90, [1, 0.6, 0.24], 0.8 * much);
+      }
       if (!knot) continue;
       const at = poseOf(knot, part);
       props.glow(at.x, at.y, 60, [1, 0.6, 0.24], 0.9 * much);
@@ -137,6 +148,7 @@ export class Fires {
     this.tails.drawFlames(props);
     this.trail.draw(props);
     this.rounds.draw(props, calm);
+    this.flares.draw(props, part);
     const big = world.kit.fireball ? 1.6 : 1;
     for (const b of world.bolts) {
       const now = b.flown - 1 + part, [x, y] = headOf(b, now);

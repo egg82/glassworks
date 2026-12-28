@@ -7,6 +7,7 @@ import { SHAPES } from '../rules/moving/shape.ts';
 import { endAt } from '../rules/hanging/ropes.ts';
 import type { Glass, Mass, World } from '../rules/world.ts';
 import { drawBalls, drawHeaps, IN_ROW } from './balls.ts';
+import { drawOil } from './lamps.ts';
 import { placeOn, poseOf, ropePath, type Pose } from './pose.ts';
 import { drawPegs } from './pegs.ts';
 import { drawSpikes } from './spikes.ts';
@@ -140,7 +141,9 @@ const wholeOf = (world: World, part: number, broken: Broken): (readonly [Glass, 
 
 /** What the glass has in it. What still hangs is drawn `lift` play units up from its place. */
 export function drawInside(props: Props, world: World, part: number, broken: Broken, lift = 0): void {
-  drawHeaps(props, wholeOf(world, part, broken).map(([g, at]) => [g, g.free ? at : { ...at, y: at.y - lift }]));
+  const glass = wholeOf(world, part, broken).map(([g, at]) => [g, g.free ? at : { ...at, y: at.y - lift }] as const);
+  drawHeaps(props, glass);
+  drawOil(props, glass);
 }
 
 /** Everything that hangs or lies in the room, `part` of the way to the next step. What still hangs is drawn `lift` play units up from its place. */
