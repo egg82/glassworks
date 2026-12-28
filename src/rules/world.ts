@@ -178,8 +178,8 @@ export type RuleEvent =
 /** A round peg: its middle, its size, and the seconds until it can go off again. */
 export interface Peg { round: true; x: number; y: number; r: number; rests: number }
 
-/** A strip of spikes in the floor: its middle, half its width, how far up it is from 0 to 1, and what glass meets of it. */
-export interface Spikes { x: number; half: number; up: number; placed: Outline[] }
+/** A strip of spikes in the floor: its middle, half its width, how far up it is from 0 to 1, how fast it moves down, and what glass meets of it. */
+export interface Spikes { x: number; half: number; up: number; vy: number; placed: Outline[] }
 
 /** One round, from the first press to the count. */
 export interface Run {

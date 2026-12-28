@@ -30,9 +30,9 @@ function shareBlow(a: Pushed, b: Pushed, n: Point, j: number, aGoes: boolean, bG
   b.vx += n[0] * forB; b.vy += n[1] * forB;
 }
 
-/** Two things have met: see what the blow does to them, and keep them apart if both live. */
-export function meet(world: World, list: Contact[], a: Glass, other: Glass | Ball | null, t: Touch, on: keyof typeof SURFACE): void {
-  const b = other ?? room(), { n } = t, { passes } = SURFACE[on];
+/** Two things have met: see what the blow does to them, and keep them apart if both live. A part of the room that moves is given as `b`, with its speed. */
+export function meet(world: World, list: Contact[], a: Glass, other: Glass | Ball | null, t: Touch, on: keyof typeof SURFACE, b: Pushed = other ?? room()): void {
+  const { n } = t, { passes } = SURFACE[on];
   if (other && !other.steel) world.touching.push([a, other]);
   let speed = 0, hx = 0, hy = 0;
   for (const [x, y] of t.at) {
