@@ -64,6 +64,12 @@ export class Pile {
       if (i % AT_ONCE === AT_ONCE - 1 || i === shards.length - 1) this.batch.flush(this.programs.lay, { F: profiles });
     });
     this.top = Math.max(BED.top, this.top);
+    this.measure(bed);
+  }
+
+  /** Tells the graphics card how deep the pile now is. */
+  private measure(bed: Bed): void {
+    const { gl } = this;
     gl.bindTexture(gl.TEXTURE_2D, this.depths);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, bed.depths.length, 1, 0, gl.RED, gl.FLOAT, bed.depths);
   }
