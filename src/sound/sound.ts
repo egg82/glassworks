@@ -3,7 +3,7 @@
 import { GLASS } from '../data/glass.ts';
 import type { RuleEvent } from '../rules/world.ts';
 import { bang, crack, hit, knock, snap, snapGlass, swish, thump } from './blows.ts';
-import { breath, cough, lastBreath, splash } from './flame.ts';
+import { breath, cough, lastBreath, splash, whoomp } from './flame.ts';
 import { PaneSounds } from './panes.ts';
 import { Pile } from './pile.ts';
 import { panAt } from './place.ts';
@@ -103,6 +103,9 @@ export class Sound {
         break;
       case 'missed':
         splash(voices, panAt(event.x));
+        break;
+      case 'burst':
+        whoomp(voices, panAt(event.x));
         break;
       case 'puff':
         cough(voices);

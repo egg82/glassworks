@@ -17,8 +17,8 @@ function nearest(path: Point[], [x, y]: Point): { at: Point; segment: number; of
   return best;
 }
 
-/** The support a bolt would take from a place: the nearest knot in range, or with none, the nearest rope in range. */
-export function aim(world: World, x: number, y: number): Target | null {
+/** The support a plain bolt would take from a place: the nearest knot in range, or with none, the nearest rope in range. */
+function aim(world: World, x: number, y: number): Target | null {
   let found: Target | null = null, least: number = BOLT.near;
   for (const knot of world.knots) {
     const off = Math.hypot(knot.x - x, knot.y - y);
@@ -30,6 +30,20 @@ export function aim(world: World, x: number, y: number): Target | null {
     if (off <= least) { found = { knot: null, rope }; least = off; }
   }
   return found;
+}
+
+/** Every support in a fireball's circle: the knots first, and then the ropes that don't go with them. */
+function within(world: World, x: number, y: number): Target[] {
+  const reach = world.kit.fireball, knots: Target[] = world.knots.filter(k => Math.hypot(k.x - x, k.y - y) <= reach).map(knot => ({ knot, rope: null }));
+  const gone = knots.flatMap(k => ropesOf(world, k)), ropes: Target[] = world.ropes.filter(r => !gone.includes(r) && nearest(pathOf(r), [x, y]).off <= reach).map(rope => ({ knot: null, rope }));
+  return [...knots, ...ropes];
+}
+
+/** Everything a bolt would take from a place. */
+export function catches(world: World, x: number, y: number): Target[] {
+  if (world.kit.fireball) return within(world, x, y);
+  const target = aim(world, x, y);
+  return target ? [target] : [];
 }
 
 /** Every rope a target takes with it. */
@@ -61,7 +75,8 @@ export function fire(world: World, x: number, y: number): void {
     world.events.push({ type: 'puff', x, y });
     return;
   }
-  const target = aim(world, x, y), to: Point = target ? placeOf(target, [x, y]) : [x, y];
+  // a fireball goes where it was aimed, so it can be put between two ropes
+  const target = world.kit.fireball ? null : aim(world, x, y), to: Point = target ? placeOf(target, [x, y]) : [x, y];
   const [least, most] = BOLT.seconds, share = Math.min(1, Math.hypot(to[0] - BOLT.from[0], to[1] - BOLT.from[1]) / BOLT.far);
   const shortest = Math.ceil(least * STEPS_PER_SECOND), longest = Math.floor(most * STEPS_PER_SECOND);
   const bolt: Bolt = { target, aim: [x, y], to, steps: Math.round(shortest + (longest - shortest) * share), flown: 0, warmed: [] };
@@ -78,8 +93,20 @@ function warm(world: World, b: Bolt, from: Point, to: Point): void {
   }
 }
 
+/** A fireball goes off here, and parts every support in its circle that still stands when its turn comes. */
+function burst(world: World, x: number, y: number): void {
+  const all = within(world, x, y);
+  world.events.push({ type: 'burst', x, y, reach: world.kit.fireball });
+  for (const target of all) {
+    if (!stands(world, target)) continue;
+    const { at, segment } = target.rope ? nearest(pathOf(target.rope), [x, y]) : { at: placeOf(target, [x, y]), segment: 0 };
+    take(world, target, segment, ...at);
+  }
+}
+
 function land(world: World, b: Bolt): void {
   const { target } = b, [x, y] = b.to;
+  if (world.kit.fireball) return burst(world, x, y);
   if (!target || !stands(world, target)) {
     world.events.push({ type: 'missed', bolt: b, x, y });
     return;

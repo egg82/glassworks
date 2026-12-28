@@ -5,14 +5,14 @@ import { COLOUR, type Props } from './props.ts';
 
 /** Seconds the glass stays lit, and its star, which is gone before the glass flies apart. */
 const LASTS = 0.16, STAR_LASTS = 0.09;
-/** No thick glass may have gone, and no peg have flashed, for this many seconds before a flash, so there are never more than three in a second. */
+/** No thick glass may have gone, and no peg or fireball have flashed, for this many seconds before a flash, so there are never more than three in a second. */
 const APART = 0.34;
 const RAYS = 7;
 
-/** `glass` is null for the bang of a peg. */
+/** `glass` is null for the bang of a peg and for a fireball. */
 interface Burst { glass: Glass | null; x: number; y: number; size: number; age: number; turn: number }
 
-/** Thick glass lights up in its own colour as it goes, with a white star where it was hit. A peg going off is a small orange flash. Only for looks: it lights nothing else. */
+/** Thick glass lights up in its own colour as it goes, with a white star where it was hit. A peg going off is a small orange flash, and so is a fireball. Only for looks: it lights nothing else. */
 export class Flash {
   private all: Burst[] = [];
   /** Seconds since thick glass last went, flash or none. */
@@ -29,8 +29,8 @@ export class Flash {
     }
     // after the glass, which matters more when both come at once
     for (const e of events) {
-      if (e.type !== 'bang' || this.since < APART || this.calm()) continue;
-      this.all.push({ glass: null, x: e.x, y: e.y, size: 95, age: 0, turn: 0 });
+      if ((e.type !== 'bang' && e.type !== 'burst') || this.since < APART || this.calm()) continue;
+      this.all.push({ glass: null, x: e.x, y: e.y, size: e.type === 'burst' ? e.reach * 1.3 : 95, age: 0, turn: 0 });
       this.since = 0;
     }
   }

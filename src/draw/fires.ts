@@ -1,13 +1,13 @@
 import { FURNACE, MOST_FLAMES } from '../data/light.ts';
 import { BURNERS } from '../data/room.ts';
-import { aim, headOf, ropesOf } from '../rules/acting/bolt.ts';
+import { catches, headOf, ropesOf } from '../rules/acting/bolt.ts';
 import { ready } from '../rules/paying/heat.ts';
 import type { Mass, Point, RuleEvent, World } from '../rules/world.ts';
-import { Pegs } from './pegs.ts';
 import { Planks } from './planks.ts';
 import { drawPointer, lightAbove } from './pointer.ts';
 import { poseOf, ropePath } from './pose.ts';
 import { COLOUR, type Props } from './props.ts';
+import { circle, Rings } from './rings.ts';
 import { onSide } from './shaders/sides.ts';
 import type { Flame } from './shared.ts';
 import type { Sparks } from './sparks.ts';
@@ -26,7 +26,7 @@ export class Fires {
   readonly tails = new Tails();
   readonly trail = new Trail();
   readonly planks = new Planks();
-  readonly pegs = new Pegs();
+  readonly rounds = new Rings();
   readonly sparks: Sparks;
   /** Iron rings whose knot has burnt away. The ring itself stays where it was. */
   readonly rings: Mass[] = [];
@@ -41,7 +41,7 @@ export class Fires {
   hear(events: RuleEvent[]): void {
     this.tails.hear(events);
     this.planks.hear(events);
-    this.pegs.hear(events, this.sparks);
+    this.rounds.hear(events, this.sparks);
     this.trail.hear(events, this.sparks);
     const { sparks } = this;
     sparks.hear(events);
@@ -69,7 +69,7 @@ export class Fires {
     this.tails.advance(dt, world, part, this.sparks);
     this.sparks.advance(dt);
     this.planks.advance(dt, this.sparks);
-    this.pegs.advance(dt);
+    this.rounds.advance(dt);
     this.trail.advance(dt);
     this.cleared += dt;
     for (const [id, w] of this.warmth) if (w > dt / WARM) this.warmth.set(id, w - dt / WARM); else this.warmth.delete(id);
@@ -90,7 +90,7 @@ export class Fires {
   clear(): void {
     this.tails.clear();
     this.planks.clear();
-    this.pegs.clear();
+    this.rounds.clear();
     this.trail.clear();
     this.rings.length = 0;
     this.warmth.clear();
@@ -111,14 +111,15 @@ export class Fires {
 
   /** Lights up whatever a bolt fired from the pointer would take. */
   private target(props: Props, world: World, part: number, pointer: Point): void {
-    const found = aim(world, ...pointer), much = ready(world.heat) ? 1 : 0.4;
-    if (!found) return;
-    for (const r of ropesOf(world, found)) {
+    const found = catches(world, ...pointer), much = ready(world.heat) ? 1 : 0.4, { fireball } = world.kit;
+    if (fireball) circle(props, ...pointer, fireball, 2.5, 0.3 * much);
+    for (const r of new Set(found.flatMap(f => ropesOf(world, f)))) {
       const path = ropePath(r, part);
       for (let i = 1; i < path.length; i++) props.streak(...path[i - 1]!, ...path[i]!, 7, [1, 0.6, 0.24], 0.85 * much);
     }
-    if (found.knot) {
-      const at = poseOf(found.knot, part);
+    for (const { knot } of found) {
+      if (!knot) continue;
+      const at = poseOf(knot, part);
       props.glow(at.x, at.y, 60, [1, 0.6, 0.24], 0.9 * much);
     }
   }
@@ -129,12 +130,13 @@ export class Fires {
     if (pointer && world.fire === 'bolt' && !world.run.over) this.target(props, world, part, pointer);
     this.tails.drawFlames(props);
     this.trail.draw(props);
-    this.pegs.drawRings(props, world.kit.blast, calm);
+    this.rounds.draw(props, calm);
+    const big = world.kit.fireball ? 1.6 : 1;
     for (const b of world.bolts) {
       const now = b.flown - 1 + part, [x, y] = headOf(b, now);
-      for (let i = 0; i < 4; i++) props.streak(...headOf(b, now - (STREAK * (i + 1)) / 4), x, y, 15 - i * 2.5, COLOUR.flame, 0.75);
-      props.glow(x, y, 120, COLOUR.flame, 0.9);
-      props.glow(x, y, 30, [1, 0.85, 0.6], 2.2);
+      for (let i = 0; i < 4; i++) props.streak(...headOf(b, now - (STREAK * (i + 1)) / 4), x, y, (15 - i * 2.5) * big, COLOUR.flame, 0.75);
+      props.glow(x, y, 120 * big, COLOUR.flame, 0.9);
+      props.glow(x, y, 30 * big, [1, 0.85, 0.6], 2.2);
     }
     this.sparks.draw(props);
     if (!pointer) return;

@@ -83,7 +83,7 @@ export interface Hold { at: Point; atAnything: boolean }
 
 /** A bolt in the air. */
 export interface Bolt {
-  /** Chosen at the press. None means it was fired at bare wall. */
+  /** Chosen at the press. None means it was fired at bare wall, or is a fireball, which takes what it finds. */
   target: Target | null;
   /** Where the press was, and where the bolt is heading now. */
   aim: Point; to: Point;
@@ -115,6 +115,8 @@ export type RuleEvent =
   /** Fire reached a target, which `parted` then reports rope by rope. */
   | { type: 'landed'; target: Target; x: number; y: number }
   | { type: 'missed'; bolt: Bolt; x: number; y: number }
+  /** A fireball went off here. What it reached is then `landed` on, one by one. */
+  | { type: 'burst'; x: number; y: number; reach: number }
   /** A press with no burner lit. */
   | { type: 'puff'; x: number; y: number }
   | { type: 'warmed'; glass: Glass }
@@ -138,7 +140,7 @@ export type RuleEvent =
   | { type: 'freed'; glass: Glass }
   | { type: 'land'; body: Glass; speed: number; x: number; y: number }
   /** A peg here has gone off. */
-  | { type: 'bang'; x: number; y: number }
+  | { type: 'bang'; x: number; y: number; reach: number }
   | { type: 'fireOut' }
   | { type: 'over'; how: 'cleared' | 'stopped' | 'out' }
   /** A press after the run is over. */
