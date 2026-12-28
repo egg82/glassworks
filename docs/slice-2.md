@@ -36,7 +36,7 @@ held up by heat, so more shots on top of that would be worth nothing.
 ## Earning
 
 - **One currency: glass, by weight.** Thin and middle glass is worth 3, thick 15, the still 40. A full room holds about 110 at the
-  start, and about 150 once it hangs as much as in slice 1.
+  start, and about 135 once it hangs as much as in slice 1.
 - **Only broken glass counts,** and it counts when it breaks. What it is worth lies on the floor until it is burnt.
 - Clearing the room adds a tenth.
 - **No bonus for a bigger load.** It would pay the player to put off the fun part.
@@ -80,7 +80,8 @@ A brisk player's path. Seven change what you do, and three are smaller. Runs are
 | 9 | **Piercing bolt** | A bolt that goes on through a row of ropes. Wear this or the fireball | Acting | 4 |
 | 10 | **Lamp oil** | Some bottles hold oil. Break one and it bursts into flame, which frees the ropes near it | Acting | 4 |
 
-- **The first pane comes after the first run, however it went.** It costs about what four small pieces are worth.
+- **The first pane comes after the first run, for anybody who aims at a rope,** however badly. It costs about what four small pieces are
+  worth.
 - **It changes the very next run in plain sight,** with nothing to learn. After it, something new to do comes at least every second pane.
 - **A smaller pane must be felt in the next run.** If a player can't tell it is there, it is made bigger or dropped.
 - **Any trap can be taken down again,** so nobody has to watch the room play for them.
@@ -145,6 +146,6 @@ before the game is shared.
 
 - **By the owner, three times:** the toy, the first three panes, and all ten. After the last: did you stop because you were done, or
   because we asked?
-- **By the bot:** the pace against the table; that the aimer now does wait for a burner at the start, and seldom once it has all
-  ten; that a quick run and a full one earn about the same a minute, within a tenth; that traps
+- **By the bot:** the pace against the table; that a quick player who aims, with about half a second between shots, does wait for a
+  burner at the start, and seldom once it has all ten, or the fourth burner and the hotter fire are worth nothing; that a quick run and a full one earn about the same a minute, within a tenth; that traps
   alone earn under half of what a player does; and that neither the fireball nor the piercing bolt is always the better one.
