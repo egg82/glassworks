@@ -1,4 +1,5 @@
 import { between, roll, type Dice } from '../../src/rules/random.ts';
+import { COLOUR, type Props } from '../../src/draw/props.ts';
 import type { Voices } from '../../src/sound/voices.ts';
 import type { Piece } from './cut.ts';
 import { ROSE } from './panes.ts';
@@ -20,6 +21,19 @@ const FIRST = 16, REST = 46, GO = 51, SNAP = 54;
 const FADE = 10, CALM = [12, 20, 28, 36], CALM_SNAP = 44;
 /** Just out of sight below and to the right of the window, on the way from the furnace. */
 const FROM = { x: 2330, y: 1200 };
+
+/** The furnace answers a press at once: it roars, and flares where the pieces will come from. Seconds until the flare has died down. */
+const FLARES_FOR = 0.35;
+export function roar(voices: Voices): void {
+  voices.hiss(0, 0.42, 0.10, 520, 0.7, 'bandpass', 0.03);
+  voices.hiss(0, 0.30, 0.09, 160, 0.8, 'bandpass', 0.02);
+}
+export function flare(props: Props, age: number): void {
+  const left = Math.max(0, 1 - age / FLARES_FOR) ** 2;
+  if (left > 0) for (const [size, bright] of [[620, 0.9], [240, 1.6]] as const) props.glow(FROM.x, FROM.y, size, COLOUR.flame, bright * left);
+}
+/** How much of its glow an open pane keeps while it fills: all of it until the first piece lands, so that the press is seen to take. */
+export const glowLeft = ({ filling: { clinks } }: Filled, age: number): number => Math.exp(-Math.max(0, age - clinks[0]!.at * FRAME) * 9);
 
 const glide = (t: number) => 1 - (1 - t) ** 1.45;
 const smooth = (t: number) => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
