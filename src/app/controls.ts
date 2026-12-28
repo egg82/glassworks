@@ -2,6 +2,9 @@ import type { World } from '../rules/world.ts';
 
 const find = <T extends HTMLElement>(id: string) => document.querySelector<T>(`#${id}`)!;
 
+/** Milliseconds in which a second tap on Stop ends the run. */
+const ASKS = 2000;
+
 /** The words on the page and its buttons. Space is the run button too, from anywhere. */
 export class Controls {
   private title = find('title');
@@ -12,13 +15,22 @@ export class Controls {
   private shown = '';
   /** The words are the amount melted, or what is left of it as it fades. */
   private melts = false;
+  /** A press on the run button would stop a run, and until when a tap there has asked for a second one. */
+  private stops = false;
+  private asks = 0;
 
   /** `steady` is whether the hammer keeps swinging from the start. */
   constructor(steady: boolean, on: { again(): void; turn(): void; steady(): boolean; mute(): boolean }) {
     const mute = find<HTMLButtonElement>('mute');
     const isRun = (e: KeyboardEvent) => e.code === 'Space' && e.target !== mute && e.target !== this.steady;
     this.turn.onclick = () => on.turn();
-    this.again.onclick = () => on.again();
+    let touched = false;
+    this.again.onpointerdown = e => { touched = e.pointerType === 'touch'; };
+    // On a small screen it lies beside the ropes, so by touch the first tap only asks. A key gives a click without a `detail`.
+    this.again.onclick = e => {
+      if (e.detail && touched && this.stops && performance.now() > this.asks) this.asks = performance.now() + ASKS;
+      else on.again();
+    };
     this.steady.setAttribute('aria-pressed', String(steady));
     for (const [button, turn] of [[mute, on.mute], [this.steady, on.steady]] as const) button.onclick = e => {
       button.setAttribute('aria-pressed', String(turn()));
@@ -39,7 +51,9 @@ export class Controls {
    * Once the floor is `swept` the count and the title are gone, and `melted` is shown in its place until it is 0 again.
    */
   show({ run, kit }: World, close: boolean, swept: boolean, melted: number): void {
-    const count = melted ? `${melted} melted` : run.over && !swept ? `${run.smashed} of ${run.hung}` : '', state = `${count}|${run.begun !== null}|${close}|${kit.steady}|${swept}`;
+    this.stops = run.begun !== null && !run.over;
+    if (!this.stops) this.asks = 0;
+    const asks = performance.now() < this.asks, count = melted ? `${melted} melted` : run.over && !swept ? `${run.smashed} of ${run.hung}` : '', state = `${count}|${run.begun !== null}|${close}|${kit.steady}|${swept}|${asks}`;
     if (state === this.shown) return;
     this.shown = state;
     this.title.hidden = run.begun !== null || close || swept;
@@ -50,7 +64,7 @@ export class Controls {
     this.steady.hidden = !kit.steady;
     this.turn.textContent = close ? 'Step back' : 'Window';
     this.turn.style.visibility = run.begun === null || run.over ? 'visible' : 'hidden';
-    this.again.textContent = run.over ? 'Again' : 'Stop';
+    this.again.textContent = run.over ? 'Again' : asks ? 'Stop?' : 'Stop';
     this.again.style.visibility = run.begun === null ? 'hidden' : 'visible';
   }
 }

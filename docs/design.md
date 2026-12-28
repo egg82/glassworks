@@ -30,7 +30,8 @@ The room is hung once per run and not refilled. So **getting stronger makes runs
 them, later a clear room does. Panes that hang more glass make them longer again, for players who like that.
 
 - **Clearing the room** gets a flourish and a small bonus, about 10% (*guess*).
-- **Stopping** is one key or button, with no question asked. Nothing smashed is lost.
+- **Stopping** is one key or button, with no question asked. Nothing smashed is lost. By touch the button wants a
+  second tap within two seconds, because on a small screen a stray one lands there.
 - A quick run and a full one should earn about the same per minute. A bot plays both ways, and a gap over 10% is a bug.
 
 ## Between runs
