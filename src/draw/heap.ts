@@ -1,12 +1,11 @@
 import { BED, COLUMNS, EDGE, HEAP, PILE, SWEEP, underWall } from '../data/pile.ts';
-import { FURNACE } from '../data/light.ts';
 import { FLOOR, PLAY } from '../data/room.ts';
 import { heapAt, heapOf, slumpAt, stays, type Push } from '../rules/paying/sweep.ts';
 import type { World } from '../rules/world.ts';
 import { indexOf, placeOf, type Bed } from './bed.ts';
 import { Carried } from './carried.ts';
 import type { Pile } from './pile.ts';
-import { onSide } from './shaders/sides.ts';
+import { between, loose, Pour, STOPS } from './pour.ts';
 import { faded, type Shard } from './shards.ts';
 import type { Sparks } from './sparks.ts';
 import type { Vessels } from './vessels.ts';
@@ -14,8 +13,6 @@ import type { Vessels } from './vessels.ts';
 const { column } = PILE, { width } = PLAY;
 /** Where the pile ends on the left and on the right, past the sides of the play area. */
 const LEFT = BED.left, RIGHT = BED.left + BED.width;
-/** The hand is drawn to stop here, before the sill, and the heap sinks as it gets there. */
-const STOPS = width + 140;
 /** A push from the left end has caught up with the hand after this far. */
 const CATCHES_UP = 400;
 /** Where the heap's back is drawn for a hand here, in a push from the left end. */
@@ -28,37 +25,26 @@ const SINKS = 0.65;
 const FILLED_BY = 220, AT_ONCE = 90;
 /** Shards that roll down a heap at its longest. */
 const ROLLING = 70;
-/** A heap goes into the fire in this many seconds, however fast the hand was, and a full one is seen as this many shards. */
-const POURS = 0.5, POURED = 170, FULL = 72000;
-/** The least a heap is seen as. */
-const FEWEST = 8;
+/** A heap goes into the fire in this many seconds, however fast the hand was. */
+const POURS = 0.5;
 /** A hand at the edge clears this far past it, so that no ragged glass is left there. */
 const PAST = 40;
-/** The furnace flares by how many shards go in a second, up to `most`, evened out over about twice `over` seconds. One counts `from` this far on its way, to make up for that. */
-const FLARES = { most: 400, over: 0.09, from: 0.55 } as const;
-/** How many shards unbroken glass counts as when it goes in. */
-const WHOLE = 14;
-
 /** The heap's back, at the hand: how high it stands there, and how steeply it rises. */
 const BACK = { foot: 25, steep: 2.2 } as const;
 /** A rolling shard is seen this faintly, so that it belongs to the dim heap under it. As `resting`, see `faded`. */
 const FAINT = 0.4;
 
 interface Roller { shard: Shard; along: number; pace: number; high: number }
-interface Faller { shard: Shard; from: readonly [number, number]; to: readonly [number, number]; high: number; gone: number; lasts: number; fed: boolean }
 
 const sum = (all: Iterable<number>): number => { let t = 0; for (const v of all) t += v; return t; };
-const between = (a: number, b: number) => a + Math.random() * (b - a);
 
 /** The heap of glass in front of the hand, and what falls from it into the furnace. It shapes the pile, and tells nobody what it is worth. */
 export class Heap {
-  /** How much brighter the furnace burns for the glass that has just gone in, from 0 to 1. */
-  flare = 0;
   readonly carried = new Carried();
+  private pour: Pour;
   private bed: Bed;
   private pile: Pile;
   private profiles: WebGLTexture;
-  private sparks: Sparks;
   /** How high the painted glass reaches in each column. */
   private filled = new Float32Array(COLUMNS + 2 * EDGE);
   /** Where the hand and the heap's front were when it was last drawn. */
@@ -68,23 +54,20 @@ export class Heap {
   private left = false;
   /** How much glass lay past the left side of the play area when the push began there. The heap is drawn with it. */
   private beside = 0;
-  /** Shards seen to go into the fire in this push. */
-  private poured = 0;
   private slump: { from: Float32Array; to: Float32Array; lo: number; hi: number; part: number } | null = null;
   private rollers: Roller[] = [];
   /** Shards that lie in the pile by now, and fade over their likeness there. */
   private dimming: Shard[] = [];
-  private fallers: Faller[] = [];
-  /** Shards that have gone in since the last frame, and how many a second that is, evened out once and then again. */
-  private fed = 0;
-  private rate: [number, number] = [0, 0];
 
   constructor(bed: Bed, pile: Pile, profiles: WebGLTexture, sparks: Sparks) {
     this.bed = bed;
     this.pile = pile;
     this.profiles = profiles;
-    this.sparks = sparks;
+    this.pour = new Pour(pile, sparks);
   }
+
+  /** How much brighter the furnace burns for the glass that has just gone in, from 0 to 1. */
+  get flare(): number { return this.pour.flare; }
 
   begin(push: Push): void {
     const { bed } = this, at = push.from ? push.at : LEFT;
@@ -94,7 +77,7 @@ export class Heap {
     this.left = false;
     this.was = { at, front: at };
     this.beside = push.from ? 0 : sum(bed.all.subarray(0, EDGE)) * column;
-    this.poured = 0;
+    this.pour.begin();
     this.filled.set(bed.all);
     this.carried.begin(at);
   }
@@ -112,7 +95,7 @@ export class Heap {
     const at = Math.min(to, was.at + (pours ? (STOPS - edge) / POURS : CATCHING) * seconds, pours ? RIGHT : edge);
     this.follow(push, at);
     const part = (at - edge) / (STOPS - edge);
-    this.pour(push, part, seconds);
+    this.pour.from(push, this.was, part, this.bed, seconds);
     this.carried.push(world, { at, front: this.was.front, part }, this.bed, seconds);
     if (left && at === to) this.arrive(push);
   }
@@ -194,17 +177,11 @@ export class Heap {
     if (like && x > LEFT && x < RIGHT) out.push({ ...like, x, y: FLOOR - height + like.sunk * 0.8, turn: between(0, 6.3), tilt: between(-0.85, 0.85), axis: between(0, 6.3) });
   }
 
-  /** A shard of its own, to be moved about. */
-  private loose(): Shard | null {
-    const like = this.pile.some();
-    return like && { ...like, turn: between(0, 6.3), tilt: between(0, 6.3), spin: between(-1, 1), tumble: between(0.5, 1), flown: 9, resting: 0, near: 1, laid: false };
-  }
-
   /** Glass rolls over the top of the heap and down its front, as far as the heap moves. */
   private roll(at: number, long: number, by: number): void {
     const many = Math.round((ROLLING * long) / HEAP.longest);
     while (this.rollers.length < many) {
-      const shard = this.loose();
+      const shard = loose(this.pile);
       if (!shard) break;
       this.rollers.push({ shard, along: Math.random(), pace: between(0.4, 1.3), high: 1 - Math.random() ** 1.5 * 0.8 });
       Object.assign(shard, { laid: true, resting: FAINT });
@@ -222,54 +199,17 @@ export class Heap {
     }
   }
 
-  /** Glass tumbles off the heap into the furnace, until `part` of it has gone. */
-  private pour(push: Push, part: number, seconds: number): void {
-    const { was: { at, front } } = this, all = Math.max(FEWEST, POURED * Math.min(1, push.glass / FULL));
-    for (; this.poured < Math.floor(all * Math.min(1, part)); this.poured++) {
-      const shard = this.loose();
-      if (!shard) return;
-      const x = between(Math.max(at, STOPS - 260), Math.min(front, STOPS + 40)), from = [x, FLOOR - this.bed.at(x) * between(0.35, 1) - 10] as const;
-      const to = onSide(1, FURNACE.far + between(-60, 60), FURNACE.foot - between(5, 110));
-      this.fallers.push({ shard, from, to, high: between(5, 80), gone: -between(0, seconds), lasts: between(0.28, 0.5), fed: false });
-    }
-  }
-
   advance(seconds: number, world: World): void {
     if (this.push) this.chase(this.push, seconds, world);
     if (this.slump) this.sink(seconds / SWEEP.slumps);
     for (const s of this.dimming) s.resting += seconds;
     this.dimming = this.dimming.filter(s => faded(s) < 1);
-    for (const to of this.carried.advance(seconds)) {
-      this.sparks.embers(...to, 12, 260, -110, -230);
-      this.fed += WHOLE;
-    }
-    this.fallers = this.fallers.filter(f => {
-      const { shard: s, from, to } = f, u = Math.max(0, Math.min(1, (f.gone += seconds) / f.lasts));
-      s.x = from[0] + (to[0] - from[0]) * u;
-      s.y = from[1] + (to[1] - from[1]) * u - f.high * 4 * u * (1 - u);
-      s.turn += s.spin * seconds * 9;
-      s.tilt += s.tumble * seconds * 12;
-      s.near = (1 - 0.4 * u) * Math.min(1, (1 - u) * 6);
-      if (u >= FLARES.from && !f.fed) this.fed += Number(f.fed = true);
-      if (u === 1) this.sparks.embers(...to, 1, 260, -110, -230);
-      return u < 1;
-    });
-    this.burn(seconds);
-  }
-
-  /** The fire swells and sinks with what goes in, once and smoothly. */
-  private burn(seconds: number): void {
-    if (!seconds) return;
-    const { rate } = this, share = 1 - Math.exp(-seconds / FLARES.over);
-    rate[0] += (this.fed / seconds - rate[0]) * share;
-    rate[1] += (rate[0] - rate[1]) * share;
-    this.fed = 0;
-    this.flare = rate[1] < 1 ? 0 : Math.min(1, Math.sqrt(rate[1] / FLARES.most));
+    this.pour.advance(seconds, this.carried.advance(seconds));
   }
 
   draw(vessels: Vessels): void {
     for (const { shard } of this.rollers) vessels.shard(shard);
     for (const shard of this.dimming) vessels.shard(shard);
-    for (const { shard, gone } of this.fallers) if (gone > 0) vessels.shard(shard);
+    this.pour.draw(vessels);
   }
 }
