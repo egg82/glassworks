@@ -189,6 +189,8 @@ export interface World {
   /** Steps until it can swing again, the press waiting for that, and steps until it swings by itself if it is held. */
   hammer: { rest: number; kept: Point | null; holds: number };
   nextId: number;
+  /** What the last pane brought found no room here, so the next room still owes it. */
+  gaveWay?: true;
 }
 
 export const emptyWorld = (seed: number, kit = KIT): World =>

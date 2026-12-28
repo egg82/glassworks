@@ -22,7 +22,7 @@ export class Game {
   /** What was kept from the runs before this one. */
   private before: Saved;
   private acts: Act[] = [];
-  /** How many panes were set when the last room that was played was hung. */
+  /** How many panes had what they brought hung in the last room that was played. */
   private seen: number;
   /** How much of what this run has earned is in `before` already. */
   private counted = 0;
@@ -108,7 +108,7 @@ export class Game {
     this.acts = [];
     this.before = this.kept;
     this.counted = 0;
-    this.seen = this.world.kit.panes;
+    this.seen = this.world.kit.panes - (this.world.gaveWay ? 1 : 0);
     this.world = this.hung(true);
     this.world.fire = this.fire;
     return true;
