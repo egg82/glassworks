@@ -28,12 +28,12 @@ void main(){
     vec3 N=normalize(V+vec3(ns(l*.2)-.5,ns(l*.2+17.)-.5,.35));if(N.z<0.)N=-N;
     vec3 c=behind(N.xy*20.,.09,1.2)*exp(-s*1.6)+carried(s,60.,.7,.5,at,N)*.9+(mirror(at,N,0.)*.06+shineOn(at,N,22.,1.)*.4)*mix(tint,vec3(1),.5);
     float a=smoothstep(0.,.12,E.z)*smoothstep(1.,.88,E.z)*.35+.65;o=vec4(c*a,a);return;}
-  // rolled glass is never quite flat, so it mirrors the window and the fire in long soft pulls
+  // rolled glass is never quite flat, which bends what is seen through it. Its mirror is left straight: bent bars look like cracks
   vec2 wave=(vec2(ns(l*.009+K.w),ns(l*.009+K.w+9.))-.5)*.3+(vec2(ns(l*.05),ns(l*.05+9.))-.5)*.08;
-  vec3 N=normalize(M*normalize(vec3(l*vec2(.0021,.0019)+wave,1.)));if(N.z<0.)N=-N;
+  vec3 N=normalize(M*normalize(vec3(l*vec2(.0021,.0019)+wave,1.))),F=normalize(M*normalize(vec3(l*vec2(.0021,.0019),1.)));if(N.z<0.)N=-N;if(F.z<0.)F=-F;
   float e=E.y,edge=smoothstep(.55,.0,e),turned=1.-abs(M2.z);
   vec3 c=behind(N.xy*(9.+20.*edge),.06,.3)*exp(-s*(.42+.5*turned+.5*edge))*1.5+carried(s,14.+30.*edge,.05+.55*turned+.3*edge,.0,at,N)*(.38+.4*turned);
-  c+=mirror(at,N,l.y*.0012)*(.05+.6*pow(1.-clamp(N.z,0.,1.),3.))+shineOn(at,N,60.,1.)*.05;
+  c+=mirror(at,F,l.y*.0012)*(.05+.6*pow(1.-clamp(N.z,0.,1.),3.))+shineOn(at,N,60.,1.)*.05;
   c+=mix(tint,vec3(1),.35)*smoothstep(.16,.02,e)*(lightAround(at)*.12+lightOn(at,N,1.)*.25);
   o=vec4(c,1);}`;
 
