@@ -31,8 +31,8 @@ const POURS = 0.5;
 const PAST = 40;
 /** The heap's back, at the hand: how high it stands there, and how steeply it rises. */
 const BACK = { foot: 25, steep: 2.2 } as const;
-/** A rolling shard is seen this faintly, so that it belongs to the dim heap under it. As `resting`, see `faded`. */
-const FAINT = 0.4;
+/** A rolling shard is seen this faintly, so that it belongs to the heap under it. As `resting`, see `faded`. */
+const FAINT = 0.44;
 
 interface Roller { shard: Shard; along: number; pace: number; high: number }
 

@@ -6,7 +6,7 @@ import type { Bed } from './bed.ts';
 import { Batch, compile, FULL, into, pass, target, use, type GL, type Program, type Target } from './gl.ts';
 import { GLASS_NAMES, SHARD_SIZES } from './shaders/glass.ts';
 import { LIBRARY } from './shaders/library.ts';
-import { LAY_FRAGMENT, LAY_VERTEX, PILE_FRAGMENT, PILE_VERTEX, PLOUGH_FRAGMENT } from './shaders/pile.ts';
+import { LAY_FRAGMENT, LAY_VERTEX, PILE_FRAGMENT, PILE_VERTEX, PLOUGH_FRAGMENT, RAGGED_END } from './shaders/pile.ts';
 import { areaOf } from '../rules/breaking/sheet.ts';
 import { fan, type Shard } from './shards.ts';
 import { seedOf } from './vessels.ts';
@@ -82,7 +82,7 @@ export class Pile {
 
   /** Moves and clears what is painted, after the depths have changed. */
   plough(bed: Bed, { bare, at, moved, by, end }: Swath): void {
-    const { gl } = this, lo = Math.max(0, Math.floor(bare - BED.left) - 40), wide = Math.min(BED.width, Math.ceil(end - BED.left) + 1) - lo;
+    const { gl } = this, lo = Math.max(0, Math.floor(bare - BED.left) - 40), wide = Math.min(BED.width, Math.ceil(end - BED.left) + 2 * RAGGED_END) - lo;
     this.measure(bed);
     gl.enable(gl.SCISSOR_TEST);
     gl.scissor(lo, 0, wide, BED.height);

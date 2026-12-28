@@ -39,10 +39,13 @@ void main(){
   float under=max(0.,texture(D,vec2(((p.x+${f(-BED.left)})/${f(PILE.column)}+.5)/float(textureSize(D,0).x),.5)).r-(${f(FLOOR)}-p.y));vec3 at=vec3(P,30.),thick=al*al,clear=mix(al,vec3(1),.35);
   vec3 near=lightOn(at,N,.9);
   // light comes up through a shard that leans away from us, and one that lies flat shows only the dark under it
-  float lean=1.-N.z;vec3 c=thick*near*.30+al*lightAround(at)*(.07+1.1*lean)+clear*b.z*near*.5;
-  c+=clear*shineOn(at,N,70.,.9)*.45;c*=.40+.60*exp(-under/60.);
-  // always dimmer than whole glass standing in it, and most of all where the light is strong
-  c*=.52/(1.+2.4*max(c.r,max(c.g,c.b)));o=vec4(c*b.a,a.a)*cover;}`;
+  float lean=1.-N.z;vec3 c=mix(thick,al,.5)*near*.55+al*lightAround(at)*(.16+1.5*lean)+clear*b.z*near*.5;
+  c*=.45+.55*exp(-under/60.);
+  // always dimmer than whole glass standing in it, and most of all where the light is strong. Only a glint is brighter, on the few shards that face a light
+  c*=.62/(1.+2.4*max(c.r,max(c.g,c.b)));c+=clear*clamp(shineOn(at,N,160.,.9)*.14-.12,0.,.45);o=vec4(c*b.a,a.a)*cover;}`;
+
+/** How far to each side of its end the heap's glass mixes with the pile ahead, for a shard that faces quite sideways. */
+export const RAGGED_END = 27;
 
 /**
  * The bed after a push. uSwath: from where on the floor is bare, the hand, how far the glass that moves with it reaches, and by how
@@ -51,7 +54,9 @@ void main(){
 export const PLOUGH_FRAGMENT = `
 uniform sampler2D A,B,D;uniform vec4 uSwath;uniform float uEnd;layout(location=0)out vec4 a;layout(location=1)out vec4 b;
 void main(){
-  float x=gl_FragCoord.x-${f(-BED.left)},y=gl_FragCoord.y+${f(BED.top)};ivec2 at=ivec2(gl_FragCoord.xy);if(x>=uSwath.y&&x<uSwath.z)at.x-=int(uSwath.w);
+  float x=gl_FragCoord.x-${f(-BED.left)},y=gl_FragCoord.y+${f(BED.top)};ivec2 at=ivec2(gl_FragCoord.xy);
+  // where the heap ends, whole shards of the pile ahead stay or are covered, so that no straight edge shows
+  vec4 lies=texelFetch(B,at,0);float ends=uSwath.z+(lies.a>0.?dot(lies.xy/lies.a*2.-1.,vec2(1))*${f(RAGGED_END)}:0.);if(x>=uSwath.y&&x<ends)at.x-=int(uSwath.w);
   a=texelFetch(A,at,0);b=texelFetch(B,at,0);if(a.a<=0.||x>uEnd)return;
   // whole shards stay or go, by the way each one faces
   vec2 n=b.a>0.?b.xy/b.a*2.-1.:vec2(0);float rag=(n.x+n.y)*9.,deep=texture(D,vec2(((x+${f(-BED.left)})/${f(PILE.column)}+.5)/float(textureSize(D,0).x),.5)).r;
