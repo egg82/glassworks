@@ -83,7 +83,7 @@ A brisk player's path. Seven change what you do, and three are smaller. Runs are
 | 7 | **Spikes** | A strip of floor that shatters what lands on it | Moving | 3 |
 | 8 | Hotter fire | A burner comes back every 1.5 seconds | a change | 3.5 |
 | 9 | **Piercing bolt** | A bolt that goes on through a row of ropes. Wear this or the fireball | Acting | 4 |
-| 10 | **Lamp oil** | Some bottles hold oil. Break one and it bursts into flame, which frees the ropes near it | Acting | 4 |
+| 10 | **Lamp oil** | Oil lamps hang in the rooms. Light one, and its flare parts the ropes near it | Acting | 4 |
 
 - **The first pane comes after the first run, for anybody who aims at a rope,** however badly. It costs about what four small pieces are
   worth.
@@ -131,7 +131,7 @@ A way to hang and a kind of glass can come with the same pane, and share its fir
 | **Coil,** as on the still | Goes ring by ring, away from the hit |
 | **Long tube** | Four lengths that look like one. A blow that would crack it snaps it at the joint nearest to where it lands, and both sides stay glass, on whatever rope still holds them. The floor and the hammer break its lengths as they would any glass, and a single length just breaks. It pays once, when the last one does |
 | **Lantern** | Its handle comes off first and stays on the rope |
-| **Oil lamp** without oil | The thin chimney pops, and the heavy foot falls on |
+| **Oil lamp** | The thin chimney pops, and the heavy foot falls on. Fire that is aimed at it lights it instead (see Oil lamps) |
 | **Paperweight** | A small solid ball, the heaviest for its size. The hammer drives it across the floor through other glass. It stands two blows, cracking further with each, and the third finishes it. It never hangs in a clash |
 
 They are data on Hanging and Breaking, like those there now. One that needs a rule of its own is the wrong one. The long tube is an
@@ -184,6 +184,18 @@ a game, and no full list of first upgrades for any of them. So it gives hints, a
   panes, the best first shot is better with the piercing bolt more often, and a beginner's run is over sooner with the fireball more often.
 - It takes its first rope from a little further off than a plain bolt does. Without that a beginner did worse with it in two rooms of three.
 - **One of the two is worn.** Setting the pane wears it. Pressing either at the window wears that one, and the other stays set, and dim.
+
+## Oil lamps
+
+- **They hang from the Lamp oil pane on,** and every one holds oil: one or two in the first room after it, and later in about two rooms of three.
+- **Fire lights the oil, and breaking the lamp doesn't.** Broken glass is nearly always down on the floor, where there is no rope to burn.
+- **A lamp is lit by fire that is aimed at it:** a bolt, a fireball's circle, or the line on which a piercing bolt goes on. A bolt on its way
+  elsewhere passes in front of it, as it does with ropes.
+- **It flares at once:** every rope and knot in a circle round it parts, and any other lamp in there flares too. No glass breaks from it.
+- **So a bolt is spent on a rope, or on the lamp and what hangs round it.** In real rooms the lamp is the best first shot in about one room of four
+  that have one. No shot through a lamp takes half of a room's ropes.
+- **All of it can be seen before the press:** the circle of each lamp that will flare, and every rope that will go.
+- The oil glows a little through the glass, and soot is left once it has burnt.
 
 ## The giant sheet
 
