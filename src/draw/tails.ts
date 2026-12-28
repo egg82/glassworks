@@ -62,6 +62,8 @@ export class Tails {
   }
 
   advance(dt: number, world: World, part: number, sparks: Sparks): void {
+    // The room stands frozen for a moment after a hard hit, and a step of no time has no speeds.
+    if (!dt) return;
     const there = new Set<Mass>([...world.glass, ...world.knots]), steps = Math.max(1, Math.ceil(dt / LONGEST_STEP));
     for (const t of this.all) {
       t.tied = !t.end.on || there.has(t.end.on);
