@@ -164,15 +164,17 @@ a game, and no full list of first upgrades for any of them. So it gives hints, a
 
 ## Spikes
 
-- **A strip of floor about a seventh of the room wide.** It lies under one of the thick pieces, a different place in each room, and never
-  under the big one. So one jar is an easy drop, and anything else has to be swung, thrown or driven there.
-- **Glass meets the points,** which stand high enough to show above a deep pile. Most of a landing's speed goes into the glass, twice what the floor passes on.
-- **Thin and middle glass shatters on them** from almost any height. Whole thick glass shatters from where it hangs, and only cracks from low
-  down. Cracked thick glass goes far more easily, so a jar that was hit once is worth hammering onto them.
+- **A strip of floor about a fifth of the room wide.** It lies under a jar, a demijohn or a brick, a different place in each room, and never
+  under the big one. So one of them is an easy drop, and anything else has to be swung, thrown or driven there. In at least nine rooms of ten,
+  parting what holds that piece and touching nothing else shatters it on the points.
+- **Glass meets the points,** which stand high enough to show above a deep pile. Most of a landing's speed goes into the glass, nearly three times what the floor passes on.
+- **Any glass shatters on them** from where it hangs. That is what they are for with thick glass, which the bare floor only cracks. From low
+  down thick glass still only cracks, and cracked it goes far more easily, so a jar that was hit once is worth hammering onto them.
+- They save a brisk player few hammer blows, because only about a tenth of those go to thick glass that hangs over the strip. A slower player saves more.
 - **A paperweight loses one blow for each hard landing,** and none for lying there.
 - What lives lies on the points as it would on the floor, in reach of the hammer. Glass driven into their side is hit as hard.
 - **They sink into the floor when the run ends,** and let down what lies on them without a knock, so the sweep meets a flat floor.
-- With pegs up, the two traps break about a fifth of a quick player's glass, by worth, and under a third of a beginner's. They do nothing until a rope is parted.
+- With pegs up, the two traps break about a fifth of a quick player's glass, by worth, and about a third of a beginner's. They do nothing until a rope is parted.
 
 ## The giant sheet
 
