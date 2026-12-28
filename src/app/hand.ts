@@ -13,7 +13,10 @@ import { playPlace } from './screen.ts';
  * does nothing unless it is moved sideways, which pushes the pile.
  */
 export class Hand {
-  private at: Point | null = null;
+  /** Where the pointer is, or null while it is away. */
+  at: Point | null = null;
+  /** The player has a finger, which can't hover. */
+  touches = matchMedia('(hover: none)').matches;
   /** The finger that is aiming, or the pointer that is drawing, by its id. */
   private aiming: number | null = null;
   /** The pointer that went down on the floor, and whether it has begun to push. */
@@ -29,6 +32,7 @@ export class Hand {
       // One that started up there stays up there, wherever it strays.
       return (this.at = [x, e.pointerId === this.aiming ? Math.min(y, HAMMER_LINE - 1) : y]);
     };
+    for (const type of ['pointermove', 'pointerdown'] as const) room.addEventListener(type, e => { this.touches = e.pointerType === 'touch'; });
     room.addEventListener('pointermove', e => {
       if (away()) return this.leave(e);
       if (this.low) return this.sweep(e, follow, broom);
