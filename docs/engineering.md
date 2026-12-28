@@ -64,8 +64,8 @@ style inside it. The game is served from several places that don't update at onc
 its own build.
 
 The `Dockerfile` serves that file with static-web-server, set up in `serve/sws.toml`: port 8080, health at `/health`, no root,
-nothing written. CI publishes `ghcr.io/egg82/glassworks` from main, tagged `main-<commit>-<commit time>`. To go back a version,
-revert and let CI build: a browser that has the newer page is told it has not changed by an older image.
+nothing written. CI publishes `ghcr.io/egg82/glassworks` from main, tagged `main-<commit>-<commit time>`. Browsers keep
+no copy of the page, so to go back a version, run the older image.
 
 ## Structural gates
 
