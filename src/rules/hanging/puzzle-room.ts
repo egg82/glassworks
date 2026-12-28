@@ -1,4 +1,4 @@
-import { GLASS, WHOLE, type GlassClass } from '../../data/glass.ts';
+import { GLASS, WHOLE, type GlassClass, type KindName } from '../../data/glass.ts';
 import type { Kit } from '../../data/kit.ts';
 import { HAMMER_LINE, PLAY } from '../../data/room.ts';
 import { ROOM } from '../../data/rooms.ts';
@@ -41,9 +41,9 @@ function choicesFor(dice: Dice, kit: Kit, fresh: boolean): SetName[][] {
   return wanted.length ? wanted : all;
 }
 
-/** Deals glass to every place in the room: thick and middle in their shares, thin for the rest, and two middle pieces low down. */
-function deal(dice: Dice, sets: readonly SetName[], kit: Kit, fresh: boolean): Slot[][] {
-  const slots = sets.map(s => SET_PIECES[s].slots.map(([takes, mayHangLow]) => ({ takes, mayHangLow, low: false, kind: 'bulb' as Slot['kind'] }))), all = shuffled(dice, slots.flat());
+/** Deals glass to every place in the room: thick and middle in their shares, thin for the rest, and two middle pieces low down. Null if it has no place for the glass that the last pane brought. */
+function deal(dice: Dice, sets: readonly SetName[], kit: Kit, fresh: boolean): Slot[][] | null {
+  const slots = sets.map(s => SET_PIECES[s].slots.map(([takes, mayHangLow]) => ({ takes, mayHangLow, without: SET_PIECES[s].without ?? [], low: false, kind: 'bulb' as Slot['kind'] }))), all = shuffled(dice, slots.flat());
   const classes = new Map<Slot, GlassClass>(all.filter(s => s.takes === 'thick').map(s => [s, 'thick']));
   const give = (c: GlassClass, share: number, may: (s: Slot) => boolean) => {
     const wanted = Math.round(share * all.length) - [...classes.values()].filter(k => k === c).length;
@@ -53,10 +53,12 @@ function deal(dice: Dice, sets: readonly SetName[], kit: Kit, fresh: boolean): S
   give('thick', ROOM.thick, s => s.takes === 'any');
   give('middle', ROOM.middle, s => s.takes !== 'thin');
   const classOf = (s: Slot) => classes.get(s) ?? 'thin', kinds = WHOLE.filter(k => isIn(GLASS[k], kit));
-  for (const s of all) s.kind = pick(dice, kinds.filter(k => GLASS[k].class === classOf(s)));
+  const fits = (k: KindName, s: Slot) => GLASS[k].class === classOf(s) && !s.without.includes(k);
+  for (const s of all) s.kind = pick(dice, kinds.filter(k => fits(k, s)));
   for (const k of fresh ? kinds.filter(k => isNew(GLASS[k], kit)) : []) {
-    const place = all.find(s => classOf(s) === GLASS[k].class);
-    if (place) place.kind = k;
+    const place = all.find(s => fits(k, s));
+    if (!place) return null;
+    place.kind = k;
   }
   return slots;
 }
@@ -71,7 +73,9 @@ function toAnEnd(sets: SetName[]): SetName[] {
 
 /** Hangs one choice of set pieces side by side, with the space left over shared out between them. Returns where no peg may stand, or null if they don't fit. */
 function rig(w: World, choices: SetName[][], kit: Kit, fresh: boolean): [number, number][] | null {
-  const order = shuffled(w.dice, pick(w.dice, choices)), sets = kit.pegs ? toAnEnd(order) : order, slots = deal(w.dice, sets, kit, fresh), laid = sets.map((s, i) => SET_PIECES[s].lay(w.dice, slots[i]!));
+  const order = shuffled(w.dice, pick(w.dice, choices)), sets = kit.pegs ? toAnEnd(order) : order, slots = deal(w.dice, sets, kit, fresh);
+  if (!slots) return null;
+  const laid = sets.map((s, i) => SET_PIECES[s].lay(w.dice, slots[i]!));
   const spare = PLAY.width - laid.reduce((t, l) => t + l.width, 0) - ROOM.apart * (laid.length + 1);
   if (spare < 0) return null;
   const shares = Array.from({ length: laid.length + 1 }, () => 0.3 + roll(w.dice)), all = shares.reduce((a, b) => a + b);
