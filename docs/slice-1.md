@@ -62,8 +62,8 @@ the same on every screen. The bots play at this size.
 - **Holding does nothing more.** Each shot is a choice.
 - A bolt already in the air always lands, whatever ends the run, and what it frees counts.
 
-**The developer switch** replaces the bolt with the toy's drawn streak, in the same rooms. The owner's praise was for the streak, so
-both get played. A stroke costs one burner when it crosses its first rope, carries 250 units further, and parts a knot it passes
+**The developer switch** replaces the bolt with the toy's drawn streak, in the same rooms. The game
+starts with the bolt (`docs/decisions.md`), so the switch is only for trying the later upgrade. A stroke costs one burner when it crosses its first rope, carries 250 units further, and parts a knot it passes
 within 40 units of. A stroke that crosses nothing is free, as in the toy.
 
 ## Heat
@@ -283,6 +283,6 @@ percentile on the P readout, while the big one lands. Take a first reading at th
 ## How it's checked
 
 - **By the owner, three times.** One cracked jar and bottle, early. Then a whole run with plain drawing and the toy's sounds, before
-  the rest is built on it. Then the finished slice: bolt against streak; the hammer's share; whether small glass should ever fly when hammered.
+  the rest is built on it. Then the finished slice: the hammer's share; whether small glass should ever fly when hammered.
 - **By the bot,** at the page's room size: the tables above, a sprayer against an aimer, and that no run gets stuck.
 - **On the target laptop,** with P: 60 frames a second, inside the budget above. Numbers from a desktop graphics card don't count.

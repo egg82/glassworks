@@ -32,6 +32,14 @@ glass and never breaks it, as in any glassworks.
 
 - **Rejected:** arrows for the ropes. An arrow would shatter glass, which needs another made-up rule. Arrows are a trap.
 
+## The bolt first, the streak later
+
+The game starts with the bolt, one press for one rope or knot. Late in the game it becomes a streak the player draws by hand, as in
+`toys/ropes`: the biggest upgrade there is.
+
+- **Rejected:** starting with the streak. Lines drawn at random did nearly as well as chosen ones in the bot's rooms, so there was
+  little left to choose and nothing as big to look forward to.
+
 ## The play area is for things you can hit
 
 Anything in the play area looks like something the player or the glass can touch, so only such things go there. The furnace, the

@@ -64,8 +64,6 @@ pair and wear one, swapping between runs:
 | Fire | **Fireball:** a circle, for ropes bunched together | **Piercing bolt:** a line, for ropes in a row |
 | Hammer | **Shockwave:** a ring, for glass landing together | **Follow-through:** a sweep, for glass falling side by side |
 
-Late in the game the bolt becomes a **streak** you draw by hand, as in the rope toy. It is the biggest upgrade in the game.
-
 ## The four places
 
 You keep everything you've earned. **Each place changes one basic rule of smashing**, so the same tools are good for something
