@@ -4,8 +4,8 @@ import { SPIKES } from '../data/spikes.ts';
 import type { Spikes } from '../rules/world.ts';
 import { COLOUR, type Props } from './props.ts';
 
-/** The pegs' iron, a little lighter, so that the points show in front of dark stone and in a pile. */
-const IRON: Rgb = [0.23, 0.22, 0.22];
+/** Lighter than the pegs' iron, so that the points show in a full pile on a phone. */
+const IRON: Rgb = [0.42, 0.41, 0.41];
 /** Half the width of a spike at its foot, and half the height of the bar they all stand on. */
 const FOOT = 13, BAR = 10;
 
