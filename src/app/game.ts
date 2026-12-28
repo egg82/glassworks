@@ -16,6 +16,8 @@ export class Game {
   private fire: World['fire'];
   /** What the next room is hung with. */
   private kit: Kit;
+  /** What the glass from the runs before this one is worth. */
+  private before = 0;
   private acts: Act[] = [];
   /** Nothing has been pressed since the page opened. */
   private untouched = true;
@@ -46,6 +48,9 @@ export class Game {
     step(this.world, act?.press, act?.drawn);
   }
 
+  /** What the broken glass on the floor is worth, from every run since it was last burnt. */
+  get floor(): number { return this.before + this.world.run.earned; }
+
   get begun(): boolean { return this.world.run.begun !== null; }
 
   /** The one button: stops the run, or hangs the next room once it is over. Returns whether there is a new room. */
@@ -56,6 +61,7 @@ export class Game {
     }
     this.seed = (this.seed + 1) >>> 0;
     this.acts = [];
+    this.before = this.floor;
     this.world = puzzleRoom(this.seed, this.kit, true);
     this.world.fire = this.fire;
     return true;

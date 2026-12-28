@@ -3,6 +3,7 @@ import { DT } from '../../data/motion.ts';
 import { endAt, takeAway } from '../hanging/ropes.ts';
 import { SHAPES } from '../moving/shape.ts';
 import { payFor } from '../paying/heat.ts';
+import { worthOf } from '../paying/worth.ts';
 import type { Glass, World } from '../world.ts';
 import { comeApart, runOn, shed } from './apart.ts';
 import { hit } from './hit.ts';
@@ -58,6 +59,7 @@ export function aftermath(world: World): void {
     takeAway(world, g);
     const into = comeApart(world, g, blow), counts = g.piece !== null && !world.glass.some(q => q.piece === g.piece);
     if (counts) world.run.smashed++;
+    world.run.earned += worthOf(g);
     world.events.push({ type: 'shattered', glass: g, blow, chain: payFor(world, g), into, counts });
   }
 }

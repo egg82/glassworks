@@ -1,5 +1,6 @@
 import { DT, STEPS_PER_SECOND } from '../data/motion.ts';
 import { FIRE, SAFE, SETTLES } from '../data/run.ts';
+import { clearedAdds } from './paying/worth.ts';
 import type { Point, World } from './world.ts';
 
 /** Seconds since the clock started. It stands still before the first press and once the run is over. */
@@ -14,11 +15,12 @@ export const moving = (world: World): boolean =>
 
 /** Marks everything that hangs now as what this run is counted against. */
 export function hang(world: World, clockRuns: boolean): void {
-  world.run = { begun: clockRuns ? world.step : null, hung: world.glass.filter(g => g.piece !== null).length, smashed: 0, out: false, quiet: 0, over: null };
+  world.run = { begun: clockRuns ? world.step : null, hung: world.glass.filter(g => g.piece !== null).length, smashed: 0, earned: 0, out: false, quiet: 0, over: null };
 }
 
 function end(world: World, how: 'cleared' | 'stopped' | 'out'): void {
   world.run.over = { how, step: world.step };
+  if (how === 'cleared') world.run.earned += clearedAdds(world.run);
   world.hammer.kept = null;
   world.stroke = null;
   world.events.push({ type: 'over', how });
