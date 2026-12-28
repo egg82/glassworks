@@ -77,9 +77,9 @@ A brisk player's path. Seven change what you do, and three are smaller. Runs are
 | 1 | **Pegs** | Iron pegs in the wall. One goes off when glass touches it, with a small bang that breaks thin glass close by and cracks more | Moving | 1 |
 | 2 | **Steady arm** | Hold to keep swinging the hammer | Acting | 1.5 |
 | 3 | **Fireball** | A bolt that parts every rope in a small circle, round the place it is aimed at | Acting | 2 |
-| 4 | Fourth burner | One more bolt before you wait | a change | 2.5 |
+| 4 | More hooks | One or two more set pieces hang in each room | a change | 2.5 |
 | 5 | **Steel balls** | Some jars hold them. Break one and for five seconds you throw steel balls at anything, hanging glass too | Acting | 2.5 |
-| 6 | More hooks | One or two more set pieces hang in each room | a change | 3 |
+| 6 | Fourth burner | One more bolt before you wait | a change | 3 |
 | 7 | **Spikes** | A strip of floor that shatters what lands on it | Moving | 3 |
 | 8 | Hotter fire | A burner comes back every 1.5 seconds | a change | 3.5 |
 | 9 | **Piercing bolt** | A bolt that goes on through a row of ropes. Wear this or the fireball | Acting | 4 |
@@ -95,6 +95,30 @@ A brisk player's path. Seven change what you do, and three are smaller. Runs are
 - **Thick jars are not a pane.** They are there from the first run, and are a large part of what is fun.
 - Traps place themselves, in a spot that always leaves work for the hammer. Moving them comes later.
 - Everything is data on the six bases in `docs/systems.md`. A pane that needs a rule of its own is the wrong pane.
+
+### More to smash with every pane
+
+**Each pane that is set also lets one new thing into the rooms:** a new way to hang glass, or a new kind of it. A room starts with what is
+there now, so there is always something not seen before. The next room has the newcomer in it for certain; after that it is dealt like
+the rest. Nothing announces it.
+
+| Way to hang | What parting a rope does |
+|---|---|
+| **Garland:** four pieces along one slack rope between two hooks | Part an end, and the whole line whips down and across |
+| **Mobile:** a bar on one rope at its middle, with smaller bars and glass under it | Take one piece off, and it tips and swings into what hangs beside it |
+| **Clash:** two thick pieces held apart, with small glass between them | Part both, and they meet in the middle |
+| **Two racks,** one under the other | The upper one lands on the lower, and both go |
+
+| Glass | How it goes |
+|---|---|
+| **Hourglass** | Snaps at the waist, and both halves fall by themselves |
+| **Coil,** as on the still | Goes ring by ring, away from the hit |
+| **Long tube** | Breaks into lengths, one after another |
+| **Jug** | Its handle comes off first and stays on the rope |
+| **Oil lamp** without oil | The thin chimney pops, and the heavy foot falls on |
+| **Paperweight** | A small solid ball, the heaviest for its size: made to be dropped through other glass |
+
+They are data on Hanging and Breaking, like those there now. One that needs a rule of its own is the wrong one.
 
 ### Where this order comes from
 
