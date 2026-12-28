@@ -83,6 +83,7 @@ within 40 units of. A stroke that crosses nothing is free, as in the toy.
 The bot checks it. A sprayer fires at random points as fast as heat allows; an aimer tries 16 shots in a copy of the room and takes
 the best, as `best(16)` does in the toy's bot. Over 200 rooms the sprayer should break under 60% of what the aimer does. If not, a miss
 also stops the refill for a second.
+This target is for the bolt. The streak is measured on the same rooms and only reported.
 
 ## Hammer
 
