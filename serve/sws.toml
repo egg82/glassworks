@@ -1,0 +1,20 @@
+[general]
+port = 8080
+root = "/public"
+health = true
+# `info` is the access log; /health is left out of it.
+log-level = "info"
+cache-control-headers = false
+compression = false
+compression-static = true
+
+[advanced]
+
+# Nothing is stored, a "not found" least of all. Only the page is, which the browser asks about on every visit.
+[[advanced.headers]]
+source = "**"
+headers = { Cache-Control = "no-store" }
+
+[[advanced.headers]]
+source = "/{,index.html}"
+headers = { Cache-Control = "no-cache" }

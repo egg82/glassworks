@@ -57,6 +57,16 @@ node through Vitest. GitHub Actions runs types, gates and tests. The build is st
 - `?seed=` starts with a generated room, later rooms follow from it, `?streak` turns on the drawn streak, and `?slice1`
   plays with everything slice 1 had.
 
+## Shipping
+
+`npm run build` makes the three pages in `dist/`, and in `dist/page/` the one that is served: `index.html` with its script and
+style inside it. The game is served from several places that don't update at once, so a page must not ask for a second file of
+its own build.
+
+The `Dockerfile` serves that file with static-web-server, set up in `serve/sws.toml`: port 8080, health at `/health`, no root,
+nothing written. CI publishes `ghcr.io/egg82/glassworks` from main, tagged `main-<commit>-<commit time>`. To go back a version,
+revert and let CI build: a browser that has the newer page is told it has not changed by an older image.
+
 ## Structural gates
 
 `gates/structure.test.ts` checks file size (300 lines), function size (80 lines), the import table above, and that paths named in

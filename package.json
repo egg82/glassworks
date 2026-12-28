@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && vite build --mode page",
     "types": "tsc -p tsconfig.rules.json && tsc -p tsconfig.json && tsc -p tsconfig.node.json",
     "test": "vitest run",
     "check": "npm run types && npm test && npm run build"
