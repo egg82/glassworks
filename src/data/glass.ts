@@ -80,7 +80,7 @@ const kinds = {
   retort: {
     class: 'middle', weight: 1.2, toughness: 550, scale: 1,
     profile: [[-52, 0], [-50, 8], [-44, 11], [-36, 13], [-28, 24], [-12, 38], [6, 43], [24, 40], [38, 28], [46, 14], [49, 0]],
-    arm: { kind: 'spout', at: [49, -8], turn: -0.86, joint: [16, -37] },
+    arm: { kind: 'spout', at: [59, 30], turn: -0.95, joint: [40, 14] },
   },
   vials: {
     class: 'thin', weight: 0.8, toughness: 340, scale: 1,
@@ -101,7 +101,7 @@ const kinds = {
   bottleBody: { class: 'middle', weight: 1, toughness: 550, scale: 1, profile: BOTTLE, part: true, keeps: [-31, 61] },
   chimneyRing: { class: 'thin', weight: 0.2, toughness: 200, scale: 1, profile: CHIMNEY, part: true, keeps: [-76, -44] },
   chimneyBody: { class: 'middle', weight: 1, toughness: 550, scale: 1, profile: CHIMNEY, part: true, keeps: [-44, 74] },
-  spout: { class: 'thin', weight: 0.2, toughness: 200, scale: 1, part: true, profile: [[-50, 12], [-44, 14], [-30, 11.5], [0, 7.5], [46, 4.5], [50, 5.5]] },
+  spout: { class: 'thin', weight: 0.2, toughness: 200, scale: 1, part: true, profile: [[-75, 26], [-60, 27], [-42, 24], [-22, 17], [12, 9.5], [70, 5], [75, 6]] },
   stopper: { class: 'thin', weight: 0.2, toughness: 200, scale: 1, profile: DECANTER, part: true, keeps: [-70, -46] },
   decanterBody: { class: 'middle', weight: 1, toughness: 550, scale: 1, profile: DECANTER, part: true, keeps: [-45, 60] },
   belly: { class: 'thick', weight: 40, toughness: 420, scale: 1.9, profile: BELLY, part: true, into: ['crown', 'brow', 'hip', 'keel', 'cheek'] },

@@ -57,7 +57,7 @@ function rig(w: World): boolean {
 function hangsWell(w: World): boolean {
   for (let i = 0; i < SETTLE_STEPS; i++) {
     move(w);
-    if (w.touching.length || w.glass.some(g => g.free || g.y + SHAPES[g.kind].foot > HAMMER_LINE - ROOM.aboveLine)) return false;
+    if (w.touching.length || w.glass.some(g => g.free || g.y + Math.cos(g.a) * SHAPES[g.kind].foot > HAMMER_LINE - ROOM.aboveLine)) return false;
   }
   return true;
 }

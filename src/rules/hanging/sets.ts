@@ -21,11 +21,16 @@ const half = ({ kind }: Slot) => {
   const { arm } = GLASS[kind];
   return Math.max(SHAPES[kind].halfWidth, arm ? Math.abs(arm.at[0]) + Math.abs(Math.sin(arm.turn)) * SHAPES[arm.kind].foot + 8 : 0);
 };
+/** How far below its middle a piece reaches, with its arm if it has one. */
+const lowest = ({ kind }: Slot) => {
+  const { arm } = GLASS[kind], { foot } = SHAPES[kind];
+  return arm ? Math.max(foot, arm.at[1] + Math.cos(arm.turn) * SHAPES[arm.kind].foot) : foot;
+};
 /** The highest a piece's foot can be, tied this far below the top of the room. */
-const highest = (s: Slot, tieAt: number) => tieAt - SHAPES[s.kind].tie + SHAPES[s.kind].foot;
+const highest = (s: Slot, tieAt: number) => tieAt - SHAPES[s.kind].tie + lowest(s);
 const footOf = (dice: Dice, s: Slot, [from, to]: readonly [number, number], tieAt = BEAM + ROOM.shortest) =>
   Math.max(highest(s, tieAt), between(dice, ...(s.low ? ROOM.low : [from, to] as const)));
-const put = (w: World, s: Slot, x: number, foot: number) => addGlass(w, s.kind, x, foot - SHAPES[s.kind].foot);
+const put = (w: World, s: Slot, x: number, foot: number) => addGlass(w, s.kind, x, foot - lowest(s));
 
 /** Pieces side by side: how wide they are together, and where the middle of each is from the left. */
 function row(slots: Slot[], space: number): { width: number; at: number[] } {
@@ -41,7 +46,7 @@ export const SET_PIECES: Record<SetName, SetPiece> = {
     lay(dice, slots) {
       const wide = Math.max(...slots.map(half)), gaps = slots.slice(1).map(() => between(dice, ...SETS.chain.gap));
       const drops = slots.slice(1).map((s, i) => SHAPES[slots[i]!.kind].foot + gaps[i]! - SHAPES[s.kind].tie), last = slots.at(-1)!;
-      const foot = footOf(dice, last, ROOM.feet), top = Math.max(BEAM + ROOM.shortest - SHAPES[slots[0]!.kind].tie, foot - SHAPES[last.kind].foot - drops.reduce((a, b) => a + b));
+      const foot = footOf(dice, last, ROOM.feet), top = Math.max(BEAM + ROOM.shortest - SHAPES[slots[0]!.kind].tie, foot - lowest(last) - drops.reduce((a, b) => a + b));
       return { width: 2 * wide, hang(w, left) {
         let above = addGlass(w, slots[0]!.kind, left + wide, top);
         toBeam(w, above);
