@@ -7,10 +7,10 @@ interface Move extends Pose { from: number; at: number; by: (t: number) => numbe
 /** One pane's way home. It turns about `pivot`, measured outward from the middle of the window. */
 export interface Fitting { pivot: number; moves: Move[] }
 
-const FRAME = 1 / 60;
+export const FRAME = 1 / 60;
 /** Where the inner and the outer end of a petal are, outward from the middle of the window. */
 export const ENDS = [0.22, 0.71] as const;
-const HOME: Pose = { turn: 0, side: 0, out: 0, near: 0, far: 0, show: 1 };
+export const HOME: Pose = { turn: 0, side: 0, out: 0, near: 0, far: 0, show: 1 };
 
 // a landing and a push are still moving when they meet the stop
 const land = (t: number) => 1 - (1 - t) ** 1.45;
@@ -79,8 +79,8 @@ export function poseAt({ moves }: Fitting, age: number): Pose {
 export const jolt = (since: number): number => since < 0 ? 0 : Math.exp(-since * 20) * Math.cos(since * 75);
 
 const SCALE = [0, 2, 4, 7, 9];
-/** Each pane has a note of its own, up two octaves of the scale that the breaking glass climbs. */
-const noteOf = (i: number) => 293.66 * 2 ** ((SCALE[i % 5]! + 12 * Math.floor(i / 5)) / 12);
+/** Each pane has a note of its own, up two octaves of the scale that the breaking glass climbs. Below 0 the scale carries on down. */
+export const noteOf = (i: number) => 293.66 * 2 ** ((SCALE[((i % 5) + 5) % 5]! + 12 * Math.floor(i / 5)) / 12);
 
 /** Wood stopping against an edge, pitched a little apart from the stop before. */
 function tap(voices: Voices, pan: number, at: number, k: number): void {
@@ -97,7 +97,7 @@ function clunk(voices: Voices, pan: number, at: number): void {
 }
 
 /** A pane seating like a wooden piece, with a little weight under it. */
-function snap(voices: Voices, pan: number, at: number): void {
+export function snap(voices: Voices, pan: number, at: number): void {
   voices.play('thud', 0.5, 1.9, pan, at);
   voices.tone(430, at, 0.055, 0.17, pan, 'triangle', 250);
   voices.hiss(at, 0.035, 0.13, 1500, 1);
@@ -109,6 +109,11 @@ const SOUNDS = { tap, clunk, snap };
 export function play(voices: Voices, fit: Fitting, pane: number, pan: number): void {
   const home = homeAt(fit);
   fit.moves.forEach((m, k) => { if (m.sound) SOUNDS[m.sound](voices, pan, m.at * FRAME, k); });
+  ring(voices, pane, home);
+}
+
+/** A pane rings on its own note, just after it snaps. */
+export function ring(voices: Voices, pane: number, home: number): void {
   voices.chime(noteOf(pane), home + 0.05, 2.6, 0.13);
   voices.chime(noteOf(pane) * 2, home + 0.07, 1.4, 0.03);
 }

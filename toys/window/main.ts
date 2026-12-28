@@ -3,8 +3,11 @@ import { drawPointer } from '../../src/draw/pointer.ts';
 import { viewFor, type View } from '../../src/draw/view.ts';
 import { openScreen } from '../../src/app/screen.ts';
 import { Voices } from '../../src/sound/voices.ts';
+import { PIECES } from './cut.ts';
+import { fillingOf, hear, isFilling, type Filled } from './fill.ts';
 import { Panes } from './glass.ts';
 import { middleOf, paneAt, PANES, ROSE, touches } from './panes.ts';
+import { GONE, Pieces } from './pieces.ts';
 import { ENDS, fitting, homeAt, jolt, play, poseAt, type Fitting } from './ways.ts';
 
 /** Does choosing a pane and setting it feel good? The round window from the game, ten panes, and how each goes home. */
@@ -13,8 +16,9 @@ const CLOSE = { top: 58, bottom: 1318 };
 const find = <T extends HTMLElement>(q: string) => document.querySelector<T>(q)!;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const voices = new Voices(), state = new Float32Array(PANES.length * 4), pose = new Float32Array(PANES.length * 4);
-const set: { at: number; fit: Fitting }[] = [];
-let now = 0, glass: Panes | null = null, mouse: { x: number; y: number } | null = null, shown = -1, aimed = -1;
+/** When each pane was pressed, how it goes home, and how many of a filling pane's sounds have been played. */
+const set: { at: number; fit: Fitting | Filled; heard: number }[] = [];
+let whole = false, now = 0, glass: Panes | null = null, pieces: Pieces | null = null, mouse: { x: number; y: number } | null = null, shown = -1, aimed = -1;
 /** Close up or not, and when the view last began to move. */
 let close = false, moved = -9, painted = false;
 
@@ -76,10 +80,16 @@ function press(e: PointerEvent): void {
   look(i);
   if (!read) return;
   if (!open(i)) { if (!set[i]) voices.play('thud', 0.2, 1.6, 0); return; }
-  const [u, v] = middleOf(PANES[i]!), fit = fitting(i, PANES[i]!.ring === 1, Math.hypot(u, v), calm.matches);
-  set[i] = { at: now, fit };
-  play(voices, fit, i, u * 0.4);
+  const [u, v] = middleOf(PANES[i]!), out = Math.hypot(u, v), fit = whole ? fitting(i, PANES[i]!.ring === 1, out, calm.matches) : fillingOf(i, PIECES[i]!, out, calm.matches);
+  set[i] = { at: now, fit, heard: 0 };
+  if (whole) play(voices, fit, i, u * 0.4);
   look(i);
+}
+
+/** Goes between setting a pane whole and filling it with pieces. */
+function change(): void {
+  whole = !whole;
+  find('#way').innerHTML = `W &nbsp;${whole ? 'Fill it with pieces' : 'Set it whole'}`;
 }
 
 function empty(): void { set.length = 0; shown = -1; look(aimed); }
@@ -98,10 +108,22 @@ function knock(x: number, y: number, reach: number): [number, number] {
 function hold(i: number, glow: number): void {
   const s = set[i], p = PANES[i]!;
   if (!s) return state.set([-9, glow, 0, 0], i * 4);
-  const age = Math.max(0, now - s.at), { pivot } = s.fit, { turn, side, out, near, far, show } = poseAt(s.fit, age), [x, y] = middleOf(p), [kx, ky] = knock(x, y, 0.5);
+  const age = Math.max(0, now - s.at);
+  // an opening that is filling goes dark, so the pieces stand out in it
+  if (isFilling(s.fit) && age < homeAt(s.fit)) return state.set([-9, 0.05 + 0.3 * Math.exp(-age * 9), 0, 0], i * 4);
+  const { pivot } = s.fit, { turn, side, out, near, far, show } = poseAt(s.fit, age), [x, y] = middleOf(p), [kx, ky] = knock(x, y, 0.5);
   const r = Math.hypot(x, y), dx = r ? x / r : 0, dy = r ? y / r : -1;
   state.set([age - homeAt(s.fit), show, ...(pivot === ENDS[1] ? [far, near] : [near, far])], i * 4);
   pose.set([turn, side + 0.005 * (ky * dx - kx * dy), out + 0.005 * (kx * dx + ky * dy), pivot], i * 4);
+}
+
+/** Plays and draws the pieces of a pane that is filling. */
+function fill(i: number): void {
+  const s = set[i], [x, y] = middleOf(PANES[i]!);
+  if (!s || !isFilling(s.fit)) return;
+  const age = Math.max(0, now - s.at), since = age - homeAt(s.fit), [kx, ky] = knock(x, y, 0.5);
+  s.heard = hear(voices, s.fit, i, x * 0.4, age, s.heard);
+  if (since < GONE) pieces!.add(i, s.fit.filling, age, since, [kx * 0.005 * ROSE.r, ky * 0.005 * ROSE.r]);
 }
 
 const screen = openScreen((stage, ms) => {
@@ -120,8 +142,12 @@ const screen = openScreen((stage, ms) => {
     hold(i, open(i) ? (0.24 - 0.09 * k) * breath + (i === hover ? 0.20 : 0) : 0);
   });
   stage.begin({ seconds: now, furnace: 0.8, flames: mouse ? [{ x: place(mouse)[0], y: place(mouse)[1], strength: 0.5 }] : [] }, () => {});
-  glass ??= new Panes(find<HTMLCanvasElement>('#room').getContext('webgl2')!);
-  glass.draw(state, pose, k, calm.matches ? 0 : 1);
+  const gl = find<HTMLCanvasElement>('#room').getContext('webgl2')!, lively = calm.matches ? 0 : 1;
+  glass ??= new Panes(gl);
+  pieces ??= new Pieces(gl);
+  glass.draw(state, pose, k, lively);
+  PANES.forEach((_, i) => fill(i));
+  pieces.draw(k, lively);
   fittings(stage.props, 0.7);
   if (mouse) drawPointer(stage.props, 'bolt', ...place(mouse), true, 0);
   stage.layer();
@@ -131,6 +157,7 @@ const screen = openScreen((stage, ms) => {
 
 if (screen) {
   const room = find('#room');
+  find('#way').onclick = change;
   find('#fresh').onclick = empty;
   find('#turn').onclick = () => turn(!close);
   find('#mute').onclick = () => { voices.mute(!voices.muted); find('#mute').setAttribute('aria-pressed', String(voices.muted)); };
@@ -143,6 +170,7 @@ if (screen) {
   addEventListener('keydown', e => {
     if (e.repeat) return;
     if (e.key.toLowerCase() === 'r') empty();
+    else if (e.key.toLowerCase() === 'w') change();
     else if (e.key === 'Escape') turn(false);
   });
   Object.assign(window, { toy: { set, state } });
