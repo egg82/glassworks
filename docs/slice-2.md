@@ -104,7 +104,7 @@ the rest. Nothing announces it.
 
 | Way to hang | What parting a rope does |
 |---|---|
-| **Garland:** four pieces along one slack rope between two hooks | Part an end, and the whole line whips down and across |
+| **Garland:** four pieces along one slack rope between two hooks | Part an end, and the line whips across into what hangs there. What is left of it often hangs low enough for the hammer |
 | **Mobile:** a bar on one rope at its middle, with smaller bars and glass under it | Take one piece off, and it tips and swings into what hangs beside it |
 | **Clash:** two thick pieces held apart, with small glass between them | Part both, and they meet in the middle |
 | **Two racks,** one under the other | The upper one lands on the lower, and both go |
