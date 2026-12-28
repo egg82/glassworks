@@ -1,5 +1,6 @@
 import { JAM, WHEEL } from '../../data/breaking.ts';
 import { DT } from '../../data/motion.ts';
+import { spill } from '../acting/balls.ts';
 import { endAt, takeAway } from '../hanging/ropes.ts';
 import { SHAPES } from '../moving/shape.ts';
 import { payFor } from '../paying/heat.ts';
@@ -60,6 +61,7 @@ export function aftermath(world: World): void {
     const into = comeApart(world, g, blow), counts = g.piece !== null && !world.glass.some(q => q.piece === g.piece);
     if (counts) world.run.smashed++;
     world.run.earned += worthOf(g, counts);
+    spill(world, g);
     world.events.push({ type: 'shattered', glass: g, blow, chain: payFor(world, g), into, counts });
   }
 }

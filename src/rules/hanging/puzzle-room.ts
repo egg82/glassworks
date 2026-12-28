@@ -1,3 +1,4 @@
+import { JARS_WITH_BALLS } from '../../data/balls.ts';
 import { GLASS, WHOLE, type GlassClass, type KindName } from '../../data/glass.ts';
 import type { Kit } from '../../data/kit.ts';
 import { HAMMER_LINE, PLAY } from '../../data/room.ts';
@@ -55,7 +56,7 @@ function deal(dice: Dice, sets: readonly SetName[], kit: Kit, fresh: boolean): S
   const classOf = (s: Slot) => classes.get(s) ?? 'thin', kinds = WHOLE.filter(k => isIn(GLASS[k], kit));
   const fits = (k: KindName, s: Slot) => GLASS[k].class === classOf(s) && !s.without.includes(k);
   for (const s of all) s.kind = pick(dice, kinds.filter(k => fits(k, s)));
-  for (const k of fresh ? kinds.filter(k => isNew(GLASS[k], kit)) : []) {
+  for (const k of fresh ? kinds.filter(k => isNew(GLASS[k], kit) || (kit.balls && k === 'jar')) : []) {
     const place = all.find(s => fits(k, s));
     if (!place) return null;
     place.kind = k;
@@ -107,6 +108,13 @@ function hangsWell(w: World, noPegs: [number, number][]): boolean {
   return true;
 }
 
+/** Puts steel balls in some of the jars, and in a fresh room in one at least. */
+function fillJars({ glass, dice, kit }: World, fresh: boolean): void {
+  if (!kit.balls) return;
+  const jars = glass.filter(g => g.kind === 'jar'), some = jars.filter(() => roll(dice) < JARS_WITH_BALLS);
+  for (const jar of fresh && jars.length && !some.length ? [pick(dice, jars)] : some) jar.balls = true;
+}
+
 /** A room of puzzles from a seed. `clockRuns` starts the run at once, as every room but the first does. `fresh` is for the first room after a pane. */
 export function puzzleRoom(seed: number, kit: Kit, clockRuns = false, fresh = false): World {
   const w = emptyWorld(seed, kit);
@@ -122,6 +130,7 @@ export function puzzleRoom(seed: number, kit: Kit, clockRuns = false, fresh = fa
     if (noPegs && mayHavePegs(w, noPegs) && hangsWell(w, noPegs) && placePegs(w, noPegs)) break;
   }
   dealColours(w);
+  fillJars(w, fresh);
   for (const m of [...w.glass, ...w.racks]) m.vx = m.vy = m.w = 0;
   w.step = 0;
   hang(w, clockRuns);

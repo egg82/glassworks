@@ -80,6 +80,20 @@ export function misser(seed: number, tally: Tally, { every, off }: { every: numb
   };
 }
 
+/** Gives a player balls to throw while there are any: at any piece that hangs, as often and as badly as it fires. */
+export function withBalls(hand: Hand, seed: number, { every, off }: { every: number; off: number }): Hand {
+  const dice = { state: seed ^ 0x5f356495 }, by = () => between(dice, -off, off);
+  let last = -Infinity;
+  return world => {
+    const up = world.steel.left ? world.glass.filter(g => !g.free && g.piece !== null) : [];
+    if (!up.length) return hand(world);
+    if ((world.step - last) / STEPS_PER_SECOND < every) return null;
+    last = world.step;
+    const { x, y } = pick(dice, up);
+    return [[x + by(), Math.min(HAMMER_LINE - 1, y + by())]];
+  };
+}
+
 /** A stroke through a place, at any angle, that starts just before it and goes on as far as it can. */
 function strokeThrough([x, y]: Point, dice: Dice): Point[] {
   const turn = between(dice, 0, Math.PI * 2), before = between(dice, 0, 60), c = Math.cos(turn), s = Math.sin(turn);

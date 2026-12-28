@@ -5,7 +5,7 @@ export const CRACKS_FROM = 0.42;
 /** The first crack leaves this much of its toughness. */
 export const CRACKED_KEEPS = 0.5;
 /** What uses up a blow that a kind `stands`, however weak it is. Nothing else marks such glass, so its cracks show how many it has left. */
-export const WEARS = ['hammer', 'jam'] as const;
+export const WEARS = ['hammer', 'jam', 'ball'] as const;
 /** Seconds after a crack in which only a harder blow hurts it. */
 export const SPARED = 0.1;
 /** How a piece goes once it is finished. */
