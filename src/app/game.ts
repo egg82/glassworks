@@ -7,7 +7,7 @@ import { melt, NEW_GAME, type Saved } from '../rules/paying/saved.ts';
 import { clockOf, stop } from '../rules/run.ts';
 import { step } from '../rules/step.ts';
 import { kitFrom, setPane, turnTrap } from '../rules/unlocking/panes.ts';
-import type { Point, World } from '../rules/world.ts';
+import type { Hold, Point, World } from '../rules/world.ts';
 
 /** A press, and where the pointer was drawn after it. */
 interface Act { press: Point | null; drawn: Point[] }
@@ -49,12 +49,12 @@ export class Game {
     else this.acts.push({ press: null, drawn: [at] });
   }
 
-  /** One step of the rules. `still` leaves the very first room hanging still until somebody presses. */
-  step(still: boolean): void {
+  /** One step of the rules. `still` leaves the very first room hanging still until somebody presses. `held` is where the hammer swings on, if it does. */
+  step(still: boolean, held: Hold | null): void {
     const act = this.acts.shift();
     if (act?.press) this.untouched = false;
     if (still && this.untouched) return;
-    step(this.world, act?.press, act?.drawn);
+    step(this.world, act?.press, act?.drawn, held);
   }
 
   /** What the broken glass on the floor is worth, from every run since it was last burnt. */
@@ -77,6 +77,9 @@ export class Game {
 
   setPane(pane: Pane): void { this.change(setPane(this.before, pane)); }
   turnTrap(pane: Pane): void { this.change(turnTrap(this.before, pane)); }
+
+  /** Turns whether the hammer keeps swinging without being held. */
+  turnSwings(): void { this.before = { ...this.before, swings: !this.before.swings }; }
 
   /** A room that waits for its first press is hung again, so that the change is in it. */
   private change(to: Saved): void {

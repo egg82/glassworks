@@ -78,6 +78,9 @@ export interface Joint { id: number; a: End; b: End; turn: number }
 /** A support a bolt can take: a rope, or a knot with every rope that meets there. */
 export type Target = { knot: Mass; rope: null } | { knot: null; rope: Rope };
 
+/** Where the hammer goes on swinging by itself, at anything or only when there is glass in its reach. */
+export interface Hold { at: Point; atAnything: boolean }
+
 /** A bolt in the air. */
 export interface Bolt {
   /** Chosen at the press. None means it was fired at bare wall. */
@@ -181,8 +184,8 @@ export interface World {
   events: RuleEvent[];
   /** The pieces that met during the last step, two by two. */
   touching: [Glass, Glass][];
-  /** Steps until it can swing again, and the press waiting for that. */
-  hammer: { rest: number; kept: Point | null };
+  /** Steps until it can swing again, the press waiting for that, and steps until it swings by itself if it is held. */
+  hammer: { rest: number; kept: Point | null; holds: number };
   nextId: number;
 }
 
@@ -190,6 +193,6 @@ export const emptyWorld = (seed: number, kit = KIT): World =>
   ({
     kit,
     dice: { state: seed >>> 0 }, step: 0, glass: [], knots: [], racks: [], pegs: [], ropes: [], joints: [], bolts: [], fire: 'bolt', stroke: null, heat: fullHeat(kit),
-    run: { begun: null, hung: 0, smashed: 0, earned: 0, out: false, quiet: 0, over: null }, hammer: { rest: 0, kept: null },
+    run: { begun: null, hung: 0, smashed: 0, earned: 0, out: false, quiet: 0, over: null }, hammer: { rest: 0, kept: null, holds: 0 },
     events: [], touching: [], nextId: 0,
   });

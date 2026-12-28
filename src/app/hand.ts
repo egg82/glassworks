@@ -18,6 +18,8 @@ export class Hand {
   private aiming: number | null = null;
   /** The pointer that went down on the floor, and whether it has begun to push. */
   private low: { id: number; x: number; pushes: boolean } | null = null;
+  /** The pointer that holds the hammer down, and where it is. */
+  private holding: { id: number; at: Point } | null = null;
 
   /** `away` is true while the player is at the window, where this does nothing. */
   constructor(stage: Stage, press: (at: Point) => void, draw: ((at: Point) => void) | null, away: () => boolean, broom: Broom) {
@@ -30,6 +32,7 @@ export class Hand {
     room.addEventListener('pointermove', e => {
       if (away()) return this.leave(e);
       if (this.low) return this.sweep(e, follow, broom);
+      if (e.pointerId === this.holding?.id) this.holding.at = playPlace(stage, e);
       if (this.aiming !== null && e.pointerId !== this.aiming) return;
       const at = follow(e);
       if (this.aiming !== null) draw?.(at);
@@ -46,6 +49,7 @@ export class Hand {
       }
       if ((e.pointerType !== 'touch' && !draw) || at[1] >= HAMMER_LINE) {
         if (this.aiming === null) this.at = at;
+        if (at[1] >= HAMMER_LINE) this.holding = { id: e.pointerId, at };
         press(at);
       } else if (this.aiming === null) {
         this.aiming = e.pointerId;
@@ -58,6 +62,7 @@ export class Hand {
         if (this.low.pushes) broom.release();
         this.low = null;
       }
+      this.letGo(e);
       if (e.pointerId === this.aiming) {
         (draw ?? press)(follow(e));
         this.aiming = null;
@@ -86,7 +91,10 @@ export class Hand {
     if (low.pushes) broom.move(x);
   }
 
+  private letGo(e: PointerEvent): void { if (e.pointerId === this.holding?.id) this.holding = null; }
+
   private leave(e: PointerEvent): void {
+    this.letGo(e);
     if (this.aiming !== null && e.pointerId !== this.aiming) return;
     this.aiming = null;
     this.at = null;
@@ -94,6 +102,11 @@ export class Hand {
 
   /** Where the hammer is carried, or null while the pointer is above its reach or away. */
   get hammerAt(): Point | null { return this.at && this.at[1] >= HAMMER_LINE ? this.at : null; }
+  /** Where the hammer is held down, or null while it is only carried or strays up among the ropes. */
+  get heldAt(): Point | null {
+    const at = this.holding?.at;
+    return at && at[1] >= HAMMER_LINE ? at : null;
+  }
   /** Where the flame is, or null while the pointer is below the ropes or away. */
   get flameAt(): Point | null { return this.at && this.at[1] < HAMMER_LINE ? this.at : null; }
 }

@@ -90,7 +90,7 @@ A brisk player's path. Seven change what you do, and three are smaller. Runs are
 - **It changes the very next run in plain sight,** with nothing to learn. After it, something new to do comes at least every second pane.
 - **A smaller pane must be felt in the next run.** If a player can't tell it is there, it is made bigger or dropped.
 - **Any trap can be taken down again,** so nobody has to watch the room play for them.
-- Steady arm can be held or switched on and off, for tired hands.
+- Steady arm can be held or switched on and off, for tired hands. Switched on, the hammer swings by itself wherever there is glass in its reach.
 - That is about 27 runs, or 20 minutes.
 - **Thick jars are not a pane.** They are there from the first run, and are a large part of what is fun.
 - Traps place themselves, in a spot that always leaves work for the hammer. Moving them comes later.

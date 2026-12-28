@@ -2,12 +2,12 @@
 export const PRICES: Readonly<Record<string, number>> = {
   'Pegs': 12,
   'Steady arm': 175,
-  'Fireball': 230,
+  'Fireball': 235,
   'Fourth burner': 290,
-  'Steel balls': 290,
+  'Steel balls': 295,
   'More hooks': 350,
   'Spikes': 440,
-  'Hotter fire': 510,
-  'Piercing bolt': 590,
-  'Lamp oil': 590,
+  'Hotter fire': 515,
+  'Piercing bolt': 595,
+  'Lamp oil': 595,
 };

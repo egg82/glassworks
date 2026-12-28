@@ -1,12 +1,12 @@
 import { GLASS } from '../../data/glass.ts';
-import { AIM, ALSO_WITHIN, BETWEEN_BLOWS, BLOW, LOOKS, SEEN, THROWN } from '../../data/hammer.ts';
+import { AIM, ALSO_WITHIN, BETWEEN_BLOWS, BLOW, HOLDS_AFTER, LOOKS, SEEN, THROWN } from '../../data/hammer.ts';
 import { DT } from '../../data/motion.ts';
 import { HAMMER_LINE } from '../../data/room.ts';
 import { hit } from '../breaking/hit.ts';
 import { holds, place } from '../moving/outline.ts';
 import { SHAPES } from '../moving/shape.ts';
 import { between } from '../random.ts';
-import type { Glass, Point, World } from '../world.ts';
+import type { Glass, Hold, Point, World } from '../world.ts';
 
 const REST_STEPS = Math.ceil(BETWEEN_BLOWS / DT);
 const within = (v: number, least: number, most: number) => Math.max(least, Math.min(most, v));
@@ -57,9 +57,9 @@ function strike(world: World, { glass: g, inside, x, y }: Aimed): Point {
   return [at.x, at.y];
 }
 
-function swing(world: World, x: number, y: number): void {
+function swing(world: World, x: number, y: number, again = HOLDS_AFTER): void {
   const struck = aimed(world, x, y), [met = [x, y]] = struck.map(a => strike(world, a));
-  world.hammer = { rest: REST_STEPS, kept: null };
+  world.hammer = { rest: REST_STEPS, kept: null, holds: Math.ceil(again / DT) };
   world.events.push({ type: 'swung', x: met[0], y: met[1], struck: struck.map(a => a.glass) });
 }
 
@@ -69,9 +69,15 @@ export function swingAt(world: World, x: number, y: number): void {
   else swing(world, x, y);
 }
 
+/** The hammer is held here. With a steady arm it goes on swinging. */
+export function holdAt(world: World, { at, atAnything }: Hold): void {
+  if (world.kit.steady && world.hammer.holds === 0 && (atAnything || aimed(world, ...at).length)) swing(world, ...at, world.kit.steady);
+}
+
 /** Readies the hammer again, and swings it if a press is waiting. */
 export function swingOn(world: World): void {
   const { hammer } = world;
   if (hammer.rest > 0) hammer.rest--;
+  if (hammer.holds > 0) hammer.holds--;
   if (hammer.rest === 0 && hammer.kept) swing(world, ...hammer.kept);
 }

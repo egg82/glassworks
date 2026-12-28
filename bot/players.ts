@@ -29,14 +29,18 @@ export function sprayer(seed: number): Hand {
 export interface Swings { every: number; off: number; often: number }
 export const DEFT: Swings = { every: 0.35, off: 15, often: 1 }, CLUMSY: Swings = { every: 0.8, off: 90, often: 0.5 };
 
-/** Gives a player a hammer too. It goes for the piece nearest the floor, where it was a moment ago, whenever the first hand has nothing to do. */
+/** Gives a player a hammer too. It goes for the piece nearest the floor, where it was a moment ago, whenever the first hand has nothing to do. With a steady arm it holds the hammer down there until it looks again. */
 export function withHammer(hand: Hand, seed: number, { every, off, often }: Swings): Hand {
   const dice = { state: seed ^ 0x3c6ef372 };
+  let held: Point | null = null;
   return world => {
     const shot = world.ropes.length ? hand(world) : null;
-    if (shot || world.step % Math.round(every * STEPS_PER_SECOND) || roll(dice) > often) return shot;
+    const { steady } = world.kit, falls = (seconds: number) => world.step % Math.round(seconds * STEPS_PER_SECOND) === 0;
+    if (shot) return shot;
+    if (!falls(every) || roll(dice) > often) return held && steady && falls(steady) ? [held] : null;
     const low = world.glass.filter(g => g.free && g.y > HAMMER_LINE).sort((a, b) => b.y - a.y)[0];
-    return low ? [[low.x + between(dice, -off, off), Math.max(HAMMER_LINE, Math.min(PLAY.height, low.y + between(dice, -off, off)))]] : null;
+    held = low ? [low.x + between(dice, -off, off), Math.max(HAMMER_LINE, Math.min(PLAY.height, low.y + between(dice, -off, off)))] : null;
+    return held && [held];
   };
 }
 

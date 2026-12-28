@@ -45,7 +45,7 @@ node through Vitest. GitHub Actions runs types, gates and tests. The build is st
 | `gates/` | The structural checks | Nothing of the game |
 
 - **The rules step at a fixed 180 times a second,** and drawing smooths between steps. A run replays from its seed,
-  bolt or streak, and each press with the step it came on, counted from when the room was hung.
+  bolt or streak, each press with the step it came on, counted from when the room was hung, and where the hammer is held down.
 - **The rules report events** (a rope parted, glass cracked, glass shattered, a chain grew); drawing and sound listen.
 - `node bot/rooms.ts [rooms] [processes]` scores generated rooms as puzzles, beside the toy's kind of room. `node bot/report.ts` plays
   whole runs with a player who fires at random, a beginner, a quick one who misses and one who aims, and says what each earns.
