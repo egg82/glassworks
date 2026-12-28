@@ -182,7 +182,7 @@ a game, and no full list of first upgrades for any of them. So it gives hints, a
 - **All of it can be seen before the press:** every rope it will part is lit, and a line shows where it goes on and where it stops.
 - **It is for a careful hand, and the fireball for a hasty one,** because a fireball goes off wherever it lands. In the same rooms after nine
   panes, the best first shot is better with the piercing bolt more often, and a beginner's run is over sooner with the fireball more often.
-- It takes its first rope from a little further off than a plain bolt does. Without that a beginner would lose by wearing it.
+- It takes its first rope from a little further off than a plain bolt does. Without that a beginner did worse with it in two rooms of three.
 - **One of the two is worn.** Setting the pane wears it. Pressing either at the window wears that one, and the other stays set, and dim.
 
 ## The giant sheet
