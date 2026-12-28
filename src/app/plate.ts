@@ -14,11 +14,11 @@ export class Plate {
   private shown = '';
 
   show(here: boolean, kept: Saved, pane: Pane | null): void {
-    const state = `${here}|${kept.melted}|${kept.panes.length}|${kept.off.length}|${pane?.name}`;
+    const state = `${here}|${kept.melted}|${kept.floor}|${kept.panes.length}|${kept.off.length}|${pane?.name}`;
     if (state === this.shown) return;
     this.shown = state;
     this.purse.hidden = !here;
-    this.purse.textContent = `${Math.floor(kept.melted)} glass to spend`;
+    this.purse.textContent = `${Math.floor(kept.melted)} glass to spend${kept.floor >= 1 ? `, ${Math.floor(kept.floor)} on the floor` : ''}`;
     this.plate.hidden = !pane;
     if (!pane) return;
     const set = isSet(kept, pane), short = Math.ceil(pane.price - kept.melted);
