@@ -74,8 +74,8 @@ function advance(stage: Stage, now: number): number {
 
 const screen = openScreen((stage: Stage, now) => {
   const part = advance(stage, now), { world } = game, flame = visit?.here ? null : hand?.flameAt ?? null, stirs = STIRS * (visit?.approach.near ?? 0);
-  const furnace = fireAt(game.clock(part), calm.matches), blaze = 1 + 0.5 * fires.flare(calm.matches), fed = broom?.heap.flare ?? 0, light = Math.max(0.03, stirs, furnace.light * blaze) + fed;
-  stage.begin({ seconds: now / 1000, furnace: light, thrown: furnace.thrown, flames: fires.lights(world, part, flame, clock.passed) }, () => visit?.drawFar());
+  const furnace = fireAt(game.clock(part), calm.matches), blaze = 1 + 0.5 * fires.flare(calm.matches), fed = broom?.heap.flare ?? 0, light = Math.max(0.03, stirs, furnace.light * blaze) + fed * 1.3;
+  stage.begin({ seconds: now / 1000, furnace: light, thrown: Math.max(furnace.thrown, fed * 0.8), flames: fires.lights(world, part, flame, clock.passed) }, () => visit?.drawFar());
   visit?.drawNear();
   fittings(stage.props, Math.max(stirs, furnace.height * blaze) + fed * 0.8, stirs ? world.heat.lit * (1 - stirs / STIRS) : world.heat.lit, world.kit.burners);
   drawWorld(stage, world, part, broken, fires, flash, visit?.lift);
@@ -90,7 +90,7 @@ const screen = openScreen((stage: Stage, now) => {
   stage.finish(visit?.jolt(thrown) ?? thrown);
 });
 if (screen) {
-  const { bed } = broken.shards, sweeps = broom = new Broom(game, bed, new Heap(bed, screen.pile, screen.vessels.profiles), save);
+  const { bed } = broken.shards, sweeps = broom = new Broom(game, bed, new Heap(bed, screen.pile, screen.vessels.profiles, fires.sparks), save);
   const press = (at: Point) => { sweeps.end(); game.press(at); };
   visit = new Visit(screen, room.getContext('webgl2')!, game, sound.panes, () => calm.matches);
   hand = new Hand(screen, press, streak ? at => game.draw(at) : null, () => visit!.here, sweeps);

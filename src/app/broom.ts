@@ -52,7 +52,7 @@ export class Broom {
     if (!this.push) return;
     this.reach(this.to);
     letGo(this.spread, this.push);
-    this.heap.letGo(this.push);
+    this.heap.letGo();
     this.push = null;
   }
 
@@ -68,7 +68,6 @@ export class Broom {
   private reach(to: number): void {
     const push = this.push!;
     pushOn(this.spread, push, to, this.bed.depths);
-    this.heap.follow(push);
     const worth = burnt(this.spread, push, this.game.floor);
     if (!worth) return;
     this.game.burn(worth);
