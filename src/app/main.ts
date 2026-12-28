@@ -9,6 +9,7 @@ import { drawInside, drawWorld, fittings } from '../draw/scene.ts';
 import { Sledge } from '../draw/sledge.ts';
 import { Sparks } from '../draw/sparks.ts';
 import type { Stage } from '../draw/stage.ts';
+import { Steel } from '../draw/steel.ts';
 import { fireAt } from '../rules/paying/fire.ts';
 import type { Hold, Point } from '../rules/world.ts';
 import { Sound } from '../sound/sound.ts';
@@ -27,7 +28,7 @@ const keep = new Keep(), game = new Game(seed === null ? null : Number(seed), st
 /** How high the furnace burns while the player is at the window, between runs. */
 const STIRS = 0.45;
 const room = document.querySelector<HTMLCanvasElement>('#room')!, calm = matchMedia('(prefers-reduced-motion: reduce)');
-const clock = new Clock(), hint = new Hint(), broken = new Broken(), tool = new Sledge(), jolt = new Jolt(), flash = new Flash(() => calm.matches), fires = new Fires(new Sparks(() => calm.matches)), sound = new Sound();
+const clock = new Clock(), hint = new Hint(), broken = new Broken(), tool = new Sledge(), jolt = new Jolt(), flash = new Flash(() => calm.matches), fires = new Fires(new Sparks(() => calm.matches)), steel = new Steel(() => calm.matches), sound = new Sound();
 const save = () => { if (!game.isNew) keep.save(game.kept); };
 let broom: Broom | null = null, hand: Hand | null = null, visit: Visit | null = null;
 
@@ -41,6 +42,7 @@ const controls = new Controls(game.kept.swings, {
     broken.clear();
     broom?.heap.carried.clear();
     fires.clear();
+    steel.clear();
     jolt.hang();
   },
   turn() { visit?.turn(!visit.here); },
@@ -71,6 +73,7 @@ function advance(stage: Stage, now: number): number {
   flash.advance(real);
   broom?.hear(world.events);
   for (const seen of [broken, tool, fires, flash, jolt, sound]) seen.hear(world.events);
+  steel.hear(world);
   if (!calm.matches && world.events.some(e => e.type === 'over' && e.how === 'cleared')) stage.pile.jump(14);
   world.events = [];
   broom?.advance(real);
@@ -82,6 +85,7 @@ function advance(stage: Stage, now: number): number {
   sound.roar(game.begun && !world.run.over ? fireAt(game.clock(part)).light : STIRS * (visit?.approach.near ?? 0));
   tool.advance(real);
   fires.advance(passed, world, part, hand?.flameAt ?? null);
+  steel.advance(passed, world, part);
   visit?.advance(now / 1000);
   controls.show(world, visit?.here ?? false, broom?.done ?? false, broom?.amount ?? 0);
   hint.advance(real, world.run.over !== null && !game.kept.swept && !visit?.here && !!broom?.ready && broom.heap.back === null);
@@ -94,11 +98,12 @@ const screen = openScreen((stage: Stage, now) => {
   const furnace = fireAt(game.clock(part), calm.matches), blaze = 1 + 0.5 * fires.flare(calm.matches), fed = broom?.heap.flare ?? 0, light = Math.max(0.03, stirs, furnace.light * blaze) + fed * 1.3;
   stage.begin({ seconds: now / 1000, furnace: light, thrown: Math.max(furnace.thrown, fed * 0.8), flames: fires.lights(world, part, flame, clock.passed) }, () => visit?.drawFar(), () => drawInside(stage.props, world, part, broken, visit?.lift));
   visit?.drawNear();
-  fittings(stage.props, Math.max(stirs, furnace.height * blaze) + fed * 0.8, stirs ? world.heat.lit * (1 - stirs / STIRS) : world.heat.lit, world.kit.burners);
+  fittings(stage.props, Math.max(stirs, furnace.height * blaze) + fed * 0.8, stirs ? world.heat.lit * (1 - stirs / STIRS) : world.heat.lit, world.kit.burners, steel.inPlace);
   drawWorld(stage, world, part, broken, fires, flash, visit?.lift, broom?.heap.carried.poses());
   broom?.heap.draw(stage.vessels);
   stage.layer();
   broom?.rake.draw(stage.props);
+  steel.draw(stage.props);
   tool.draw(stage.props, visit?.here || broom?.holds(hand?.at ?? null) ? null : hand?.hammerAt ?? null);
   flash.draw(stage.props);
   fires.draw(stage.props, world, part, flame, calm.matches);

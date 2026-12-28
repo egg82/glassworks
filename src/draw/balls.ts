@@ -8,6 +8,8 @@ import { placeOn, poseOf, type Pose } from './pose.ts';
 import type { Props } from './props.ts';
 
 const STEEL: Rgb = [0.5, 0.53, 0.58];
+/** In the row on the wall, which is far from the window. */
+export const IN_ROW: Rgb = [1, 1.05, 1.12];
 /** Seen through a jar, whose glass keeps back most of the light. */
 const THROUGH: Rgb = [0.85, 0.9, 0.97], SHADE: Rgb = [0.01, 0.01, 0.012];
 /** Where they lie in a jar: how far off its axis and above its foot, in balls. */

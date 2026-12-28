@@ -6,7 +6,7 @@ import { PROFILES } from '../rules/moving/profile.ts';
 import { SHAPES } from '../rules/moving/shape.ts';
 import { endAt } from '../rules/hanging/ropes.ts';
 import type { Glass, Mass, World } from '../rules/world.ts';
-import { drawBalls, drawHeaps } from './balls.ts';
+import { drawBalls, drawHeaps, IN_ROW } from './balls.ts';
 import { placeOn, poseOf, ropePath, type Pose } from './pose.ts';
 import { drawPegs } from './pegs.ts';
 import { COLOUR, type Props } from './props.ts';
@@ -15,9 +15,9 @@ import type { Fires } from './fires.ts';
 import type { Flash } from './flash.ts';
 import type { Stage } from './stage.ts';
 
-/** What is built into the room: the window's sky, the furnace's fire, and the brackets at the hammer's reach. */
-export function fittings(props: Props, furnace: number, lit = KIT.burners, burners = KIT.burners): void {
-  drawBurners(props, lit, burners);
+/** What is built into the room: the window's sky, the furnace's fire, and the brackets at the hammer's reach. `row` is what is left of each steel ball that stands in for a burner. */
+export function fittings(props: Props, furnace: number, lit = KIT.burners, burners = KIT.burners, row: readonly number[] | null = null): void {
+  drawBurners(props, row ? 0 : lit, burners, row);
   props.sky();
   props.fire(furnace);
   for (const [wall, out] of [[0, -1], [PLAY.width, 1]] as const) {
@@ -28,11 +28,13 @@ export function fittings(props: Props, furnace: number, lit = KIT.burners, burne
 }
 
 /** Small burners up the right wall, on a pipe from the furnace. They light from the bottom, and the next one glows as it comes back. */
-function drawBurners(props: Props, lit: number, burners: number): void {
+function drawBurners(props: Props, lit: number, burners: number, row: readonly number[] | null): void {
   const { x, lowest, apart } = BURNERS, at = (i: number) => lowest - i * apart;
   props.bar(x + 26, lowest + 90, x + 26, at(burners - 1) + 14, 5, COLOUR.iron);
   for (let i = 0; i < burners; i++) {
     const y = at(i), share = Math.max(0, Math.min(1, lit - i + 1e-6));
+    const steel = row?.[i];
+    if (steel) props.ball(x, y + 11 - 28 * steel, 11 + 11 * steel, IN_ROW);
     props.bar(x + 26, y + 14, x, y + 14, 4, COLOUR.iron);
     props.disc(x, y + 11, 12, COLOUR.brass, 1);
     if (share >= 1) {
