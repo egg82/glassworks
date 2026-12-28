@@ -1,7 +1,8 @@
-import type { Rgb } from '../data/light.ts';
+import { FURNACE, WINDOW, type Rgb } from '../data/light.ts';
 import { Batch, compile, type GL, type Program } from './gl.ts';
 import { LIBRARY } from './shaders/library.ts';
 import { KIND, PROP_FRAGMENT, PROP_NAMES, PROP_SIZES, PROP_VERTEX } from './shaders/props.ts';
+import { onSide } from './shaders/sides.ts';
 
 export const COLOUR = {
   rope: [0.4, 0.3, 0.19], iron: [0.13, 0.12, 0.12], brass: [0.42, 0.28, 0.1], wood: [0.36, 0.2, 0.1], char: [0.045, 0.035, 0.03],
@@ -68,11 +69,14 @@ export class Props {
     const w = halfWidth + 2, h = halfHeight + 2;
     this.square(x, y, w * size, h * size, [halfWidth, halfHeight, turn], 1, KIND.head, 0, 0, turn, w, h);
   }
-  sky(x: number, y: number, halfWidth: number, halfHeight: number): void {
-    this.square(x, y, halfWidth, halfHeight, [1, 1, 1], 1, KIND.sky, halfHeight / halfWidth);
-  }
-  fire(x: number, y: number, halfWidth: number, halfHeight: number, burning: number): void {
-    this.square(x, y, halfWidth, halfHeight, [1, 1, 1], 1, KIND.fire, halfHeight / halfWidth, burning);
+  sky(): void { this.opening(-1, WINDOW.far, WINDOW.top, WINDOW.bottom, WINDOW.halfWidth, KIND.sky, 0); }
+  /** The furnace mouth, with the fire `burning` high. */
+  fire(burning: number): void { this.opening(1, FURNACE.far, FURNACE.foot - FURNACE.height, FURNACE.foot, FURNACE.halfWidth, KIND.fire, burning); }
+
+  /** An arch in a side wall. The square only has to cover it: the shader finds where on the wall it is. */
+  private opening(out: -1 | 1, far: number, top: number, bottom: number, half: number, kind: number, burning: number): void {
+    const [near, high] = onSide(out, far + half, top), [back, low] = onSide(out, far - half, bottom), y0 = Math.min(high, onSide(out, far - half, top)[1]), y1 = Math.max(low, onSide(out, far + half, bottom)[1]);
+    this.square((near + back) / 2, (y0 + y1) / 2, Math.abs(near - back) / 2, (y1 - y0) / 2, [far, (top + bottom) / 2, half], (bottom - top) / 2, kind, (bottom - top) / 2 / half, burning);
   }
 
   /** Draws everything added so far over the current target. */

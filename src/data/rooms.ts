@@ -4,7 +4,7 @@ export const ROOM = {
   alike: 2,
   /** How many of the pieces are middle and thick. The rest are thin. */
   middle: 0.25, thick: 0.25,
-  /** Space between one set piece and the next, and beside a pier. */
+  /** Space between one set piece and the next, and beside a side wall. */
   apart: 30,
   /** Pieces nearer than this from side to side hang beside each other, and never have the same colour. */
   beside: 90,
