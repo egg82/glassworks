@@ -5,12 +5,17 @@ import { SHAPES } from '../moving/shape.ts';
 import { pick } from '../random.ts';
 import type { World } from '../world.ts';
 
-/** Lays the strip under one of the thick pieces, but not under the big one, which breaks by its own weight. */
+/**
+ * Lays the strip under one of the thick pieces that a landing can shatter, or failing that under any piece. It runs up to a wall or
+ * leaves room beside it, and keeps from under the big one, which breaks by its own weight. So a piece can hang over one side of it.
+ */
 export function placeSpikes(world: World): void {
   const half = world.kit.spikes / 2, least = half + SPIKES.fromWall, { glass } = world;
   if (!half) return;
-  const at = (x: number) => Math.max(least, Math.min(PLAY.width - least, x)), big = glass.find(g => g.kind === 'belly');
-  const clear = glass.filter(g => g !== big && (!big || Math.abs(at(g.x) - big.x) > half + SHAPES.belly.halfWidth + SPIKES.fromBig)), thick = clear.filter(g => GLASS[g.kind].class === 'thick' && Math.abs(at(g.x) - g.x) <= SPIKES.off);
-  const over = [thick, clear, glass].find(some => some.length);
-  if (over) world.spikes = { x: at(pick(world.dice, over).x), half, up: 0, vy: 0, placed: [] };
+  const big = glass.find(g => g.kind === 'belly'), off = half + SHAPES.belly.halfWidth + SPIKES.fromBig;
+  const clear = (x: number) => (big && Math.abs(x - big.x) < off ? big.x + (x < big.x ? -off : off) : x), fromLeft = (x: number) => (x >= least ? x : x < half + SPIKES.fromWall / 2 ? half : least);
+  const inside = (x: number) => (x < PLAY.width / 2 ? fromLeft(x) : PLAY.width - fromLeft(PLAY.width - x));
+  const under = glass.filter(g => g !== big).map(g => ({ g, x: inside(clear(g.x)) })).filter(({ g, x }) => clear(x) === x && Math.abs(x - g.x) <= half - SPIKES.within);
+  const over = [under.filter(({ g: { kind } }) => GLASS[kind].class === 'thick' && GLASS[kind].stands === undefined), under].find(some => some.length);
+  if (over) world.spikes = { x: pick(world.dice, over).x, half, up: 0, vy: 0, placed: [] };
 }
