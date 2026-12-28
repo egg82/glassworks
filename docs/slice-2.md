@@ -43,8 +43,11 @@ held up by heat, so more shots on top of that would be worth nothing.
 
 ## The sweep
 
-- **One drag along the floor pushes the pile into the furnace,** as far as the hand goes. The glass slides, piles up ahead of the hand
-  and tips into the fire, which roars for a moment.
+- **One drag along the floor pushes the pile into the furnace,** as far as the hand goes. It works like a broom: the
+  glass gathers in a growing heap ahead of the hand and tips into the fire, which roars for a moment. Stop halfway and the heap stays there.
+- **The floor says that it can be swept.** Between runs, over a floor with glass on it, the hammer becomes a wooden rake. A player who has never
+  swept and does nothing for a few seconds is told in words: "Push the glass into the fire".
+- Unbroken glass on the floor goes into the fire with the rest, and pays nothing.
 - **It is over in about a second,** and the next run can start while the last of it falls in.
 - It can be done between any two runs, or never. Nothing on the floor is lost, and starting the next run is always one press.
 - The amount melted is shown once, as it goes in.
@@ -56,7 +59,9 @@ held up by heat, so more shots on top of that would be worth nothing.
 they can see it.
 
 - **Between runs one press brings the view in** until the window fills the screen, in under half a second. One press goes back.
-- **A pane that can be paid for glows faintly from behind,** in the room as well, so the player knows without looking for it.
+- **A pane that can be paid for glows faintly from behind,** in the room as well, so the player knows without looking for it. If
+  it takes the glass on the floor as well, the glow is much fainter, and the count of glass to spend says how much lies on the floor.
+- What still hangs after a run is hoisted out of the way as the view moves in, and is gone.
 - Any pane that touches a set one can be set next. The first is the middle.
 - Pointing at a pane shows its name, one line on what it does, and its price. On a touch screen the first tap does that and the
   second sets it.
