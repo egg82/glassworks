@@ -52,7 +52,8 @@ The values a pane can alter are the kit, in `src/data/kit.ts`. A run is started 
 | Pegs | Moving, Acting | a hard surface; glass touches it; circle; hits |
 | Anvil, spikes, trampoline, rolling press | Moving | surfaces: hard, very hard, springy, moving |
 | Swinging hammer | Moving | a heavy hard surface on a support |
-| Lamp oil, a bell, lightning, fireflies | Acting | it breaks, or fire lights it; circle, everywhere, hop, a few points; hits, or frees rope |
+| Oil lamp | Acting | fire lights it; circle; frees rope |
+| A bell, lightning, fireflies | Acting | it breaks; everywhere, hop, a few points; hits, or frees rope |
 | Hourglass, quicksilver, steel marbles | a change | time slows; the hammer hits twice; fire hits glass instead of rope |
 | Long handle, more hooks, hotter fire | a change | reach; how much hangs; heat |
 | Drifting panes, rolling floats, popping bulbs | Moving, Breaking | shape, drag and toughness of an object |

@@ -76,7 +76,7 @@ different, and an upgrade you'd half forgotten becomes the one you need.
 | **Tools that shine** | Hammer | Spikes, pegs, saw; the hammer, for what floats | Fireball, piercing bolt, anything set high | Trampoline, crossbow, anything on the walls |
 | **Glass** | Bottles, bulbs, jars, flasks | Panes, cloches, terrariums, watering cans | Goblets on trays, mirrors, decanters, baubles | Lenses, floats, storm lamps, glass bricks |
 | **New traps** | Pegs, spikes, crossbow | Fan, trampoline, saw on a rail | Swinging hammer, spring fist, rolling press | Tesla coil, pendulum blade |
-| **What's inside** | Steel balls, lamp oil | Fireflies, a bell | Hourglass sand, quicksilver | Lightning |
+| **What's inside** | Steel balls, and oil in lamps that fire lights | Fireflies, a bell | Hourglass sand, quicksilver | Lightning |
 | **The big ones** | A giant still, a giant sheet of window glass, a rack of flasks | An aquarium, the roof itself, pane by pane | A chandelier, a grandfather clock, a glass piano | The lighthouse lens in its crate, ring by ring |
 | **Look** | Brick, embers, night | Wet green, morning mist | Gold, candles, dust | A tall ship's stern: black timber, rain, lightning far off |
 | **Panes** | 20 | 24 | 26 | 24 |
