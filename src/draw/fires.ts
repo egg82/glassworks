@@ -1,6 +1,6 @@
 import { FURNACE, MOST_FLAMES } from '../data/light.ts';
 import { BURNERS } from '../data/room.ts';
-import { catches, headOf, ropesOf } from '../rules/acting/bolt.ts';
+import { catches, goesOn, headOf, ropesOf } from '../rules/acting/bolt.ts';
 import { ready } from '../rules/paying/heat.ts';
 import type { Mass, Point, RuleEvent, World } from '../rules/world.ts';
 import { drawAimed } from './balls.ts';
@@ -114,6 +114,11 @@ export class Fires {
   private target(props: Props, world: World, part: number, pointer: Point): void {
     const found = catches(world, ...pointer), much = ready(world.heat) ? 1 : 0.4, { fireball } = world.kit;
     if (fireball) circle(props, ...pointer, fireball, 2.5, 0.3 * much);
+    const on = goesOn(world, ...pointer);
+    if (on) {
+      props.streak(...on[0], ...on[1], 5, [1, 0.6, 0.24], 0.5 * much);
+      props.glow(...on[1], 26, [1, 0.6, 0.24], 0.7 * much);
+    }
     for (const r of new Set(found.flatMap(f => ropesOf(world, f)))) {
       const path = ropePath(r, part);
       for (let i = 1; i < path.length; i++) props.streak(...path[i - 1]!, ...path[i]!, 7, [1, 0.6, 0.24], 0.85 * much);
