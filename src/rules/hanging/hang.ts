@@ -17,8 +17,9 @@ export function addGlass(world: World, kind: KindName, x: number, y: number): Gl
     free: false, onFloor: false, hops: 0,
     toughness: GLASS[kind].toughness, cracked: false, spared: 0, struck: 0, jammed: 0, going: null, seed: Math.floor(roll(world.dice) * 2 ** 31), marks: [],
   };
-  world.glass.push(body);
+  // the arm comes first, so it is drawn behind the piece and its end doesn't show
   if (GLASS[kind].arm) addArm(world, body, GLASS[kind].arm);
+  world.glass.push(body);
   return body;
 }
 

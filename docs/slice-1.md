@@ -193,11 +193,11 @@ more than two alike, and at most two single pieces.
 
 | Set piece | Width | Bolts | Pieces |
 |---|---|---|---|
-| Chain of three | 30 to 190 | 1 | 3 |
-| Four pieces on one knot | 240 to 767 | 1 | 4 |
-| Counterweight over a pulley, one side thick glass | 206 to 384 | 1 | 2 |
-| Rack on two ropes, thin and middle glass under it | 213 to 831 | 2 | 4 |
-| Thick glass tied back, to swing through three neighbours | 438 to 527 | 2 | 4 |
+| Chain of three | 30 to 256 | 1 | 3 |
+| Four pieces on one knot | 225 to 978 | 1 | 4 |
+| Counterweight over a pulley, one side thick glass | 206 to 450 | 1 | 2 |
+| Rack on two ropes, thin and middle glass under it | 213 to 922 | 2 | 4 |
+| Thick glass tied back, to swing through three neighbours | 438 to 560 | 2 | 4 |
 | The big one, with a single thin piece in its reach on each side | 638 to 742 | 5 | 2 and the big one |
 
 - **The generator picks only what fits.** Each set piece works out its own width from the glass it was dealt, and 30 units stay free beside
