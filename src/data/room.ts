@@ -5,7 +5,7 @@ export const PIER = 200;
 export const BEAM = 50;
 /** Where glass lands. The pile is only drawn, so this never moves. */
 export const FLOOR = PLAY.height - 40;
-/** The hammer reaches up to here; above it the pointer is a flame. */
+/** The hammer reaches up to here; above it the pointer is an ember. */
 export const HAMMER_LINE = PLAY.height * 0.58;
 /** The burners that count bolts, up the right pier above the furnace. */
 export const BURNERS = { x: PLAY.width + 118, lowest: 930, apart: 104 } as const;

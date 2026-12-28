@@ -59,6 +59,8 @@ export class Props {
   flame(x: number, y: number, size: number, seed: number, strength = 1): void {
     this.square(x, y - size, size * 0.5, size, [1, 1, 1], strength, KIND.flame, seed);
   }
+  /** A hot coal, `r` from its middle to its edge, with a little dark round it so it shows over bright glass. `hot` is 0 for one going out. */
+  ember(x: number, y: number, r: number, hot: number): void { this.square(x, y, r * 2, r * 2, [1, 1, 1], 1, KIND.ember, hot); }
   bead(x: number, y: number, r: number, c: Rgb, strength: number, turn: number): void {
     this.square(x, y, r, r, c, strength, KIND.bead, 0, 0, turn);
   }

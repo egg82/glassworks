@@ -40,7 +40,7 @@ the same on every screen. The bots play at this size.
   Daylight comes from the high window on the left, so the two lights cross.
 - **Back wall:** brick, as in the toy. The big round window in it stays dark in this slice.
 - An iron bracket on each pier marks how high the hammer reaches. The toy's rail at that height, with its row of candles, is gone. The
-  pointer is a flame above that height and the hammer below it.
+  pointer is a glowing ember above that height and the hammer below it.
 - Everything hanging sways a little, always, in the rules and not only in the drawing.
 
 ## Bolt
@@ -72,8 +72,8 @@ within 40 units of. A stroke that crosses nothing is free, as in the toy.
 
 - Five bolts, shown as **five small burners up the right pier, fed by the furnace.** Each shot puts one out, and they relight from the
   bottom.
-- The player is looking at the ropes, so the pointer says the one thing that matters: with no bolt ready, its flame shrinks to a
-  smoking wick.
+- The player is looking at the ropes, so the pointer says the one thing that matters: with no bolt ready, its
+  white-hot ember goes dull red and smokes. The ember is a dot, its middle exactly where the bolt will go.
 - Every run starts full, and a bolt needs one whole burner lit.
 - One comes back every 1.5 seconds, without pause.
 - Broken glass gives some back: 0.25 of a burner for thin and middle glass, 0.75 for thick. Each further break within a second of the
