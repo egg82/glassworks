@@ -117,6 +117,7 @@ A way to hang and a kind of glass can come with the same pane, and share its fir
 | 6 | Level | Long tube |
 | 7 | Ladder | |
 | 8 | | Nest |
+| 9 | Curtain | |
 | 10 | | Oil lamp |
 
 | Way to hang | What parting a rope does |
@@ -127,6 +128,7 @@ A way to hang and a kind of glass can come with the same pane, and share its fir
 | **Two racks,** one under the other | The glass of the upper one falls onto the glass of the lower, and both break. Part a lower rope first, and more goes |
 | **Level:** a long tube on two ropes, with a small piece at each end. It never shares a room with a garland or a clash, so that the pegs keep their places | Part one, and the tube swings down on the other into the piece on that side. Part both, and it bursts on the floor, often all but a length or two |
 | **Ladder:** three glass rods as rungs between two ropes | Take both ropes with one shot, and that rung and all below it fall and burst on the floor. Take one, and it only tips and hangs on |
+| **Curtain:** five small pieces in a row on ropes close together, by turns high and low | A plain bolt takes one, a fireball three, and a piercing bolt most of them |
 
 | Glass | How it goes |
 |---|---|

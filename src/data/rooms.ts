@@ -35,6 +35,8 @@ export const SETS = {
   level: { y: [330, 440], tiedIn: 18, off: 44, below: [215, 265] },
   /** Three rungs, one under the other: where the lowest hangs, how far apart they are, which is more than they are long, so that they don't meet when it swings over, and how far in from its ends each is tied. */
   ladder: { low: [680, 745], apart: [158, 172], tiedIn: 12 },
+  /** Five on ropes close together: how far apart those are, and where feet hang, by turns high and low so that the glass has room. */
+  curtain: { apart: 72, high: [470, 520], low: [700, 750] },
   /** Thin glass on both sides of the still: how far off, and how high its middle hangs. */
   still: { off: 30, y: [455, 555] },
   /** Two racks: the upper one's height, the ropes under each, the gap between its glass, how far below that glass the lower rack is, how far a rack runs past its glass, how far the lower one's ropes stand off the upper one's glass, and the least there is between the upper one's two ropes: more than a fireball is wide. */

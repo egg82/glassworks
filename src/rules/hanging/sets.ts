@@ -13,7 +13,7 @@ import { hangStill } from './still.ts';
 /** One piece that a set piece needs: what glass may go there and what never does, and whether it can hang low. The room fills in the rest. */
 export interface Slot { takes: 'thick' | 'small' | 'thin' | 'any'; mayHangLow: boolean; without: readonly KindName[]; kind: KindName; low: boolean }
 
-export type SetName = 'chain' | 'knot' | 'counterweight' | 'rack' | 'swing' | 'still' | 'garland' | 'racks' | 'clash' | 'mobile' | 'level' | 'ladder';
+export type SetName = 'chain' | 'knot' | 'counterweight' | 'rack' | 'swing' | 'still' | 'garland' | 'racks' | 'clash' | 'mobile' | 'level' | 'ladder' | 'curtain';
 /** `noPegs` is a stretch, counted from its left, that it swings through. */
 interface Hung { width: number; noPegs?: readonly [number, number]; hang(w: World, left: number): void }
 interface SetPiece {
@@ -219,6 +219,15 @@ export const SET_PIECES: Record<SetName, SetPiece> = {
           tie(w, above ? endOn(above, at, above.y + SHAPES.rung.halfWidth) : { on: null, x: at, y: BEAM }, endOn(g, at, g.y - SHAPES.rung.halfWidth));
         });
       } };
+    },
+  },
+  /** Five small pieces in a row on ropes close together, for a shot that takes more than one. */
+  curtain: {
+    after: 9, most: 1, slots: [['small', false], ['small', false], ['small', false], ['small', false], ['small', false]], bolts: 5,
+    lay(dice, slots) {
+      const s = SETS.curtain, first = Math.round(roll(dice)), feet = slots.map((p, i) => footOf(dice, p, (i + first) % 2 ? s.low : s.high));
+      const before = Math.max(...slots.map((p, i) => half(p) - i * s.apart)), after = Math.max(...slots.map((p, i) => half(p) - (slots.length - 1 - i) * s.apart)), width = before + (slots.length - 1) * s.apart + after;
+      return { width, hang(w, left) { slots.forEach((p, i) => toBeam(w, put(w, p, left + before + i * s.apart, feet[i]!))); } };
     },
   },
   /** A bar on an iron chain, one thick piece on its short arm and three small ones along its long one. Level until it loses something. */
