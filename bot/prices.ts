@@ -10,7 +10,7 @@ import { puzzleRoom } from '../src/rules/hanging/puzzle-room.ts';
 import { clockOf } from '../src/rules/run.ts';
 import { kitOf } from '../src/rules/unlocking/panes.ts';
 import { touches } from '../src/rules/unlocking/places.ts';
-import { BEGINNER, CLUMSY, misser, QUICK, withHammer } from './players.ts';
+import { BEGINNER, CLUMSY, misser, QUICK, withBalls, withHammer } from './players.ts';
 import { shareOut } from './pool.ts';
 import { playOut } from './whole-run.ts';
 
@@ -25,7 +25,7 @@ interface Job { who: keyof typeof PLAYERS; kit: Kit; first: boolean; seed: numbe
 
 function earns({ who, kit, first, seed }: Job): Paid {
   const world = (first ? firstRoom : puzzleRoom)(seed, kit);
-  playOut(world, withHammer(misser(seed, { shots: 0, heldUp: 0, waited: 0 }, PLAYERS[who]), seed, CLUMSY));
+  playOut(world, withHammer(withBalls(misser(seed, { shots: 0, heldUp: 0, waited: 0 }, PLAYERS[who]), seed, PLAYERS[who]), seed, CLUMSY));
   return { earned: world.run.earned, seconds: clockOf(world) };
 }
 

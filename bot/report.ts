@@ -6,7 +6,7 @@ import { firstRoom } from '../src/rules/hanging/first-room.ts';
 import { puzzleRoom } from '../src/rules/hanging/puzzle-room.ts';
 import { clockOf } from '../src/rules/run.ts';
 import type { World } from '../src/rules/world.ts';
-import { aimer, BEGINNER, CLUMSY, DEFT, misser, QUICK, sprayer, withHammer, type Tally } from './players.ts';
+import { aimer, BEGINNER, CLUMSY, DEFT, misser, QUICK, sprayer, withBalls, withHammer, type Tally } from './players.ts';
 import { shareOut } from './pool.ts';
 import { playOut, type Hand } from './whole-run.ts';
 
@@ -15,9 +15,9 @@ const ROOMS = { opening: firstRoom, later: puzzleRoom };
 /** All but the last often miss with the hammer as well. */
 const PLAYERS = {
   random: seed => withHammer(sprayer(seed), seed, CLUMSY),
-  beginner: (seed, tally) => withHammer(misser(seed, tally, BEGINNER), seed, CLUMSY),
-  quick: (seed, tally) => withHammer(misser(seed, tally, QUICK), seed, CLUMSY),
-  aimer: (seed, tally) => withHammer(aimer(seed, tally), seed, DEFT),
+  beginner: (seed, tally) => withHammer(withBalls(misser(seed, tally, BEGINNER), seed, BEGINNER), seed, CLUMSY),
+  quick: (seed, tally) => withHammer(withBalls(misser(seed, tally, QUICK), seed, QUICK), seed, CLUMSY),
+  aimer: (seed, tally) => withHammer(withBalls(aimer(seed, tally), seed, QUICK), seed, DEFT),
 } satisfies Record<string, (seed: number, tally: Tally) => Hand>;
 
 interface Job { kit: keyof typeof KITS; room: keyof typeof ROOMS; name: keyof typeof PLAYERS; seed: number; fire: World['fire'] }
