@@ -4,7 +4,7 @@ import { viewFor, type View } from '../../src/draw/view.ts';
 import { openScreen } from '../../src/app/screen.ts';
 import { Voices } from '../../src/sound/voices.ts';
 import { PIECES } from './cut.ts';
-import { fillingOf, hear, isFilling, type Filled } from './fill.ts';
+import { fillingOf, flare, glowLeft, hear, isFilling, roar, type Filled } from './fill.ts';
 import { Panes } from './glass.ts';
 import { middleOf, paneAt, PANES, ROSE, touches } from './panes.ts';
 import { GONE, Pieces } from './pieces.ts';
@@ -82,7 +82,7 @@ function press(e: PointerEvent): void {
   if (!open(i)) { if (!set[i]) voices.play('thud', 0.2, 1.6, 0); return; }
   const [u, v] = middleOf(PANES[i]!), out = Math.hypot(u, v), fit = whole ? fitting(i, PANES[i]!.ring === 1, out, calm.matches) : fillingOf(i, PIECES[i]!, out, calm.matches);
   set[i] = { at: now, fit, heard: 0 };
-  if (whole) play(voices, fit, i, u * 0.4);
+  if (whole) play(voices, fit, i, u * 0.4); else roar(voices);
   look(i);
 }
 
@@ -109,8 +109,8 @@ function hold(i: number, glow: number): void {
   const s = set[i], p = PANES[i]!;
   if (!s) return state.set([-9, glow, 0, 0], i * 4);
   const age = Math.max(0, now - s.at);
-  // an opening that is filling goes dark, so the pieces stand out in it
-  if (isFilling(s.fit) && age < homeAt(s.fit)) return state.set([-9, 0.05 + 0.3 * Math.exp(-age * 9), 0, 0], i * 4);
+  // an opening that is filling goes dark once pieces land in it, so that they stand out
+  if (isFilling(s.fit) && age < homeAt(s.fit)) return state.set([-9, 0.05 + 0.31 * glowLeft(s.fit, age), 0, 0], i * 4);
   const { pivot } = s.fit, { turn, side, out, near, far, show } = poseAt(s.fit, age), [x, y] = middleOf(p), [kx, ky] = knock(x, y, 0.5);
   const r = Math.hypot(x, y), dx = r ? x / r : 0, dy = r ? y / r : -1;
   state.set([age - homeAt(s.fit), show, ...(pivot === ENDS[1] ? [far, near] : [near, far])], i * 4);
@@ -149,6 +149,7 @@ const screen = openScreen((stage, ms) => {
   PANES.forEach((_, i) => fill(i));
   pieces.draw(k, lively);
   fittings(stage.props, 0.7);
+  for (const s of set) if (s && isFilling(s.fit)) flare(stage.props, now - s.at);
   if (mouse) drawPointer(stage.props, 'bolt', ...place(mouse), true, 0);
   stage.layer();
   const base = stage.view, v = viewNow(base.width, base.height), [cx, cy] = middle(v), [kx, ky] = knock(0, 0.01, 9);
