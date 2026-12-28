@@ -98,6 +98,9 @@ function yoke(props: Props, g: Glass, at: Pose): void {
 /** Kinds that hang by their own neck, and those that a rope is tied round: a handle, and glass that snaps, which has no neck. */
 const NECKED = new Set(KIND_NAMES.filter(k => !GLASS[k].part && GLASS[k].arm?.tie === undefined)), HANDLES = new Set(KIND_NAMES.flatMap(k => (GLASS[k].snaps ? [k] : GLASS[k].arm?.tie === undefined ? [] : [GLASS[k].arm!.kind])));
 
+/** Kinds that stood inside another. The pieces of that one fly off behind them, so that they are seen whole from the first. */
+const LET_OUT = new Set(KIND_NAMES.flatMap(k => GLASS[k].holds?.kind ?? []));
+
 /** Cord wound round a handle where a rope is tied to it. */
 function wound(props: Props, world: World, part: number): void {
   for (const r of world.ropes) for (const e of [r.a, r.b]) {
@@ -166,11 +169,12 @@ function drawThings(stage: Stage, world: World, part: number, broken: Broken, fi
   if (loose) for (const r of fires?.rings ?? []) ring(props, r, part, false);
   const poses = [...world.glass.map(g => [g, poseOf(g, part)] as const), ...(loose ? broken.waiting() : []).map(g => [g, poseOf(g, 1)] as const), ...carried];
   for (const [g, at] of poses) if (NECKED.has(g.kind)) yoke(props, g, at);
-  for (const [g, at] of poses) {
+  const glass = ([g, at]: readonly [Glass, Pose]) => {
     const ends = endsOf(g, world.joints), sheet = g.cracked && broken.sheets.of(g);
     vessels.whole(g, at, ends, fires?.warmthOf(g.id), flash?.litOf(g));
     if (sheet) vessels.cracked(g, at, sheet, world.step + part, ends);
-  }
+  };
+  poses.filter(([g]) => !LET_OUT.has(g.kind)).forEach(glass);
   stage.layer();
   for (const [g, at] of poses) if (NECKED.has(g.kind)) collar(props, g, at);
   wound(props, world, part);
@@ -178,10 +182,17 @@ function drawThings(stage: Stage, world: World, part: number, broken: Broken, fi
   lugs(props, world);
   stage.layer();
   if (!loose) return;
+  const inPile = ([g, at]: readonly [Glass, Pose]) => { if (at.y + SHAPES[g.kind].reach > FLOOR - PILE.ankles) stage.pile.drawFront(at.x, SHAPES[g.kind].reach); };
   stage.settle(broken.shards);
-  for (const [g, at] of poses) if (at.y + SHAPES[g.kind].reach > FLOOR - PILE.ankles) stage.pile.drawFront(at.x, SHAPES[g.kind].reach);
+  poses.forEach(inPile);
   if (world.spikes?.up) stage.pile.drawFront(world.spikes.x, world.spikes.half);
   for (const s of broken.shards.all) vessels.shard(s);
   stage.layer();
+  const out = poses.filter(([g]) => LET_OUT.has(g.kind));
+  if (out.length) {
+    out.forEach(glass);
+    stage.layer();
+    out.forEach(inPile);
+  }
   drawBalls(props, world, part);
 }

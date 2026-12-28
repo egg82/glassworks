@@ -2,10 +2,10 @@ import { COLOURS, KIND_NAMES } from '../../data/glass.ts';
 import { MOST_FLAMES } from '../../data/light.ts';
 
 /**
- * One vertex: the piece's middle, this corner from it, where the middle lay in the whole vessel, then turn, size and how brightly it
- * is lit up, its look, and the heights between which it is left: where it was snapped off above, and below.
+ * One vertex: the piece's middle, this corner from it, where the middle lay in the whole vessel, then turn, size, how brightly it
+ * is lit up and how many walls of glass it stands behind, its look, and the heights between which it is left: where it was snapped off above, and below.
  */
-export const GLASS_SIZES = [2, 2, 2, 3, 4, 2];
+export const GLASS_SIZES = [2, 2, 2, 4, 4, 2];
 export const GLASS_NAMES = ['c', 'q', 'm', 't', 'k', 'x'];
 
 /** Loose glass is a piece tumbling: `t` also holds the way its axis lies and how far it has turned over. */
@@ -35,8 +35,8 @@ void main(){
   vec3 v=M*o;v.xy*=sc*(1.+v.z*sc/420.*k.z);P=c+v.xy;gl_Position=vec4(P*uMap.xy+uMap.zw,0,1);}`;
 
 export const GLASS_VERTEX = `
-in vec2 c,q,m;in vec3 t;in vec4 k;in vec2 x;out vec2 l,P;flat out vec4 K;out vec2 X;flat out vec2 turn;flat out float sc,lit;
-void main(){float a=cos(t.x),b=sin(t.x);sc=t.y;lit=t.z;turn=vec2(a,b);vec2 z=q*sc;P=c+vec2(z.x*a-z.y*b,z.x*b+z.y*a);l=m+q;K=k;X=x;gl_Position=vec4(P*uMap.xy+uMap.zw,0,1);}`;
+in vec2 c,q,m;in vec4 t,k;in vec2 x;out vec2 l,P;flat out vec4 K;out vec2 X;flat out vec2 turn;flat out float sc,lit,walls;
+void main(){float a=cos(t.x),b=sin(t.x);sc=t.y;lit=t.z;walls=t.w;turn=vec2(a,b);vec2 z=q*sc;P=c+vec2(z.x*a-z.y*b,z.x*b+z.y*a);l=m+q;K=k;X=x;gl_Position=vec4(P*uMap.xy+uMap.zw,0,1);}`;
 
 const colour = (c: readonly number[]) => `vec3(${c.map(v => v.toFixed(3)).join()})`;
 /** The colours glass comes in, by number. */
@@ -69,7 +69,7 @@ vec3 mirror(vec3 at,vec3 N,float run){
   return c+uAir.rgb*1.1*max(0.,.6-a.y);}
 `;
 
-export const GLASS_FRAGMENT = `${OPTICS}flat in float lit;
+export const GLASS_FRAGMENT = `${OPTICS}flat in float lit,walls;
 void main(){
   vec4 pr=prof(l.y);float r=pr.x,ax=abs(l.x),dr=clamp(pr.z,-3.5,3.5);if(r<=.3||ax>=r)discard;float bd=min((r-ax)/sqrt(1.+pr.z*pr.z),fromBreak())*sc;if(bd<=0.)discard; // bd: to the outline
   vec3 s=soaks(),tint=exp(-s*.55);mat2 M=mat2(turn.x,turn.y,-turn.y,turn.x);
@@ -89,7 +89,8 @@ void main(){
   float rim=smoothstep(3.,.3,bd);vec3 near=lightOn(at,N,1.);c+=tint*cut*near*.5+mix(tint,vec3(1),.35)*rim*(near*.22+lightAround(at)*.05);
   c+=vec3(1.,.36,.09)*K.z*1.4*smoothstep(9.,0.,bd);
   c+=lit*exp(-s*1.5)*(.45+.9*pow(1.-nz,1.5)+.35*sol); // light from inside, brightest where the glass is deep
-  c*=1.+bub;float al=clamp(bd*1.1,0.,1.);o=vec4(c*al,al);}`;
+  // behind a wall it is darker, and that wall still shows a little
+  c*=(1.+bub)*pow(.8,walls);float al=clamp(bd*1.1,0.,1.)*(walls>0.?.82:1.);o=vec4(c*al,al);}`;
 
 const SHARD_FACE = `${OPTICS}flat in vec3 M0,M1,M2;
 void face(){

@@ -115,6 +115,7 @@ A way to hang and a kind of glass can come with the same pane, and share its fir
 | 4 | Two racks | Lantern |
 | 5 | | Coil |
 | 6 | Level | Long tube |
+| 8 | | Nest |
 | 10 | | Oil lamp |
 
 | Way to hang | What parting a rope does |
@@ -130,12 +131,14 @@ A way to hang and a kind of glass can come with the same pane, and share its fir
 | **Hourglass** | Snaps at the waist, and both halves fall by themselves |
 | **Coil,** as on the still | Goes ring by ring, away from the hit |
 | **Long tube** | Four lengths that look like one. A blow that would crack it snaps it at the joint nearest to where it lands, and both sides stay glass, on whatever rope still holds them. The floor and the hammer break its lengths as they would any glass, and a single length just breaks. It pays once, when the last one does |
+| **Nest** | Three bottles, one inside another, each in a colour of its own. What breaks the outer one lets the next out whole, and it falls on or flies on. One blow never takes two of them, however hard. A fall takes the outer one, and nearly always leaves the other two for the hammer. It pays once, when the last one breaks |
 | **Lantern** | Its handle comes off first and stays on the rope |
 | **Oil lamp** | The thin chimney pops, and the heavy foot falls on. Fire that is aimed at it lights it instead (see Oil lamps) |
 | **Paperweight** | A small solid ball, the heaviest for its size. The hammer drives it across the floor through other glass. It stands two blows, cracking further with each, and the third finishes it. It never hangs in a clash |
 
 They are data on Hanging and Breaking, like those there now. One that needs a rule of its own is the wrong one. The long tube is an
-exception made on purpose: its one field, `snaps`, is for any glass made of joined parts.
+exception made on purpose: its one field, `snaps`, is for any glass made of joined parts. So is the nest, whose field `holds` is for any glass that
+stands whole inside another.
 
 ### Where this order comes from
 

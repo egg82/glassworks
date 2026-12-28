@@ -12,6 +12,9 @@ export const COLOURS: readonly { glass: Rgb; fleck: Rgb }[] = [
   { glass: [0.66, 0.8, 0.07], fleck: [0.8, 0.95, 0.22] }, // lime
 ];
 
+/** The colour of the glass that stands inside glass of each colour, by number. Going in twice gives three colours, all different. */
+export const COLOUR_INSIDE: readonly number[] = [5, 3, 6, 7, 1, 1, 5, 4];
+
 export type GlassClass = 'thin' | 'middle' | 'thick';
 
 export interface GlassKind {
@@ -40,6 +43,8 @@ export interface GlassKind {
   cut?: readonly (readonly [number, number])[];
   /** The parts it leaves when it breaks. */
   into?: readonly string[];
+  /** What stands whole inside it, in a colour of its own, and how far below its middle. When it breaks, that is let out as it was. */
+  holds?: { kind: string; at: number };
   /** What the first crack does to it: this part comes off, thrown at a speed between these two, and the rest carries on as another kind. */
   sheds?: { off: string; leaves: string; push: readonly [number, number] };
   /**
@@ -129,6 +134,10 @@ const kinds = {
     class: 'middle', after: 4, weight: 1.1, toughness: 550, scale: 1, profile: LANTERN,
     arm: { kind: 'lanternGrip', at: [0, -88], turn: Math.PI / 2, joint: [0, -46], tie: -94 },
   },
+  nest: {
+    class: 'middle', after: 8, weight: 1.3, worth: 9, toughness: 480, scale: 1, alike: true, holds: { kind: 'nestSecond', at: 9.5 },
+    profile: [[-78, 14], [-75, 17.5], [-69, 17.5], [-66, 14], [-54, 14.5], [-44, 24], [-28, 42], [-8, 52], [16, 55], [40, 51], [58, 40], [66, 28], [68, 0]],
+  },
   coil: { ...coil, after: 5, arm: nextUp('coilFourth', 4) },
   jar: {
     class: 'thick', weight: 7, toughness: 900, scale: 0.85,
@@ -142,6 +151,14 @@ const kinds = {
   paperweight: {
     class: 'thick', after: 3, weight: 9, toughness: 900, stands: 2, driven: { along: 2800, up: 600 }, scale: 1.05,
     profile: [[-38, 0], [-37, 10], [-33, 21], [-25, 31], [-12, 40], [4, 44], [18, 42], [28, 36], [32, 31], [34, 27.5], [35, 0]],
+  },
+  nestSecond: {
+    class: 'middle', weight: 0.7, worth: 9, toughness: 480, scale: 1, part: true, alike: true, holds: { kind: 'nestLast', at: 14.5 },
+    profile: [[-51.5, 12], [-49, 15], [-43, 15], [-40.5, 10], [-31, 10.5], [-24, 17], [-15, 30], [0, 36], [24.5, 36], [40.5, 30], [49.5, 20], [51.5, 0]],
+  },
+  nestLast: {
+    class: 'thin', weight: 0.3, worth: 9, toughness: 340, scale: 1, part: true, alike: true,
+    profile: [[-34, 9], [-32, 11], [-27, 11], [-25, 7], [-17, 7.5], [-11, 14], [-4, 20], [12, 21], [22, 19], [29, 13], [31, 0]],
   },
   brickTop: half([-47, 0]),
   brickFoot: half([0, 47]),
@@ -180,7 +197,7 @@ const kinds = {
 } satisfies Record<string, GlassKind>;
 
 export type KindName = keyof typeof kinds;
-type Kind = Omit<GlassKind, 'into' | 'sheds' | 'arm'> & { arm?: Omit<NonNullable<GlassKind['arm']>, 'kind'> & { kind: KindName }; into?: readonly KindName[]; sheds?: { off: KindName; leaves: KindName; push: readonly [number, number] } };
+type Kind = Omit<GlassKind, 'into' | 'sheds' | 'arm' | 'holds'> & { holds?: { kind: KindName; at: number }; arm?: Omit<NonNullable<GlassKind['arm']>, 'kind'> & { kind: KindName }; into?: readonly KindName[]; sheds?: { off: KindName; leaves: KindName; push: readonly [number, number] } };
 export const GLASS: Record<KindName, Kind> = kinds as Record<KindName, Kind>;
 export const KIND_NAMES = Object.keys(kinds) as KindName[];
 /** A knot is a point where ropes meet. Much lighter than this, and a jar under it stretches its ropes. */
