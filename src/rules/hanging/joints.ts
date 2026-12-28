@@ -4,7 +4,7 @@ import type { End, Glass, Joint, Mass, Point, World } from '../world.ts';
 import { endAt, joinedTo, letGo, weightOf } from './ropes.ts';
 
 /** A place in the room as a place on a mass. */
-function endOn(on: Mass, x: number, y: number): End {
+export function endOn(on: Mass, x: number, y: number): End {
   const dx = x - on.x, dy = y - on.y, c = Math.cos(on.a), s = Math.sin(on.a);
   return { on, x: dx * c + dy * s, y: dy * c - dx * s };
 }

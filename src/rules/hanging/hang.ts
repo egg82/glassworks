@@ -5,14 +5,14 @@ import { copyOutline } from '../moving/outline.ts';
 import { SHAPES } from '../moving/shape.ts';
 import { roll } from '../random.ts';
 import type { End, Glass, Mass, Rack, World } from '../world.ts';
-import { join } from './joints.ts';
-import { tie } from './ropes.ts';
+import { endOn, join } from './joints.ts';
+import { joinedTo, tie, weightOf } from './ropes.ts';
 
-export function addGlass(world: World, kind: KindName, x: number, y: number): Glass {
+export function addGlass(world: World, kind: KindName, x: number, y: number, a = 0): Glass {
   const s = SHAPES[kind], id = world.nextId++;
   const body: Glass = {
     id, piece: id, group: id, gim: 1 / GLASS[kind].weight, kind, hue: Math.floor(roll(world.dice) * COLOURS.length),
-    x, y, a: 0, vx: 0, vy: 0, w: 0, ox: x, oy: y, oa: 0,
+    x, y, a, vx: 0, vy: 0, w: 0, ox: x, oy: y, oa: a,
     im: 1 / GLASS[kind].weight, ii: 1 / s.inertia, placed: s.outline.map(copyOutline),
     free: false, onFloor: false, hops: 0,
     toughness: GLASS[kind].toughness, cracked: false, spared: 0, struck: 0, jammed: 0, going: null, seed: Math.floor(roll(world.dice) * 2 ** 31), marks: [],
@@ -24,19 +24,18 @@ export function addGlass(world: World, kind: KindName, x: number, y: number): Gl
 }
 
 /** Debris that hasn't broken off yet: glass joined to a piece's side. */
-function addArm(world: World, body: Glass, { kind, at, turn, joint }: NonNullable<(typeof GLASS)[KindName]['arm']>): void {
-  const arm = addGlass(world, kind, body.x + at[0], body.y + at[1]);
-  arm.a = arm.oa = turn;
-  arm.hue = body.hue;
+function addArm(world: World, body: Glass, { kind, at, turn, joint, tie: hung }: NonNullable<(typeof GLASS)[KindName]['arm']>): void {
+  const arm = addGlass(world, kind, body.x + at[0], body.y + at[1], turn);
   arm.piece = null;
   join(world, body, arm, body.x + joint[0], body.y + joint[1]);
-  // one piece from the start, so the two never meet each other
-  arm.group = body.group;
-  arm.gim = body.gim = 1 / (GLASS[body.kind].weight + GLASS[kind].weight);
+  if (hung !== undefined) body.hungBy = arm;
+  // one piece from the start, so they never meet each other. An arm can have an arm of its own
+  const all = joinedTo(world, body), gim = 1 / weightOf(all);
+  for (const m of all) Object.assign(m, { hue: body.hue, group: body.group, gim });
 }
 
 /** Where a piece's rope is tied. */
-export const neckOf = (g: Glass): End => ({ on: g, x: 0, y: SHAPES[g.kind].tie });
+export const neckOf = (g: Glass): End => (g.hungBy ? endOn(g.hungBy, g.x, g.y + SHAPES[g.kind].tie) : { on: g, x: 0, y: SHAPES[g.kind].tie });
 
 /** One rope from the beam to a piece's neck; `dx` sets the rope's top aside. */
 export const toBeam = (world: World, g: Glass, dx = 0) =>

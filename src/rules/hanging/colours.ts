@@ -4,6 +4,7 @@ import { STILL } from '../../data/still.ts';
 import { SHAPES } from '../moving/shape.ts';
 import { pick } from '../random.ts';
 import type { Glass, World } from '../world.ts';
+import { joinedTo } from './ropes.ts';
 
 /** How far a piece reaches to its left and right. The big one reaches as far as its parts do. */
 const reach = (g: Glass): readonly [number, number] => (g.kind === 'belly' ? [STILL.left, STILL.right] : [SHAPES[g.kind].halfWidth, SHAPES[g.kind].halfWidth]);
@@ -22,5 +23,5 @@ export function dealColours(world: World): void {
     g.hue = pick(world.dice, free.length ? free : COLOURS.map((_, i) => i));
     done.push(g);
   }
-  for (const { a, b } of world.joints) (b.on as Glass).hue = (a.on as Glass).hue;
+  for (const g of pieces) for (const part of joinedTo(world, g)) (part as Glass).hue = g.hue;
 }
