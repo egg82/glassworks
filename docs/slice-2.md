@@ -105,9 +105,9 @@ the rest. Nothing announces it.
 | Way to hang | What parting a rope does |
 |---|---|
 | **Garland:** four pieces along one slack rope between two hooks | Part an end, and the line whips across into what hangs there. What is left of it often hangs low enough for the hammer |
-| **Mobile:** a bar on one rope at its middle, with smaller bars and glass under it | Take one piece off, and it tips and swings into what hangs beside it |
-| **Clash:** two thick pieces held apart, with small glass between them | Part both, and they meet in the middle |
-| **Two racks,** one under the other | The upper one lands on the lower, and both go |
+| **Mobile:** a bar on an iron chain, which fire can't part, with one thick piece on one side and small glass on the other | Take one side off, and the other sinks and swings |
+| **Clash:** two thick pieces held apart, with small glass between them, on ropes that meet at a ring | Part both at once, and they meet in the middle and crack. Then the ring drops them |
+| **Two racks,** one under the other | The glass of the upper one falls onto the glass of the lower, and both break. Part a lower rope first, and more goes |
 
 | Glass | How it goes |
 |---|---|
