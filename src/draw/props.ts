@@ -30,8 +30,8 @@ export class Props {
   }
 
   /** A round bar from one place to another, `r` thick on each side. */
-  bar(x0: number, y0: number, x1: number, y1: number, r: number, c: Rgb, kind: 'bar' | 'rope' | 'wood' = 'bar'): void {
-    this.strip(x0, y0, x1, y1, r, c, 1, KIND[kind]);
+  bar(x0: number, y0: number, x1: number, y1: number, r: number, c: Rgb, kind: 'bar' | 'rope' | 'wood' = 'bar', cover = 1): void {
+    this.strip(x0, y0, x1, y1, r, c, cover, KIND[kind]);
   }
 
   /** A line of light, soft at its sides. */

@@ -28,7 +28,7 @@ export class Sparks {
   /** How much has broken just now. The more there is, the less each break throws. */
   private crowd = 0;
   private seconds = 0;
-  private calm: () => boolean;
+  readonly calm: () => boolean;
   constructor(calm: () => boolean = () => false) { this.calm = calm; }
 
   private add(s: Omit<Spark, 'age' | 'turn'>): void {

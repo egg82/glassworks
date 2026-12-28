@@ -13,7 +13,7 @@ float box(vec2 p,vec2 h){vec2 d=abs(p)-h;return max(max(d.x,d.y),(d.x+d.y+9.)*.7
 // al: its colour. tight: how polished it is. shine: how much it mirrors.
 vec3 solid(vec3 N,float z,vec3 al,float tight,float shine){vec3 at=vec3(P,z);return al*lightOn(at,N,.8)+shineOn(at,N,tight,.8)*shine;}
 vec4 bar(int m){ // K.y: which way it runs across, K.z: half its width
-  float x=L.x,w=fwidth(x);if(abs(x)>1.+w)discard;float a=clamp((1.-abs(x))/max(w,.001)+.5,0.,1.);x=clamp(x,-1.,1.);vec2 d=vec2(cos(K.y),sin(K.y));vec3 al=C.rgb,N;
+  float x=L.x,w=fwidth(x);if(abs(x)>1.+w)discard;float a=clamp((1.-abs(x))/max(w,.001)+.5,0.,1.)*C.a;x=clamp(x,-1.,1.);vec2 d=vec2(cos(K.y),sin(K.y));vec3 al=C.rgb,N;
   if(m==1){float s=fract(L.y*.13*3./max(K.z,1.5)+x*.42);al*=.45+.9*sin(s*3.1416);N=normalize(vec3(d*(x*.8+(s-.5)*.5),1.-x*x*.6));return vec4(solid(N,K.z,al,4.,.01)*a,a);}
   N=vec3(d*x,sqrt(max(0.,1.-x*x)));
   if(m==2){al*=.55+.8*fbm(vec2(x*3.,L.y*.05));return vec4(solid(N,K.z,al,12.,.05)*a,a);}

@@ -204,7 +204,8 @@ more than two alike, and at most two single pieces.
   it. The big one and its two single pieces are in every room, beside four or five others. At their usual widths 43 mixes fit, and 35 of
   those free two or more pieces a bolt before any glass breaks other glass.
 - **A rack is a wooden bar.** Burn one of its ropes and it tips, so what hangs from it slides together. Burn both and it lets go of
-  everything. The bar itself hits nothing.
+  everything. The bar itself hits nothing, and burns away before it reaches the floor.
+- **No piece has the colour of one beside it,** so nothing next to the still looks like part of it.
 - **16 to 20 pieces besides the big one,** about half thin, a quarter middle and a quarter thick.
 - **Every foot starts at least 40 units above the hammer's line,** so nothing can be hit before it is brought down. Within that, glass
   hangs at every height. Four middle pieces have their feet between 660 and 750 units down, low enough to crack and carry on.
@@ -216,9 +217,12 @@ more than two alike, and at most two single pieces.
 | The bot reports | Aim for |
 |---|---|
 | Pieces brought down or smashed by the aimer's bolt, leaving out the big one and its bolts | 2 or more |
-| The best rope against a random one, leaving out the same | at least twice as much |
+| The best rope against a random one, leaving out the same, for each of the first three shots | at least twice as much |
 | Bolts to clear the room | 8 to 12, three of them for the big one |
-| Pieces left for the hammer | 5 to 7, before the big one's chunks |
+| Pieces left for the hammer | 5 to 7, before the big one's chunks. **Missed:** 4.0 over 200 rooms |
+
+The second row is for the first three shots because that is where the choice is: the last rope left always scores 1. Over a whole room it is
+1.82, and the bot reports both.
 
 ## The run
 
