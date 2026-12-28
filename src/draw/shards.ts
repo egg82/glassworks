@@ -1,7 +1,7 @@
 import { WAYS } from '../data/breaking.ts';
 import { GLASS } from '../data/glass.ts';
 import { GRAVITY } from '../data/motion.ts';
-import { surface } from '../data/pile.ts';
+import { BED, surface } from '../data/pile.ts';
 import { PLAY } from '../data/room.ts';
 import { SHAPES } from '../rules/moving/shape.ts';
 import { areaOf, type Piece } from '../rules/breaking/sheet.ts';
@@ -27,6 +27,8 @@ export interface Shard {
 }
 
 const MOST = 1600;
+/** Shards fly this far out: the side walls slant away from the play area. */
+const ENDS = [BED.left + 16, BED.left + BED.width - 16] as const;
 /** Seconds a shard takes to lie down once it has landed, and then to fade over its likeness in the pile. */
 const LIE = 0.2;
 const FADE = 0.4;
@@ -111,9 +113,9 @@ export class Shards {
       s.vy += GRAVITY * 0.92 * dt;
       s.x += s.vx * dt; s.y += s.vy * dt;
       s.turn += s.spin * dt; s.tilt += s.tumble * dt; s.near += s.nearing * dt;
-      if (s.x < 4 || s.x > PLAY.width - 4) {
+      if (s.x < ENDS[0] || s.x > ENDS[1]) {
         s.vx *= -0.35;
-        s.x = Math.max(4, Math.min(PLAY.width - 4, s.x));
+        s.x = Math.max(ENDS[0], Math.min(ENDS[1], s.x));
       }
       const ground = surface(this.bed.at(s.x), s.lane) + s.sunk * (1 - s.lane);
       if (s.y < ground || s.nearing) continue;
