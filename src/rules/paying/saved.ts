@@ -28,7 +28,7 @@ const isWorth = (v: unknown): v is number => typeof v === 'number' && Number.isF
 const areTimes = (v: unknown): v is Saved['runs'] => Array.isArray(v) && v.every(r => Array.isArray(r) && r.length === 2 && (r[0] === null || isWorth(r[0])) && isWorth(r[1]));
 const areCounts = (v: unknown): v is Saved['setAfter'] => typeof v === 'object' && v !== null && !Array.isArray(v) && Object.values(v).every(isWorth);
 
-/** Reads a save. A field that isn't there gets what a new game has, and a save that makes no sense throws. */
+/** Reads a save. A field that isn't there gets what a new game has, and a save that makes no sense throws. Times that make none are dropped, since the game doesn't need them. */
 export function readSaved(text: string): Saved {
   const found: unknown = JSON.parse(text);
   if (typeof found !== 'object' || found === null || Array.isArray(found)) throw new Error('it is not a set of fields');
@@ -37,8 +37,8 @@ export function readSaved(text: string): Saved {
   if (!areNames(panes) || !areNames(off)) throw new Error('its panes are not names');
   if (typeof swings !== 'boolean') throw new Error('its hammer neither swings nor rests');
   if (typeof swept !== 'boolean') throw new Error('it does not say whether the floor was swept');
-  if (!areTimes(runs) || !areCounts(setAfter)) throw new Error('its times are not numbers');
-  return { floor, melted, panes, off, swings, swept, runs, setAfter };
+  const { runs: none, setAfter: never } = NEW_GAME, times = areTimes(runs) && areCounts(setAfter) ? { runs, setAfter } : { runs: none, setAfter: never };
+  return { floor, melted, panes, off, swings, swept, ...times };
 }
 
 /** Glass of this worth goes from the floor into what is melted. */

@@ -54,6 +54,7 @@ node through Vitest. GitHub Actions runs types, gates and tests. The build is st
 - `bench.html` shows every kind of glass, the hammer and a flame that follows the pointer, for judging a look.
 - `cracks.html` has a jar and a bottle to hit lightly, and the same two to hit hard, for judging cracks.
 - **P shows what a frame costs,** and how the game has gone: when each pane was set, how long each run took, and how long passed before it.
+  A run counts from when its room is hung, and the first run of a visit from the first press.
   **F lifts the hold on the frame rate,** which otherwise draws every other frame on a screen of 120 a second.
 - `?seed=` starts with a generated room, later rooms follow from it, `?streak` turns on the drawn streak, and `?slice1`
   plays with everything slice 1 had.
