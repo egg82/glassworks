@@ -34,7 +34,7 @@ const LIE = 0.2;
 const FADE = 0.4;
 const either = () => (Math.random() < 0.5 ? -1 : 1);
 
-function middleOf(outline: Point[]): Point {
+export function middleOf(outline: Point[]): Point {
   let x = 0, y = 0;
   for (const p of outline) { x += p[0]; y += p[1]; }
   return [x / outline.length, y / outline.length];
@@ -81,27 +81,32 @@ export class Shards {
   /** Shards that have come to lie, until the pile takes them. */
   private lying: Shard[] = [];
 
+  /** How much room the air has for more, from 1 to 0. */
+  protected room = (): number => Math.max(0, 1 - this.all.length / MOST);
+
   /** Sends a piece flying apart, the way its class goes. */
   burst(g: Glass, blow: Blow, pieces: Piece[]): void {
-    const scale = GLASS[g.kind].scale, way = WAYS[GLASS[g.kind].class], thick = GLASS[g.kind].class === 'thick', c = Math.cos(g.a), s = Math.sin(g.a), [mx, my] = SHAPES[g.kind].middle;
-    const usual = pieces.reduce((t, p) => t + p.area, 0) / pieces.length;
-    const push = (0.7 + Math.min(1.6, blow.speed / 650)) * way.push, room = Math.max(0, 1 - this.all.length / MOST);
-    pieces.forEach((p, i) => {
-      if (room < 0.3 && i % 2) return;
-      const middle = middleOf(p.outline), rx = (middle[0] * c - middle[1] * s) * scale, ry = (middle[0] * s + middle[1] * c) * scale;
-      const fx = blow.x + (g.x - blow.x) * way.outward, fy = blow.y + (g.y - blow.y) * way.outward, dx = g.x + rx - fx, dy = g.y + ry - fy, d = Math.hypot(dx, dy) + 16;
-      const f = (130 + Math.random() ** 2 * 560) * push * Math.min(1.9, Math.max(0.6, (usual / p.area) ** 0.4));
-      const outline = plain(p.outline).map(([x, y]): Point => [x - middle[0], y - middle[1]]);
-      this.all.push({
-        glass: g, middle: [middle[0] + mx, middle[1] + my], outline,
-        x: g.x + rx, y: g.y + ry,
-        vx: (g.vx - g.w * ry) * 0.9 + (dx / d) * f + (Math.random() - 0.5) * 120,
-        vy: (g.vy + g.w * rx) * 0.9 + (dy / d) * f - 40 - Math.random() * 130,
-        turn: g.a, spin: g.w * 0.6 + (Math.random() - 0.5) * 12, axis: Math.random() * Math.PI * 2, tilt: 0, tumble: either() * (3 + Math.random() * 14),
-        wait: d / way.runs, resting: 0, flown: 0, near: 1, nearing: Math.random() < (thick ? 0.1 : 0.05) * room ? 1.1 + Math.random() * 1.8 : 0,
-        lane: Math.random() ** 1.7, sunk: Math.min(24, Math.sqrt(p.area) * scale * 0.5), lies: [0, 0], laid: false,
-      });
-    });
+    const usual = pieces.reduce((t, p) => t + p.area, 0) / pieces.length, room = this.room();
+    pieces.forEach((p, i) => { if (room >= 0.3 || i % 2 === 0) this.loosen(g, blow, p, usual, room); });
+  }
+
+  /** Throws one piece of `g` off it. The smaller it is against the usual area, the harder. */
+  protected loosen(g: Glass, blow: Blow, p: Piece, usual: number, room: number): Shard {
+    const { scale, class: weight } = GLASS[g.kind], way = WAYS[weight], c = Math.cos(g.a), s = Math.sin(g.a), [mx, my] = SHAPES[g.kind].middle;
+    const middle = middleOf(p.outline), rx = (middle[0] * c - middle[1] * s) * scale, ry = (middle[0] * s + middle[1] * c) * scale;
+    const fx = blow.x + (g.x - blow.x) * way.outward, fy = blow.y + (g.y - blow.y) * way.outward, dx = g.x + rx - fx, dy = g.y + ry - fy, d = Math.hypot(dx, dy) + 16;
+    const push = (0.7 + Math.min(1.6, blow.speed / 650)) * way.push, f = (130 + Math.random() ** 2 * 560) * push * Math.min(1.9, Math.max(0.6, (usual / p.area) ** 0.4));
+    const shard: Shard = {
+      glass: g, middle: [middle[0] + mx, middle[1] + my], outline: plain(p.outline).map(([x, y]): Point => [x - middle[0], y - middle[1]]),
+      x: g.x + rx, y: g.y + ry,
+      vx: (g.vx - g.w * ry) * 0.9 + (dx / d) * f + (Math.random() - 0.5) * 120,
+      vy: (g.vy + g.w * rx) * 0.9 + (dy / d) * f - 40 - Math.random() * 130,
+      turn: g.a, spin: g.w * 0.6 + (Math.random() - 0.5) * 12, axis: Math.random() * Math.PI * 2, tilt: 0, tumble: either() * (3 + Math.random() * 14),
+      wait: d / way.runs, resting: 0, flown: 0, near: 1, nearing: Math.random() < (weight === 'thick' ? 0.1 : 0.05) * room ? 1.1 + Math.random() * 1.8 : 0,
+      lane: Math.random() ** 1.7, sunk: Math.min(24, Math.sqrt(p.area) * scale * 0.5), lies: [0, 0], laid: false,
+    };
+    this.all.push(shard);
+    return shard;
   }
 
   advance(dt: number): void {
