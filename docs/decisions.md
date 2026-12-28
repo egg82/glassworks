@@ -148,7 +148,7 @@ A new place adds or changes a mechanic; it is never only new scenery. The player
 
 The game is static files, and saves live in the browser: it is played alone, and nothing happens while the player is away. A
 save can be downloaded as a file, because browsers sometimes delete stored data and a save does not follow the game to a new web
-address. So the final address is chosen before the game is shared widely.
+address. So the address is settled before the game is shared widely: `glassworks.yggdrasil.pub`.
 
 - **Rejected:** accounts, sync and leaderboards. They are the only things that would need a database or an API.
 
