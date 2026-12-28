@@ -168,9 +168,13 @@ together say who made all this glass, and why it had to be broken. The pictures 
 
 ## Screens, saving and devices
 
-- **Title:** the room, hanging and swaying. Press to start. No menu first.
-- **Settings:** three volumes (glass, ambience, music), reduced motion, hold or toggle for the hammer, and quality, automatic by
-  default. Start over asks twice.
+- **Main menu:** the room itself, hanging and swaying, with the name and three buttons: Play, Settings, Credits. Play says Continue once
+  there is a save. It is one press from there to a run, and the menu is never in the way between runs.
+- **Settings:** opened from the menu and from the room, where the run stands still meanwhile. An overall volume and one each for glass,
+  ambience and music, text size, reduced motion, "Keep swinging" for the hammer, and quality, automatic by default. The save file and
+  Start over, which asks twice, are here too. Every change is felt at once and kept.
+- **An end:** the game finishes (see The ending) with the credits, and back to the menu. Until the last places are built, the
+  finished workshop window is the end of what there is, and the game says so.
 - **Teaching:** no tutorial. The first room holds one bottle on one rope, then three, then the hammer's moment
   (slice 3; slice 1 starts with a full room). A few words
   appear only if someone is stuck for several seconds.
@@ -191,7 +195,7 @@ Build in slices, and stop to play after each one. Slice 1 is specified in `docs/
 |---|---|---|
 | 1 | Bolt, hammer, heat, clock, breaking, one big one, and the toy's sound | Is a run fun with nothing unlocked? |
 | 2 | Earning, sweep, window, the first ten workshop panes | Do you want one more run? |
-| 3 | The whole workshop, sound chosen by ear to replace the toy's, a save file | Would you play an hour? |
+| 3 | The whole workshop, a main menu and settings, sound chosen by ear to replace the toy's, a save file | Would you play an hour? |
 | 4 | Greenhouse, then the ballroom, then the ship and the ending | Does each place feel new? |
 
 ## What could go wrong
