@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Glassworks: breaking</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../src/app/page.css">
+<style>
+.side { position: fixed; top: 2.5vh; transform: translateX(-50%); text-align: center; pointer-events: none; text-shadow: 0 2px 14px #000, 0 0 4px #000; }
+.side b { display: block; font-size: clamp(34px, 4.4vw, 66px); font-weight: 500; line-height: 1; }
+.side span { font-size: 17px; }
+.keys { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: max-content; max-width: 96vw; }
+.keys button { font: inherit; font-size: 17px; color: inherit; cursor: pointer; background: #120d0bdd; border: 1px solid #efe4d244; border-radius: 6px; min-height: 42px; padding: 4px 14px; }
+.keys button:hover { background: #2a1d16; }
+.keys button[aria-pressed=true] { border-color: #e9b45f; color: #ffdca3; }
+.keys button:focus-visible { outline: 2px solid #ffb45c; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<canvas id="room" aria-label="Four pieces of glass on the left, and the same four on the right"></canvas>
+<div class="side" id="a"><b>A</b><span></span></div>
+<div class="side" id="b"><b>B</b><span></span></div>
+<div class="keys">
+<button data-how="0">1 &nbsp;Light knock</button><button data-how="1">2 &nbsp;Full blow</button><button data-how="2">3 &nbsp;Cut the rope</button>
+<button id="slow" aria-pressed="false">S &nbsp;Slow</button><button id="swap">X &nbsp;Shuffle sides</button><button id="tell" aria-pressed="false">T &nbsp;Tell me which</button><button id="mute" aria-pressed="false">M &nbsp;Mute</button>
+</div>
+<pre id="meter" hidden></pre>
+<script type="module" src="./main.ts"></script>
+</body>
+</html>
