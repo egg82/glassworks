@@ -1,33 +1,46 @@
 import { GRAVITY } from '../data/motion.ts';
-import { FLOOR } from '../data/room.ts';
 import type { RuleEvent } from '../rules/world.ts';
-import type { Pose } from './pose.ts';
-import type { Props } from './props.ts';
+import { placeOn, type Pose } from './pose.ts';
+import { COLOUR, type Props } from './props.ts';
 import { rack } from './scene.ts';
+import type { Sparks } from './sparks.ts';
 
-interface Plank extends Pose { vx: number; vy: number; w: number; half: number }
+interface Plank extends Pose { vx: number; vy: number; w: number; half: number; age: number }
 
-/** Racks that nothing holds any more. They fall behind the glass, touch nothing, and lie on the floor until the next room. */
+/** Seconds in which a rack that nothing holds burns away. It is gone before it reaches the floor, so it never looks like something to hit. */
+const BURNS = 0.5;
+const FLAMES = 7;
+
+/** Racks that have fallen. They catch fire as they go. With reduced motion they only fade. */
 export class Planks {
   private all: Plank[] = [];
 
   hear(events: RuleEvent[]): void {
-    for (const e of events) if (e.type === 'rackFell') this.all.push({ x: e.rack.x, y: e.rack.y, a: e.rack.a, vx: e.rack.vx, vy: e.rack.vy, w: e.rack.w, half: e.rack.half });
+    for (const e of events) if (e.type === 'rackFell') this.all.push({ x: e.rack.x, y: e.rack.y, a: e.rack.a, vx: e.rack.vx, vy: e.rack.vy, w: e.rack.w, half: e.rack.half, age: 0 });
   }
 
-  advance(dt: number): void {
+  advance(dt: number, sparks: Sparks): void {
     for (const p of this.all) {
+      p.age += dt;
       p.vy += GRAVITY * dt;
       p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.w * dt;
-      const flat = Math.round(p.a / Math.PI) * Math.PI, low = FLOOR - 8 - Math.abs(Math.sin(p.a)) * p.half;
-      if (p.y < low) continue;
-      // one end lands first and the other follows it down
-      p.y = low; p.vy = 0;
-      p.vx *= Math.exp(-dt * 6);
-      p.w = (flat - p.a) * 9;
+      if (dt) for (let i = 0; i < 3; i++) sparks.embers(...placeOn(p, (Math.random() * 2 - 1) * p.half, 0), 1, 160, p.vx * 0.4, p.vy * 0.4);
+    }
+    this.all = this.all.filter(p => p.age < BURNS);
+  }
+
+  draw(props: Props, calm: boolean): void {
+    for (const p of this.all) {
+      const left = 1 - p.age / BURNS;
+      rack(props, p.half, p, left);
+      if (calm) continue;
+      for (let i = 0; i < FLAMES; i++) {
+        const [x, y] = placeOn(p, ((i + 0.5) / FLAMES * 2 - 1) * p.half, 0);
+        props.glow(x, y, 46, COLOUR.flame, 0.5 * left);
+        props.flame(x, y + 7, 15 + 13 * Math.sin(Math.PI * Math.min(1, p.age / BURNS + 0.25)), i * 1.7, left);
+      }
     }
   }
 
-  draw(props: Props): void { for (const p of this.all) rack(props, p.half, p); }
   clear(): void { this.all = []; }
 }

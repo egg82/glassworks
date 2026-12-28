@@ -6,6 +6,8 @@ export const ROOM = {
   pieces: [16, 20], middle: 0.25, thick: 0.25,
   /** Space between one set piece and the next, and beside a pier. */
   apart: 30,
+  /** Pieces nearer than this from side to side hang beside each other, and never have the same colour. */
+  beside: 90,
   /** Every foot starts at least this far above the hammer's line. */
   aboveLine: 40,
   /** Where feet hang, and where at least this many middle pieces have theirs, low enough to crack and live. */

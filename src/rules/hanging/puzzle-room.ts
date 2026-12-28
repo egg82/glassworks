@@ -6,6 +6,7 @@ import { move } from '../moving/step.ts';
 import { pick, roll, shuffled, type Dice } from '../random.ts';
 import { hang } from '../run.ts';
 import { emptyWorld, type World } from '../world.ts';
+import { dealColours } from './colours.ts';
 import { SET_PIECES, type SetName, type Slot } from './sets.ts';
 
 const PUZZLES = (Object.keys(SET_PIECES) as SetName[]).filter(k => k !== 'still');
@@ -68,6 +69,7 @@ export function puzzleRoom(seed: number, clockRuns = false): World {
     Object.assign(w, { glass: [], ropes: [], joints: [], knots: [], racks: [] });
     if (rig(w) && hangsWell(w)) break;
   }
+  dealColours(w);
   for (const m of [...w.glass, ...w.racks]) m.vx = m.vy = m.w = 0;
   w.step = 0;
   hang(w, clockRuns);

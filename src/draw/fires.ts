@@ -64,7 +64,7 @@ export class Fires {
   advance(dt: number, world: World, part: number, pointer: Point | null): void {
     this.tails.advance(dt, world, part, this.sparks);
     this.sparks.advance(dt);
-    this.planks.advance(dt);
+    this.planks.advance(dt, this.sparks);
     this.trail.advance(dt);
     this.cleared += dt;
     for (const [id, w] of this.warmth) if (w > dt / WARM) this.warmth.set(id, w - dt / WARM); else this.warmth.delete(id);
