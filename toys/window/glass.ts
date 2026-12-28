@@ -33,7 +33,7 @@ void main(){
     if(pass_==1&&!going)continue;
     if(pass_==0&&length(q-dir*mid.y)>(ring<.5?.2:ring<1.5?.32:.1))continue;
     if(pass_==0&&since<0.){ // until a pane is home, light comes in round it
-      float d=shape(ring,vec2(dot(q,side),dot(q,dir)));if(d<0.)o.rgb+=(open?tint[i].rgb*show:mix(tint[i].rgb*.4,vec3(1.,.85,.6),show*show*lively))*(.30+.70*exp(d*26.))*smoothstep(0.,-.010,d);continue;}
+      float d=shape(ring,vec2(dot(q,side),dot(q,dir)));if(d<0.)o.rgb+=(open?tint[i].rgb*show:mix(tint[i].rgb*.4,vec3(.16,.135,.095),show*show*lively))*(.30+.70*exp(d*26.))*smoothstep(0.,-.010,d);continue;}
     vec4 held=pose[i];float c_=cos(held.x),s_=sin(held.x);vec2 at=mat2(c_,-s_,s_,c_)*(q-side*held.y-dir*(held.z+held.w))+dir*held.w,l=vec2(dot(at,side),dot(at,dir));
     // an end that stands proud is nearer the eye, so it is bigger and its shadow falls farther off
     float lift=mix(pane[i].z,pane[i].w,clamp((l.y-${f(ENDS[0])})/${f(ENDS[1] - ENDS[0])},0.,1.)),big=1.+lift;l=mid+(l-mid)/big;
