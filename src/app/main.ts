@@ -37,6 +37,7 @@ const controls = new Controls({
     if (!game.stopOrNext()) return;
     visit?.hang();
     broken.clear();
+    broom?.heap.carried.clear();
     fires.clear();
     jolt.hang();
   },
@@ -78,7 +79,7 @@ const screen = openScreen((stage: Stage, now) => {
   stage.begin({ seconds: now / 1000, furnace: light, thrown: Math.max(furnace.thrown, fed * 0.8), flames: fires.lights(world, part, flame, clock.passed) }, () => visit?.drawFar());
   visit?.drawNear();
   fittings(stage.props, Math.max(stirs, furnace.height * blaze) + fed * 0.8, stirs ? world.heat.lit * (1 - stirs / STIRS) : world.heat.lit, world.kit.burners);
-  drawWorld(stage, world, part, broken, fires, flash, visit?.lift);
+  drawWorld(stage, world, part, broken, fires, flash, visit?.lift, broom?.heap.carried.poses());
   broom?.heap.draw(stage.vessels);
   stage.layer();
   tool.draw(stage.props, visit?.here ? null : hand?.hammerAt ?? null);
