@@ -17,6 +17,8 @@ export type GlassClass = 'thin' | 'middle' | 'thick';
 export interface GlassKind {
   class: GlassClass;
   weight: number;
+  /** What it pays when it breaks, if that isn't what its class pays. */
+  worth?: number;
   /** The change of speed that shatters it, in units per second. */
   toughness: number;
   scale: number;
@@ -104,7 +106,7 @@ const kinds = {
   spout: { class: 'thin', weight: 0.2, toughness: 200, scale: 1, part: true, profile: [[-75, 26], [-60, 27], [-42, 24], [-22, 17], [12, 9.5], [70, 5], [75, 6]] },
   stopper: { class: 'thin', weight: 0.2, toughness: 200, scale: 1, profile: DECANTER, part: true, keeps: [-70, -46] },
   decanterBody: { class: 'middle', weight: 1, toughness: 550, scale: 1, profile: DECANTER, part: true, keeps: [-45, 60] },
-  belly: { class: 'thick', weight: 40, toughness: 420, scale: 1.9, profile: BELLY, part: true, into: ['crown', 'brow', 'hip', 'keel', 'cheek'] },
+  belly: { class: 'thick', weight: 40, worth: 40, toughness: 420, scale: 1.9, profile: BELLY, part: true, into: ['crown', 'brow', 'hip', 'keel', 'cheek'] },
   crown: chunk([[-4, -8], [26, -14], [46, -60], [22, -88], [20, -92], [-20, -92], [-22, -88], [-46, -60]]),
   brow: chunk([[26, -14], [46, -60], [64, -40], [74, -10], [74, 12]]),
   hip: chunk([[-14, 22], [-4, -8], [26, -14], [74, 12], [73, 20], [60, 45], [38, 62], [14, 71]]),

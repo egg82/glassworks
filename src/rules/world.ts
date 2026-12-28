@@ -146,6 +146,8 @@ export interface Run {
   /** The step the clock started on, or null while it waits for the first press. */
   begun: number | null;
   hung: number; smashed: number;
+  /** What the glass broken so far is worth. It can still rise after the end, while glass is falling. */
+  earned: number;
   /** The fire has gone out, and how many seconds everything has lain still since. */
   out: boolean; quiet: number;
   over: { how: 'cleared' | 'stopped' | 'out'; step: number } | null;
@@ -181,6 +183,6 @@ export const emptyWorld = (seed: number, kit = KIT): World =>
   ({
     kit,
     dice: { state: seed >>> 0 }, step: 0, glass: [], knots: [], racks: [], ropes: [], joints: [], bolts: [], fire: 'bolt', stroke: null, heat: fullHeat(kit),
-    run: { begun: null, hung: 0, smashed: 0, out: false, quiet: 0, over: null }, hammer: { rest: 0, kept: null },
+    run: { begun: null, hung: 0, smashed: 0, earned: 0, out: false, quiet: 0, over: null }, hammer: { rest: 0, kept: null },
     events: [], touching: [], nextId: 0,
   });
