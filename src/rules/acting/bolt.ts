@@ -4,7 +4,7 @@ import { burns, part, pathOf, undo } from '../hanging/ropes.ts';
 import { spend } from '../paying/heat.ts';
 import type { Bolt, Glass, Point, Rope, Target, World } from '../world.ts';
 import { crosses } from './crosses.ts';
-import { meets } from './line.ts';
+import { beyond, goOn, pierce, takesBeyond } from './pierce.ts';
 
 /** The place on a path nearest to another: where, on which stretch, and how far off. */
 function nearest(path: Point[], [x, y]: Point): { at: Point; segment: number; off: number } {
@@ -18,9 +18,9 @@ function nearest(path: Point[], [x, y]: Point): { at: Point; segment: number; of
   return best;
 }
 
-/** The support a plain bolt would take from a place: the nearest knot in range, or with none, the nearest rope in range that burns. */
+/** The support a bolt that is no fireball would take from a place: the nearest knot in range, or with none, the nearest rope in range that burns. */
 function aim(world: World, x: number, y: number): Target | null {
-  let found: Target | null = null, least: number = BOLT.near;
+  let found: Target | null = null, least: number = world.kit.pierces ? BOLT.nearPiercing : BOLT.near;
   for (const knot of world.knots) {
     const off = Math.hypot(knot.x - x, knot.y - y);
     if (off <= least) { found = { knot, rope: null }; least = off; }
@@ -33,6 +33,12 @@ function aim(world: World, x: number, y: number): Target | null {
   return found;
 }
 
+/** What a bolt that is no fireball is after, and where it flies to. */
+function aimed(world: World, x: number, y: number): { target: Target | null; to: Point } {
+  const target = aim(world, x, y);
+  return { target, to: target ? placeOf(target, [x, y]) : [x, y] };
+}
+
 /** Every support in a fireball's circle: the knots first, and then the ropes that don't go with them. */
 function within(world: World, x: number, y: number): Target[] {
   const reach = world.kit.fireball, knots: Target[] = world.knots.filter(k => Math.hypot(k.x - x, k.y - y) <= reach).map(knot => ({ knot, rope: null }));
@@ -43,8 +49,15 @@ function within(world: World, x: number, y: number): Target[] {
 /** Everything a bolt would take from a place. */
 export function catches(world: World, x: number, y: number): Target[] {
   if (world.kit.fireball) return within(world, x, y);
-  const target = aim(world, x, y);
-  return target ? [target] : [];
+  const { target, to } = aimed(world, x, y), first = target ? [target] : [];
+  return world.kit.pierces ? [...first, ...takesBeyond(world, [...BOLT.from], to, target)] : first;
+}
+
+/** The line on which a piercing bolt goes on, or null for any other bolt. */
+export function goesOn(world: World, x: number, y: number): [Point, Point] | null {
+  if (!world.kit.pierces) return null;
+  const { to } = aimed(world, x, y);
+  return [to, beyond(world, [...BOLT.from], to)];
 }
 
 /** Every rope a target takes with it. */
@@ -77,10 +90,10 @@ export function fire(world: World, x: number, y: number): void {
     return;
   }
   // a fireball goes where it was aimed, so it can be put between two ropes
-  const target = world.kit.fireball ? null : aim(world, x, y), to: Point = target ? placeOf(target, [x, y]) : [x, y];
+  const { target, to }: ReturnType<typeof aimed> = world.kit.fireball ? { target: null, to: [x, y] } : aimed(world, x, y);
   const [least, most] = BOLT.seconds, share = Math.min(1, Math.hypot(to[0] - BOLT.from[0], to[1] - BOLT.from[1]) / BOLT.far);
   const shortest = Math.ceil(least * STEPS_PER_SECOND), longest = Math.floor(most * STEPS_PER_SECOND);
-  const bolt: Bolt = { target, aim: [x, y], to, from: [...BOLT.from], through: false, steps: Math.round(shortest + (longest - shortest) * share), flown: 0, warmed: [] };
+  const bolt: Bolt = { target, aim: [x, y], to, from: [...BOLT.from], through: false, took: false, steps: Math.round(shortest + (longest - shortest) * share), flown: 0, warmed: [] };
   world.bolts.push(bolt);
   world.events.push({ type: 'fired', bolt });
 }
@@ -105,29 +118,15 @@ function burst(world: World, x: number, y: number): void {
   }
 }
 
-/** It goes on along its line, as fast as it came. */
-function goOn(world: World, b: Bolt): void {
-  const { pierces } = world.kit, [x, y] = b.to, dx = x - b.from[0], dy = y - b.from[1], long = Math.hypot(dx, dy) || 1;
-  const steps = Math.max(1, Math.round((b.steps * pierces) / long));
-  world.bolts.push({ ...b, target: null, from: [x, y], to: [x + (dx * pierces) / long, y + (dy * pierces) / long], through: true, steps, flown: 0 });
-}
-
-/** Parts every support between two places on its line. */
-function pierce(world: World, from: Point, to: Point): void {
-  const long = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1, u: Point = [(to[0] - from[0]) / long, (to[1] - from[1]) / long];
-  for (const { target, along, segment } of meets(world, from, u, long)) if (stands(world, target)) take(world, target, segment, from[0] + u[0] * along, from[1] + u[1] * along);
-}
-
 function land(world: World, b: Bolt): void {
-  if (b.through) return;
   const { target } = b, [x, y] = b.to;
-  if (world.kit.pierces) goOn(world, b);
   if (world.kit.fireball) return burst(world, x, y);
-  if (!target || !stands(world, target)) {
-    world.events.push({ type: 'missed', bolt: b, x, y });
-    return;
+  if (target && stands(world, target)) {
+    b.took = true;
+    take(world, target, target.rope ? nearest(pathOf(target.rope), b.aim).segment : 0, x, y);
   }
-  take(world, target, target.rope ? nearest(pathOf(target.rope), b.aim).segment : 0, x, y);
+  if (world.kit.pierces && !b.through) goOn(world, b);
+  else if (!b.took) world.events.push({ type: 'missed', bolt: b, x, y });
 }
 
 /** Moves every bolt on by one step. It follows its target, and keeps its course if something else frees that first. */
@@ -137,7 +136,7 @@ export function fly(world: World): void {
     const from = headOf(b);
     b.flown++;
     warm(world, b, from, headOf(b));
-    if (b.through) pierce(world, from, headOf(b));
+    if (b.through) pierce(world, b, from, headOf(b));
     if (b.flown >= b.steps) land(world, b);
   }
   world.bolts = world.bolts.filter(b => b.flown < b.steps);

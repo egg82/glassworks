@@ -1,6 +1,8 @@
 export const BOLT = {
   /** How near the pointer a rope or knot must be for a bolt to take it. */
   near: 40,
+  /** The same for the first thing a piercing bolt takes. */
+  nearPiercing: 60,
   /** The shortest and longest flight, in seconds. A flight of `far` units or more takes the longest. */
   seconds: [0.08, 0.12],
   far: 2800,
