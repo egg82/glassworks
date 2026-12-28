@@ -1,7 +1,7 @@
 import { STEPS_PER_SECOND } from '../src/data/motion.ts';
 import { PLAY } from '../src/data/room.ts';
 import { part, pathOf } from '../src/rules/hanging/ropes.ts';
-import { toyRoom } from '../src/rules/hanging/toy-room.ts';
+import { puzzleRoom } from '../src/rules/hanging/puzzle-room.ts';
 import { moving } from '../src/rules/run.ts';
 import { step } from '../src/rules/step.ts';
 import { pick } from '../src/rules/random.ts';
@@ -17,7 +17,7 @@ const LONGEST = 60;
 
 /** Lets a hand play a room for `acts` seconds, or until no rope is left, then gives it `settles` at most to lie still. */
 export function play(seed: number, hand: Hand, acts: number, settles: number, fire: World['fire'] = 'bolt'): RunReport {
-  const world = toyRoom(seed), { hung } = world.run;
+  const world = puzzleRoom(seed), { hung } = world.run;
   world.fire = fire;
   const acting = () => world.ropes.length > 0 && world.step < acts * STEPS_PER_SECOND;
   while (world.step < (acts + settles) * STEPS_PER_SECOND && (acting() || moving(world))) {

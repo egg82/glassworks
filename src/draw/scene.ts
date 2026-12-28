@@ -57,7 +57,11 @@ function ropes(props: Props, world: World, part: number): void {
     }
   }
   for (const k of world.knots) ring(props, k, part, true);
+  for (const r of world.racks) rack(props, r.half, poseOf(r, part));
 }
+
+/** A rough wooden bar. */
+export function rack(props: Props, half: number, at: Pose): void { props.bar(...placeOn(at, -half, 0), ...placeOn(at, half, 0), 7, COLOUR.wood, 'wood'); }
 
 /** A knot is a lump of rope, or an iron ring when it is fixed in place. `bound` winds cord round the foot of the ring. */
 function ring(props: Props, k: Mass, part: number, bound: boolean): void {
@@ -104,6 +108,7 @@ function lugs(props: Props, world: World): void {
 export function drawWorld(stage: Stage, world: World, part: number, broken: Broken, fires?: Fires, flash?: Flash): void {
   const { props, vessels } = stage;
   ropes(props, world, part);
+  fires?.planks.draw(props);
   fires?.tails.draw(props);
   for (const r of fires?.rings ?? []) ring(props, r, part, false);
   const poses = [...world.glass.map(g => [g, poseOf(g, part)] as const), ...broken.waiting().map(g => [g, poseOf(g, 1)] as const)];

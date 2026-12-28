@@ -1,0 +1,26 @@
+/** How rooms are hung. Lengths are play units, and feet are measured down from the top of the play area. */
+export const ROOM = {
+  /** Set pieces in a room, and the most of one kind. */
+  sets: [4, 5], alike: 2,
+  /** Pieces in a room, besides the big one, and how many of them are middle and thick. The rest are thin. */
+  pieces: [16, 20], middle: 0.25, thick: 0.25,
+  /** Space between one set piece and the next, and beside a pier. */
+  apart: 30,
+  /** Every foot starts at least this far above the hammer's line. */
+  aboveLine: 40,
+  /** Where feet hang, and where at least this many middle pieces have theirs, low enough to crack and live. */
+  feet: [390, 750], low: [660, 750], lowPieces: 4,
+  /** The shortest rope from the beam to a piece's tie. */
+  shortest: 30,
+} as const;
+
+export const SETS = {
+  chain: { gap: [14, 30] },
+  knot: { below: [60, 100], between: 28, topsFrom: 195 },
+  counterweight: { between: 62, heavyFeet: [330, 420], lightFeet: [470, 700], heldAside: 34, wheelBelow: 26 },
+  rack: { between: 24, y: [150, 260], ropes: [16, 90], weight: 3 },
+  /** Where each neighbour hangs from the jar, and the middle of its long rope. */
+  swing: { heavyFoot: [325, 342], tiedAside: 46, anchor: 302, neighbours: [162, 264, 366], feet: [425, 500] },
+  /** Thin glass on both sides of the still: how far off, and how high its middle hangs. */
+  still: { off: 30, y: [455, 555] },
+} as const;

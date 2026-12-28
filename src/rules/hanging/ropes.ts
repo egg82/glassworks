@@ -122,6 +122,12 @@ export function letGo(world: World): void {
     g.free = !held.has(g);
   }
   for (const k of world.knots) if (!held.has(k)) loosen(world, k, false);
+  for (const rack of world.racks) if (!held.has(rack)) {
+    world.racks = world.racks.filter(r => r !== rack);
+    world.events.push({ type: 'rackFell', rack });
+    for (const r of world.ropes) if (r.a.on === rack) drop(world, r, 1, ...endAt(r.a), false);
+    letGo(world);
+  }
 }
 
 interface Pull { on: Mass; ux: number; uy: number; turn: number }

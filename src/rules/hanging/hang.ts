@@ -1,9 +1,10 @@
 import { COLOURS, GLASS, KNOT_WEIGHT, type KindName } from '../../data/glass.ts';
 import { BEAM } from '../../data/room.ts';
+import { SETS } from '../../data/rooms.ts';
 import { copyOutline } from '../moving/outline.ts';
 import { SHAPES } from '../moving/shape.ts';
 import { roll } from '../random.ts';
-import type { End, Glass, Mass, World } from '../world.ts';
+import type { End, Glass, Mass, Rack, World } from '../world.ts';
 import { tie } from './ropes.ts';
 
 export function addGlass(world: World, kind: KindName, x: number, y: number): Glass {
@@ -30,6 +31,12 @@ function addKnot(world: World, x: number, y: number, im: number): Mass {
   const k: Mass = { id: world.nextId++, x, y, a: 0, vx: 0, vy: 0, w: 0, ox: x, oy: y, oa: 0, im, ii: 0, free: false };
   world.knots.push(k);
   return k;
+}
+
+export function addRack(world: World, x: number, y: number, half: number): Rack {
+  const { weight } = SETS.rack, rack: Rack = { id: world.nextId++, x, y, a: 0, vx: 0, vy: 0, w: 0, ox: x, oy: y, oa: 0, im: 1 / weight, ii: 3 / (weight * half * half), free: false, half };
+  world.racks.push(rack);
+  return rack;
 }
 
 /** A ring fixed to the wall just under the beam, for ropes that fan out from it. */

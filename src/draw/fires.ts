@@ -4,6 +4,7 @@ import { BURNERS } from '../data/room.ts';
 import { aim, headOf, ropesOf } from '../rules/acting/bolt.ts';
 import { ready } from '../rules/paying/heat.ts';
 import type { Mass, Point, RuleEvent, World } from '../rules/world.ts';
+import { Planks } from './planks.ts';
 import { poseOf, ropePath } from './pose.ts';
 import { COLOUR, type Props } from './props.ts';
 import type { Flame } from './shared.ts';
@@ -22,6 +23,7 @@ const STREAK = 9;
 export class Fires {
   readonly tails = new Tails();
   readonly trail = new Trail();
+  readonly planks = new Planks();
   readonly sparks: Sparks;
   /** Iron rings whose knot has burnt away. The ring itself stays where it was. */
   readonly rings: Mass[] = [];
@@ -35,6 +37,7 @@ export class Fires {
 
   hear(events: RuleEvent[]): void {
     this.tails.hear(events);
+    this.planks.hear(events);
     this.trail.hear(events, this.sparks);
     const { sparks } = this;
     sparks.hear(events);
@@ -61,6 +64,7 @@ export class Fires {
   advance(dt: number, world: World, part: number, pointer: Point | null): void {
     this.tails.advance(dt, world, part, this.sparks);
     this.sparks.advance(dt);
+    this.planks.advance(dt);
     this.trail.advance(dt);
     this.cleared += dt;
     for (const [id, w] of this.warmth) if (w > dt / WARM) this.warmth.set(id, w - dt / WARM); else this.warmth.delete(id);
@@ -80,6 +84,7 @@ export class Fires {
   /** Clears away the last room's ropes, with their fires. */
   clear(): void {
     this.tails.clear();
+    this.planks.clear();
     this.trail.clear();
     this.rings.length = 0;
     this.warmth.clear();

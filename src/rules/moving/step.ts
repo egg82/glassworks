@@ -37,7 +37,7 @@ function meetEachOther(world: World, list: Contact[], a: Glass, b: Glass): void 
 
 /** Moves everything on by one step, breaking whatever is hit too hard on the way. */
 export function move(world: World): void {
-  const { glass } = world, masses: Mass[] = [...glass, ...world.knots.filter(k => k.im)], contacts: Contact[] = [];
+  const { glass } = world, masses: Mass[] = [...glass, ...world.knots.filter(k => k.im), ...world.racks], contacts: Contact[] = [];
   world.touching = [];
   for (const m of masses) fall(world, m);
   for (const g of glass) {

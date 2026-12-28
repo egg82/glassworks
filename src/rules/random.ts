@@ -11,3 +11,12 @@ export function roll(dice: Dice): number {
 
 export const between = (dice: Dice, a: number, b: number): number => a + roll(dice) * (b - a);
 export const pick = <T>(dice: Dice, from: readonly T[]): T => from[Math.floor(roll(dice) * from.length)]!;
+
+export function shuffled<T>(dice: Dice, all: readonly T[]): T[] {
+  const out = [...all];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(roll(dice) * (i + 1));
+    [out[i], out[j]] = [out[j]!, out[i]!];
+  }
+  return out;
+}

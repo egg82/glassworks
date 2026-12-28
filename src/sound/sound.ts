@@ -114,6 +114,7 @@ export class Sound {
       // a bolt that lands is heard as the ropes it parts
       case 'landed':
       case 'warmed':
+      case 'rackFell':
         break;
     }
   }

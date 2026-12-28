@@ -47,6 +47,8 @@ node through Vitest. GitHub Actions runs types, gates and tests. The build is st
 - **The rules step at a fixed 180 times a second,** and drawing smooths between steps. A run replays from its seed,
   bolt or streak, and each press with the step it came on, counted from when the room was hung.
 - **The rules report events** (a rope parted, glass cracked, glass shattered, a chain grew); drawing and sound listen.
+- `node bot/rooms.ts [rooms] [processes]` scores generated rooms as puzzles, beside the toy's kind of room. `node bot/report.ts` plays
+  them with a sprayer and an aimer.
 - `bench.html` shows every kind of glass, the hammer and a flame that follows the pointer, for judging a look.
 - `cracks.html` has a jar and a bottle to hit lightly, and the same two to hit hard, for judging cracks.
 - **P shows what a frame costs. F lifts the hold on the frame rate,** which otherwise draws every other frame on a screen of 120 a second.
