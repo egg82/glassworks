@@ -46,6 +46,10 @@ export const HEAP = {
 export const SWEEP = {
   /** A hand this near to an end of the floor, as a share of its width, is at that end. */
   near: 0.1,
+  /** The heap follows the hand, but no faster than this, in play units a second. */
+  fastest: 6000,
+  /** A press on the floor that has moved this far sideways is a push. */
+  starts: 12,
   /** Seconds until broken glass has come down, about, and how far to each side of its place it scatters. */
   falls: 1.2, scatters: 150,
 } as const;

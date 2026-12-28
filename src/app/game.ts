@@ -3,7 +3,7 @@ import { DT } from '../data/motion.ts';
 import type { Pane } from '../data/panes.ts';
 import { firstRoom } from '../rules/hanging/first-room.ts';
 import { puzzleRoom } from '../rules/hanging/puzzle-room.ts';
-import { NEW_GAME, type Saved } from '../rules/paying/saved.ts';
+import { melt, NEW_GAME, type Saved } from '../rules/paying/saved.ts';
 import { clockOf, stop } from '../rules/run.ts';
 import { step } from '../rules/step.ts';
 import { kitFrom, setPane, turnTrap } from '../rules/unlocking/panes.ts';
@@ -22,6 +22,8 @@ export class Game {
   /** What was kept from the runs before this one. */
   private before: Saved;
   private acts: Act[] = [];
+  /** How much of what this run has earned is in `before` already. */
+  private counted = 0;
   /** Nothing has been pressed since the page opened. */
   private untouched = true;
 
@@ -56,7 +58,16 @@ export class Game {
   }
 
   /** What the broken glass on the floor is worth, from every run since it was last burnt. */
-  get floor(): number { return this.before.floor + this.world.run.earned; }
+  get floor(): number { return this.before.floor + this.world.run.earned - this.counted; }
+
+  /** Between two runs, or before the first. */
+  get between(): boolean { return !this.begun || this.world.run.over !== null; }
+
+  /** Glass of this worth has gone from the floor into the furnace. */
+  burn(worth: number): void {
+    this.before = melt({ ...this.before, floor: this.floor }, worth);
+    this.counted = this.world.run.earned;
+  }
 
   /** What to keep now: everything up to the last run that is over. Its glass can still be falling, and still counts. */
   get kept(): Saved { return this.world.run.over ? { ...this.before, floor: this.floor } : this.before; }
@@ -87,6 +98,7 @@ export class Game {
     this.seed = (this.seed + 1) >>> 0;
     this.acts = [];
     this.before = this.kept;
+    this.counted = 0;
     this.world = puzzleRoom(this.seed, this.kit, true);
     this.world.fire = this.fire;
     return true;

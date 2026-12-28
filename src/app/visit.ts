@@ -65,7 +65,7 @@ export class Visit {
   /** The player is at the window, or on the way there. */
   get here(): boolean { return this.approach.close; }
   /** Between two runs, or before the first. */
-  get allowed(): boolean { return !this.game.begun || this.game.world.run.over !== null; }
+  get allowed(): boolean { return this.game.between; }
 
   turn(close: boolean): void {
     if (close === this.here || (close && !this.allowed)) return;

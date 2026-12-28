@@ -1,20 +1,26 @@
+import { SIDE } from '../data/light.ts';
+import { SWEEP } from '../data/pile.ts';
 import { HAMMER_LINE } from '../data/room.ts';
 import type { Stage } from '../draw/stage.ts';
 import type { Point } from '../rules/world.ts';
+import type { Broom } from './broom.ts';
 import { playPlace } from './screen.ts';
 
 /**
  * The player's pointer. Every press is passed on the moment it happens, so a tap between two frames counts. A finger can't
  * hover, so up among the ropes it aims while it is down and the bolt goes when it lifts. With `draw`, a press up there starts a
- * stroke instead, for a finger and a mouse alike, and every move until it lifts is passed on.
+ * stroke instead, for a finger and a mouse alike, and every move until it lifts is passed on. A press on the floor between runs
+ * waits: moved sideways it pushes the pile, and lifted where it was it is a press like any other.
  */
 export class Hand {
   private at: Point | null = null;
   /** The finger that is aiming, or the pointer that is drawing, by its id. */
   private aiming: number | null = null;
+  /** The pointer that went down on the floor, and whether it has begun to push. */
+  private low: { id: number; x: number; at: Point; pushes: boolean } | null = null;
 
   /** `away` is true while the player is at the window, where this does nothing. */
-  constructor(stage: Stage, press: (at: Point) => void, draw: ((at: Point) => void) | null, away: () => boolean) {
+  constructor(stage: Stage, press: (at: Point) => void, draw: ((at: Point) => void) | null, away: () => boolean, broom: Broom) {
     const room = document.querySelector<HTMLElement>('#room')!;
     const follow = (e: PointerEvent): Point => {
       const [x, y] = playPlace(stage, e);
@@ -23,6 +29,7 @@ export class Hand {
     };
     room.addEventListener('pointermove', e => {
       if (away()) return this.leave(e);
+      if (this.low) return this.sweep(e, follow, broom);
       if (this.aiming !== null && e.pointerId !== this.aiming) return;
       const at = follow(e);
       if (this.aiming !== null) draw?.(at);
@@ -30,6 +37,12 @@ export class Hand {
     room.addEventListener('pointerdown', e => {
       if (e.button !== 0 || away()) return;
       const at = playPlace(stage, e);
+      if (at[1] >= SIDE.foot && broom.ready && !this.low && this.aiming === null) {
+        this.low = { id: e.pointerId, x: at[0], at, pushes: false };
+        this.at = at;
+        room.setPointerCapture(e.pointerId);
+        return;
+      }
       if ((e.pointerType !== 'touch' && !draw) || at[1] >= HAMMER_LINE) {
         if (this.aiming === null) this.at = at;
         press(at);
@@ -40,15 +53,38 @@ export class Hand {
       }
     });
     room.addEventListener('pointerup', e => {
+      if (e.pointerId === this.low?.id) {
+        const { pushes, at } = this.low;
+        this.low = null;
+        if (pushes) broom.end();
+        else if (broom.ready && !away()) press(at);
+      }
       if (e.pointerId === this.aiming) {
         (draw ?? press)(follow(e));
         this.aiming = null;
       }
       if (e.pointerType === 'touch') this.leave(e);
     });
-    room.addEventListener('pointercancel', e => this.leave(e));
+    room.addEventListener('pointercancel', e => {
+      if (e.pointerId === this.low?.id) {
+        this.low = null;
+        broom.end();
+      }
+      this.leave(e);
+    });
     room.addEventListener('pointerleave', e => this.leave(e));
     room.addEventListener('contextmenu', e => e.preventDefault());
+  }
+
+  private sweep(e: PointerEvent, follow: (e: PointerEvent) => Point, broom: Broom): void {
+    const low = this.low!;
+    if (e.pointerId !== low.id) return;
+    const [x] = follow(e);
+    if (!low.pushes && Math.abs(x - low.x) > SWEEP.starts && broom.ready) {
+      low.pushes = true;
+      broom.begin(low.x);
+    }
+    if (low.pushes) broom.move(x);
   }
 
   private leave(e: PointerEvent): void {
