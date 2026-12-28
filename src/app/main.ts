@@ -74,6 +74,7 @@ function advance(stage: Stage, now: number): number {
   if (!calm.matches && world.events.some(e => e.type === 'over' && e.how === 'cleared')) stage.pile.jump(14);
   world.events = [];
   broom?.advance(real);
+  fires.tails.sweep(broom?.heap.back ?? null);
   broom?.carry(real, visit?.here ? null : hand, calm.matches);
   broken.advance(passed, world.glass);
   sound.shardsLanded(broken.shards.rested, broken.shards.restedX);

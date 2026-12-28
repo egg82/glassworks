@@ -1,6 +1,6 @@
 import { GLASS } from '../data/glass.ts';
 import { GRAVITY } from '../data/motion.ts';
-import { FLOOR } from '../data/room.ts';
+import { FLOOR, PLAY } from '../data/room.ts';
 import type { End, Glass, Mass, Point, RuleEvent, World } from '../rules/world.ts';
 import { endOf } from './pose.ts';
 import { COLOUR, type Props } from './props.ts';
@@ -12,6 +12,8 @@ interface Bead { x: number; y: number; vx: number; vy: number }
 interface Tail { end: End; tied: boolean; beads: Bead[]; age: number; burnt: boolean; thick: boolean; lit: number }
 
 const BETWEEN = 20, PASSES = 7, LONGEST_STEP = 1 / 120, MOST = 90;
+/** A swept rope falls behind the heap by less than this from frame to frame. */
+const LAGS = 60;
 /** Seconds a loose end burns for, and how many beads the fire eats its way along. */
 const BURNS = 1.75, EATS = 4.5, EATS_PER_SECOND = 3.6;
 /** Seconds in which an end that has lost its place among the room's lights goes dark, or gains one. */
@@ -36,8 +38,20 @@ function beadsAlong(path: Point[]): Bead[] {
 /** The parted ropes. Their loose ends whip back, burn for a moment, and hang charred. Only for looks. */
 export class Tails {
   private all: Tail[] = [];
+  /** Where the back of the heap was, while a push is on. */
+  private swept: number | null = null;
 
   clear(): void { this.all = []; }
+
+  /** The heap takes along what lies on the floor and hangs from nothing, until it goes into the fire. `back` is null while there is no push. */
+  sweep(back: number | null): void {
+    const was = this.swept;
+    this.swept = back;
+    if (back === null || was === null) return;
+    const lies = (b: Bead) => b.y > FLOOR - 6 && b.x > was - LAGS;
+    for (const t of this.all) if (!t.tied) for (const b of t.beads) if (lies(b)) b.x = Math.max(b.x, back);
+    if (back >= PLAY.width) this.all = this.all.filter(t => t.tied || !t.beads.every(lies));
+  }
 
   hear(events: RuleEvent[]): void {
     for (const e of events) {
