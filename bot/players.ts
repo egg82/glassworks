@@ -53,16 +53,26 @@ function onARope(world: World, dice: Dice): Point {
   return [ax + (bx - ax) * f, ay + (by - ay) * f];
 }
 
-/** Seconds between a beginner's shots, and how far off each lands. */
-const BEGINS = { every: 1.5, off: 60 } as const;
+/** Seconds between shots, and how far off each lands, for a beginner and for a quick player who often misses. */
+export const BEGINNER = { every: 1.5, off: 60 } as const, QUICK = { every: 0.5, off: 60 } as const;
 
-/** Picks any rope, aims at it badly, and looks for a moment before the next. */
-export function beginner(seed: number): Hand {
-  const dice = { state: seed ^ 0x1b873593 };
+/** Picks any rope and aims at it badly, that many seconds after the last shot, or as soon as a burner is lit. */
+export function misser(seed: number, tally: Tally, { every, off }: { every: number; off: number }): Hand {
+  const dice = { state: seed ^ 0x1b873593 }, by = () => between(dice, -off, off);
+  let last = -Infinity, waiting = false;
   return world => {
-    if (world.step % (BEGINS.every * STEPS_PER_SECOND) || !ready(world.heat)) return null;
-    const [x, y] = onARope(world, dice), off = () => between(dice, -BEGINS.off, BEGINS.off);
-    return [[x + off(), Math.min(HAMMER_LINE - 1, y + off())]];
+    if ((world.step - last) / STEPS_PER_SECOND < every) return null;
+    if (!ready(world.heat)) {
+      if (!waiting) tally.heldUp++;
+      waiting = true;
+      tally.waited += 1 / STEPS_PER_SECOND;
+      return null;
+    }
+    waiting = false;
+    tally.shots++;
+    last = world.step;
+    const [x, y] = onARope(world, dice);
+    return [[x + by(), Math.min(HAMMER_LINE - 1, y + by())]];
   };
 }
 
