@@ -21,7 +21,7 @@ const wear = (kept: Saved, pane: Pane): Saved =>
 
 /** Pays for a pane and sets it, and wears it if it is worn. What can't be set changes nothing. */
 export const setPane = (kept: Saved, pane: Pane): Saved =>
-  canSet(kept, pane) ? wear({ ...kept, melted: kept.melted - pane.price, panes: [...kept.panes, pane.name] }, pane) : kept;
+  canSet(kept, pane) ? wear({ ...kept, melted: kept.melted - pane.price, panes: [...kept.panes, pane.name], setAfter: { ...kept.setAfter, [pane.name]: kept.runs.length } }, pane) : kept;
 
 /** A press on this pane changes what works: it is a trap, or could be worn in place of another. */
 export const canTurn = (kept: Saved, pane: Pane): boolean => isSet(kept, pane) && (!!pane.trap || (!!pane.worn && isOff(kept, pane)));

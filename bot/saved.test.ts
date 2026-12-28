@@ -7,10 +7,11 @@ const OLD = [
   { text: '{"floor":0,"melted":3,"panes":["Pegs"],"off":["Pegs"]}', reads: { floor: 0, melted: 3, panes: ['Pegs'], off: ['Pegs'], swings: false, swept: false } },
   { text: '{"floor":12,"melted":40,"panes":["Pegs","Steady arm"],"off":[],"swings":true}', reads: { floor: 12, melted: 40, panes: ['Pegs', 'Steady arm'], off: [], swings: true, swept: false } },
   { text: '{"floor":12,"melted":40,"panes":[],"off":[],"swept":true}', reads: { floor: 12, melted: 40, panes: [], off: [], swings: false, swept: true } },
+  { text: '{"floor":12,"melted":40,"panes":["Pegs"],"off":[],"swings":false,"swept":true,"runs":[[null,31.4],[6.2,18]],"setAfter":{"Pegs":1}}', reads: { floor: 12, melted: 40, panes: ['Pegs'], off: [], swings: false, swept: true, runs: [[null, 31.4], [6.2, 18]], setAfter: { Pegs: 1 } } },
 ];
 
 test('every save there has been still loads, and a broken one never does', () => {
-  for (const { text, reads } of OLD) expect(readSaved(text)).toEqual(reads);
+  for (const { text, reads } of OLD) expect(readSaved(text)).toEqual({ runs: [], setAfter: {}, ...reads });
   expect(readSaved('{}')).toEqual(NEW_GAME);
-  for (const text of ['', 'null', '[]', '{"floor":', '{"floor":null}', '{"floor":-1}', '{"melted":"9"}', '{"panes":[1]}', '{"panes":"Pegs"}', '{"off":[1]}', '{"swings":1}', '{"swept":1}']) expect(() => readSaved(text)).toThrow();
+  for (const text of ['', 'null', '[]', '{"floor":', '{"floor":null}', '{"floor":-1}', '{"melted":"9"}', '{"panes":[1]}', '{"panes":"Pegs"}', '{"off":[1]}', '{"swings":1}', '{"swept":1}', '{"runs":[[1]]}', '{"runs":[[null,null]]}', '{"setAfter":{"Pegs":"1"}}', '{"setAfter":[]}']) expect(() => readSaved(text)).toThrow();
 });

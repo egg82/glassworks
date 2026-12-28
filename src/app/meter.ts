@@ -16,18 +16,20 @@ class Recent {
   }
 }
 
-/** The P readout: what a frame costs on this machine. */
+/** The P readout: what a frame costs on this machine, and whatever `more` there is to say. */
 export class Meter {
   private on: { frame: Recent; script: Recent; gpu: Recent; timer: GpuTimer | null; next: number } | null = null;
   private last = 0;
   private canvas: HTMLCanvasElement;
   private gl: WebGL2RenderingContext | null;
   private out: HTMLElement;
+  private more: () => string[];
 
-  constructor(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext | null, out: HTMLElement) {
+  constructor(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext | null, out: HTMLElement, more: () => string[]) {
     this.canvas = canvas;
     this.gl = gl;
     this.out = out;
+    this.more = more;
     addEventListener('keydown', e => {
       if (e.key.toLowerCase() === 'p' && !e.repeat) this.toggle();
     });
@@ -57,6 +59,7 @@ export class Meter {
     this.out.textContent = [
       `frame ${m.frame.text()}`, `script ${m.script.text()}`,
       m.timer ? `GPU ${m.gpu.text()}` : 'no GPU timer', `${width} x ${height}`,
+      '', ...this.more(),
     ].join('\n');
   }
 }
