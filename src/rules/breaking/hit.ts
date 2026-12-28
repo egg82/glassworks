@@ -1,14 +1,15 @@
-import { BREAKS_JOINED, CRACKED_KEEPS, CRACKS_FROM, SPARED, WAYS, WEARS } from '../../data/breaking.ts';
+import { BREAKS_JOINED, CRACKED_KEEPS, CRACKS_FROM, SPARED, WAYS, WEARS, WEARS_IF_HARD } from '../../data/breaking.ts';
 import { GLASS } from '../../data/glass.ts';
 import type { Blow, Glass, World } from '../world.ts';
 
 /**
  * The one rule for breaking. At its toughness or above, a piece shatters; from a share of it upward, it cracks; below that,
- * nothing. A kind that stands a number of blows goes by that number instead. Glass that snaps shatters only on the floor or under the hammer while it is joined to more:
+ * nothing. A kind that stands a number of blows goes by that number instead. Glass that snaps shatters only on the floor, on spikes or under the hammer while it is joined to more:
  * from any other blow the mark says where it was hit, and the step snaps the joint nearest to it. Returns whether it gives way.
  */
 export function hit(world: World, g: Glass, blow: Blow): boolean {
-  const { scale, stands, snaps } = GLASS[g.kind], marked = stands === undefined ? blow.speed >= g.toughness * CRACKS_FROM : WEARS.some(by => by === blow.by);
+  const { scale, stands, snaps } = GLASS[g.kind], hard = blow.speed >= g.toughness * CRACKS_FROM;
+  const marked = stands === undefined ? hard : WEARS.some(by => by === blow.by) || (hard && WEARS_IF_HARD.some(by => by === blow.by));
   if (g.going || (g.spared > 0 && blow.speed <= g.struck) || !marked) return false;
   if (stands !== undefined) g.stood = (g.stood ?? 0) + 1;
   const force = stands === undefined ? blow.speed / g.toughness : CRACKS_FROM + (1 - CRACKS_FROM) * g.stood! / (stands + 1);
