@@ -26,34 +26,32 @@ export function wander(dice: Dice, region: Region, from: Point, heading: number,
 /** How near a corner is to a wished-for line, where, and how far along. */
 interface Near { off: number; x: number; y: number; along: number }
 
-/** The mesh corners close to the line. */
-function hugging(mesh: Mesh, line: Point[]): Map<number, Near> {
-  const reach = mesh.spacing * 1.3, most = reach * reach, near = new Map<number, Near>();
-  let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
-  for (const [x, y] of line) {
-    left = Math.min(left, x - reach); right = Math.max(right, x + reach);
-    top = Math.min(top, y - reach); bottom = Math.max(bottom, y + reach);
-  }
-  mesh.corners.forEach((c, i) => {
-    if (c.x < left || c.x > right || c.y < top || c.y > bottom) return;
+/** Says where a corner lies by the line, or nothing if it is far off. A walk asks about few corners, so each is worked out when it is asked for. */
+type By = (corner: number) => Near | undefined;
+function hugging({ spacing, corners }: Mesh, line: Point[]): By {
+  const known = new Map<number, Near | undefined>(), most = (spacing * 1.3) ** 2;
+  return i => {
+    if (known.has(i)) return known.get(i);
+    const c = corners[i]!;
     let best = most, at = -1;
     for (let k = 0; k < line.length; k++) {
-      const dx = c.x - line[k]![0], dy = c.y - line[k]![1], d = dx * dx + dy * dy;
+      const p = line[k]!, dx = c.x - p[0], dy = c.y - p[1], d = dx * dx + dy * dy;
       if (d < best) { best = d; at = k; }
     }
-    if (at >= 0) near.set(i, { off: best / (mesh.spacing * mesh.spacing), x: line[at]![0], y: line[at]![1], along: at / (line.length - 1) });
-  });
-  return near;
+    const near = at < 0 ? undefined : { off: best / (spacing * spacing), x: line[at]![0], y: line[at]![1], along: at / (line.length - 1) };
+    known.set(i, near);
+    return near;
+  };
 }
 
 /**
  * The cheapest walk along the mesh that stays close to the line. A corner that a crack or the edge already reaches can be
  * walked to and never through, so where one lies across the way, the walk ends there.
  */
-function walk(mesh: Mesh, near: Map<number, Near>, start: number, end: number, leastAlong: number): number[] {
+function walk(mesh: Mesh, near: By, start: number, end: number, leastAlong: number): number[] {
   const cost = new Map([[start, 0]]), via = new Map<number, number>(), waiting = new Set([start]), stops: number[] = [];
   let furthest = start;
-  const along = (c: number) => near.get(c)?.along ?? 0;
+  const along = (c: number) => near(c)?.along ?? 0;
   while (waiting.size && !stops.includes(end)) {
     let at = -1, least = Infinity;
     for (const c of waiting) if (cost.get(c)! < least) { least = cost.get(c)!; at = c; }
@@ -62,7 +60,7 @@ function walk(mesh: Mesh, near: Map<number, Near>, start: number, end: number, l
     if (along(at) > along(furthest)) furthest = at;
     const a = mesh.corners[at]!;
     for (const k of a.sides) {
-      const s = mesh.sides[k]!, to = otherEnd(s, at), off = to === end ? 0 : near.get(to)?.off;
+      const s = mesh.sides[k]!, to = otherEnd(s, at), off = to === end ? 0 : near(to)?.off;
       if (off === undefined || s.cut || glassBeside(mesh, s) === 0) continue;
       const b = mesh.corners[to]!, total = least + Math.hypot(a.x - b.x, a.y - b.y) * (1 + 7 * off) + mesh.spacing * 0.02;
       if (total < (cost.get(to) ?? Infinity) - 1e-9) { cost.set(to, total); via.set(to, at); waiting.add(to); }
@@ -75,10 +73,10 @@ function walk(mesh: Mesh, near: Map<number, Near>, start: number, end: number, l
 }
 
 /** Pulls the corners it walked toward the line, so a crack has clean faces and not a honeycomb's. */
-function straighten(mesh: Mesh, near: Map<number, Near>, path: number[]): void {
+function straighten(mesh: Mesh, near: By, path: number[]): void {
   const most = mesh.spacing * 0.44;
   for (const i of path.slice(1)) {
-    const c = mesh.corners[i]!, to = near.get(i);
+    const c = mesh.corners[i]!, to = near(i);
     if (!to || c.sides.some(k => mesh.sides[k]!.cut)) continue;
     const dx = (to.x - c.homeX) * 0.92, dy = (to.y - c.homeY) * 0.92, k = Math.min(1, most / (Math.hypot(dx, dy) || 1));
     c.x = c.homeX + dx * k;

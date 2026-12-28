@@ -35,7 +35,11 @@ function around(points: Point[], across: number, i: number, spacing: number): Ma
     }
   }
   near.sort((p, q) => p[0] - q[0]);
-  for (const [, k] of near) {
+  const furthest = () => shape.reduce((most, p) => Math.max(most, (p[0] - x) ** 2 + (p[1] - y) ** 2), 0);
+  let most = furthest();
+  for (const [away, k] of near) {
+    // from here on, halfway to the next point lies past every corner
+    if (away > most * 4.001) break;
     const nx = points[k]![0] - x, ny = points[k]![1] - y, half = (nx * nx + ny * ny) / 2;
     const d = shape.map(p => (p[0] - x) * nx + (p[1] - y) * ny - half);
     if (d.every(v => v <= 0)) continue;
@@ -48,20 +52,21 @@ function around(points: Point[], across: number, i: number, spacing: number): Ma
       kept.push([p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u, a <= 0 ? k : p[2]]);
     });
     shape = kept;
+    most = furthest();
   }
   return shape;
 }
 
 export function buildMesh(dice: Dice, region: Region, spacing: number): Mesh {
   const { points, across } = scatter(dice, region, spacing), mesh: Mesh = { spacing, cells: [], corners: [], sides: [] };
-  const cornerAt = new Map<string, number>(), sideAt = new Map<string, number>();
+  const cornerAt = new Map<number, number>(), sideAt = new Map<number, number>(), many = points.length;
   points.forEach(([x, y], i) => {
     const shape = around(points, across, i, spacing), n = shape.length, rim = shape.some(p => p[2] < 0);
     const cell: Cell = { x, y, corners: [], sides: [], inside: !rim && (region.inside(x, y) || shape.some(p => region.inside(p[0], p[1]))) };
     mesh.cells.push(cell);
     if (rim) return;
     shape.forEach((p, m) => {
-      const key = [i, shape[(m + n - 1) % n]![2], p[2]].sort((a, b) => a - b).join();
+      const q = shape[(m + n - 1) % n]![2], low = Math.min(i, q, p[2]), high = Math.max(i, q, p[2]), key = (low * many + i + q + p[2] - low - high) * many + high;
       let c = cornerAt.get(key);
       if (c === undefined) {
         c = mesh.corners.push({ x: p[0], y: p[1], homeX: p[0], homeY: p[1], sides: [] }) - 1;
@@ -70,7 +75,7 @@ export function buildMesh(dice: Dice, region: Region, spacing: number): Mesh {
       cell.corners.push(c);
     });
     shape.forEach((p, m) => {
-      const a = cell.corners[m]!, b = cell.corners[(m + 1) % n]!, key = [i, p[2]].sort((s, t) => s - t).join();
+      const a = cell.corners[m]!, b = cell.corners[(m + 1) % n]!, key = Math.min(i, p[2]) * many + Math.max(i, p[2]);
       let s = sideAt.get(key);
       if (s === undefined) {
         s = mesh.sides.push({ a, b, cells: [i, p[2]], cut: false }) - 1;
