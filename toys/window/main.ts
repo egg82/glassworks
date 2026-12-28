@@ -101,7 +101,7 @@ function hold(i: number, glow: number): void {
   const age = Math.max(0, now - s.at), { pivot } = s.fit, { turn, side, out, near, far, show } = poseAt(s.fit, age), [x, y] = middleOf(p), [kx, ky] = knock(x, y, 0.5);
   const r = Math.hypot(x, y), dx = r ? x / r : 0, dy = r ? y / r : -1;
   state.set([age - homeAt(s.fit), show, ...(pivot === ENDS[1] ? [far, near] : [near, far])], i * 4);
-  pose.set([turn, side + 0.007 * (ky * dx - kx * dy), out + 0.007 * (kx * dx + ky * dy), pivot], i * 4);
+  pose.set([turn, side + 0.005 * (ky * dx - kx * dy), out + 0.005 * (kx * dx + ky * dy), pivot], i * 4);
 }
 
 const screen = openScreen((stage, ms) => {
@@ -126,7 +126,7 @@ const screen = openScreen((stage, ms) => {
   if (mouse) drawPointer(stage.props, 'bolt', ...place(mouse), true, 0);
   stage.layer();
   const base = stage.view, v = viewNow(base.width, base.height), [cx, cy] = middle(v), [kx, ky] = knock(0, 0.01, 9);
-  stage.finish({ zoom: base.scale / v.scale, shake: [cx - middle(base)[0] + kx * 2.5, middle(base)[1] - cy - ky * 2.5] });
+  stage.finish({ zoom: base.scale / v.scale, shake: [cx - middle(base)[0] - kx * 2.5, middle(base)[1] - cy + ky * 2.5] });
 });
 
 if (screen) {
