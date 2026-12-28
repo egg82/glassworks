@@ -8,7 +8,9 @@ import { Sledge } from '../draw/sledge.ts';
 import { Sparks } from '../draw/sparks.ts';
 import type { Stage } from '../draw/stage.ts';
 import { fireAt } from '../rules/paying/fire.ts';
+import type { Point } from '../rules/world.ts';
 import { Sound } from '../sound/sound.ts';
+import { Broom } from './broom.ts';
 import { Clock } from './clock.ts';
 import { Controls } from './controls.ts';
 import { Game } from './game.ts';
@@ -23,12 +25,15 @@ const keep = new Keep(), game = new Game(seed === null ? null : Number(seed), st
 const STIRS = 0.45;
 const room = document.querySelector<HTMLCanvasElement>('#room')!, calm = matchMedia('(prefers-reduced-motion: reduce)');
 const clock = new Clock(), broken = new Broken(), tool = new Sledge(), jolt = new Jolt(), flash = new Flash(() => calm.matches), fires = new Fires(new Sparks(() => calm.matches)), sound = new Sound();
+const save = () => { if (!game.isNew) keep.save(game.kept); };
+const broom = new Broom(game, broken.shards.bed, save);
 let hand: Hand | null = null, visit: Visit | null = null;
 
 const controls = new Controls({
   again() {
     sound.wake();
     if (visit?.here && !game.begun) return visit.turn(false);
+    broom.end();
     if (!game.stopOrNext()) return;
     visit?.hang();
     broken.clear();
@@ -50,9 +55,10 @@ function advance(stage: Stage, now: number): number {
   const part = clock.tick(now, () => game.step(calm.matches), jolt.frozen, calm.matches ? 0 : jolt.slow), { passed, real } = clock, { world } = game;
   jolt.advance(real);
   flash.advance(real);
-  for (const seen of [broken, tool, fires, flash, jolt, sound]) seen.hear(world.events);
+  for (const seen of [broom, broken, tool, fires, flash, jolt, sound]) seen.hear(world.events);
   if (!calm.matches && world.events.some(e => e.type === 'over' && e.how === 'cleared')) stage.pile.jump(14);
   world.events = [];
+  broom.advance(real);
   broken.advance(passed, world.glass);
   sound.shardsLanded(broken.shards.rested, broken.shards.restedX);
   sound.frame(passed);
@@ -61,7 +67,7 @@ function advance(stage: Stage, now: number): number {
   fires.advance(passed, world, part, hand?.flameAt ?? null);
   visit?.advance(now / 1000);
   controls.show(world, visit?.here ?? false);
-  if (visit?.allowed && !game.isNew) keep.save(game.kept);
+  if (game.between) save();
   return part;
 }
 
@@ -81,7 +87,8 @@ const screen = openScreen((stage: Stage, now) => {
   stage.finish(visit?.jolt(thrown) ?? thrown);
 });
 if (screen) {
+  const press = (at: Point) => { broom.end(); game.press(at); };
   visit = new Visit(screen, room.getContext('webgl2')!, game, sound.panes, () => calm.matches);
-  hand = new Hand(screen, at => game.press(at), streak ? at => game.draw(at) : null, () => visit!.here);
+  hand = new Hand(screen, press, streak ? at => game.draw(at) : null, () => visit!.here, broom);
 }
 room.style.cursor = 'none';
