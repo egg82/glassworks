@@ -83,14 +83,16 @@ function rehang(): void {
 }
 
 function fit(width: number, height: number): View {
-  const scale = Math.min(width / (SEEN.right - SEEN.left), height / (PLAY.height - SEEN.top));
-  return { scale, x: width / 2 - PLAY.width / 2 * scale, y: height - PLAY.height * scale, width, height };
+  // the floor stands clear of the buttons
+  const under = height * (66 / innerHeight), scale = Math.min(width / (SEEN.right - SEEN.left), (height - under) / (PLAY.height - SEEN.top));
+  return { scale, x: width / 2 - PLAY.width / 2 * scale, y: height - under - PLAY.height * scale, width, height };
 }
 
 function words(): void {
   for (const [side, id] of [[0, '#a'], [1, '#b']] as const) {
-    const w = Number(side === real), told_ = told ? (w ? 'Real' : 'Ours') : ' ';
-    const text = sheets.left[w] ? `${told_}\n${sheets.left[w]} pieces, slowest frame ${sheets.worst[w]!.toFixed(1)} ms` : told_, out = find(`${id} span`);
+    // the number of pieces would give the real side away, so it waits for the answer too
+    const w = Number(side === real), out = find(`${id} span`), cost = sheets.left[w] ? `. ${sheets.left[w]} pieces last time. Cracks took ${sheets.worst[w]!.toFixed(1)} ms of the slowest frame` : '';
+    const text = told ? (w ? 'Real' : 'Ours') + cost : '';
     if (out.innerText !== text) out.innerText = text;
   }
 }
