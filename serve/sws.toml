@@ -10,11 +10,7 @@ compression-static = true
 
 [advanced]
 
-# Nothing is stored, a "not found" least of all. Only the page is, which the browser asks about on every visit.
+# Nothing is stored, the page included, so whichever image is running reaches every browser on its next visit.
 [[advanced.headers]]
 source = "**"
 headers = { Cache-Control = "no-store" }
-
-[[advanced.headers]]
-source = "/{,index.html}"
-headers = { Cache-Control = "no-cache" }
