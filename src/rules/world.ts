@@ -42,6 +42,8 @@ export interface Glass extends Mass {
   /** What its cracks grow from: the same seed and marks always give the same ones. */
   seed: number;
   marks: Mark[];
+  /** The arm it was hung by, if it wasn't by its own neck. */
+  hungBy?: Glass;
 }
 
 /** A bar that hangs on ropes and has glass tied under it, reaching `half` to each side. */

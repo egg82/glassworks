@@ -52,7 +52,7 @@ function shape(kind: KindName): Shape {
   return {
     outline, top, foot, halfWidth,
     reach: furthest(outline) + 2,
-    tie: top - TIE_ABOVE[g.class],
+    tie: g.arm?.tie ?? top - TIE_ABOVE[g.class],
     middle: [0, middle],
     inertia: (g.weight * ((foot - top) ** 2 + (2 * halfWidth) ** 2)) / 12,
   };

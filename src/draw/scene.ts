@@ -1,5 +1,5 @@
 import { KIT } from '../data/kit.ts';
-import { GLASS } from '../data/glass.ts';
+import { GLASS, KIND_NAMES } from '../data/glass.ts';
 import { PILE } from '../data/pile.ts';
 import { BEAM, BURNERS, FLOOR, HAMMER_LINE, PLAY } from '../data/room.ts';
 import { PROFILES } from '../rules/moving/profile.ts';
@@ -89,6 +89,19 @@ function yoke(props: Props, g: Glass, at: Pose): void {
   props.disc(...tie, weightOf(g) ? 6 : 3.8, COLOUR.rope);
 }
 
+/** Kinds that hang by their own neck, and those that something hangs by. */
+const NECKED = new Set(KIND_NAMES.filter(k => !GLASS[k].part && GLASS[k].arm?.tie === undefined)), HANDLES = new Set(KIND_NAMES.flatMap(k => (GLASS[k].arm?.tie === undefined ? [] : [GLASS[k].arm!.kind])));
+
+/** Cord wound round a handle where a rope is tied to it. */
+function wound(props: Props, world: World, part: number): void {
+  for (const r of world.ropes) for (const e of [r.a, r.b]) {
+    if (!e.on || !world.glass.some(g => g === e.on && HANDLES.has(g.kind))) continue;
+    const at = poseOf(e.on, part), out = Math.hypot(e.x, e.y) || 1, ux = e.x / out, uy = e.y / out;
+    for (const side of [-1.7, 1.7]) props.rope([placeOn(at, e.x - uy * side, e.y + ux * side), placeOn(at, -e.x - uy * side, -e.y + ux * side)], 1.6);
+    props.disc(...placeOn(at, e.x, e.y), 3.8, COLOUR.rope);
+  }
+}
+
 /** Two turns of cord round its neck, drawn over the glass. */
 function collar(props: Props, g: Glass, at: Pose): void {
   if (GLASS[g.kind].ball) return;
@@ -133,14 +146,15 @@ function drawThings(stage: Stage, world: World, part: number, broken: Broken, fi
   if (hung) drawPegs(props, world.pegs);
   if (loose) for (const r of fires?.rings ?? []) ring(props, r, part, false);
   const poses = [...world.glass.map(g => [g, poseOf(g, part)] as const), ...(loose ? broken.waiting() : []).map(g => [g, poseOf(g, 1)] as const), ...carried];
-  for (const [g, at] of poses) if (!GLASS[g.kind].part) yoke(props, g, at);
+  for (const [g, at] of poses) if (NECKED.has(g.kind)) yoke(props, g, at);
   for (const [g, at] of poses) {
     vessels.whole(g, at, fires?.warmthOf(g.id), flash?.litOf(g));
     const sheet = g.cracked && broken.sheets.of(g);
     if (sheet) vessels.cracked(g, at, sheet, world.step + part);
   }
   stage.layer();
-  for (const [g, at] of poses) if (!GLASS[g.kind].part) collar(props, g, at);
+  for (const [g, at] of poses) if (NECKED.has(g.kind)) collar(props, g, at);
+  wound(props, world, part);
   joints(props, world, part);
   lugs(props, world);
   stage.layer();
