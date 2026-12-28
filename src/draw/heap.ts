@@ -32,8 +32,10 @@ const POURS = 0.5, POURED = 170, FULL = 72000;
 const FEWEST = 8;
 /** A hand at the edge clears this far past it, so that no ragged glass is left there. */
 const PAST = 40;
-/** What one shard adds to the furnace's flare, and how fast that dies down. */
-const FLARES = 0.045, DIES = 2.6;
+/** The furnace flares by how many shards go in a second, up to `most`, evened out over about twice `over` seconds. One counts `from` this far on its way, to make up for that. */
+const FLARES = { most: 400, over: 0.09, from: 0.55 } as const;
+/** How many shards unbroken glass counts as when it goes in. */
+const WHOLE = 14;
 
 /** The heap's back, at the hand: how high it stands there, and how steeply it rises. */
 const BACK = { foot: 25, steep: 2.2 } as const;
@@ -41,7 +43,7 @@ const BACK = { foot: 25, steep: 2.2 } as const;
 const FAINT = 0.4;
 
 interface Roller { shard: Shard; along: number; pace: number; high: number }
-interface Faller { shard: Shard; from: readonly [number, number]; to: readonly [number, number]; high: number; gone: number; lasts: number }
+interface Faller { shard: Shard; from: readonly [number, number]; to: readonly [number, number]; high: number; gone: number; lasts: number; fed: boolean }
 
 const sum = (all: Iterable<number>): number => { let t = 0; for (const v of all) t += v; return t; };
 const between = (a: number, b: number) => a + Math.random() * (b - a);
@@ -71,6 +73,9 @@ export class Heap {
   /** Shards that lie in the pile by now, and fade over their likeness there. */
   private dimming: Shard[] = [];
   private fallers: Faller[] = [];
+  /** Shards that have gone in since the last frame, and how many a second that is, evened out once and then again. */
+  private fed = 0;
+  private rate: [number, number] = [0, 0];
 
   constructor(bed: Bed, pile: Pile, profiles: WebGLTexture, sparks: Sparks) {
     this.bed = bed;
@@ -220,17 +225,19 @@ export class Heap {
       if (!shard) return;
       const x = between(Math.max(at, STOPS - 260), Math.min(front, STOPS + 40)), from = [x, FLOOR - this.bed.at(x) * between(0.35, 1) - 10] as const;
       const to = onSide(1, FURNACE.far + between(-60, 60), FURNACE.foot - between(5, 110));
-      this.fallers.push({ shard, from, to, high: between(5, 80), gone: -between(0, seconds), lasts: between(0.28, 0.5) });
+      this.fallers.push({ shard, from, to, high: between(5, 80), gone: -between(0, seconds), lasts: between(0.28, 0.5), fed: false });
     }
   }
 
   advance(seconds: number, world: World): void {
     if (this.push) this.chase(this.push, seconds, world);
     if (this.slump) this.sink(seconds / SWEEP.slumps);
-    this.flare *= Math.exp(-seconds * DIES);
     for (const s of this.dimming) s.resting += seconds;
     this.dimming = this.dimming.filter(s => faded(s) < 1);
-    for (const to of this.carried.advance(seconds)) this.swallow(to, 12, 0.35);
+    for (const to of this.carried.advance(seconds)) {
+      this.sparks.embers(...to, 12, 260, -110, -230);
+      this.fed += WHOLE;
+    }
     this.fallers = this.fallers.filter(f => {
       const { shard: s, from, to } = f, u = Math.max(0, Math.min(1, (f.gone += seconds) / f.lasts));
       s.x = from[0] + (to[0] - from[0]) * u;
@@ -238,15 +245,21 @@ export class Heap {
       s.turn += s.spin * seconds * 9;
       s.tilt += s.tumble * seconds * 12;
       s.near = (1 - 0.4 * u) * Math.min(1, (1 - u) * 6);
-      if (u === 1) this.swallow(to, 1, FLARES);
+      if (u >= FLARES.from && !f.fed) this.fed += Number(f.fed = true);
+      if (u === 1) this.sparks.embers(...to, 1, 260, -110, -230);
       return u < 1;
     });
+    this.burn(seconds);
   }
 
-  /** The fire takes something in, and flares. */
-  private swallow(at: readonly [number, number], embers: number, flares: number): void {
-    this.flare = Math.min(1, this.flare + flares);
-    this.sparks.embers(...at, embers, 260, -110, -230);
+  /** The fire swells and sinks with what goes in, once and smoothly. */
+  private burn(seconds: number): void {
+    if (!seconds) return;
+    const { rate } = this, share = 1 - Math.exp(-seconds / FLARES.over);
+    rate[0] += (this.fed / seconds - rate[0]) * share;
+    rate[1] += (rate[0] - rate[1]) * share;
+    this.fed = 0;
+    this.flare = rate[1] < 1 ? 0 : Math.min(1, Math.sqrt(rate[1] / FLARES.most));
   }
 
   draw(vessels: Vessels): void {

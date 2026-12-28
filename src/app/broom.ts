@@ -34,8 +34,11 @@ export class Broom {
     spreadOver(this.spread, game.floor, bed.depths.map(() => 1));
   }
 
-  /** There is glass to push, and no run is on. */
-  get ready(): boolean { return this.game.between && this.game.floor > 0; }
+  /** No run is on. */
+  get idle(): boolean { return this.game.between; }
+
+  /** There is glass to push as well. */
+  get ready(): boolean { return this.idle && this.game.floor > 0; }
 
   /** The floor has been swept since this room's run was over. */
   get done(): boolean { return this.swept === this.game.world; }
