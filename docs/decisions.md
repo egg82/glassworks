@@ -34,9 +34,14 @@ glass and never breaks it, as in any glassworks.
 
 ## The bolt first, the streak later
 
-The game starts with the bolt, one press for one rope or knot. Late in the game it becomes a streak the player draws by hand, as in
+The game starts with the bolt, one press for one rope or knot. Late in the game the player also gets a streak, drawn by hand as in
 `toys/ropes`: the biggest upgrade there is.
 
+**The streak is added and the bolt is never taken away.** Going from one to the other must be easy in the middle of a run. The first way to
+try is that a click is still a bolt, and pressing and dragging draws the streak, so there is nothing to switch. If that misfires in
+play, it gets a toggle on one key and one button.
+
+- **Rejected:** the streak replacing the bolt. That is a swap and not an upgrade.
 - **Rejected:** starting with the streak. Lines drawn at random did nearly as well as chosen ones in the bot's rooms, so there was
   little left to choose and nothing as big to look forward to.
 
