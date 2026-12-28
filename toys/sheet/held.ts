@@ -1,6 +1,6 @@
 import { between, roll, type Dice } from '../../src/rules/random.ts';
 import type { Point } from '../../src/rules/world.ts';
-import { buildMesh, connected, glassBeside, isOpen, nearestCorner, type Mesh } from '../../src/rules/breaking/mesh.ts';
+import { buildMesh, connected, glassBeside, isOpen, otherEnd, type Mesh } from '../../src/rules/breaking/mesh.ts';
 import { cutAlong } from '../../src/rules/breaking/run.ts';
 
 /** How something breaks flat glass. Lengths are in play units. */
@@ -13,6 +13,8 @@ export interface Breaks {
   rings: readonly number[];
   /** How far cracks that were there already run on. */
   growOn: number;
+  /** Whether it is heavy enough to bring down a great plate that the frame still grips, once much of the sheet has gone. */
+  fells?: true;
 }
 
 interface Tip { corner: number; heading: number }
@@ -21,6 +23,8 @@ const TURN = Math.PI * 2;
 const GRIPS = 0.55;
 /** How fast a crack runs, in play units a second. */
 const RUNS = 4200;
+/** With less than this share of the sheet left, a heavy blow brings down the plate it meets, if that is at least this share of the sheet. One bigger than the last share is cracked across first, and comes down in two or three. */
+const FELLS = { left: 0.75, least: 0.08, cracks: 0.32 } as const;
 
 /** A flat sheet in a frame. It stays one mesh with holes in it, and knows which of its glass the frame still holds. */
 export class HeldSheet {
@@ -34,6 +38,9 @@ export class HeldSheet {
   private grip = new Map<number, number>();
   private halfWidth: number;
   private halfHeight: number;
+  /** How many cells it had when whole, and those that the last blow shook out of the frame's grip. */
+  private whole = 0;
+  private shaken = new Set<number>();
 
   constructor(seed: number, width: number, height: number, spacing: number) {
     const w = this.halfWidth = width / 2, h = this.halfHeight = height / 2;
@@ -46,6 +53,7 @@ export class HeldSheet {
     }
     this.mesh.cells.forEach((cell, i) => {
       if (!cell.inside) return;
+      this.whole++;
       const long = cell.sides.reduce((t, k) => t + (glassBeside(this.mesh, this.mesh.sides[k]!) === 1 ? this.long(k) : 0), 0);
       if (long) this.grip.set(i, long);
     });
@@ -54,8 +62,8 @@ export class HeldSheet {
   inside = (x: number, y: number): boolean => Math.abs(x) < this.halfWidth && Math.abs(y) < this.halfHeight;
 
   /** Breaks it at a place. Returns the cells that are knocked out at once, and leaves the cracks in the mesh. */
-  hit(at: Point, how: Breaks): number[] {
-    const { mesh, dice } = this, first = roll(dice) * TURN, wave = Array.from({ length: 9 }, () => 1 + (roll(dice) - 0.5) * 2 * how.ragged);
+  hit(at: Point, by: Breaks): number[] {
+    const how = by.fells ? this.shake(at, by) : by, { mesh, dice } = this, first = roll(dice) * TURN, wave = Array.from({ length: 9 }, () => 1 + (roll(dice) - 0.5) * 2 * how.ragged);
     const radius = (angle: number) => { const f = (((angle / TURN) % 1 + 1) % 1) * 9, i = Math.floor(f); return how.hole * (wave[i % 9]! + (wave[(i + 1) % 9]! - wave[i % 9]!) * (f - i)); };
     const out = mesh.cells.flatMap((c, i) => (c.inside && Math.hypot(c.x - at[0], c.y - at[1]) < radius(Math.atan2(c.y - at[1], c.x - at[0])) ? [i] : []));
     this.blows++;
@@ -73,9 +81,40 @@ export class HeldSheet {
     return out;
   }
 
-  /** Runs a crack from a place on its edge right across it, for glass that lands. */
-  through(from: Point, heading: number, bend: number): number[] {
-    return this.run({ corner: nearestCorner(this.mesh, ...from), heading }, from, this.halfWidth * 4, bend);
+  /** Late in its life a heavy blow shakes loose the whole plate it meets, and cracks it no more than it has to. */
+  private shake(at: Point, how: Breaks): Breaks {
+    const groups = this.all(), left = groups.reduce((t, g) => t + g.length, 0) / this.whole, far = (i: number) => Math.hypot(this.mesh.cells[i]!.x - at[0], this.mesh.cells[i]!.y - at[1]);
+    const met = groups.find(g => g.some(i => far(i) < this.mesh.spacing)), share = (met?.length ?? 0) / this.whole;
+    this.shaken = new Set(left < FELLS.left && share > FELLS.least ? met : []);
+    return this.shaken.size ? { ...how, runs: share > FELLS.cracks ? 3 : 0, reach: [this.halfWidth * 4, this.halfWidth * 4], rings: [], growOn: 0 } : how;
+  }
+
+  /** Parts it into great plates along a few long cracks, for a sheet that lands on its lower edge: two that rise across it from its sides, and others up from the floor and from those. */
+  part(): void {
+    const { dice, halfWidth: w, halfHeight: h } = this, side = roll(dice) < 0.5 ? -1 : 1, up = -Math.PI / 2, lean = () => between(dice, -0.35, 0.35);
+    const rise = (from: number, above: number, slope: number) => this.through([from * w, h - above], from < 0 ? -slope : Math.PI + slope, 0.16);
+    this.blows++;
+    const long = rise(-side, between(dice, 50, 90), between(dice, 0.3, 0.42)), back = rise(side, between(dice, 60, 130), between(dice, 0.1, 0.35));
+    for (const x of [-0.42, 0.05, 0.42]) this.through([side * x * w, h], up + lean(), 0.2);
+    for (const [path, part] of [[long, 0.3], [long, 0.58], [long, 0.86], [back, 0.5]] as const) {
+      const c = this.mesh.corners[path[Math.floor(path.length * part)] ?? -1];
+      if (c) this.through([c.x, c.y], up + lean(), 0.2);
+    }
+  }
+
+  /** Runs a crack right across it from an edge or a crack near a place, where there is glass to go into that way. */
+  private through([x, y]: Point, heading: number, bend: number): number[] {
+    const { mesh } = this, { corners, sides } = mesh, ux = Math.cos(heading), uy = Math.sin(heading);
+    const leads = (i: number) => corners[i]!.sides.some(k => {
+      const s = sides[k]!, to = corners[otherEnd(s, i)]!, dx = to.x - corners[i]!.x, dy = to.y - corners[i]!.y;
+      return !s.cut && glassBeside(mesh, s) === 2 && dx * ux + dy * uy > 0.5 * Math.hypot(dx, dy);
+    });
+    let corner = -1, least = Infinity;
+    corners.forEach((c, i) => {
+      const d = Math.hypot(c.x - x, c.y - y);
+      if (d < least && isOpen(mesh, i) && leads(i)) { corner = i; least = d; }
+    });
+    return this.run({ corner, heading }, [x, y], this.halfWidth * 4, bend);
   }
 
   /** Groups of cells that nothing joins to the frame any more, or by too little to stand. */
@@ -83,6 +122,7 @@ export class HeldSheet {
   all = (): number[][] => connected(this.mesh);
 
   private holds(group: number[]): boolean {
+    if (this.shaken.has(group[0]!) && group.length > FELLS.least * this.whole) return false;
     const grip = group.reduce((t, i) => t + (this.grip.get(i) ?? 0), 0);
     return grip > GRIPS * Math.sqrt(group.length) * this.mesh.spacing;
   }
