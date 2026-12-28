@@ -43,7 +43,7 @@ const colour = (c: readonly number[]) => `vec3(${c.map(v => v.toFixed(3)).join()
 export const TINT = `const vec3 TINTS[${COLOURS.length}]=vec3[](${COLOURS.map(c => colour(c.glass)).join()});vec3 tintOf(float h){return TINTS[int(h+.5)];}`;
 
 /** What glass does with light: how it bends, colours and mirrors. */
-const OPTICS = `
+export const OPTICS = `
 in vec2 l,P;flat in vec4 K;in vec2 X;flat in vec2 turn;flat in float sc;uniform sampler2D F,S;out vec4 o; // K: colour, kind, how warm, seed
 vec4 prof(float y){return texture(F,vec2((y+110.)/220.,(K.y+.5)/${KIND_NAMES.length}.));}
 ${TINT}
