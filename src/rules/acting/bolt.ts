@@ -1,6 +1,6 @@
 import { BOLT } from '../../data/bolt.ts';
 import { STEPS_PER_SECOND } from '../../data/motion.ts';
-import { part, pathOf, undo } from '../hanging/ropes.ts';
+import { burns, part, pathOf, undo } from '../hanging/ropes.ts';
 import { spend } from '../paying/heat.ts';
 import type { Bolt, Glass, Point, Rope, Target, World } from '../world.ts';
 import { crosses } from './crosses.ts';
@@ -17,7 +17,7 @@ function nearest(path: Point[], [x, y]: Point): { at: Point; segment: number; of
   return best;
 }
 
-/** The support a plain bolt would take from a place: the nearest knot in range, or with none, the nearest rope in range. */
+/** The support a plain bolt would take from a place: the nearest knot in range, or with none, the nearest rope in range that burns. */
 function aim(world: World, x: number, y: number): Target | null {
   let found: Target | null = null, least: number = BOLT.near;
   for (const knot of world.knots) {
@@ -25,7 +25,7 @@ function aim(world: World, x: number, y: number): Target | null {
     if (off <= least) { found = { knot, rope: null }; least = off; }
   }
   if (found) return found;
-  for (const rope of world.ropes) {
+  for (const rope of world.ropes.filter(burns)) {
     const { off } = nearest(pathOf(rope), [x, y]);
     if (off <= least) { found = { knot: null, rope }; least = off; }
   }
@@ -35,7 +35,7 @@ function aim(world: World, x: number, y: number): Target | null {
 /** Every support in a fireball's circle: the knots first, and then the ropes that don't go with them. */
 function within(world: World, x: number, y: number): Target[] {
   const reach = world.kit.fireball, knots: Target[] = world.knots.filter(k => Math.hypot(k.x - x, k.y - y) <= reach).map(knot => ({ knot, rope: null }));
-  const gone = knots.flatMap(k => ropesOf(world, k)), ropes: Target[] = world.ropes.filter(r => !gone.includes(r) && nearest(pathOf(r), [x, y]).off <= reach).map(rope => ({ knot: null, rope }));
+  const gone = knots.flatMap(k => ropesOf(world, k)), ropes: Target[] = world.ropes.filter(r => burns(r) && !gone.includes(r) && nearest(pathOf(r), [x, y]).off <= reach).map(rope => ({ knot: null, rope }));
   return [...knots, ...ropes];
 }
 

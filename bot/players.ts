@@ -1,7 +1,7 @@
 import { STEPS_PER_SECOND } from '../src/data/motion.ts';
 import { STREAK } from '../src/data/bolt.ts';
 import { HAMMER_LINE, PLAY } from '../src/data/room.ts';
-import { pathOf } from '../src/rules/hanging/ropes.ts';
+import { burns, pathOf } from '../src/rules/hanging/ropes.ts';
 import { ready } from '../src/rules/paying/heat.ts';
 import { between, pick, roll, type Dice } from '../src/rules/random.ts';
 import { moving } from '../src/rules/run.ts';
@@ -34,7 +34,7 @@ export function withHammer(hand: Hand, seed: number, { every, off, often }: Swin
   const dice = { state: seed ^ 0x3c6ef372 };
   let held: Point | null = null;
   return world => {
-    const shot = world.ropes.length ? hand(world) : null;
+    const shot = world.ropes.some(burns) ? hand(world) : null;
     const { steady } = world.kit, falls = (seconds: number) => world.step % Math.round(seconds * STEPS_PER_SECOND) === 0;
     if (shot) return shot;
     if (!falls(every) || roll(dice) > often) return held && steady && falls(steady) ? [held] : null;
@@ -52,7 +52,7 @@ const WAITS = { quiet: 1, anyway: 4.5 } as const;
 
 /** A place on some rope. */
 function onARope(world: World, dice: Dice): Point {
-  const path = pathOf(pick(dice, world.ropes)), i = 1 + Math.floor(roll(dice) * (path.length - 1)), f = between(dice, 0.1, 0.9);
+  const path = pathOf(pick(dice, world.ropes.filter(burns))), i = 1 + Math.floor(roll(dice) * (path.length - 1)), f = between(dice, 0.1, 0.9);
   const [ax, ay] = path[i - 1]!, [bx, by] = path[i]!;
   return [ax + (bx - ax) * f, ay + (by - ay) * f];
 }

@@ -70,6 +70,8 @@ export interface Rope {
   length: number;
   /** How far it slips, once, when the rope beside it on the same piece goes. */
   slips: number;
+  /** It is an iron chain, which fire doesn't part. */
+  iron?: true;
 }
 
 /** Glass drawn from one piece into another. It holds them as they were until a hit or a jerk snaps it. */

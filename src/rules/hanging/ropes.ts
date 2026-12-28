@@ -15,6 +15,9 @@ export function lengthOf(path: Point[]): number {
   return l;
 }
 
+/** Whether fire takes it. */
+export const burns = (r: Rope): boolean => !r.iron;
+
 /** Hangs a rope between two ends, just long enough for where they are now. */
 export function tie(world: World, a: End, b: End, over: Point[] = [], wheels = false): Rope {
   const rope: Rope = { id: world.nextId++, a, b, over, wheels, length: 0, slips: 0 };

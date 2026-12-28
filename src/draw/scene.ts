@@ -46,6 +46,13 @@ const weightOf = (g: Glass) => (GLASS[g.kind].class === 'thick' ? 1 : 0);
 
 function ropes(props: Props, world: World, part: number): void {
   for (const r of world.ropes) {
+    if (r.iron) {
+      const links = ropePath(r, part);
+      props.chain(links);
+      // a ring at its foot, to take hold of what it carries
+      props.disc(...links.at(-1)!, 11, COLOUR.iron, 1);
+      continue;
+    }
     const thick = [r.a.on, r.b.on].some(m => world.glass.some(g => g === m && weightOf(g)));
     const path = ropePath(r, part);
     props.rope(path, thick ? 3 : 1.8);
