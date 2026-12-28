@@ -7,9 +7,11 @@ export interface Saved {
   panes: readonly string[];
   /** The names of the traps among them that are taken down. */
   off: readonly string[];
+  /** With a steady arm, the hammer keeps swinging wherever it is carried. */
+  swings: boolean;
 }
 
-export const NEW_GAME: Saved = { floor: 0, melted: 0, panes: [], off: [] };
+export const NEW_GAME: Saved = { floor: 0, melted: 0, panes: [], off: [], swings: false };
 
 const areNames = (v: unknown): v is string[] => Array.isArray(v) && v.every(p => typeof p === 'string');
 const isWorth = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0;
@@ -18,10 +20,11 @@ const isWorth = (v: unknown): v is number => typeof v === 'number' && Number.isF
 export function readSaved(text: string): Saved {
   const found: unknown = JSON.parse(text);
   if (typeof found !== 'object' || found === null || Array.isArray(found)) throw new Error('it is not a set of fields');
-  const { floor, melted, panes, off } = { ...NEW_GAME, ...found } as Record<keyof Saved, unknown>;
+  const { floor, melted, panes, off, swings } = { ...NEW_GAME, ...found } as Record<keyof Saved, unknown>;
   if (!isWorth(floor) || !isWorth(melted)) throw new Error('it has glass that is no amount');
   if (!areNames(panes) || !areNames(off)) throw new Error('its panes are not names');
-  return { floor, melted, panes, off };
+  if (typeof swings !== 'boolean') throw new Error('its hammer neither swings nor rests');
+  return { floor, melted, panes, off, swings };
 }
 
 /** Glass of this worth goes from the floor into what is melted. */

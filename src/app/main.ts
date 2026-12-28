@@ -9,7 +9,7 @@ import { Sledge } from '../draw/sledge.ts';
 import { Sparks } from '../draw/sparks.ts';
 import type { Stage } from '../draw/stage.ts';
 import { fireAt } from '../rules/paying/fire.ts';
-import type { Point } from '../rules/world.ts';
+import type { Hold, Point } from '../rules/world.ts';
 import { Sound } from '../sound/sound.ts';
 import { Broom } from './broom.ts';
 import { Clock } from './clock.ts';
@@ -29,7 +29,7 @@ const clock = new Clock(), broken = new Broken(), tool = new Sledge(), jolt = ne
 const save = () => { if (!game.isNew) keep.save(game.kept); };
 let broom: Broom | null = null, hand: Hand | null = null, visit: Visit | null = null;
 
-const controls = new Controls({
+const controls = new Controls(game.kept.swings, {
   again() {
     sound.wake();
     if (visit?.here && !game.begun) return visit.turn(false);
@@ -42,6 +42,11 @@ const controls = new Controls({
     jolt.hang();
   },
   turn() { visit?.turn(!visit.here); },
+  steady() {
+    game.turnSwings();
+    save();
+    return game.kept.swings;
+  },
   mute() {
     sound.mute(!sound.muted);
     return sound.muted;
@@ -51,9 +56,15 @@ const controls = new Controls({
 for (const type of ['pointerdown', 'pointerup']) addEventListener(type, () => sound.wake());
 document.addEventListener('visibilitychange', () => sound.pause(document.hidden));
 
+/** Where the hammer swings on. For a hand that tires it does so wherever it is carried, but only at glass. */
+function held(): Hold | null {
+  const at = hand?.heldAt, carried = game.kept.swings ? hand?.hammerAt : null;
+  return at ? { at, atAnything: true } : carried ? { at: carried, atAnything: false } : null;
+}
+
 /** Runs the rules up to now, and lets everything that is seen or heard take in what happened. */
 function advance(stage: Stage, now: number): number {
-  const part = clock.tick(now, () => game.step(calm.matches), jolt.frozen, calm.matches ? 0 : jolt.slow), { passed, real } = clock, { world } = game;
+  const part = clock.tick(now, () => game.step(calm.matches, held()), jolt.frozen, calm.matches ? 0 : jolt.slow), { passed, real } = clock, { world } = game;
   jolt.advance(real);
   flash.advance(real);
   broom?.hear(world.events);

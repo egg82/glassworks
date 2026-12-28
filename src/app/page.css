@@ -23,7 +23,8 @@ nav button {
 }
 nav button:hover { background: #2a1d16; }
 nav button:focus-visible { outline: 2px solid #ffb45c; outline-offset: 2px; }
-#mute[aria-pressed="true"] { background: var(--ink); color: #120d0b; }
+nav button[hidden] { display: none; }
+nav button[aria-pressed="true"] { background: var(--ink); color: #120d0b; }
 #purse {
   position: fixed; left: 50%; top: 14px; transform: translateX(-50%); padding: 6px 20px; border-radius: 6px; white-space: nowrap;
   background: #120d0bdd; font-size: 24px; pointer-events: none;
@@ -40,6 +41,7 @@ nav button:focus-visible { outline: 2px solid #ffb45c; outline-offset: 2px; }
 #plate span { grid-column: 1 / -1; font-size: 17px; line-height: 1.3; min-height: 1.3em; }
 #purse[hidden] { display: none; }
 @media (max-width: 820px) {
-  nav { display: flex; }
+  nav { display: flex; flex-wrap: wrap; right: 14px; pointer-events: none; }
+  nav button { pointer-events: auto; }
   #plate { bottom: 74px; }
 }

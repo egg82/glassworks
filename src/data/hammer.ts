@@ -2,6 +2,8 @@
 export const BLOW = { full: 800, clip: 440 } as const;
 /** One press is one blow, and blows are at least this many seconds apart. */
 export const BETWEEN_BLOWS = 0.08;
+/** Seconds a press is held before a steady arm strikes again, so that a slow press is still one blow. */
+export const HOLDS_AFTER = 0.4;
 /** How far outside glass a swing still finds it, moving or lying still, and how slow counts as still. */
 export const AIM = { moving: 92, still: 78, stillBelow: 140 } as const;
 /** The help allows for where glass was and will be, this many seconds either way. */
