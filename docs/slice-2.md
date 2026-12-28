@@ -171,7 +171,7 @@ a game, and no full list of first upgrades for any of them. So it gives hints, a
   down. Cracked thick glass goes far more easily, so a jar that was hit once is worth hammering onto them.
 - **A paperweight loses one blow for each hard landing,** and none for lying there.
 - What lives lies on the points as it would on the floor, in reach of the hammer. Glass driven into their side is hit as hard.
-- **They sink into the floor when the run ends,** and let down what lies on them, so the sweep meets a flat floor.
+- **They sink into the floor when the run ends,** and let down what lies on them without a knock, so the sweep meets a flat floor.
 - With pegs up, the two traps break about a fifth of a quick player's glass, by worth, and under a third of a beginner's. They do nothing until a rope is parted.
 
 ## The giant sheet

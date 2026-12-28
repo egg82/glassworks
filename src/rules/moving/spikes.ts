@@ -3,7 +3,7 @@ import { DT } from '../../data/motion.ts';
 import { FLOOR } from '../../data/room.ts';
 import { SPIKES } from '../../data/spikes.ts';
 import type { Glass, Spikes, World } from '../world.ts';
-import { meet, type Contact } from './contacts.ts';
+import { meet, room, type Contact } from './contacts.ts';
 import { THUMPS } from './floor.ts';
 import { convex, hull, type Outline } from './outline.ts';
 import { SHAPES } from './shape.ts';
@@ -18,9 +18,12 @@ function outlineOf({ x, half, up }: Spikes): Outline[] {
 /** They come up when a room is hung, and are down again before the floor is swept. */
 export function moveSpikes({ spikes, run }: World): void {
   const to = run.over ? 0 : 1;
-  if (!spikes || spikes.up === to) return;
+  if (!spikes) return;
+  const from = spikes.up;
+  if (from === to) { spikes.vy = 0; return; }
   const by = DT / SPIKES.comes;
   spikes.up = to ? Math.min(1, spikes.up + by) : Math.max(0, spikes.up - by);
+  spikes.vy = ((from - spikes.up) * SPIKES.tall) / DT;
   spikes.placed = outlineOf(spikes);
 }
 
@@ -36,6 +39,6 @@ export function meetSpikes(world: World, list: Contact[], g: Glass): void {
     if (!t) continue;
     g.onFloor = true;
     if (GLASS[g.kind].class === 'thick' && g.vy >= THUMPS) world.events.push({ type: 'land', body: g, speed: g.vy, x: g.x, y: t.at[0]![1] });
-    meet(world, list, g, null, t, 'spikes');
+    meet(world, list, g, null, t, 'spikes', { ...room(), vy: spikes.vy });
   }
 }
