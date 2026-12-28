@@ -100,7 +100,7 @@ const screen = openScreen((stage, ms) => {
   if (hover !== aimed && !(hover < 0 && shown >= 0 && !mouse)) look(hover);
   PANES.forEach((_, i) => {
     const s = set[i], breath = calm.matches ? 1 : 0.85 + 0.15 * Math.sin(now * 2.1 + i);
-    state.set(s ? [Math.max(0, now - s.at), s.way, 0, s.calm ? 1 : 0] : [-1, 0, open(i) ? (0.10 + 0.05 * k) * breath + (i === hover ? 0.20 : 0) : 0, 0], i * 4);
+    state.set(s ? [Math.max(0, now - s.at), s.way, 0, s.calm ? 1 : 0] : [-1, 0, open(i) ? (0.24 - 0.09 * k) * breath + (i === hover ? 0.20 : 0) : 0, 0], i * 4);
   });
   stage.begin({ seconds: now, furnace: 0.8, flames: mouse ? [{ x: place(mouse)[0], y: place(mouse)[1], strength: 0.5 }] : [] }, () => {});
   glass ??= new Panes(find<HTMLCanvasElement>('#room').getContext('webgl2')!);

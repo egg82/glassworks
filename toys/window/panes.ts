@@ -10,16 +10,16 @@ export interface Pane { name: string; line: string; price: number; ring: 0 | 1 |
 
 // Names, lines and order come from docs/slice-2.md. The prices are only for show.
 export const PANES: readonly Pane[] = [
-  { name: 'Steady arm', line: 'Hold to keep swinging the hammer', price: 60, ring: 0, part: 0, hue: 1 },
-  { name: 'Fourth burner', line: 'One more bolt before you wait', price: 95, ring: 1, part: 0, hue: 0 },
-  { name: 'Pegs', line: 'Iron pegs in the wall. Falling glass bounces off them into other glass', price: 140, ring: 1, part: 2, hue: 3 },
-  { name: 'More hooks', line: 'One or two more set pieces hang in each room', price: 190, ring: 1, part: 4, hue: 2 },
-  { name: 'Fireball', line: 'A bolt that parts every rope in a small circle', price: 230, ring: 1, part: 6, hue: 4 },
-  { name: 'Hotter fire', line: 'A burner comes back every 1.5 seconds', price: 300, ring: 1, part: 8, hue: 5 },
-  { name: 'Piercing bolt', line: 'A bolt that goes on through a row of ropes. Wear this or the fireball', price: 330, ring: 1, part: 10, hue: 6 },
-  { name: 'Spikes', line: 'A strip of floor that shatters what lands on it', price: 420, ring: 2, part: 2, hue: 7 },
-  { name: 'Steel balls', line: 'Some jars hold them. Break one and throw steel balls for five seconds', price: 510, ring: 2, part: 6, hue: 3 },
-  { name: 'Lamp oil', line: 'Some bottles hold oil. Break one and it bursts into flame', price: 540, ring: 2, part: 10, hue: 1 },
+  { name: 'Pegs', line: 'Iron pegs in the wall. Falling glass bounces off them into other glass', price: 12, ring: 0, part: 0, hue: 1 },
+  { name: 'Steady arm', line: 'Hold to keep swinging the hammer', price: 150, ring: 1, part: 0, hue: 0 },
+  { name: 'Fireball', line: 'A bolt that parts every rope in a small circle', price: 210, ring: 1, part: 2, hue: 3 },
+  { name: 'Fourth burner', line: 'One more bolt before you wait', price: 270, ring: 1, part: 4, hue: 2 },
+  { name: 'Steel balls', line: 'Some jars hold them. Break one and throw steel balls for five seconds', price: 280, ring: 1, part: 6, hue: 4 },
+  { name: 'More hooks', line: 'One or two more set pieces hang in each room', price: 340, ring: 1, part: 8, hue: 5 },
+  { name: 'Spikes', line: 'A strip of floor that shatters what lands on it', price: 350, ring: 1, part: 10, hue: 6 },
+  { name: 'Hotter fire', line: 'A burner comes back every 1.5 seconds', price: 420, ring: 2, part: 2, hue: 7 },
+  { name: 'Piercing bolt', line: 'A bolt that goes on through a row of ropes. Wear this or the fireball', price: 490, ring: 2, part: 6, hue: 3 },
+  { name: 'Lamp oil', line: 'Some bottles hold oil. Break one and it bursts into flame', price: 500, ring: 2, part: 10, hue: 1 },
 ];
 
 const OUT = [0, 0.43, 0.842] as const;
