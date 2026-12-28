@@ -29,6 +29,8 @@ const ROLLING = 70;
 const POURS = 0.5;
 /** A hand at the edge clears this far past it, so that no ragged glass is left there. */
 const PAST = 40;
+/** A shard painted into the heap reaches no further behind its back than this. */
+const REACHES = 110;
 /** The heap's back, at the hand: how high it stands there, and how steeply it rises. */
 const BACK = { foot: 25, steep: 2.2 } as const;
 /** A rolling shard is seen this faintly, so that it belongs to the heap under it. As `resting`, see `faded`. */
@@ -114,16 +116,17 @@ export class Heap {
 
   private follow(push: Push, at: number): void {
     const { bed: { all }, filled, was } = this, { tall: full, long: whole } = this.size(push), read = push.next < COLUMNS ? (push.next - 1) * column : RIGHT;
-    const from = push.from || LEFT, front = Math.max(at, Math.min(read, at + whole)), long = front < RIGHT ? front - at : whole;
+    const front = Math.max(at, Math.min(read, at + whole)), long = front < RIGHT ? front - at : whole;
     const edge = width - whole, tall = full * Math.sqrt(1 - Math.max(0, at - edge) / (STOPS - edge));
     const by = Math.round(at) - Math.round(was.at), moved = was.front + by, before = filled.slice(), ahead = all[Math.min(all.length - 1, Math.ceil(indexOf(front)) + 1)]!;
     if (at === was.at && front === was.front) return;
-    for (let i = Math.ceil(indexOf(from)); i < all.length && placeOf(i) <= front; i++) {
+    // what has come down behind the heap since it went by stays there
+    for (let i = Math.max(0, Math.ceil(indexOf(was.at))); i < all.length && placeOf(i) <= front; i++) {
       const x = placeOf(i), u = (x - at) / (long || 1);
       all[i] = x < at || at >= STOPS ? 0 : Math.min(underWall(x), Math.max(Math.min(tall * heapAt(u), BACK.foot + (x - at) * BACK.steep), ahead * u * u));
       filled[i] = Math.min(all[i]!, x < moved ? before[Math.max(0, Math.round(indexOf(x - by)))]! : before[i]!);
     }
-    this.pile.plough(this.bed, { bare: push.from || LEFT - PAST, at: at < STOPS ? at : RIGHT + PAST, moved, by, end: front });
+    this.pile.plough(this.bed, { bare: Math.max(push.from || LEFT - PAST, was.at - REACHES), at: at < STOPS ? at : RIGHT + PAST, moved, by, end: front });
     this.fill(at, front, this.calm() || at >= STOPS ? 0 : by * 0.12);
     this.roll(at, front - at, by);
     this.was = { at, front };
@@ -141,7 +144,7 @@ export class Heap {
     const shape = Array.from(all, (_, i) => (placeOf(i) >= lo && placeOf(i) <= hi ? slumpAt(push, placeOf(i)) : 0)), high = Math.min(tall * SINKS, left / (sum(shape) * column));
     const to = all.map((d, i) => {
       const x = placeOf(i), u = (x - at) / (front - at || 1);
-      return Math.min(underWall(x), Math.max(u > 1 || x < push.from ? d : u > 0 ? ahead * u * u : 0, high * shape[i]!));
+      return Math.min(underWall(x), Math.max(u > 0 && u <= 1 ? ahead * u * u : d, high * shape[i]!));
     });
     this.slump = { from: all.slice(), to, lo, hi, part: 0 };
   }
