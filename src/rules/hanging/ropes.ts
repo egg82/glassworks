@@ -99,7 +99,7 @@ function regroup(world: World): void {
 }
 
 /**
- * A mass is held while a chain of ropes leads from it up to the beam. Over a wheel, or by a joint, each side holds the other. A knot that
+ * A mass is held while a chain of ropes and joints leads from it to the beam. Each end of a rope or a joint holds the other. A knot that
  * nothing holds comes undone, so no loose point is left to drag glass about.
  */
 export function letGo(world: World): void {
@@ -107,9 +107,9 @@ export function letGo(world: World): void {
   const held = new Set<Mass>(world.knots.filter(k => !k.im));
   for (let grew = true; grew;) {
     const before = held.size;
-    for (const { a, b, over } of world.ropes) {
+    for (const { a, b } of world.ropes) {
       if (b.on && (!a.on || held.has(a.on))) held.add(b.on);
-      if (over.length && a.on && b.on && held.has(b.on)) held.add(a.on);
+      if (a.on && b.on && held.has(b.on)) held.add(a.on);
     }
     for (const { a, b } of world.joints) {
       if (held.has(a.on!)) held.add(b.on!);
