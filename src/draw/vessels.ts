@@ -27,6 +27,7 @@ const MAKE: Record<(typeof KIND_NAMES)[number], readonly [wall: number, foot: nu
   bulb: [2.6, 3, 0], flask: [3.4, 8, 0], wine: [3.6, 12, 0], float: [4, 5, 0], bottle: [4, 9, 0], decanter: [6, 14, 5],
   jar: [7, 15, 0], demijohn: [9, 16, 0], brick: [60, 0, 1], brickTop: [60, 0, 1], brickFoot: [60, 0, 1], paperweight: [60, 0, 5],
   chimney: [3, -20, 0], chimneyRing: [3, -20, 0], chimneyBody: [3, -20, 0], retort: [4, 8, 0], spout: [3, -20, 0], vials: [2.6, 4, 0],
+  oilLamp: [4, 10, 0], lampChimney: [3, -20, 0], lampFoot: [4, 10, 0],
   lantern: [5, 10, 0], lanternGrip: [60, 0, 0], lanternLeft: [60, 0, 0], lanternRight: [60, 0, 0],
   coil: [9, 0, 0], coilFourth: [9, 0, 0], coilThird: [9, 0, 0], coilSecond: [9, 0, 0], coilTop: [9, 0, 0],
   tube: [3, -20, 0], tubeSecond: [3, -20, 0], tubeThird: [3, -20, 0], tubeLast: [3, -20, 0],

@@ -43,6 +43,7 @@ export const STRIPS: Partial<Record<KindName, Strips>> = {
   flask: THIN, float: THIN, bottleNeck: THIN, chimneyRing: THIN, bottle: FOOTED, bottleBody: FOOTED, chimney: TUBE, chimneyBody: TUBE,
   bulb: { ...THIN, bits: 50 }, wine: { ...THIN, rays: 13, bits: 60 }, vials: { ...THIN, rings: [-27.5, 21.5], staves: 3, bits: 60 },
   retort: { ...THIN, cells: 17, crushed: 1.7, rays: 12, snaps: [0.8, 2], bits: 34 }, spout: { ...TUBE, rays: 4, rings: [-28, 22], staves: 3, bits: 20 },
+  oilLamp: { ...FOOTED, foot: 0.12 }, lampChimney: { ...TUBE, rays: 4, staves: 4, bits: 16 }, lampFoot: { ...FOOTED, foot: 0.12, bits: 26 },
   lantern: { ...FOOTED, foot: 0.15 }, lanternGrip: { ...TUBE, rays: 3, staves: 2, bits: 8 }, lanternLeft: { ...TUBE, rays: 3, staves: 2, bits: 10 }, lanternRight: { ...TUBE, rays: 3, staves: 2, bits: 10 },
   tube: LENGTH, tubeSecond: LENGTH, tubeThird: LENGTH, tubeLast: LENGTH,
   hourglass: { ...FOOTED, foot: 0.12 }, hourglassTop: { ...FOOTED, foot: 0, bits: 24 }, hourglassFoot: { ...FOOTED, bits: 24 },
