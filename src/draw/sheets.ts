@@ -1,11 +1,13 @@
+import { STRIPS } from '../data/breaking.ts';
 import { GLASS, type KindName } from '../data/glass.ts';
-import { CrackSheet, type Piece } from '../rules/breaking/sheet.ts';
+import { CrackSheet, type Cracks, type Piece } from '../rules/breaking/sheet.ts';
+import { StripSheet } from '../rules/breaking/strips.ts';
 import type { Glass } from '../rules/world.ts';
 
 /** Once a frame has spent this many milliseconds on cracks, the rest waits for the next one. */
 const ENOUGH_MS = 2;
 
-interface Kept { sheet: CrackSheet; marks: number; pieces: Piece[] | null }
+interface Kept { sheet: Cracks; marks: number; pieces: Piece[] | null }
 
 const keyOf = (kind: KindName, seed: number) => `${kind} ${seed}`;
 /** What a kind may leave behind. A part has the seed of the piece it came from, so its sheet can be made before the piece breaks. */
@@ -22,7 +24,7 @@ export class Sheets {
   private kept = new Map<string, Kept>();
 
   /** Its cracks so far, or nothing if its sheet isn't built yet. */
-  of(g: Glass): CrackSheet | undefined {
+  of(g: Glass): Cracks | undefined {
     const k = this.find(g);
     if (k) this.crack(k, g);
     return k?.sheet;
@@ -46,7 +48,10 @@ export class Sheets {
     }
   }
 
-  private make(kind: KindName, seed: number): void { this.kept.set(keyOf(kind, seed), { sheet: new CrackSheet(kind, seed), marks: 0, pieces: null }); }
+  private make(kind: KindName, seed: number): void {
+    const sheet = STRIPS[kind] ? new StripSheet(kind, seed) : new CrackSheet(kind, seed);
+    this.kept.set(keyOf(kind, seed), { sheet, marks: 0, pieces: null });
+  }
 
   /** Does the next slow thing for a piece. Returns false when there is none. */
   private job(g: Glass): boolean {
