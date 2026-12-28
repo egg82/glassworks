@@ -68,11 +68,10 @@ function hangsWell(w: World): boolean {
 export function puzzleRoom(seed: number, kit: Kit, clockRuns = false): World {
   const w = emptyWorld(seed, kit), choices = mixes(kit);
   for (let i = 0; i < TRIES; i++) {
-    Object.assign(w, { glass: [], ropes: [], joints: [], knots: [], racks: [] });
-    if (rig(w, choices) && hangsWell(w)) break;
+    Object.assign(w, { glass: [], ropes: [], joints: [], knots: [], racks: [], pegs: [] });
+    if (rig(w, choices) && hangsWell(w) && placePegs(w)) break;
   }
   dealColours(w);
-  placePegs(w);
   for (const m of [...w.glass, ...w.racks]) m.vx = m.vy = m.w = 0;
   w.step = 0;
   hang(w, clockRuns);
