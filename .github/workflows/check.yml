@@ -20,3 +20,28 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+  image:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build .
+  publish:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v5
+      - run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+        env:
+          TOKEN: ${{ github.token }}
+      # The tag sorts by the commit's time, which is how the newest is found. Never `latest`.
+      - run: |
+          tag="ghcr.io/$GITHUB_REPOSITORY:main-$(git rev-parse --short HEAD)-$(git show -s --format=%ct HEAD)"
+          docker build --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" -t "$tag" .
+          docker push "$tag"
