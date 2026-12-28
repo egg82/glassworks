@@ -29,6 +29,9 @@ const mouth = () => onSide(1, FURNACE.far, FURNACE.foot - 70);
 export class Carried {
   private loads: Load[] = [];
   private was = Infinity;
+  private calm: () => boolean;
+
+  constructor(calm: () => boolean) { this.calm = calm; }
 
   /** A push begins with the hand here. */
   begin(at: number): void {
@@ -74,7 +77,7 @@ export class Carried {
   /** All of it as it is to be drawn now. */
   poses(): (readonly [Glass, Pose])[] {
     return this.loads.flatMap(l => {
-      const on = held(l), size = on.size ?? 1;
+      const on = this.calm() ? heldStill(l) : held(l), size = on.size ?? 1;
       return l.parts.map(({ glass, at }) => {
         const [x, y] = placeOn(on, at.x, at.y);
         return [glass, { x, y, a: at.a + on.a, size }] as const;
@@ -87,6 +90,9 @@ function load(all: Glass[]): Load {
   const lo = Math.min(...all.map(g => g.x - reachOf(g))), hi = Math.max(...all.map(g => g.x + reachOf(g))), x = (lo + hi) / 2, y = all.reduce((t, g) => t + g.y, 0) / all.length;
   return { parts: all.map(glass => ({ glass, at: { x: glass.x - x, y: glass.y - y, a: glass.a } })), x, y, lift: 0, ahead: 0, half: (hi - lo) / 2, goes: false, leap: null };
 }
+
+/** With reduced motion it neither rocks nor leaps, and dwindles where it is as it goes into the fire. */
+const heldStill = ({ x, y, lift, leap }: Load): Pose => (leap ? { x: leap.x, y: leap.y, a: 0, size: Math.max(0, 1 - leap.part) } : { x, y: y - lift, a: 0 });
 
 /** How the whole load is held. On its way it rocks a little. */
 function held({ x, y, lift, goes, leap }: Load): Pose {
