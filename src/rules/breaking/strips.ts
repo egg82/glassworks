@@ -1,34 +1,20 @@
-import type { KindName } from '../../src/data/glass.ts';
-import { cutAlong } from '../../src/rules/breaking/run.ts';
-import { buildMesh, connected, glassBeside, isOpen, nearestCorner, outlineOf, type Mesh, type Region } from '../../src/rules/breaking/mesh.ts';
-import { areaOf, type CrackLine, type Piece } from '../../src/rules/breaking/sheet.ts';
-import { PROFILES } from '../../src/rules/moving/profile.ts';
-import { SHAPES } from '../../src/rules/moving/shape.ts';
-import { between, roll, type Dice } from '../../src/rules/random.ts';
-import type { Mark, Point } from '../../src/rules/world.ts';
+import { STRIPS, type Strips } from '../../data/breaking.ts';
+import type { KindName } from '../../data/glass.ts';
+import { PROFILES } from '../moving/profile.ts';
+import { SHAPES } from '../moving/shape.ts';
+import { between, roll, type Dice } from '../random.ts';
+import type { Mark, Point } from '../world.ts';
+import { buildMesh, connected, glassBeside, isOpen, nearestCorner, outlineOf, type Mesh, type Region } from './mesh.ts';
+import { cutAlong } from './run.ts';
+import { areaOf, type CrackLine, type Cracks, type Piece } from './sheet.ts';
 
-/**
- * How each kind breaks here. `rays` cracks run out from a blow that shatters it. `snaps` is how often the strips between them break
- * across. `foot` is the share of its height that stays in one piece. `staves` cracks run the whole length of a tube. `bits` is how
- * many bits the whole of it would burst into.
- */
-interface Break { cells: number; crushed: number; rays: number; between: boolean; snaps: readonly [number, number]; foot: number; staves: number; bits: number }
-const THIN: Break = { cells: 19, crushed: 1.9, rays: 15, between: true, snaps: [1, 2.6], foot: 0, staves: 0, bits: 66 };
-const FOOTED: Break = { cells: 16, crushed: 1.7, rays: 10, between: false, snaps: [0.6, 1.8], foot: 0.2, staves: 0, bits: 30 };
-const TUBE: Break = { cells: 17, crushed: 1.5, rays: 5, between: false, snaps: [0.3, 1.2], foot: 0, staves: 7, bits: 16 };
-export const REAL: Partial<Record<KindName, Break>> = {
-  flask: THIN, float: THIN, bottleNeck: THIN, chimneyRing: THIN, bottle: FOOTED, bottleBody: FOOTED, chimney: TUBE, chimneyBody: TUBE,
-};
-
-/** `foot` is the thick bottom of a bottle, which stays whole. */
-export interface RealPiece extends Piece { foot: boolean }
 interface Ray { heading: number; corners: number[] }
 
 /** Cracks as they run in real glass: straight along the curved wall, so they bend in the picture as the wall turns away. */
-export class RealSheet {
+export class StripSheet implements Cracks {
   readonly lines: CrackLine[] = [];
   readonly size: number;
-  private how: Break;
+  private how: Strips;
   private mesh: Mesh;
   private dice: Dice;
   private region: Region;
@@ -40,7 +26,7 @@ export class RealSheet {
 
   constructor(kind: KindName, seed: number) {
     const p = PROFILES[kind], [, middle] = SHAPES[kind].middle, top = p.top - middle, bottom = p.foot - middle;
-    this.how = REAL[kind]!;
+    this.how = STRIPS[kind]!;
     this.dice = { state: seed };
     this.wide = y => p.radius(Math.max(p.top, Math.min(p.foot, y + middle)));
     this.region = { left: -p.widest, right: p.widest, top, bottom, inside: (x, y) => Math.abs(x) < p.radius(y + middle) };
@@ -69,7 +55,7 @@ export class RealSheet {
     this.marks++;
   }
 
-  pieces(): RealPiece[] {
+  pieces(): Piece[] {
     const groups = connected(this.mesh), low = groups.map(group => group.filter(i => this.mesh.cells[i]!.y > this.floor).length), most = Math.max(...low);
     return groups.map((group, i) => {
       const outline = outlineOf(this.mesh, group);

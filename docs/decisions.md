@@ -96,7 +96,7 @@ They run outward, fork, and splinter off in places, as in `toys/ice`, and the gl
 
 ## Glass cracks like real glass, then bursts
 
-Thin and middle glass goes in two beats, as in `toys/breaking`. First long cracks run away from the hit and it parts along them, with a
+Thin and middle glass goes in two beats. First long cracks run away from the hit and it parts along them, with a
 bottle's foot left whole. A blink later the long pieces burst into small bits, and a few splinters survive. It does so after a hard blow and
 when it shatters on the floor. Thick glass still goes in big chunks.
 

@@ -12,8 +12,16 @@ import { cutAlong, wander } from './run.ts';
 /** A crack as it is seen: places along it, when each was reached after the hit, and how wide it is there. */
 export interface CrackLine { mark: number; points: Point[]; at: number[]; width: number[]; hair: boolean }
 
-/** A piece of broken glass, by its outline. */
-export interface Piece { outline: Point[]; area: number }
+/** A piece of broken glass, by its outline. `foot` is the thick bottom of a bottle, which stays whole. */
+export interface Piece { outline: Point[]; area: number; foot?: boolean }
+
+/** One piece of glass and every crack in it. */
+export interface Cracks {
+  readonly lines: CrackLine[];
+  hit(mark: Mark): void;
+  /** What it falls into, once it is shattered. */
+  pieces(): Piece[];
+}
 
 interface Tip { corner: number; heading: number; width: number }
 const TURN = Math.PI * 2;
@@ -46,8 +54,8 @@ function sizeOf(kind: KindName): number {
   return Math.sqrt(area);
 }
 
-/** One piece of glass and every crack in it. The same kind, seed and marks always give the same cracks. */
-export class CrackSheet {
+/** Glass that is crushed at the hit, with cracks that wander and fork from there. The same kind, seed and marks always give the same cracks. */
+export class CrackSheet implements Cracks {
   readonly lines: CrackLine[] = [];
   readonly size: number;
   private mesh: Mesh;
@@ -82,7 +90,6 @@ export class CrackSheet {
     this.marks++;
   }
 
-  /** What it falls into, once it is shattered. */
   pieces(): Piece[] {
     return connected(this.mesh).map(group => {
       const outline = outlineOf(this.mesh, group);

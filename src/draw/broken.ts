@@ -1,5 +1,5 @@
 import type { Blow, Glass, RuleEvent } from '../rules/world.ts';
-import { Shards } from './shards.ts';
+import { TwoBeats } from './beats.ts';
 import { Sheets } from './sheets.ts';
 
 /** The biggest sliver, as a share of the whole. */
@@ -8,7 +8,7 @@ const SLIVER = 0.012;
 /** What drawing remembers about cracked and broken glass. It listens to the rules and never answers back. */
 export class Broken {
   readonly sheets = new Sheets();
-  readonly shards = new Shards();
+  readonly shards = new TwoBeats();
   /** Broken, but still drawn standing for the frame or two until its pieces are worked out. */
   private standing: { glass: Glass; blow: Blow; into: Glass[] }[] = [];
 

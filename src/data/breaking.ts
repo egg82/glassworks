@@ -1,4 +1,4 @@
-import type { GlassClass } from './glass.ts';
+import type { GlassClass, KindName } from './glass.ts';
 
 /** From this share of its toughness upward, a hit cracks a piece. */
 export const CRACKS_FROM = 0.42;
@@ -22,6 +22,28 @@ export const WAYS: Record<GlassClass, Way> = {
   middle: { after: 0.04, crumbs: 0, runs: 2600, push: 1, outward: 0 },
   thick: { after: 0.1, crumbs: 0, runs: Infinity, push: 1.35, outward: 0.6 },
 };
+/**
+ * Glass that first parts into long pieces, along cracks that run straight on the curved wall. `cells` of the hidden mesh lie along its
+ * size, and `crushed` is how many of them the hit crushes round it. `rays` cracks run out from a blow that shatters it, and `between`
+ * starts more where they have grown far apart. `snaps` is how often the strips between them break across. `foot` is the share of its
+ * height that stays in one piece. `staves` cracks run the whole length of a tube. `bits` is how many bits the whole of it would burst into.
+ */
+export interface Strips { cells: number; crushed: number; rays: number; between: boolean; snaps: readonly [number, number]; foot: number; staves: number; bits: number }
+const THIN: Strips = { cells: 19, crushed: 1.9, rays: 15, between: true, snaps: [1, 2.6], foot: 0, staves: 0, bits: 66 };
+const FOOTED: Strips = { cells: 16, crushed: 1.7, rays: 10, between: false, snaps: [0.6, 1.8], foot: 0.2, staves: 0, bits: 30 };
+const TUBE: Strips = { cells: 17, crushed: 1.5, rays: 5, between: false, snaps: [0.3, 1.2], foot: 0, staves: 7, bits: 16 };
+export const STRIPS: Partial<Record<KindName, Strips>> = {
+  flask: THIN, float: THIN, bottleNeck: THIN, chimneyRing: THIN, bottle: FOOTED, bottleBody: FOOTED, chimney: TUBE, chimneyBody: TUBE,
+};
+/** The long pieces, and the bits they burst into. */
+export const BEATS = {
+  /** Seconds a long piece flies before it bursts, how fast the bursting runs out from the hit, in units per second, and how uneven it is. */
+  after: 0.025, runs: 1500, uneven: 0.012,
+  /** The share of long pieces that never burst. */
+  survive: 0.2,
+  /** The share of its class's push that a long piece parts with. Its bits get all of it on top. */
+  parts: 0.5,
+} as const;
 /** A piece that comes apart: how fast its parts are pushed out, how fast they turn at most, and how hard each is cracked. */
 export const APART = { push: [70, 210], spin: 2.2, force: 0.6 } as const;
 /** Glass snatched up into a wheel: how near, how fast, and how much harder than its speed the wheel bites. */

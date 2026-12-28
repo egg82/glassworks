@@ -10,7 +10,7 @@ import {
   SHARD_VERTEX, SOLID_NAMES, SOLID_SIZES,
 } from './shaders/glass.ts';
 import { LIBRARY } from './shaders/library.ts';
-import type { CrackSheet } from '../rules/breaking/sheet.ts';
+import type { Cracks } from '../rules/breaking/sheet.ts';
 import type { Pose } from './pose.ts';
 import { faded, type Look, type Shard } from './shards.ts';
 import { solid } from './solid.ts';
@@ -103,7 +103,7 @@ export class Vessels {
   }
 
   /** The cracks in a piece, as far as they have run by now. `steps` counts from when the room was hung. */
-  cracked(g: Glass, at: Pose, sheet: CrackSheet, steps: number): void {
+  cracked(g: Glass, at: Pose, sheet: Cracks, steps: number): void {
     const scale = GLASS[g.kind].scale * (at.size ?? 1), row = KIND_NAMES.indexOf(g.kind), c = Math.cos(at.a) * scale, s = Math.sin(at.a) * scale, [mx, my] = SHAPES[g.kind].middle;
     for (const line of sheet.lines) {
       const age = (steps - g.marks[line.mark]!.step) / STEPS_PER_SECOND, fresh = Math.exp(-age * 7);
