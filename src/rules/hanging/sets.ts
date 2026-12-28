@@ -9,8 +9,8 @@ import { addGlass, addRack, fromRing, neckOf, ring, toBeam, under } from './hang
 import { tie } from './ropes.ts';
 import { hangStill } from './still.ts';
 
-/** One piece that a set piece needs: what glass may go there, and whether it can hang low. The room fills in the rest. */
-export interface Slot { takes: 'thick' | 'small' | 'thin' | 'any'; mayHangLow: boolean; kind: KindName; low: boolean }
+/** One piece that a set piece needs: what glass may go there and what never does, and whether it can hang low. The room fills in the rest. */
+export interface Slot { takes: 'thick' | 'small' | 'thin' | 'any'; mayHangLow: boolean; without: readonly KindName[]; kind: KindName; low: boolean }
 
 export type SetName = 'chain' | 'knot' | 'counterweight' | 'rack' | 'swing' | 'still' | 'garland' | 'racks' | 'clash' | 'mobile';
 /** `noPegs` is a stretch, counted from its left, that it swings through. */
@@ -18,6 +18,7 @@ interface Hung { width: number; noPegs?: readonly [number, number]; hang(w: Worl
 interface SetPiece {
   /** How many panes must be set before it turns up in a room. */ after?: number;
   /** The most of it in one room, where that is fewer than of other kinds. */ most?: number;
+  /** Glass that never hangs in it. */ without?: readonly KindName[];
   /** It keeps pegs off so long a stretch that, where there are any, it hangs at an end of the row. */ pegsBesideIt?: true;
   slots: readonly (readonly [takes: Slot['takes'], mayHangLow: boolean])[]; bolts: number; lay(dice: Dice, slots: Slot[]): Hung
 }
@@ -174,7 +175,7 @@ export const SET_PIECES: Record<SetName, SetPiece> = {
   },
   /** Two thick ones held apart, with thin glass between, on ropes from one ring. Part what holds them, one soon after the other, and they crack as they meet; then the ring drops them to break on the floor. One at a time, they only touch. */
   clash: {
-    after: 3, most: 1, pegsBesideIt: true, slots: [['thick', false], ['thick', false], ['thin', false], ['thin', false]], bolts: 3,
+    after: 3, most: 1, pegsBesideIt: true, without: ['paperweight'], slots: [['thick', false], ['thick', false], ['thin', false], ['thin', false]], bolts: 3,
     lay(dice, slots) {
       const s = SETS.clash, [a, b, ...small] = slots as [Slot, Slot, ...Slot[]], y = between(dice, ...s.tieAt), feet = small.map(o => footOf(dice, o, s.feet));
       const reach = (h: Slot) => s.aside + half(h), width = half(a) + reach(a) + reach(b) + half(b), mid = half(a) + reach(a);
