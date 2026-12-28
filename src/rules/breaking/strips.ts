@@ -20,6 +20,8 @@ export class StripSheet implements Cracks {
   private region: Region;
   /** How wide the piece is at a height, from its axis. */
   private wide: (y: number) => number;
+  /** Where the middle lies on the profile. */
+  private middle: number;
   /** Cracks stop here, where the thick foot begins. */
   private floor: number;
   private marks = 0;
@@ -27,6 +29,7 @@ export class StripSheet implements Cracks {
   constructor(kind: KindName, seed: number) {
     const p = PROFILES[kind], [, middle] = SHAPES[kind].middle, top = p.top - middle, bottom = p.foot - middle;
     this.how = STRIPS[kind]!;
+    this.middle = middle;
     this.dice = { state: seed };
     this.wide = y => p.radius(Math.max(p.top, Math.min(p.foot, y + middle)));
     this.region = { left: -p.widest, right: p.widest, top, bottom, inside: (x, y) => Math.abs(x) < p.radius(y + middle) };
@@ -41,7 +44,7 @@ export class StripSheet implements Cracks {
     const { dice, how, size } = this, force = Math.max(0, Math.min(1, (mark.force - 0.42) / 0.58));
     const y = Math.max(this.region.top + 6, Math.min(this.floor - 8, mark.y)), w = this.wide(y) * 0.86, at: Point = [Math.max(-w, Math.min(w, mark.x)), y];
     // what goes right through the piece is cut first, so the cracks from the hit run into it and stop
-    if (mark.shatters && how.foot) this.ring(this.floor);
+    if (mark.shatters) for (const at of [...(how.foot ? [this.floor] : []), ...how.rings.map(h => h - this.middle)]) this.ring(at);
     const staff = mark.shatters && how.staves ? this.lengthwise() : [];
     const count = mark.shatters ? how.rays : Math.round(3 + 3 * force), first = roll(dice) * Math.PI * 2, crushed = this.crush(at, (mark.shatters ? 1 : 0.6) * how.crushed);
     const rays = Array.from({ length: count }, (_, i): Ray => {
@@ -154,7 +157,8 @@ export class StripSheet implements Cracks {
 
   /** A crack right round it, bowed as a level line round something round is, seen from a little above. */
   private ring(y: number): void {
-    const w = this.wide(y), line = Array.from({ length: 41 }, (_, i): Point => { const x = (i / 20 - 1) * w; return [x, y + Math.sqrt(Math.max(0, 1 - (x / w) ** 2)) * w * 0.12 + (roll(this.dice) - 0.5) * 3]; });
+    // a little past the edge on both sides, so it surely gets there
+    const w = this.wide(y), out = w + this.mesh.spacing * 1.5, line = Array.from({ length: 41 }, (_, i): Point => { const x = (i / 20 - 1) * out; return [x, y + Math.sqrt(Math.max(0, 1 - (x / w) ** 2)) * w * 0.12 + (roll(this.dice) - 0.5) * 3]; });
     this.through(line, 0.8);
   }
 

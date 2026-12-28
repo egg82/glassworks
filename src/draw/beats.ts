@@ -54,13 +54,13 @@ export class TwoBeats extends Shards {
   override burst(g: Glass, blow: Blow, pieces: Piece[]): void {
     const how = STRIPS[g.kind];
     if (!how) return super.burst(g, blow, pieces);
-    const usual = pieces.reduce((t, p) => t + p.area, 0) / how.bits, room = this.room();
+    const whole = pieces.reduce((t, p) => t + p.area, 0), usual = whole / how.bits, room = this.room();
     for (const p of pieces) {
       const s = this.loosen(g, blow, p, p.area, room), isLong = p.area > usual * 1.5;
       this.throw(s, g, isLong ? BEATS.parts : Math.min(1.9, (usual / p.area) ** 0.4));
       if (!isLong) continue;
       s.spin *= BEATS.parts; s.tumble *= BEATS.parts;
-      if (!p.foot && Math.random() >= BEATS.survive) this.willBurst(s, g, blow, usual);
+      if (!p.foot && (p.area > whole * BEATS.big || Math.random() >= BEATS.survive)) this.willBurst(s, g, blow, usual);
     }
     this.uncut.sort((a, b) => this.long.get(a)!.at - this.long.get(b)!.at);
   }

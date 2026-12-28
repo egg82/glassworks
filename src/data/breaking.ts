@@ -26,21 +26,24 @@ export const WAYS: Record<GlassClass, Way> = {
  * Glass that first parts into long pieces, along cracks that run straight on the curved wall. `cells` of the hidden mesh lie along its
  * size, and `crushed` is how many of them the hit crushes round it. `rays` cracks run out from a blow that shatters it, and `between`
  * starts more where they have grown far apart. `snaps` is how often the strips between them break across. `foot` is the share of its
- * height that stays in one piece. `staves` cracks run the whole length of a tube. `bits` is how many bits the whole of it would burst into.
+ * height that stays in one piece. At the heights in `rings`, on its profile, it snaps right across. `staves` cracks run the whole length of a tube. `bits` is how many bits the whole of it would burst into.
  */
-export interface Strips { cells: number; crushed: number; rays: number; between: boolean; snaps: readonly [number, number]; foot: number; staves: number; bits: number }
-const THIN: Strips = { cells: 19, crushed: 1.9, rays: 15, between: true, snaps: [1, 2.6], foot: 0, staves: 0, bits: 66 };
-const FOOTED: Strips = { cells: 16, crushed: 1.7, rays: 10, between: false, snaps: [0.6, 1.8], foot: 0.2, staves: 0, bits: 30 };
-const TUBE: Strips = { cells: 17, crushed: 1.5, rays: 5, between: false, snaps: [0.3, 1.2], foot: 0, staves: 7, bits: 16 };
+export interface Strips { cells: number; crushed: number; rays: number; between: boolean; snaps: readonly [number, number]; foot: number; rings: readonly number[]; staves: number; bits: number }
+const THIN: Strips = { cells: 19, crushed: 1.9, rays: 15, between: true, snaps: [1, 2.6], foot: 0, rings: [], staves: 0, bits: 66 };
+const FOOTED: Strips = { cells: 16, crushed: 1.7, rays: 10, between: false, snaps: [0.6, 1.8], foot: 0.2, rings: [], staves: 0, bits: 30 };
+const TUBE: Strips = { cells: 17, crushed: 1.5, rays: 5, between: false, snaps: [0.3, 1.2], foot: 0, rings: [], staves: 7, bits: 16 };
 export const STRIPS: Partial<Record<KindName, Strips>> = {
   flask: THIN, float: THIN, bottleNeck: THIN, chimneyRing: THIN, bottle: FOOTED, bottleBody: FOOTED, chimney: TUBE, chimneyBody: TUBE,
+  bulb: { ...THIN, bits: 50 }, wine: { ...THIN, rays: 13, bits: 60 }, vials: { ...THIN, rings: [-27.5, 21.5], staves: 3, bits: 60 },
+  retort: { ...THIN, cells: 17, crushed: 1.7, rays: 12, snaps: [0.8, 2], bits: 34 }, spout: { ...TUBE, rays: 4, rings: [-28, 22], staves: 3, bits: 20 },
+  decanter: { ...FOOTED, rays: 9, bits: 26 }, decanterBody: { ...FOOTED, rays: 9, bits: 26 }, stopper: { ...FOOTED, cells: 9, rays: 5, snaps: [0, 1], foot: 0, bits: 10 },
 };
 /** The long pieces, and the bits they burst into. */
 export const BEATS = {
   /** Seconds a long piece flies before it bursts, how fast the bursting runs out from the hit, in units per second, and how uneven it is. */
   after: 0.025, runs: 1500, uneven: 0.012,
-  /** The share of long pieces that never burst. */
-  survive: 0.2,
+  /** The share of long pieces that never burst, and the share of the whole above which one always does. */
+  survive: 0.2, big: 0.25,
   /** The share of its class's push that a long piece parts with. Its bits get all of it on top. */
   parts: 0.5,
 } as const;
