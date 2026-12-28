@@ -3,7 +3,7 @@ import { COLOUR, type Props } from '../../src/draw/props.ts';
 import type { Voices } from '../../src/sound/voices.ts';
 import type { Piece } from './cut.ts';
 import { ROSE } from './panes.ts';
-import { FRAME, HOME, homeAt, noteOf, ring, snap, type Fitting } from './ways.ts';
+import { FRAME, HOME, homeAt, noteOf, snap, type Fitting } from './ways.ts';
 
 type Spot = readonly [number, number];
 /** One piece's way home, in frames: when it sets off and lands, its curve, how far it turns and tumbles, and whether it waits over its place for the snap. */
@@ -101,7 +101,7 @@ const AHEAD = 0.1;
  * Plays what is due soon in a filling pane, timed to the frames its pieces land on, and says how much has been played.
  * Many panes at once would run out of voices if each played everything at its press.
  */
-export function hear(voices: Voices, fit: Filled, pane: number, pan: number, age: number, heard: number): number {
+export function hear(voices: Voices, fit: Filled, pane: number, pan: number, age: number, heard: number, ringAt: (home: number) => void): number {
   const { clinks } = fit.filling, last = clinks.length - 1;
   for (; heard <= last && clinks[heard]!.at * FRAME < age + AHEAD; heard++) {
     const { at, many } = clinks[heard]!, wait = at * FRAME - age;
@@ -110,7 +110,7 @@ export function hear(voices: Voices, fit: Filled, pane: number, pan: number, age
   const home = homeAt(fit) - age;
   if (heard === clinks.length && home < AHEAD) {
     heard++;
-    if (home > -AHEAD) { snap(voices, pan, Math.max(0, home)); ring(voices, pane, Math.max(0, home)); }
+    if (home > -AHEAD) { snap(voices, pan, Math.max(0, home)); ringAt(Math.max(0, home)); }
   }
   return heard;
 }
