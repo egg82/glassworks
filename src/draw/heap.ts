@@ -124,7 +124,7 @@ export class Heap {
       filled[i] = Math.min(all[i]!, x < moved ? before[Math.max(0, Math.round(indexOf(x - by)))]! : before[i]!);
     }
     this.pile.plough(this.bed, { bare: push.from || LEFT - PAST, at: at < STOPS ? at : RIGHT + PAST, moved, by, end: front });
-    this.fill(at, front, this.calm() ? 0 : by * 0.12);
+    this.fill(at, front, this.calm() || at >= STOPS ? 0 : by * 0.12);
     this.roll(at, front - at, by);
     this.was = { at, front };
   }
