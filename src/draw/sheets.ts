@@ -1,18 +1,25 @@
-import type { KindName } from '../data/glass.ts';
+import { GLASS, type KindName } from '../data/glass.ts';
 import { CrackSheet, type Piece } from '../rules/breaking/sheet.ts';
 import type { Glass } from '../rules/world.ts';
 
 /** Once a frame has spent this many milliseconds on cracks, the rest waits for the next one. */
 const ENOUGH_MS = 2;
 
-interface Kept { kind: KindName; sheet: CrackSheet; marks: number; pieces: Piece[] | null }
+interface Kept { sheet: CrackSheet; marks: number; pieces: Piece[] | null }
+
+const keyOf = (kind: KindName, seed: number) => `${kind} ${seed}`;
+/** What a kind may leave behind. A part has the seed of the piece it came from, so its sheet can be made before the piece breaks. */
+function partsOf(kind: KindName): readonly KindName[] {
+  const { sheds, into = [] } = GLASS[kind];
+  return sheds ? [sheds.leaves, sheds.off, ...into] : into;
+}
 
 /**
  * Every piece's cracks, each worked out once. Building a sheet and shattering it are slow, so they are done a job at a time:
  * sheets are built while the glass still hangs, and what is breaking goes first. The rules never wait for any of it.
  */
 export class Sheets {
-  private kept = new Map<number, Kept>();
+  private kept = new Map<string, Kept>();
 
   /** Its cracks so far, or nothing if its sheet isn't built yet. */
   of(g: Glass): CrackSheet | undefined {
@@ -21,11 +28,7 @@ export class Sheets {
     return k?.sheet;
   }
 
-  /** A piece that has lost a part is another kind now, and needs a new sheet. */
-  private find(g: Glass): Kept | undefined {
-    const k = this.kept.get(g.id);
-    return k?.kind === g.kind ? k : undefined;
-  }
+  private find = (g: Glass): Kept | undefined => this.kept.get(keyOf(g.kind, g.seed));
 
   /** What it broke into, or nothing until that has been worked out. */
   pieces(g: Glass): Piece[] | null { return this.find(g)?.pieces ?? null; }
@@ -36,13 +39,20 @@ export class Sheets {
     for (const g of glass) {
       while (this.job(g)) if (performance.now() >= enough) return;
     }
+    for (const g of glass) for (const kind of partsOf(g.kind)) {
+      if (this.kept.has(keyOf(kind, g.seed))) continue;
+      this.make(kind, g.seed);
+      if (performance.now() >= enough) return;
+    }
   }
+
+  private make(kind: KindName, seed: number): void { this.kept.set(keyOf(kind, seed), { sheet: new CrackSheet(kind, seed), marks: 0, pieces: null }); }
 
   /** Does the next slow thing for a piece. Returns false when there is none. */
   private job(g: Glass): boolean {
     const k = this.find(g);
     if (!k) {
-      this.kept.set(g.id, { kind: g.kind, sheet: new CrackSheet(g.kind, g.seed), marks: 0, pieces: null });
+      this.make(g.kind, g.seed);
       return true;
     }
     this.crack(k, g);
@@ -59,6 +69,6 @@ export class Sheets {
     for (let m = g.marks[k.marks]; m && !m.shatters; m = g.marks[++k.marks]) k.sheet.hit(m);
   }
 
-  forget(g: Glass): void { this.kept.delete(g.id); }
+  forget(g: Glass): void { this.kept.delete(keyOf(g.kind, g.seed)); }
   clear(): void { this.kept.clear(); }
 }
