@@ -25,6 +25,7 @@ const controls = new Controls({
     if (!game.stopOrNext()) return;
     broken.clear();
     fires.clear();
+    jolt.hang();
   },
   mute() {
     sound.mute(!sound.muted);
@@ -37,8 +38,7 @@ document.addEventListener('visibilitychange', () => sound.pause(document.hidden)
 
 /** Runs the rules up to now, and lets everything that is seen or heard take in what happened. */
 function advance(stage: Stage, now: number): number {
-  const part = clock.tick(now, () => game.step(calm.matches), jolt.frozen), { passed, real } = clock, { world } = game;
-  jolt.frozen = Math.max(0, jolt.frozen - real);
+  const part = clock.tick(now, () => game.step(calm.matches), jolt.frozen, calm.matches ? 0 : jolt.slow), { passed, real } = clock, { world } = game;
   jolt.advance(real);
   for (const seen of [broken, tool, fires, jolt, sound]) seen.hear(world.events);
   if (!calm.matches && world.events.some(e => e.type === 'over' && e.how === 'cleared')) stage.pile.jump(14);

@@ -8,11 +8,17 @@ interface Wave { x: number; y: number; size: number; age: number }
 const WAVE_SPEED = 950, WAVE_LASTS = 0.7;
 /** The last pass has room for this many rings. */
 const MOST_WAVES = 4;
+/** The break in a chain that slows the room, when the chain has become a big one, and for how many seconds. */
+const SLOW_AT = 5, SLOW_FOR = 0.42;
 
-/** What a hard hit does to the picture itself: a moment's freeze, a shake, a small lurch toward the player and a ripple. */
+/** What a hard hit does to the picture itself: a moment's freeze, a shake, a small lurch toward the player and a ripple. A long chain slows the room. */
 export class Jolt {
   /** Seconds the room still stands frozen. */
   frozen = 0;
+  /** Seconds of slow motion still to come. */
+  slow = 0;
+  /** This room has had its slow motion. */
+  private slowed = false;
   /** How far the picture is thrown, in play units, and how much of the lurch is left. */
   private shake = 0;
   private lurch = 0;
@@ -31,14 +37,27 @@ export class Jolt {
         if (thick) this.frozen = Math.max(this.frozen, 0.035);
         this.waves.push({ x: e.glass.x, y: e.glass.y, size: (thick ? 17 : 5) * hard, age: 0 });
         if (this.waves.length > MOST_WAVES) this.waves.shift();
+        if (e.chain === SLOW_AT && !this.slowed) {
+          this.slowed = true;
+          this.slow = SLOW_FOR;
+        }
       }
     }
   }
 
   private throw(by: number, most: number): void { this.shake = Math.max(this.shake, Math.min(most, this.shake + by)); }
 
-  /** `seconds` is real time, which passes while the room is frozen. */
+  /** A new room is hung, which may be slowed again. */
+  hang(): void {
+    this.slow = 0;
+    this.slowed = false;
+  }
+
+  /** `seconds` is real time, which passes while the room is frozen. Slow motion waits for the freeze to end. */
   advance(seconds: number): void {
+    const free = Math.max(0, seconds - this.frozen);
+    this.frozen = Math.max(0, this.frozen - seconds);
+    this.slow = Math.max(0, this.slow - free);
     this.shake *= Math.exp(-seconds * 12);
     this.lurch *= Math.exp(-seconds * 9);
     for (const w of this.waves) w.age += seconds;
