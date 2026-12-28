@@ -1,6 +1,7 @@
 import { APART, CRACKED_KEEPS, SPARED } from '../../data/breaking.ts';
 import { GLASS, type KindName } from '../../data/glass.ts';
 import { addGlass } from '../hanging/hang.ts';
+import { snap } from '../hanging/joints.ts';
 import { letGo, untie } from '../hanging/ropes.ts';
 import { copyOutline } from '../moving/outline.ts';
 import { SHAPES } from '../moving/shape.ts';
@@ -51,9 +52,13 @@ function become(world: World, g: Glass, kind: KindName): void {
   for (const e of [...world.ropes, ...world.joints].flatMap(r => [r.a, r.b])) if (e.on === g) e.y -= down;
 }
 
-/** The first crack takes a part off some kinds. The part is debris, the rest carries on, and what the part was tied by lets go. */
+/** The first crack takes an arm or another part off some kinds. The part is debris, the rest carries on, and what the part was tied by lets go. */
 export function shed(world: World, g: Glass): void {
-  const { sheds } = GLASS[g.kind];
+  const { sheds, arm } = GLASS[g.kind], joint = arm && world.joints.find(j => j.a.on === g);
+  if (joint) {
+    snap(world, joint);
+    letGo(world);
+  }
   if (!sheds) return;
   const off = takeOff(world, g, sheds.off, sheds.push);
   off.piece = null;

@@ -55,7 +55,7 @@ function strain(world: World, { joint, a, b, jx, jy }: Held): number {
   return Math.hypot(jx, jy) / light;
 }
 
-function snap(world: World, joint: Joint): void {
+export function snap(world: World, joint: Joint): void {
   const [x, y]: Point = endAt(joint.a);
   world.joints = world.joints.filter(j => j !== joint);
   world.events.push({ type: 'snapped', joint, x, y });
