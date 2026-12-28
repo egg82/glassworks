@@ -32,12 +32,14 @@ function under(world: World, from: Glass, others: Glass[]): { x: number; y: numb
   return best;
 }
 
-/** Puts up as many pegs as the kit says, or as many as find a place. The room itself hangs the same with them and without. */
-export function placePegs(world: World): void {
-  if (!world.kit.pegs) return;
+/** Puts up as many pegs as the kit says, or as many as find a place. Returns whether that is enough. */
+export function placePegs(world: World): boolean {
+  const { pegs } = world.kit;
+  if (!pegs) return true;
   const whole = world.glass.filter(g => g.piece !== null), places = whole.flatMap(g => under(world, g, whole) ?? []).sort((a, b) => b.worth - a.worth);
   for (const { x, y } of places) {
-    if (world.pegs.length >= world.kit.pegs) return;
+    if (world.pegs.length >= pegs) break;
     if (world.pegs.every(p => Math.hypot(p.x - x, p.y - y) >= PEGS.apart)) world.pegs.push({ round: true, x, y, r: PEGS.r, rests: 0 });
   }
+  return world.pegs.length >= Math.min(PEGS.least, pegs);
 }
