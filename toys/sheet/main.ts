@@ -72,7 +72,7 @@ function onStep(): void {
   const { x, y } = pane.rack;
   heard('belly', x, y, 1600);
   sound.hear([{ type: 'land', body: null as unknown as Glass, speed: 1900, x, y }]);
-  pane.land(broken.shards);
+  pane.land();
 }
 
 function frame(s: Stage, now: number): void {
