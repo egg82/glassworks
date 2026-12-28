@@ -117,6 +117,10 @@ const kinds = {
     profile: [[-96, 15], [-93, 20], [-84, 20], [-80, 14.5], [-64, 15.5], [-54, 27], [-38, 54], [-18, 70], [6, 75], [36, 73], [62, 62], [80, 45], [88, 32], [91, 0]],
   },
   brick: { class: 'thick', weight: 6, toughness: 900, scale: 0.92, profile: BRICK, into: ['brickTop', 'brickFoot'] },
+  paperweight: {
+    class: 'thick', after: 3, weight: 9, toughness: 700, scale: 1.05,
+    profile: [[-38, 0], [-37, 10], [-33, 21], [-25, 31], [-12, 40], [4, 44], [18, 42], [28, 36], [32, 31], [34, 27.5], [35, 0]],
+  },
   brickTop: half([-47, 0]),
   brickFoot: half([0, 47]),
   hourglassTop: bulbOf([-68, 0]),
