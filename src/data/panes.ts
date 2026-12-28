@@ -28,7 +28,7 @@ const TABLE: readonly Omit<Pane, 'price'>[] = [
   { name: 'Steady arm', line: 'Hold to keep swinging the hammer', runs: 1.5, ring: 1, part: 0, hue: 0, changes: { steady: 0.22 } },
   { name: 'Fireball', line: 'A bolt that parts every rope in a small circle', runs: 2, ring: 1, part: 2, hue: 3, changes: { fireball: 90 } },
   { name: 'More hooks', line: 'One or two more set pieces hang in each room', runs: 2.5, ring: 1, part: 8, hue: 5, changes: { sets: KIT.sets, pieces: KIT.pieces } },
-  { name: 'Steel balls', line: 'Some jars hold them. Break one and throw steel balls for five seconds', runs: 2.5, ring: 1, part: 6, hue: 4, changes: { balls: 5 }, waits: true },
+  { name: 'Steel balls', line: 'Some jars hold them. Break one and throw steel balls for five seconds', runs: 2.5, ring: 1, part: 6, hue: 4, changes: { balls: 5 } },
   { name: 'Fourth burner', line: 'One more bolt before you wait', runs: 3, ring: 1, part: 4, hue: 2, changes: { burners: 4 }, waits: true },
   { name: 'Spikes', line: 'A strip of floor that shatters what lands on it', runs: 3, ring: 1, part: 10, hue: 6, trap: true, waits: true },
   { name: 'Hotter fire', line: 'A burner comes back every 1.5 seconds', runs: 3.5, ring: 2, part: 2, hue: 7, changes: { relight: KIT.relight }, waits: true },
