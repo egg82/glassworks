@@ -23,7 +23,7 @@ export interface GlassKind {
   worth?: number;
   /** The change of speed that shatters it, in units per second. */
   toughness: number;
-  /** How many blows it stands, each cracking it further, before the next one finishes it. Without this it goes by toughness alone. */
+  /** How many blows it stands, each cracking it further, before the next one finishes it. It then goes by that number and not by its toughness. */
   stands?: number;
   /** How fast the hammer sends it off along the floor, and how fast up, if it isn't thrown as its class is. */
   driven?: { along: number; up: number };
