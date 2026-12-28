@@ -15,21 +15,27 @@ import { Game } from './game.ts';
 import { Hand } from './hand.ts';
 import { Keep } from './keep.ts';
 import { openScreen } from './screen.ts';
+import { Visit } from './visit.ts';
 
 const asked = new URLSearchParams(location.search), seed = asked.get('seed'), streak = asked.has('streak');
-const keep = new Keep(), game = new Game(seed === null ? null : Number(seed), streak ? 'streak' : 'bolt', asked.has('start') ? START : KIT, keep.load());
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const keep = new Keep(), game = new Game(seed === null ? null : Number(seed), streak ? 'streak' : 'bolt', asked.has('slice1') ? KIT : START, keep.load());
+/** How high the furnace burns while the player is at the window, between runs. */
+const STIRS = 0.45;
+const room = document.querySelector<HTMLCanvasElement>('#room')!, calm = matchMedia('(prefers-reduced-motion: reduce)');
 const clock = new Clock(), broken = new Broken(), tool = new Sledge(), jolt = new Jolt(), flash = new Flash(() => calm.matches), fires = new Fires(new Sparks(() => calm.matches)), sound = new Sound();
-let hand: Hand | null = null;
+let hand: Hand | null = null, visit: Visit | null = null;
 
 const controls = new Controls({
   again() {
     sound.wake();
+    if (visit?.here && !game.begun) return visit.turn(false);
     if (!game.stopOrNext()) return;
+    visit?.hang();
     broken.clear();
     fires.clear();
     jolt.hang();
   },
+  turn() { visit?.turn(!visit.here); },
   mute() {
     sound.mute(!sound.muted);
     return sound.muted;
@@ -50,25 +56,32 @@ function advance(stage: Stage, now: number): number {
   broken.advance(passed, world.glass);
   sound.shardsLanded(broken.shards.rested, broken.shards.restedX);
   sound.frame(passed);
-  sound.roar(game.begun && !world.run.over ? fireAt(game.clock(part)).light : 0);
+  sound.roar(game.begun && !world.run.over ? fireAt(game.clock(part)).light : STIRS * (visit?.approach.near ?? 0));
   tool.advance(real);
   fires.advance(passed, world, part, hand?.flameAt ?? null);
-  controls.show(world);
-  if (world.run.over) keep.save(game.kept);
+  visit?.advance(now / 1000);
+  controls.show(world, visit?.here ?? false);
+  if (visit?.allowed && !game.isNew) keep.save(game.kept);
   return part;
 }
 
 const screen = openScreen((stage: Stage, now) => {
-  const part = advance(stage, now), { world } = game, flame = hand?.flameAt ?? null;
-  const furnace = fireAt(game.clock(part), calm.matches), blaze = 1 + 0.5 * fires.flare(calm.matches), light = Math.max(0.03, furnace.light * blaze);
-  stage.begin({ seconds: now / 1000, furnace: light, thrown: furnace.thrown, flames: fires.lights(world, part, flame, clock.passed) }, () => {});
-  fittings(stage.props, furnace.height * blaze, world.heat.lit, world.kit.burners);
-  drawWorld(stage, world, part, broken, fires, flash);
-  tool.draw(stage.props, hand?.hammerAt ?? null);
+  const part = advance(stage, now), { world } = game, flame = visit?.here ? null : hand?.flameAt ?? null, stirs = STIRS * (visit?.approach.near ?? 0);
+  const furnace = fireAt(game.clock(part), calm.matches), blaze = 1 + 0.5 * fires.flare(calm.matches), light = Math.max(0.03, stirs, furnace.light * blaze);
+  stage.begin({ seconds: now / 1000, furnace: light, thrown: furnace.thrown, flames: fires.lights(world, part, flame, clock.passed) }, () => visit?.drawFar());
+  visit?.drawNear();
+  fittings(stage.props, Math.max(stirs, furnace.height * blaze), stirs ? world.heat.lit * (1 - stirs / STIRS) : world.heat.lit, world.kit.burners);
+  drawWorld(stage, world, part, broken, fires, flash, visit?.lift);
+  tool.draw(stage.props, visit?.here ? null : hand?.hammerAt ?? null);
   flash.draw(stage.props);
   fires.draw(stage.props, world, part, flame, calm.matches);
+  visit?.drawHand();
   stage.layer();
-  stage.finish(jolt.view(calm.matches));
+  const thrown = jolt.view(calm.matches);
+  stage.finish(visit?.jolt(thrown) ?? thrown);
 });
-if (screen) hand = new Hand(screen, at => game.press(at), streak ? at => game.draw(at) : null);
-document.querySelector<HTMLElement>('#room')!.style.cursor = 'none';
+if (screen) {
+  visit = new Visit(screen, room.getContext('webgl2')!, game, sound.panes, () => calm.matches);
+  hand = new Hand(screen, at => game.press(at), streak ? at => game.draw(at) : null, () => visit!.here);
+}
+room.style.cursor = 'none';

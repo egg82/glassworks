@@ -1,0 +1,156 @@
+import { PANES } from '../data/panes.ts';
+import { drawPointer } from '../draw/pointer.ts';
+import type { Stage } from '../draw/stage.ts';
+import { Approach } from '../draw/window/approach.ts';
+import { piecesOf } from '../draw/window/cut.ts';
+import { FRAME } from '../draw/window/flights.ts';
+import { RoseWindow, type PaneLook } from '../draw/window/rose.ts';
+import { canSet, isNext, isOff, isSet } from '../rules/unlocking/panes.ts';
+import { middleOf, outOf, paneAt } from '../rules/unlocking/places.ts';
+import type { PaneSounds } from '../sound/panes.ts';
+import type { Game } from './game.ts';
+import { Plate } from './plate.ts';
+
+/** The window and the stones round it, in window units: a press inside goes closer, and one outside goes back. */
+const EDGE = 1.12;
+/** Seconds after a run in which a press on the window is taken for one more blow at the glass. */
+const LATE = 0.8;
+
+/** The player's visits to the round window between runs: going there, choosing a pane, and setting it. */
+export class Visit {
+  readonly approach = new Approach();
+  private rose: RoseWindow;
+  private plate = new Plate();
+  private stage: Stage;
+  private game: Game;
+  private sounds: PaneSounds;
+  private calm: () => boolean;
+  private now = 0;
+  /** When the last run was seen to be over. */
+  private over: number | null = null;
+  private mouse: PointerEvent | null = null;
+  /** The pane a finger has tapped, which it can't point at. */
+  private tapped = -1;
+  private hover = -1;
+  /** How far up what still hung has been hoisted, from 0 to 1. After a run it stays up. */
+  private hoisted = 0;
+  /** How many panes have been cut into pieces ahead of a press, one a frame. */
+  private cut = 0;
+
+  constructor(stage: Stage, gl: WebGL2RenderingContext, game: Game, sounds: PaneSounds, calm: () => boolean) {
+    this.stage = stage;
+    this.game = game;
+    this.sounds = sounds;
+    this.calm = calm;
+    this.rose = new RoseWindow(gl);
+    const room = document.querySelector<HTMLElement>('#room')!;
+    room.addEventListener('pointermove', e => { this.mouse = e; });
+    room.addEventListener('pointerleave', () => { this.mouse = null; });
+    room.addEventListener('pointerdown', e => { if (e.button === 0) this.press(e); });
+    addEventListener('keydown', e => { if (e.key === 'Escape') this.turn(false); });
+  }
+
+  /** The player is at the window, or on the way there. */
+  get here(): boolean { return this.approach.close; }
+  /** Between two runs, or before the first. */
+  get allowed(): boolean { return !this.game.begun || this.game.world.run.over !== null; }
+
+  turn(close: boolean): void {
+    if (close === this.here || (close && !this.allowed)) return;
+    this.approach.turn(close, this.now);
+    this.sounds.turn(close);
+    this.tapped = -1;
+  }
+
+  /** A new room is hung, which comes down as the view goes back. */
+  hang(): void {
+    this.turn(false);
+    this.hoisted = this.approach.near;
+  }
+
+  private place(e: PointerEvent): [number, number] {
+    const { scale, x, y, width, height } = this.approach.view(this.stage);
+    return [((e.clientX / innerWidth) * width - x) / scale, ((e.clientY / innerHeight) * height - y) / scale];
+  }
+
+  /** The pane at a place, or -1. One that can't be had yet is only a dark opening. */
+  private paneAt(at: readonly [number, number]): number {
+    const i = paneAt(...at);
+    return i < 0 || PANES[i]!.waits ? -1 : i;
+  }
+
+  private press(e: PointerEvent): void {
+    this.mouse = e;
+    const at = this.place(e), inside = outOf(...at) < EDGE;
+    if (!this.here) {
+      if (inside && this.over !== null && this.now - this.over > LATE) this.turn(true);
+      return;
+    }
+    if (!inside) return this.turn(false);
+    const i = this.paneAt(at), read = e.pointerType !== 'touch' || this.tapped === i;
+    this.tapped = i;
+    if (i >= 0 && read) this.choose(i);
+  }
+
+  private choose(i: number): void {
+    const pane = PANES[i]!, { kept } = this.game;
+    if (isSet(kept, pane)) {
+      if (!pane.trap) return;
+      this.game.turnTrap(pane);
+      this.sounds.knock();
+    } else if (canSet(kept, pane)) {
+      this.game.setPane(pane);
+      this.rose.fill(i, this.calm());
+      this.sounds.press(i);
+    } else this.sounds.knock();
+  }
+
+  /** How each pane looks now. One that can be paid for glows, from the room as well. */
+  private looks(): PaneLook[] {
+    const { kept } = this.game, { near } = this.approach, still = this.calm();
+    return PANES.map((pane, i) => {
+      const pointed = i === this.hover ? 0.2 : 0;
+      if (isSet(kept, pane)) return { set: true, light: isOff(kept, pane) ? 0.25 : 1 };
+      if (!isNext(kept, pane)) return { set: false, light: 0 };
+      if (!canSet(kept, pane)) return { set: false, light: (0.04 + pointed * 0.4) * near };
+      return { set: false, light: (0.24 + 0.1 * near) * (still ? 1 : 0.85 + 0.15 * Math.sin(this.now * 2.1 + i)) + pointed };
+    });
+  }
+
+  advance(now: number): void {
+    const { approach, game, rose } = this;
+    this.now = now;
+    this.over = game.world.run.over ? this.over ?? now : null;
+    approach.advance(this.stage, now, this.calm());
+    this.hoisted = game.world.run.over ? Math.max(this.hoisted, approach.near) : approach.near;
+    if (this.here && this.cut < PANES.length) piecesOf(this.cut++);
+    const finger = this.mouse?.pointerType === 'touch';
+    this.hover = !this.here ? -1 : finger ? this.tapped : this.mouse ? this.paneAt(this.place(this.mouse)) : -1;
+    this.plate.show(this.here, game.kept, this.hover < 0 ? null : PANES[this.hover]!);
+    rose.advance(now, this.looks());
+    for (const { pane, at, filling } of rose.fresh)
+      this.sounds.fill(pane, middleOf(PANES[pane]!)[0] * 0.4, now - at, { home: filling.home * FRAME, clinks: filling.clinks.map(c => ({ ...c, at: c.at * FRAME })) });
+  }
+
+  /** How far up what still hangs is, in play units. */
+  get lift(): number { return Approach.lift(this.hoisted); }
+
+  /** In the room the window is drawn behind everything, so that glass in front of it bends it. Close up nothing is, and it is drawn sharp. */
+  drawFar(): void { if (!this.approach.near) this.rose.draw(0, this.calm()); }
+
+  drawNear(): void {
+    const { approach: { near }, rose, stage: { props } } = this;
+    if (near) rose.draw(near, this.calm());
+    rose.drawPieces(props, near, this.calm());
+  }
+
+  drawHand(): void {
+    if (this.here && this.mouse && this.mouse.pointerType !== 'touch') drawPointer(this.stage.props, 'bolt', ...this.place(this.mouse), true, 0);
+  }
+
+  /** The room's own jolt, with the approach and what a snap adds to it. */
+  jolt(room: { zoom: number; shake: [number, number]; waves?: number[] }): { zoom: number; shake: [number, number]; waves?: number[] } {
+    const { zoom, shake: [x, y] } = this.approach.jolt(this.stage), [kx, ky] = this.rose.shake;
+    return { ...room, zoom: room.zoom * zoom, shake: [room.shake[0] + x - kx, room.shake[1] + y + ky] };
+  }
+}

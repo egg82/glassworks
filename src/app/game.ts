@@ -1,10 +1,12 @@
 import type { Kit } from '../data/kit.ts';
 import { DT } from '../data/motion.ts';
+import type { Pane } from '../data/panes.ts';
 import { firstRoom } from '../rules/hanging/first-room.ts';
 import { puzzleRoom } from '../rules/hanging/puzzle-room.ts';
 import { NEW_GAME, type Saved } from '../rules/paying/saved.ts';
 import { clockOf, stop } from '../rules/run.ts';
 import { step } from '../rules/step.ts';
+import { setPane, turnTrap } from '../rules/unlocking/panes.ts';
 import type { Point, World } from '../rules/world.ts';
 
 /** A press, and where the pointer was drawn after it. */
@@ -55,6 +57,12 @@ export class Game {
 
   /** What to keep now: everything up to the last run that is over. Its glass can still be falling, and still counts. */
   get kept(): Saved { return this.world.run.over ? { ...this.before, floor: this.floor } : this.before; }
+
+  /** A new game in which nothing has happened worth keeping, so the next visit opens on the first room again. */
+  get isNew(): boolean { return this.kept === NEW_GAME; }
+
+  setPane(pane: Pane): void { this.before = setPane(this.before, pane); }
+  turnTrap(pane: Pane): void { this.before = turnTrap(this.before, pane); }
 
   get begun(): boolean { return this.world.run.begun !== null; }
 
