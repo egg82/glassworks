@@ -8,6 +8,9 @@ import { meet, type Contact } from './contacts.ts';
 import { SHAPES } from './shape.ts';
 import type { Touch } from './touch.ts';
 
+/** Thick glass that lands faster than this is heard and felt. */
+export const THUMPS = 240;
+
 type Spot = Touch['at'][number];
 
 function below(body: Glass): Spot[] {
@@ -21,7 +24,7 @@ function below(body: Glass): Spot[] {
 /** Thick glass comes down whole and tumbles back up, twice at most. */
 function hop(world: World, b: Glass, x: number, y: number): boolean {
   const speed = b.vy, up = HOPS[b.hops];
-  if (GLASS[b.kind].class !== 'thick' || !b.free || speed < 240 || up === undefined) return false;
+  if (GLASS[b.kind].class !== 'thick' || !b.free || speed < THUMPS || up === undefined) return false;
   world.events.push({ type: 'land', body: b, speed, x, y });
   if (hit(world, b, { speed: speed * SURFACE.floor.passes, x, y, by: 'floor' })) {
     b.vy = -speed * 0.12;

@@ -1,8 +1,10 @@
+import { GLASS } from '../../data/glass.ts';
 import { DT } from '../../data/motion.ts';
 import { FLOOR } from '../../data/room.ts';
 import { SPIKES } from '../../data/spikes.ts';
 import type { Glass, Spikes, World } from '../world.ts';
 import { meet, type Contact } from './contacts.ts';
+import { THUMPS } from './floor.ts';
 import { convex, hull, type Outline } from './outline.ts';
 import { SHAPES } from './shape.ts';
 import { touch } from './touch.ts';
@@ -33,6 +35,7 @@ export function meetSpikes(world: World, list: Contact[], g: Glass): void {
     const t = !g.going && touch(o, s);
     if (!t) continue;
     g.onFloor = true;
+    if (GLASS[g.kind].class === 'thick' && g.vy >= THUMPS) world.events.push({ type: 'land', body: g, speed: g.vy, x: g.x, y: t.at[0]![1] });
     meet(world, list, g, null, t, 'spikes');
   }
 }
