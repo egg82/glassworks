@@ -107,6 +107,7 @@ This target is for the bolt. The streak is measured on the same rooms and only r
 - **At or above its toughness,** it shatters.
 - **From 0.42 of it upward,** it cracks and is thrown the way it was hit. The first crack halves its toughness; later ones don't.
 - **Below that,** nothing. Glass resting against glass never wears away.
+- **For a tenth of a second after a crack,** only a harder blow than the last one hurts it, so one blow is never counted twice.
 
 Glass that hits glass applies this to both. Because the measure is change of speed, weight does the rest: two bulbs both pop, and a
 jar pops a bulb and carries on.
@@ -161,17 +162,22 @@ with each piece of broken glass a group of mesh cells. Cracks come from the seed
 ## The big one
 
 **A giant glass still,** the kind an old laboratory would have: a great round belly with a long bent neck, a coil of glass tube down
-one side, and three flasks hanging off its arms. It is about as wide as four jars and hangs on four ropes with no knot: four bolts.
+one side, and three flasks hanging off its arms. It is about as wide as four jars and hangs on three ropes with no knot: three bolts.
 
 - **It breaks up part by part.** Each part is a body of its own, held to the belly by a **glass joint**. A joint is one more kind of
   support, like a rope: fire frees a rope, and a hard hit or a hard jerk snaps a joint. It starts at 300: a hit or a jerk that
   changes the speed between its two sides by more than that. What snaps off swings, falls and smashes things like any other glass.
-- **Each rope that goes drops a corner.** The still lurches into its neighbours, and the jerk should snap at least one part off
-  somewhere before the last rope.
-- **A corner dropping should break something within 1.5 seconds, four times in five,** because four bolts is a third or more of the room's.
-  The bot counts it, leaving out the still's own parts. If it falls short, hang it on three ropes.
+- **Each rope that goes drops a corner.** The nearest rope left slips 120 units, once, then jerks tight, and the still lurches into its
+  neighbours. Any rope can have a slip, as a number in its data.
+- **Glass that is joined strikes with all its weight,** so a flask on the end of an arm hits like the whole still.
+- **No bolt may feel wasted,** because three bolts are a quarter to a third of the room's. Over 200 rooms, with the ropes cut in any order:
+  - the first cut breaks a neighbour within 1.5 seconds, four times in five, leaving out the still's own parts;
+  - the second breaks a neighbour or snaps a part off the still within 1.5 seconds, four times in five;
+  - the last brings it down, and the belly breaks as it lands, every time.
+- **Thin glass always hangs within its reach on both sides,** at the height of its widest part. It comes out of the room's usual share, and
+  it means the still never hangs against a pier.
 - The flasks, the neck and the coil are thin glass. The coil goes ring by ring, running away from where it was hit.
-- **The belly** weighs 40 and has toughness 450. Its foot hangs no lower than 640 units down, a fall that gives about 530, so landing
+- **The belly** weighs 40 and has toughness 420. Its foot hangs no lower than 640 units down, a fall that gives about 530, so landing
   always breaks it. It comes apart into five chunks, cut in
   advance, which tumble and knock into other glass. They are thick glass that is already cracked, so one full blow finishes each. A
   full blow in the air breaks the belly up early, and its chunks then shatter when they land.
@@ -208,7 +214,7 @@ more than two alike, and at most two single pieces.
 |---|---|
 | Pieces brought down or smashed by the aimer's bolt, leaving out the big one and its bolts | 2 or more |
 | The best rope against a random one, leaving out the same | at least twice as much |
-| Bolts to clear the room | 9 to 13, four of them for the big one |
+| Bolts to clear the room | 8 to 12, three of them for the big one |
 | Pieces left for the hammer | 5 to 7, before the big one's chunks |
 
 ## The run

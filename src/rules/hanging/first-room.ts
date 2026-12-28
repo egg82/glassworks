@@ -3,10 +3,11 @@ import { hang } from '../run.ts';
 import { emptyWorld, type World } from '../world.ts';
 import { addGlass, drop, fromRing, neckOf, ring, toBeam, under } from './hang.ts';
 import { tie } from './ropes.ts';
+import { hangStill } from './still.ts';
 
 const MIDDLE = PLAY.width / 2;
 
-/** The room the page opens on, hung by hand: a knot of four in the middle, and one of each other puzzle beside it. */
+/** The room the page opens on, hung by hand: a knot of four in the middle, the still beside it, and one of most other puzzles. */
 export function firstRoom(seed: number): World {
   const w = emptyWorld(seed);
   // Four on one knot: the first thing anybody will aim at.
@@ -15,13 +16,10 @@ export function firstRoom(seed: number): World {
   // A chain of three.
   const top = drop(w, 'float', 180, 230);
   under(w, under(w, top, 'bottle', 26), 'bulb', 26);
-  // A jar held to one side: part the short rope and it swings through three neighbours.
-  const jar = addGlass(w, 'jar', 400, 320);
-  toBeam(w, jar, -46);
-  toBeam(w, jar, 300);
-  drop(w, 'flask', 610, 470);
-  drop(w, 'decanter', 760, 500);
-  drop(w, 'wine', 910, 440);
+  // The big one, with thin glass in its reach on both sides.
+  hangStill(w, 473);
+  drop(w, 'flask', 836, 490);
+  drop(w, 'wine', 945, 380);
   // A bottle balanced against a demijohn.
   const light = addGlass(w, 'bottle', 1580, 480), heavy = addGlass(w, 'demijohn', 1850, 300);
   tie(w, neckOf(light), neckOf(heavy), [[1580, BEAM + 26], [1840, BEAM + 26]], true);
@@ -30,7 +28,9 @@ export function firstRoom(seed: number): World {
   under(w, drop(w, 'jar', 2080, 290), 'bulb', 12);
   drop(w, 'decanter', 2300, 640);
   // No two neighbours alike.
-  w.glass.forEach((g, i) => { g.hue = (i * 3) % 4; });
+  w.glass.filter(g => g.piece !== null).forEach((g, i) => { g.hue = (i * 3) % 4; });
+  const belly = w.glass.find(g => g.kind === 'belly')!;
+  for (const g of w.glass) if (g.piece === null) g.hue = belly.hue;
   hang(w, false);
   return w;
 }

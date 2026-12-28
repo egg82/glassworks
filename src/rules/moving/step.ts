@@ -1,4 +1,5 @@
 import { DRAG, DT, GRAVITY, SWAY } from '../../data/motion.ts';
+import { heldJoints, holdOn, snapJoints } from '../hanging/joints.ts';
 import { pullIn, takeUp, tautRopes } from '../hanging/ropes.ts';
 import type { Glass, Mass, World } from '../world.ts';
 import { easeApart, meet, pushApart, type Contact } from './contacts.ts';
@@ -44,13 +45,14 @@ export function move(world: World): void {
     place(SHAPES[g.kind].outline, g.placed, g);
   }
   glass.forEach((a, i) => {
-    for (let j = i + 1; j < glass.length; j++) meetEachOther(world, contacts, a, glass[j]!);
+    for (let j = i + 1; j < glass.length; j++) if (a.group !== glass[j]!.group) meetEachOther(world, contacts, a, glass[j]!);
     if (!a.going) meetFloor(world, contacts, a);
     if (!a.going) meetWalls(world, contacts, a);
   });
-  const taut = tautRopes(world);
+  const taut = tautRopes(world), held = heldJoints(world);
   for (let i = 0; i < PASSES; i++) {
     for (const t of taut) pullIn(t, DT);
+    for (const h of held) holdOn(h);
     for (const c of contacts) pushApart(c);
   }
   for (const g of glass) {
@@ -63,5 +65,6 @@ export function move(world: World): void {
   }
   contacts.forEach(easeApart);
   taut.forEach(takeUp);
+  snapJoints(world, held);
   world.step++;
 }

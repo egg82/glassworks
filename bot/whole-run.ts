@@ -17,19 +17,17 @@ const LONGEST = 60;
 
 /** Lets a hand play a room for `acts` seconds, or until no rope is left, then gives it `settles` at most to lie still. */
 export function play(seed: number, hand: Hand, acts: number, settles: number, fire: World['fire'] = 'bolt'): RunReport {
-  const world = toyRoom(seed), hung = world.glass.length;
+  const world = toyRoom(seed), { hung } = world.run;
   world.fire = fire;
-  let smashed = 0;
   const acting = () => world.ropes.length > 0 && world.step < acts * STEPS_PER_SECOND;
   while (world.step < (acts + settles) * STEPS_PER_SECOND && (acting() || moving(world))) {
     const [press, ...drawn] = (acting() && hand(world)) || [];
     step(world, press, drawn);
-    smashed += world.events.filter(e => e.type === 'shattered').length;
     world.events = [];
   }
   const inside = (x: number, y: number) => x > -60 && x < PLAY.width + 60 && y > -200 && y < PLAY.height + 60;
   return {
-    seconds: world.step / STEPS_PER_SECOND, hung, smashed, world,
+    seconds: world.step / STEPS_PER_SECOND, hung, smashed: world.run.smashed, world,
     stillUp: world.glass.filter(g => !g.free).length,
     lost: world.glass.filter(g => !inside(g.x, g.y)).length,
   };

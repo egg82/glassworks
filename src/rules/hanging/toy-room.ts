@@ -5,12 +5,14 @@ import { SHAPES } from '../moving/shape.ts';
 import { hang } from '../run.ts';
 import { between, pick, roll } from '../random.ts';
 import { emptyWorld, type Point, type World } from '../world.ts';
+import { STILL } from '../../data/still.ts';
 import { addGlass, drop, neckOf, toBeam, under } from './hang.ts';
 import { tie } from './ropes.ts';
+import { hangStill } from './still.ts';
 
 /** Rooms like the toy's, one group beside the next, until the puzzle rooms take over. */
-type Group = 'one' | 'stack' | 'thick' | 'swing' | 'pulley';
-const COLUMNS: Record<Group, number> = { swing: 4, pulley: 3, thick: 1, one: 1, stack: 1 };
+type Group = 'still' | 'one' | 'stack' | 'thick' | 'swing' | 'pulley';
+const COLUMNS: Record<Group, number> = { still: 4, swing: 4, pulley: 3, thick: 1, one: 1, stack: 1 };
 const MARGIN = 45;
 const TRIES = 80;
 const SETTLE_STEPS = 225;
@@ -21,6 +23,7 @@ const height = (v: number) => BEAM + (v - BEAM) * 0.86;
 interface Place { at(i: number): number; facing: number }
 
 const BUILD: Record<Group, (w: World, p: Place) => void> = {
+  still(w, { at }) { hangStill(w, (at(0) + at(3) + STILL.left - STILL.right) / 2); },
   one(w, { at }) {
     const x = at(0);
     if (roll(w.dice) < 0.35) {
@@ -58,8 +61,8 @@ const BUILD: Record<Group, (w: World, p: Place) => void> = {
 };
 
 function groups(w: World, columns: number): Group[] {
-  const set: Group[] = ['swing', 'pulley'];
-  let left = columns - COLUMNS.swing - COLUMNS.pulley, thick = 3;
+  const set: Group[] = ['still', 'swing', 'pulley'];
+  let left = columns - COLUMNS.still - COLUMNS.swing - COLUMNS.pulley, thick = 3;
   while (left-- > 0) set.push(thick-- > 0 ? 'thick' : roll(w.dice) < 0.5 ? 'stack' : 'one');
   for (let i = set.length - 1; i > 0; i--) {
     const j = Math.floor(roll(w.dice) * (i + 1));
@@ -100,6 +103,7 @@ export function toyRoom(seed: number, clockRuns = false): World {
   for (let i = 0; i < TRIES; i++) {
     w.glass = [];
     w.ropes = [];
+    w.joints = [];
     rig(w);
     if (hangsWell(w)) break;
   }

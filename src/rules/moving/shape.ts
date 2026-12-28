@@ -11,6 +11,8 @@ export interface Shape {
   top: number; foot: number; halfWidth: number;
   /** Where its rope is tied. */
   tie: number;
+  /** Where its middle lies on its profile, in the profile's units. Only a chunk's is not 0. */
+  middle: Point;
   inertia: number;
 }
 
@@ -26,7 +28,21 @@ function span(kind: KindName, from: number, to: number, slices: number): Outline
 const furthest = (outline: Outline[]) =>
   Math.max(...outline.flatMap(o => o.round ? [Math.hypot(o.x, o.y) + o.r] : o.v.map(p => Math.hypot(p[0], p[1]))));
 
+/** A chunk turns about its own middle, not that of what it was cut from. */
+function chunk(kind: KindName, cut: readonly (readonly [number, number])[]): Shape {
+  const { scale: s, weight } = GLASS[kind], v = hull(cut.map(([x, y]): Point => [x, y]));
+  let twice = 0, mx = 0, my = 0;
+  v.forEach((p, i) => {
+    const q = v[(i + 1) % v.length]!, a = p[0] * q[1] - q[0] * p[1];
+    twice += a; mx += (p[0] + q[0]) * a; my += (p[1] + q[1]) * a;
+  });
+  const middle: Point = [mx / (3 * twice), my / (3 * twice)], outline = [convex(v.map((p): Point => [(p[0] - middle[0]) * s, (p[1] - middle[1]) * s]))];
+  const own = outline[0]!.round ? [] : outline[0]!.v, top = Math.min(...own.map(p => p[1])), foot = Math.max(...own.map(p => p[1])), halfWidth = Math.max(...own.map(p => Math.abs(p[0])));
+  return { outline, top, foot, halfWidth, reach: furthest(outline) + 2, tie: top, middle, inertia: (weight * ((foot - top) ** 2 + (2 * halfWidth) ** 2)) / 12 };
+}
+
 function shape(kind: KindName): Shape {
+  if (GLASS[kind].cut) return chunk(kind, GLASS[kind].cut);
   const g = GLASS[kind], p = PROFILES[kind], s = g.scale;
   const top = p.top * s, foot = p.foot * s, halfWidth = p.widest * s;
   let outline: Outline[];
@@ -37,6 +53,7 @@ function shape(kind: KindName): Shape {
     outline, top, foot, halfWidth,
     reach: furthest(outline) + 2,
     tie: top - TIE_ABOVE[g.class],
+    middle: [0, 0],
     inertia: (g.weight * ((foot - top) ** 2 + (2 * halfWidth) ** 2)) / 12,
   };
 }

@@ -41,9 +41,9 @@ export function meet(world: World, list: Contact[], a: Glass, other: Glass | nul
   }
   if (speed > 60) world.events.push({ type: 'knock', speed, x: hx, y: hy, a, b: other });
   if (speed > 25) {
-    const j = speed / (a.im + b.im);
-    const aGoes = hit(world, a, { speed: j * a.im * passes, x: hx, y: hy, by: on });
-    const bGoes = !!other && hit(world, other, { speed: j * other.im * passes, x: hx, y: hy, by: on });
+    const forA = a.gim, forB = other?.gim ?? 0, all = speed / (forA + forB), j = speed / (a.im + b.im);
+    const aGoes = hit(world, a, { speed: all * forA * passes, x: hx, y: hy, by: on });
+    const bGoes = !!other && hit(world, other, { speed: all * forB * passes, x: hx, y: hy, by: on });
     if (aGoes || bGoes) return shareBlow(a, b, n, j, aGoes, bGoes);
   }
   for (const [x, y, depth] of t.at) {

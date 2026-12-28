@@ -1,4 +1,4 @@
-import { GLASS, type KindName } from '../data/glass.ts';
+import { WHOLE } from '../data/glass.ts';
 import { COLOUR } from '../draw/props.ts';
 import { Broken } from '../draw/broken.ts';
 import { drawWorld, fittings } from '../draw/scene.ts';
@@ -12,7 +12,7 @@ import { openScreen, playPlace } from './screen.ts';
 
 /** A bench for judging looks: every kind of glass and the hammer, and a flame that goes wherever the pointer does. */
 const world = emptyWorld(5);
-(Object.keys(GLASS) as KindName[]).forEach((kind, i) => drop(world, kind, 230 + i * 250, 420 + (i % 3) * 110).hue = i % 4);
+WHOLE.forEach((kind, i) => drop(world, kind, 230 + i * 250, 420 + (i % 3) * 110).hue = i % 4);
 const clock = new Clock(), broken = new Broken(), hand = { x: 1230, y: 700 };
 
 const stage = openScreen((stage, now) => {

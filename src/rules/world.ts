@@ -21,6 +21,10 @@ export interface Mass {
 export interface Glass extends Mass {
   kind: KindName;
   hue: number;
+  /** The hung thing it counts towards, which is smashed once nothing of it is left. Debris counts towards none. */
+  piece: number | null;
+  /** All the glass it is joined to: the same number for each, and one over what they weigh together. */
+  group: number; gim: number;
   /** Its outline in the room, refreshed every step. */
   placed: Outline[];
   onFloor: boolean;
@@ -28,8 +32,8 @@ export interface Glass extends Mass {
   /** The change of speed that shatters it now. The first crack halves it. */
   toughness: number;
   cracked: boolean;
-  /** Seconds before it can be hurt again, so one blow is never counted twice. */
-  spared: number;
+  /** Seconds in which only a harder blow than the last can hurt it, so one blow is never counted twice, and how hard the last was. */
+  spared: number; struck: number;
   /** Seconds it has been stuck in the air. */
   jammed: number;
   /** The blow that finished it, and the seconds until it flies apart. */
@@ -60,7 +64,12 @@ export interface Rope {
   over: Point[];
   wheels: boolean;
   length: number;
+  /** How far it slips, once, when the rope beside it on the same piece goes. */
+  slips: number;
 }
+
+/** Glass drawn from one piece into another. It holds them as they were until a hit or a jerk snaps it. */
+export interface Joint { id: number; a: End; b: End; turn: number }
 
 /** A support a bolt can take: a rope, or a knot with every rope that meets there. */
 export type Target = { knot: Mass; rope: null } | { knot: null; rope: Rope };
@@ -109,8 +118,12 @@ export type RuleEvent =
   | { type: 'cracked'; glass: Glass; blow: Blow }
   /** The blow has landed; the glass flies apart a moment later. */
   | { type: 'going'; glass: Glass; blow: Blow }
-  /** `chain` counts the breaks that have followed each other closely, this one included. */
-  | { type: 'shattered'; glass: Glass; blow: Blow; chain: number }
+  /** `chain` counts the breaks that have followed each other closely, this one included. `into` is the glass it left behind. */
+  | { type: 'shattered'; glass: Glass; blow: Blow; chain: number; into: Glass[] }
+  /** A glass joint has given way here. */
+  | { type: 'snapped'; joint: Joint; x: number; y: number }
+  /** Nothing holds this up any more. */
+  | { type: 'freed'; glass: Glass }
   | { type: 'land'; body: Glass; speed: number; x: number; y: number }
   | { type: 'fireOut' }
   | { type: 'over'; how: 'cleared' | 'stopped' | 'out' }
@@ -136,6 +149,7 @@ export interface World {
   /** Points where several ropes meet. One with no weight is a ring fixed in place. */
   knots: Mass[];
   ropes: Rope[];
+  joints: Joint[];
   bolts: Bolt[];
   /** What a press up among the ropes does: fire a bolt, or start a stroke. */
   fire: 'bolt' | 'streak';
@@ -153,7 +167,7 @@ export interface World {
 
 export const emptyWorld = (seed: number): World =>
   ({
-    dice: { state: seed >>> 0 }, step: 0, glass: [], knots: [], ropes: [], bolts: [], fire: 'bolt', stroke: null, heat: fullHeat(),
+    dice: { state: seed >>> 0 }, step: 0, glass: [], knots: [], ropes: [], joints: [], bolts: [], fire: 'bolt', stroke: null, heat: fullHeat(),
     run: { begun: null, hung: 0, smashed: 0, out: false, quiet: 0, over: null }, hammer: { rest: 0, kept: null },
     events: [], touching: [], nextId: 0,
   });

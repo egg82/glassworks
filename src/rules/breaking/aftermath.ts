@@ -4,6 +4,7 @@ import { endAt, takeAway } from '../hanging/ropes.ts';
 import { SHAPES } from '../moving/shape.ts';
 import { payFor } from '../paying/heat.ts';
 import type { Glass, World } from '../world.ts';
+import { comeApart, runOn } from './apart.ts';
 import { hit } from './hit.ts';
 
 /** Glass snatched up into a wheel is bitten by it. */
@@ -21,12 +22,12 @@ function wheels(world: World): void {
   }
 }
 
-/** Everything on the floor, and everything lying on that. */
+/** Everything on the floor, and everything lying on that or joined to it. */
 function grounded(world: World): Set<Glass> {
-  const found = new Set(world.glass.filter(g => g.onFloor));
+  const found = new Set(world.glass.filter(g => g.onFloor)), joined = world.joints.map((j): [Glass, Glass] => [j.a.on as Glass, j.b.on as Glass]);
   for (let before = -1; found.size > before;) {
     before = found.size;
-    for (const [a, b] of world.touching) {
+    for (const [a, b] of [...world.touching, ...joined]) {
       if (found.has(a)) found.add(b);
       else if (found.has(b)) found.add(a);
     }
@@ -51,8 +52,11 @@ export function aftermath(world: World): void {
   }
   for (const g of world.glass) {
     if (!g.going || (g.going.left -= DT) > 0) continue;
+    const { blow } = g.going;
+    runOn(world, g, blow);
     takeAway(world, g);
-    world.run.smashed++;
-    world.events.push({ type: 'shattered', glass: g, blow: g.going.blow, chain: payFor(world, g) });
+    const into = comeApart(world, g, blow);
+    if (g.piece !== null && !world.glass.some(q => q.piece === g.piece)) world.run.smashed++;
+    world.events.push({ type: 'shattered', glass: g, blow, chain: payFor(world, g), into });
   }
 }

@@ -1,6 +1,8 @@
 import { CRACKS } from '../../data/cracks.ts';
-import type { KindName } from '../../data/glass.ts';
+import { GLASS, type KindName } from '../../data/glass.ts';
+import { holds } from '../moving/outline.ts';
 import { PROFILES } from '../moving/profile.ts';
+import { SHAPES } from '../moving/shape.ts';
 import { between, roll, type Dice } from '../random.ts';
 import type { Mark, Point } from '../world.ts';
 import { buildMesh, connected, glassBeside, isOpen, nearestCorner, outlineOf, type Mesh, type Region } from './mesh.ts';
@@ -26,12 +28,17 @@ export function areaOf(outline: Point[]): number {
 }
 
 function regionOf(kind: KindName): Region {
-  const p = PROFILES[kind];
+  const p = PROFILES[kind], { cut, scale } = GLASS[kind];
+  if (cut) {
+    const { outline, top, foot, halfWidth } = SHAPES[kind];
+    return { left: -halfWidth / scale, right: halfWidth / scale, top: top / scale, bottom: foot / scale, inside: (x, y) => holds(outline[0]!, x * scale, y * scale) };
+  }
   return { left: -p.widest, right: p.widest, top: p.top, bottom: p.foot, inside: (x, y) => Math.abs(x) < p.radius(y) };
 }
 
 function sizeOf(kind: KindName): number {
-  const p = PROFILES[kind];
+  const p = PROFILES[kind], { cut } = GLASS[kind];
+  if (cut) return Math.sqrt(areaOf(cut.map(([x, y]): Point => [x, y])));
   let area = 0;
   for (let y = p.top; y < p.foot; y++) area += 2 * p.radius(y);
   return Math.sqrt(area);

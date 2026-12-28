@@ -85,7 +85,16 @@ export class Voices {
 
   mute(on: boolean): void {
     this.muted = on;
+    this.awake?.input.gain.cancelScheduledValues(0);
     this.awake?.input.gain.setTargetAtTime(on ? 0 : VOLUME, this.awake.context.currentTime, .02);
+  }
+
+  /** Everything drops to a share of its level, and comes back after `seconds`. */
+  hush(share: number, seconds: number): void {
+    if (!this.awake || this.muted) return;
+    const { input, context } = this.awake, now = context.currentTime;
+    input.gain.setTargetAtTime(VOLUME * share, now, .02);
+    input.gain.setTargetAtTime(VOLUME, now + seconds, .05);
   }
 
   get ready(): boolean { return this.awake !== null; }

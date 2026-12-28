@@ -2,6 +2,7 @@ import { GLASS } from '../data/glass.ts';
 import { GRAVITY } from '../data/motion.ts';
 import { surface } from '../data/pile.ts';
 import { PLAY } from '../data/room.ts';
+import { SHAPES } from '../rules/moving/shape.ts';
 import { areaOf, type Piece } from '../rules/breaking/sheet.ts';
 import type { Blow, Glass, Point } from '../rules/world.ts';
 import { Bed } from './bed.ts';
@@ -55,7 +56,7 @@ export class Shards {
 
   /** Sends a piece flying apart, away from where the last blow landed. */
   burst(g: Glass, blow: Blow, pieces: Piece[]): void {
-    const scale = GLASS[g.kind].scale, thick = GLASS[g.kind].class === 'thick', c = Math.cos(g.a), s = Math.sin(g.a);
+    const scale = GLASS[g.kind].scale, thick = GLASS[g.kind].class === 'thick', c = Math.cos(g.a), s = Math.sin(g.a), [mx, my] = SHAPES[g.kind].middle;
     const usual = pieces.reduce((t, p) => t + p.area, 0) / pieces.length;
     const push = (0.7 + Math.min(1.6, blow.speed / 650)) * (thick ? 1.25 : 1), room = Math.max(0, 1 - this.all.length / MOST);
     pieces.forEach((p, i) => {
@@ -64,7 +65,7 @@ export class Shards {
       const dx = g.x + rx - blow.x, dy = g.y + ry - blow.y, d = Math.hypot(dx, dy) + 16;
       const f = (130 + Math.random() ** 2 * 560) * push * Math.min(1.9, Math.max(0.6, (usual / p.area) ** 0.4));
       this.all.push({
-        glass: g, middle, outline: p.outline.map(([x, y]): Point => [x - middle[0], y - middle[1]]),
+        glass: g, middle: [middle[0] + mx, middle[1] + my], outline: p.outline.map(([x, y]): Point => [x - middle[0], y - middle[1]]),
         x: g.x + rx, y: g.y + ry,
         vx: (g.vx - g.w * ry) * 0.9 + (dx / d) * f + (Math.random() - 0.5) * 120,
         vy: (g.vy + g.w * rx) * 0.9 + (dy / d) * f - 40 - Math.random() * 130,
