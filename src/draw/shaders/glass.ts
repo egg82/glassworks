@@ -8,15 +8,31 @@ import { MOST_FLAMES } from '../../data/light.ts';
 export const GLASS_SIZES = [2, 2, 2, 3, 4, 2];
 export const GLASS_NAMES = ['c', 'q', 'm', 't', 'k', 'x'];
 
-/** Loose glass is a flat piece tumbling: `t` also holds the way its axis lies and how far it has turned over. */
+/** Loose glass is a piece tumbling: `t` also holds the way its axis lies and how far it has turned over. */
 export const SHARD_SIZES = [2, 2, 2, 4, 4, 2];
+/**
+ * In the air it has depth as well. `r`: which way is out across this edge, then 0 for the face or 1 and 2 for the outer and inner side of
+ * the broken edge, then 1, or 0 for glass that stays flat. `z`: how far out the piece's middle is, how far from that a corner may lie, and
+ * how thick the edge is.
+ */
+export const SOLID_SIZES = [...SHARD_SIZES, 4, 3];
+export const SOLID_NAMES = [...GLASS_NAMES, 'r', 'z'];
 export const SHARD_VERTEX = `
-in vec2 c,q,m;in vec4 t,k;in vec2 x;out vec2 l,P;flat out vec4 K;out vec2 X;flat out vec2 turn;flat out float sc;flat out vec3 M0,M1,M2;
-void main(){float cr=cos(t.x),sr=sin(t.x),cp=cos(t.z),sp=sin(t.z),ct=cos(t.w),st=sin(t.w);sc=t.y;turn=vec2(cr,sr);
-  vec2 ax=vec2(cp,sp),pp=vec2(-sp,cp);float al=dot(q,ax),pe=dot(q,pp);vec3 z=vec3(ax*al+pp*pe*ct,pe*st);z.xy*=sc*(1.+z.z*sc/420.);
-  P=c+vec2(z.x*cr-z.y*sr,z.x*sr+z.y*cr);l=m+q;K=k;X=vec2(x.x*sc,x.y);
-  vec3 A0=vec3(ax,0),A1=vec3(pp,0),ex=A0*ax.x+vec3(pp*ct,st)*pp.x,ey=A0*ax.y+vec3(pp*ct,st)*pp.y,ez=vec3(-pp*st,ct);mat3 Z=mat3(cr,sr,0,-sr,cr,0,0,0,1);M0=Z*ex;M1=Z*ey;M2=Z*ez;
-  gl_Position=vec4(P*uMap.xy+uMap.zw,0,1);}`;
+in vec2 c,q,m;in vec4 t,k;in vec2 x;in vec4 r;in vec3 z;uniform sampler2D F;
+out vec2 l,P;flat out vec4 K;out vec2 X;flat out vec2 turn;flat out float sc,rim;flat out vec3 M0,M1,M2;out vec3 V;out float across;
+// The wall at a place on the vessel: how far out it is, and which way it faces. A pressed brick is flat.
+vec4 wall(vec2 at,vec4 p){if(p.w>.5&&p.w<1.5)return vec4(0,0,1,0);float u=clamp(at.x/max(p.x,1.),-1.,1.),z=sqrt(1.-u*u);return vec4(normalize(vec3(u,-clamp(p.z,-3.5,3.5),z+.02)),z*p.x);}
+void main(){
+  float cr=cos(t.x),sr=sin(t.x),cp=cos(t.z),sp=sin(t.z),ct=cos(t.w),st=sin(t.w);sc=t.y;turn=vec2(cr,sr);l=m+q;K=k;X=vec2(x.x*sc,x.y);
+  vec4 p=texture(F,vec2((l.y+110.)/220.,(k.y+.5)/${KIND_NAMES.length}.)),w=wall(l,p);
+  // seen from behind, the face is the inner side of the wall
+  float inner=r.z>.5?r.z-1.:smoothstep(.12,-.12,ct);
+  vec3 o=vec3(q,z.y*tanh((w.w-z.x)/z.y)*r.w)-w.xyz*z.z*inner*r.w;
+  vec2 ax=vec2(cp,sp),pp=vec2(-sp,cp);vec3 A0=vec3(ax,0),A1=vec3(pp,0),ex=A0*ax.x+vec3(pp*ct,st)*pp.x,ey=A0*ax.y+vec3(pp*ct,st)*pp.y,ez=vec3(-pp*st,ct);
+  mat3 Z=mat3(cr,sr,0,-sr,cr,0,0,0,1);M0=Z*ex;M1=Z*ey;M2=Z*ez;mat3 M=mat3(M0,M1,M2);
+  // out across the edge, and along the wall
+  vec3 out_=vec3(r.xy,0);V=M*normalize(out_-w.xyz*dot(out_,w.xyz));rim=min(r.z,1.);across=r.z-1.;
+  vec3 v=M*o;v.xy*=sc*(1.+v.z*sc/420.*k.z);P=c+v.xy;gl_Position=vec4(P*uMap.xy+uMap.zw,0,1);}`;
 
 export const GLASS_VERTEX = `
 in vec2 c,q,m;in vec3 t;in vec4 k;in vec2 x;out vec2 l,P;flat out vec4 K;out vec2 X;flat out vec2 turn;flat out float sc,lit;
@@ -74,8 +90,8 @@ void main(){
   c+=lit*exp(-s*1.5)*(.45+.9*pow(1.-nz,1.5)+.35*sol); // light from inside, brightest where the glass is deep
   c*=1.+bub;float al=clamp(bd*1.1,0.,1.);o=vec4(c*al,al);}`;
 
-export const SHARD_FRAGMENT = `${OPTICS}flat in vec3 M0,M1,M2;
-void main(){
+const SHARD_FACE = `${OPTICS}flat in vec3 M0,M1,M2;
+void face(){
   vec4 pr=prof(l.y);float r=pr.x,ax=abs(l.x),dr=clamp(pr.z,-3.5,3.5),e=X.x;if(r<=.3||ax>=r)discard;mat3 M=mat3(M0,M1,M2);
   vec3 s=soaks(),tint=exp(-s*.55);float u=l.x/r,nz=sqrt(1.-u*u);vec2 wb=vec2(ns(l*.13+K.w),ns(l*.13+K.w+9.))-.5;
   vec3 N=M*normalize(normalize(vec3(u*.75,-dr*.35,nz+.15))+vec3(wb*.35,0));if(N.z<0.)N=-N;
@@ -86,6 +102,19 @@ void main(){
   c+=mirror(at,B,l.y*sc*.0095*(1.-K.z))*(.045+.7*pow(1.-clamp(B.z,0.,1.),3.))*mix(tint,vec3(1),.5)+shineOn(at,B,110.,1.)*mix(tint,vec3(1),.5)*.07;
   c+=mix(tint,vec3(1),.30)*(1.-smoothstep(.4,2.2,e))*(lightOn(at,normalize(vec3(ge,.3)),1.)*.55+lightAround(at)*.05);
   float al=clamp(e*1.2,0.,1.)*clamp((r-ax)*sc,0.,1.);al*=X.y>0.?mix(1.,smoothstep(0.,16.,e)*.72,X.y):1.+X.y;o=vec4(c*al,al);}`;
+
+export const SHARD_FRAGMENT = `${SHARD_FACE}
+flat in float rim;in vec3 V;in float across;
+void main(){
+  if(rim<.5){face();return;}
+  // Only what faces us shows. The far side of the edge is behind the face.
+  vec3 N=normalize(V);if(N.z<=0.||K.z<=0.)discard;
+  vec2 b=l*.22+K.w;N=normalize(N+vec3(ns(b)-.5,ns(b+17.)-.5,0.)*.7);
+  vec3 s=soaks(),tint=exp(-s*.55),at=vec3(P,20.);
+  // Light has come a long way through the glass to get here, so it is deeper in colour than the face, and bright only where it mirrors a light.
+  vec3 c=behind(N.xy*24.,.09,1.2)*exp(-s*2.4)*.9+carried(s,75.,.55,.5,at,N)*.5;
+  c+=(mirror(at,N,0.)*(.04+.5*pow(1.-clamp(N.z,0.,1.),4.))+shineOn(at,N,26.,1.)*.34)*mix(tint,vec3(1),.45);
+  float w=max(fwidth(across),1e-4),al=clamp(min(across,1.-across)/w+.5,0.,1.)*K.z;al*=X.y>0.?1.-.5*X.y:1.+X.y;o=vec4(c*al,al);}`;
 
 /** A crack: place, place in the vessel, then across it from -1 to 1 with which way across is, how wide, look with how new it is, and where the piece was snapped off. */
 export const CRACK_SIZES = [2, 2, 4, 4, 2];
