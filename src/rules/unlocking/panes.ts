@@ -1,3 +1,4 @@
+import { START, type Kit } from '../../data/kit.ts';
 import { PANES, type Pane } from '../../data/panes.ts';
 import type { Saved } from '../paying/saved.ts';
 import { touches } from './places.ts';
@@ -23,3 +24,6 @@ export function turnTrap(kept: Saved, pane: Pane): Saved {
   if (!pane.trap || !isSet(kept, pane)) return kept;
   return { ...kept, off: isOff(kept, pane) ? kept.off.filter(name => name !== pane.name) : [...kept.off, pane.name] };
 }
+
+/** What a run is started with once these panes are set. */
+export const kitOf = (set: readonly Pane[]): Kit => set.reduce((kit, { changes }) => ({ ...kit, ...changes }), START);

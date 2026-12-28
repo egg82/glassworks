@@ -131,7 +131,7 @@ The big one is meant to be different every time (`docs/decisions.md`), and so fa
 ## Prices
 
 A pane costs the runs in the table times what a run earns by then, worked out from bot runs and never typed in by hand. Changing the pace
-means changing the table.
+means changing the table. The first pane is the exception: it costs what four small pieces are worth.
 
 ## Saving
 
