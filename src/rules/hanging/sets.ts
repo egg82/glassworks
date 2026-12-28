@@ -12,7 +12,7 @@ import { hangStill } from './still.ts';
 /** One piece that a set piece needs: what glass may go there, and whether it can hang low. The room fills in the rest. */
 export interface Slot { takes: 'thick' | 'small' | 'thin' | 'any'; mayHangLow: boolean; kind: KindName; low: boolean }
 
-export type SetName = 'chain' | 'knot' | 'counterweight' | 'rack' | 'swing' | 'still' | 'garland' | 'racks';
+export type SetName = 'chain' | 'knot' | 'counterweight' | 'rack' | 'swing' | 'still' | 'garland' | 'racks' | 'clash';
 /** `noPegs` is a stretch, counted from its left, that it swings through. */
 interface Hung { width: number; noPegs?: readonly [number, number]; hang(w: World, left: number): void }
 interface SetPiece {
@@ -167,6 +167,23 @@ export const SET_PIECES: Record<SetName, SetPiece> = {
         for (const side of [-1, 1]) tie(w, { on: null, x: x + side * rope, y: BEAM }, { on: top, x: side * rope, y: 0 });
         for (const side of [-1, 1]) tie(w, { on: null, x: x + side * outer, y: BEAM }, { on: bottom, x: side * outer, y: 0 });
         slots.forEach((u, i) => { const g = put(w, u, x + ((i % 3) - 1) * step, feet[i]!); tie(w, { on: i < 3 ? top : bottom, x: g.x - x, y: 0 }, neckOf(g)); });
+      } };
+    },
+  },
+  /** Two thick ones held apart, with thin glass between, on ropes from one ring. Part what holds them, one soon after the other, and they crack as they meet; then the ring drops them to break on the floor. One at a time, they only touch. */
+  clash: {
+    after: 3, most: 1, pegsBesideIt: true, slots: [['thick', false], ['thick', false], ['thin', false], ['thin', false]], bolts: 3,
+    lay(dice, slots) {
+      const s = SETS.clash, [a, b, ...small] = slots as [Slot, Slot, ...Slot[]], y = between(dice, ...s.tieAt), feet = small.map(o => footOf(dice, o, s.feet));
+      const reach = (h: Slot) => s.aside + half(h), width = half(a) + reach(a) + reach(b) + half(b), mid = half(a) + reach(a);
+      return { width, noPegs: [0, width], hang(w, left) {
+        const middle = ring(w, left + mid, BEAM + s.below);
+        for (const [h, side] of [[a, -1], [b, 1]] as const) {
+          const g = put(w, h, left + mid + side * reach(h), y - SHAPES[h.kind].tie + lowest(h));
+          tie(w, { on: middle, x: 0, y: 0 }, neckOf(g));
+          toBeam(w, g, side * s.tiedAside);
+        }
+        small.forEach((o, i) => toBeam(w, put(w, o, left + mid + (i ? 1 : -1) * s.between, feet[i]!)));
       } };
     },
   },
