@@ -112,7 +112,7 @@ A way to hang and a kind of glass can come with the same pane, and share its fir
 | 1 | Garland | |
 | 2 | Mobile | Hourglass |
 | 3 | Clash | Paperweight |
-| 4 | Two racks | Jug |
+| 4 | Two racks | Lantern |
 | 5 | | Coil |
 | 6 | | Long tube |
 | 10 | | Oil lamp |
@@ -129,7 +129,7 @@ A way to hang and a kind of glass can come with the same pane, and share its fir
 | **Hourglass** | Snaps at the waist, and both halves fall by themselves |
 | **Coil,** as on the still | Goes ring by ring, away from the hit |
 | **Long tube** | Breaks into lengths, one after another |
-| **Jug** | Its handle comes off first and stays on the rope |
+| **Lantern** | Its handle comes off first and stays on the rope |
 | **Oil lamp** without oil | The thin chimney pops, and the heavy foot falls on |
 | **Paperweight** | A small solid ball, the heaviest for its size: made to be dropped through other glass |
 
