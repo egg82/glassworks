@@ -43,13 +43,14 @@ export interface GlassKind {
   /**
    * Glass drawn out of its side, held by a glass joint: where its middle is, its turn, and where it is joined. The first crack takes it off.
    * With a `tie` the piece hangs by its arm, from this height straight above its own middle, and the arm keeps the rope.
+   * Where the arm has a tie as well, the rope is on the last of them.
    */
   arm?: { kind: string; at: readonly [number, number]; turn: number; joint: readonly [number, number]; tie?: number };
   /** Snapped off something longer: the stretch of its profile that is left, from lip to foot. */
   keeps?: readonly [number, number];
   /** One of the like parts that a piece snaps into. Each counts towards it, and the piece pays when the last of them breaks. */
   alike?: true;
-  /** When it goes, whatever of its own kind is joined to it goes next. */
+  /** When it goes, whatever is joined to it and runs on as well goes next. Nothing takes its arm off before that. */
   runsOn?: true;
 }
 

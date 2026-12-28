@@ -1,3 +1,4 @@
+import { GLASS } from '../../data/glass.ts';
 import { JOINT } from '../../data/still.ts';
 import { DT } from '../../data/motion.ts';
 import type { End, Glass, Joint, Mass, Point, World } from '../world.ts';
@@ -61,9 +62,15 @@ export function snap(world: World, joint: Joint): void {
   world.events.push({ type: 'snapped', joint, x, y });
 }
 
+/** A break runs along an arm of glass that runs on, so nothing short of that takes it off. */
+function runsAlong({ a }: Joint): boolean {
+  const { arm, runsOn } = GLASS[(a.on as Glass).kind];
+  return !!arm && !!runsOn;
+}
+
 /** Snaps every joint that was strained too hard this step, and lets go whatever nothing else holds. */
 export function snapJoints(world: World, held: Held[]): void {
-  const over = held.filter(h => world.joints.includes(h.joint) && strain(world, h) > JOINT.snaps);
+  const over = held.filter(h => !runsAlong(h.joint) && world.joints.includes(h.joint) && strain(world, h) > JOINT.snaps);
   if (!over.length) return;
   for (const h of over) snap(world, h.joint);
   letGo(world);
