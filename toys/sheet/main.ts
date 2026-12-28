@@ -22,6 +22,7 @@ const world = emptyWorld(Date.now() % 1e6), clock = new Clock(), sound = new Sou
 let tool: Tool = 'ball', pane: Pane, plates: Plates, slabs: Slabs;
 
 function fresh(): void {
+  pane?.forget();
   world.glass = []; world.ropes = []; world.racks = [];
   broken.clear(); plates.clear(); throws.clear();
   pane = new Pane(world, slabs, plates, WINDOW_HUE);
@@ -131,6 +132,9 @@ if (stage) {
   drawFlat(stage);
   fresh();
   choose(tool);
+  // inside another page the keys go to that page until this one has the focus
+  focus();
+  document.addEventListener('pointerenter', () => focus());
   for (const type of ['pointerdown', 'pointerup', 'keydown']) addEventListener(type, () => sound.wake());
   document.addEventListener('visibilitychange', () => sound.pause(document.hidden));
   find('#room').addEventListener('pointerdown', e => press(...playPlace(stage, e as PointerEvent)));

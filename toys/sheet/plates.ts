@@ -13,9 +13,10 @@ const KIND = 'brick', NEAR = 1 / 0.92, EYE = 420;
 const TOUCHES = 12;
 const swing = (by: number) => (Math.random() - 0.5) * 2 * by;
 
+/** A piece of the sheet, ready to be drawn. */
+export interface Cut { slab: Slab; outline: Point[]; area: number; mesh: Mesh; cells: number[]; middle: Point }
 /** A great piece of the sheet on its way down. */
-export interface Plate extends Lie {
-  slab: Slab; outline: Point[]; area: number; mesh: Mesh; cells: number[];
+export interface Plate extends Lie, Omit<Cut, 'middle'> {
   vx: number; vy: number; spin: number; tumble: number;
   /** Seconds until it comes loose. */
   wait: number;
@@ -81,18 +82,22 @@ export class Plates {
   private hue: number;
   constructor(slabs: Slabs, shards: Shards, hue: number) { this.slabs = slabs; this.shards = shards; this.hue = hue; }
 
-  /** Takes a group of cells off the sheet just where it is seen now. */
-  loosen(mesh: Mesh, cells: number[], sheet: Lie, moves: { vx: number; vy: number; w: number }, wait: number): void {
-    // it can only take up an axis of its own while it still lies flat
-    this.add(mesh, cells, sheet.tilt ? sheet : { ...sheet, axis: Math.random() * 0.8 - 0.4 }, moves, wait);
+  cut(mesh: Mesh, cells: number[]): Cut | null {
+    const outline = outlineOf(mesh, cells);
+    return outline.length < 3 ? null : { slab: this.slabs.make(mesh, cells, () => 0), outline, area: areaOf(outline), mesh, cells, middle: middleOf(outline) };
   }
 
-  private add(mesh: Mesh, cells: number[], sheet: Lie, moves: { vx: number; vy: number; w: number }, wait: number): void {
-    const outline = outlineOf(mesh, cells), area = areaOf(outline);
-    if (outline.length < 3) return;
-    const middle = middleOf(outline), [x, y] = seenAt(sheet, ...middle);
+  /** Lets a piece of the sheet go just where it is seen now. */
+  loosen(piece: Cut | null, sheet: Lie, moves: { vx: number; vy: number; w: number }, wait: number): void {
+    // it can only take up an axis of its own while it still lies flat
+    this.add(piece, sheet.tilt ? sheet : { ...sheet, axis: Math.random() * 0.8 - 0.4 }, moves, wait);
+  }
+
+  private add(piece: Cut | null, sheet: Lie, moves: { vx: number; vy: number; w: number }, wait: number): void {
+    if (!piece) return;
+    const [x, y] = seenAt(sheet, ...piece.middle);
     this.all.push({
-      slab: this.slabs.make(mesh, cells, () => 0), outline, area, mesh, cells, middle, x, y, turn: sheet.turn, axis: sheet.axis, tilt: sheet.tilt,
+      ...piece, x, y, turn: sheet.turn, axis: sheet.axis, tilt: sheet.tilt,
       vx: moves.vx - moves.w * (y - sheet.y) + swing(28), vy: moves.vy + moves.w * (x - sheet.x), spin: moves.w + swing(0.5), tumble: swing(1.6), wait,
     });
   }
@@ -118,7 +123,7 @@ export class Plates {
     else {
       const parts = pieces(p.mesh, p.cells, Math.max(2, Math.round(p.area / GREAT))), foot = p.cells.reduce((a, b) => (far(b) < far(a) ? b : a));
       for (const part of parts) if (part.includes(foot)) crush(outlineOf(p.mesh, part));
-      else this.add(p.mesh, part, p, { vx: p.vx, vy: p.vy * KEEPS, w: p.spin }, 0);
+      else this.add(this.cut(p.mesh, part), p, { vx: p.vx, vy: p.vy * KEEPS, w: p.spin }, 0);
     }
     this.broke(p, low[0]);
     this.slabs.drop(p.slab);
