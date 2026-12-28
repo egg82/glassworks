@@ -2,7 +2,9 @@ import { BED, COLUMNS, EDGE, HEAP, PILE, SWEEP, underWall } from '../data/pile.t
 import { FURNACE } from '../data/light.ts';
 import { FLOOR, PLAY } from '../data/room.ts';
 import { heapAt, heapOf, slumpAt, stays, type Push } from '../rules/paying/sweep.ts';
+import type { World } from '../rules/world.ts';
 import { indexOf, placeOf, type Bed } from './bed.ts';
+import { Carried } from './carried.ts';
 import type { Pile } from './pile.ts';
 import { onSide } from './shaders/sides.ts';
 import { faded, type Shard } from './shards.ts';
@@ -48,6 +50,7 @@ const between = (a: number, b: number) => a + Math.random() * (b - a);
 export class Heap {
   /** How much brighter the furnace burns for the glass that has just gone in, from 0 to 1. */
   flare = 0;
+  readonly carried = new Carried();
   private bed: Bed;
   private pile: Pile;
   private profiles: WebGLTexture;
@@ -86,24 +89,28 @@ export class Heap {
     this.beside = push.from ? 0 : sum(bed.all.subarray(0, EDGE)) * column;
     this.poured = 0;
     this.filled.set(bed.all);
+    this.carried.begin(at);
   }
 
   /** The hand has let go. What is left runs out flat once the heap has got there. */
   letGo(): void { this.left = true; }
 
   /** Draws the heap where the hand is, save that it catches up from the wall on the left, and takes its time to go into the fire. */
-  private chase(push: Push, seconds: number): void {
+  private chase(push: Push, seconds: number, world: World): void {
     const { was, left } = this, edge = width - this.size(push).long, last = push.at < width ? push.at : STOPS;
     const to = left || push.from ? last : last + LEFT * Math.max(0, 1 - push.at / CATCHES_UP), pours = was.at >= edge;
     const at = Math.min(to, was.at + (pours ? (STOPS - edge) / POURS : CATCHING) * seconds, pours ? RIGHT : edge);
     this.follow(push, at);
-    this.pour(push, (at - edge) / (STOPS - edge), seconds);
+    const part = (at - edge) / (STOPS - edge);
+    this.pour(push, part, seconds);
+    this.carried.push(world, { at, front: this.was.front, part }, this.bed, seconds);
     if (left && at === to) this.arrive(push);
   }
 
   private arrive(push: Push): void {
     this.follow(push, push.at < width ? push.at : STOPS);
     this.push = null;
+    this.carried.stay();
     this.settle(push);
   }
 
@@ -217,12 +224,13 @@ export class Heap {
     }
   }
 
-  advance(seconds: number): void {
-    if (this.push) this.chase(this.push, seconds);
+  advance(seconds: number, world: World): void {
+    if (this.push) this.chase(this.push, seconds, world);
     if (this.slump) this.sink(seconds / SWEEP.slumps);
     this.flare *= Math.exp(-seconds * DIES);
     for (const s of this.dimming) s.resting += seconds;
     this.dimming = this.dimming.filter(s => faded(s) < 1);
+    for (const to of this.carried.advance(seconds)) this.swallow(to, 12, 0.35);
     this.fallers = this.fallers.filter(f => {
       const { shard: s, from, to } = f, u = Math.max(0, Math.min(1, (f.gone += seconds) / f.lasts));
       s.x = from[0] + (to[0] - from[0]) * u;
@@ -230,12 +238,15 @@ export class Heap {
       s.turn += s.spin * seconds * 9;
       s.tilt += s.tumble * seconds * 12;
       s.near = (1 - 0.4 * u) * Math.min(1, (1 - u) * 6);
-      if (u === 1) {
-        this.flare = Math.min(1, this.flare + FLARES);
-        this.sparks.embers(...to, 1, 260, -110, -230);
-      }
+      if (u === 1) this.swallow(to, 1, FLARES);
       return u < 1;
     });
+  }
+
+  /** The fire takes something in, and flares. */
+  private swallow(at: readonly [number, number], embers: number, flares: number): void {
+    this.flare = Math.min(1, this.flare + flares);
+    this.sparks.embers(...at, embers, 260, -110, -230);
   }
 
   draw(vessels: Vessels): void {

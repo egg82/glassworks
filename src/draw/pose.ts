@@ -1,6 +1,7 @@
 import type { End, Mass, Point, Rope } from '../rules/world.ts';
 
-export interface Pose { x: number; y: number; a: number }
+/** `size` is 1 when it is left out. */
+export interface Pose { x: number; y: number; a: number; size?: number }
 
 /** Where a mass is `part` of the way from the last step to the next. */
 export const poseOf = (m: Mass, part: number): Pose =>
@@ -8,7 +9,7 @@ export const poseOf = (m: Mass, part: number): Pose =>
 
 /** A place in a thing's own frame, as a place in the room. */
 export function placeOn(at: Pose, x: number, y: number): Point {
-  const c = Math.cos(at.a), s = Math.sin(at.a);
+  const k = at.size ?? 1, c = Math.cos(at.a) * k, s = Math.sin(at.a) * k;
   return [at.x + x * c - y * s, at.y + x * s + y * c];
 }
 

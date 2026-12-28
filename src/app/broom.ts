@@ -62,7 +62,7 @@ export class Broom {
       this.reach(Math.min(this.to, this.push.at + SWEEP.fastest * seconds));
       if (!this.held && this.push.at >= this.to) this.end();
     }
-    this.heap.advance(seconds);
+    this.heap.advance(seconds, this.game.world);
   }
 
   private reach(to: number): void {

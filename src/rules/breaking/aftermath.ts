@@ -24,7 +24,7 @@ function wheels(world: World): void {
 }
 
 /** Everything on the floor, and everything lying on that or joined to it. */
-function grounded(world: World): Set<Glass> {
+export function grounded(world: World): Set<Glass> {
   const found = new Set(world.glass.filter(g => g.onFloor)), joined = world.joints.map((j): [Glass, Glass] => [j.a.on as Glass, j.b.on as Glass]);
   for (let before = -1; found.size > before;) {
     before = found.size;

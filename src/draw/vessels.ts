@@ -90,13 +90,13 @@ export class Vessels {
     const p = PROFILES[g.kind], r = p.widest + 1, row = KIND_NAMES.indexOf(g.kind), { middle } = SHAPES[g.kind];
     for (const [i, j] of CORNERS) {
       const x = i ? r : -r, y = (j ? p.foot + 1 : p.top - 1) - middle[1];
-      this.bodies.add(at.x, at.y, x, y, ...middle, at.a, GLASS[g.kind].scale, lit, g.hue, row, warm, seedOf(g), ...BREAKS[g.kind]);
+      this.bodies.add(at.x, at.y, x, y, ...middle, at.a, GLASS[g.kind].scale * (at.size ?? 1), lit, g.hue, row, warm, seedOf(g), ...BREAKS[g.kind]);
     }
   }
 
   /** A part cut from something bigger, drawn as a thick piece of its wall. */
   private chunk(g: Glass, at: Pose): void {
-    const { scale } = GLASS[g.kind], { middle } = SHAPES[g.kind];
+    const scale = GLASS[g.kind].scale * (at.size ?? 1), { middle } = SHAPES[g.kind];
     for (const [[x, y], inside] of CHUNKS[g.kind]!) {
       this.shards.add(at.x, at.y, x, y, ...middle, at.a, scale, 0, 0, g.hue, KIND_NAMES.indexOf(g.kind), 1, seedOf(g), inside, 0, 0, 0, 0, 0, 0, 1, 0);
     }
@@ -104,7 +104,7 @@ export class Vessels {
 
   /** The cracks in a piece, as far as they have run by now. `steps` counts from when the room was hung. */
   cracked(g: Glass, at: Pose, sheet: CrackSheet, steps: number): void {
-    const { scale } = GLASS[g.kind], row = KIND_NAMES.indexOf(g.kind), c = Math.cos(at.a) * scale, s = Math.sin(at.a) * scale, [mx, my] = SHAPES[g.kind].middle;
+    const scale = GLASS[g.kind].scale * (at.size ?? 1), row = KIND_NAMES.indexOf(g.kind), c = Math.cos(at.a) * scale, s = Math.sin(at.a) * scale, [mx, my] = SHAPES[g.kind].middle;
     for (const line of sheet.lines) {
       const age = (steps - g.marks[line.mark]!.step) / STEPS_PER_SECOND, fresh = Math.exp(-age * 7);
       for (let i = 1; i < line.points.length; i++) {
