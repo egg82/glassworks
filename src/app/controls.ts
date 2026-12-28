@@ -9,6 +9,8 @@ export class Controls {
   private again = find<HTMLButtonElement>('again');
   private turn = find<HTMLButtonElement>('turn');
   private shown = '';
+  /** The words are the amount melted, or what is left of it as it fades. */
+  private melts = false;
 
   constructor(on: { again(): void; turn(): void; mute(): boolean }) {
     const mute = find<HTMLButtonElement>('mute');
@@ -28,13 +30,19 @@ export class Controls {
     addEventListener('keyup', e => { if (isRun(e)) e.preventDefault(); });
   }
 
-  /** Brings the words up to date. The count can still rise after a stop. `close` is while the player is at the window. */
-  show({ run }: World, close: boolean): void {
-    const count = run.over ? `${run.smashed} of ${run.hung}` : '', state = `${count}|${run.begun !== null}|${close}`;
+  /**
+   * Brings the words up to date. The count can still rise after a stop. `close` is while the player is at the window.
+   * Once the floor is `swept` the count is gone, and `melted` is shown in its place until it is 0 again.
+   */
+  show({ run }: World, close: boolean, swept: boolean, melted: number): void {
+    const count = melted ? `${melted} melted` : run.over && !swept ? `${run.smashed} of ${run.hung}` : '', state = `${count}|${run.begun !== null}|${close}`;
     if (state === this.shown) return;
     this.shown = state;
     this.title.hidden = run.begun !== null || close;
-    this.count.textContent = close ? '' : count;
+    const fades = this.melts && !count && !close;
+    this.melts = melted > 0 || fades;
+    this.count.classList.toggle('fades', fades);
+    if (!fades) this.count.textContent = close ? '' : count;
     this.turn.textContent = close ? 'Step back' : 'Window';
     this.turn.style.visibility = run.begun === null || run.over ? 'visible' : 'hidden';
     this.again.textContent = run.over ? 'Again' : 'Stop';
