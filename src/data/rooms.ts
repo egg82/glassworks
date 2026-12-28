@@ -29,4 +29,6 @@ export const SETS = {
   still: { off: 30, y: [455, 555] },
   /** Two racks: the upper one's height, the ropes under each, the gap between its glass, how far below that glass the lower rack is, how far a rack runs past its glass, how far the lower one's ropes stand off the upper one's glass, and the least there is between the upper one's two ropes: more than a fireball is wide. */
   racks: { y: [105, 135], ropes: [16, 40], between: 12, under: [70, 100], lip: 24, clear: 32, apart: 200 },
+  /** Two thick ones: the height of their ties, how far out the near side of each is held and how much further its short rope is tied, how far below the beam the ring is, and the thin glass: how far from the middle, and where its feet hang. The short ropes are long enough that a fireball at the upper half of one leaves the piece's other rope alone. */
+  clash: { tieAt: [245, 250], aside: 205, tiedAside: 80, below: 10, between: 70, feet: [480, 530] },
 } as const;
