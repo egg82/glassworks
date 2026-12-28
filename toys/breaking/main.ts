@@ -14,6 +14,7 @@ import { SHAPES } from '../../src/rules/moving/shape.ts';
 import { step } from '../../src/rules/step.ts';
 import { emptyWorld, type Glass } from '../../src/rules/world.ts';
 import { Sound } from '../../src/sound/sound.ts';
+import { TwoBeats } from './beats.ts';
 import { TwoWays } from './sides.ts';
 
 /** The same four pieces twice. What is done to one is done to its twin, and only where the cracks run differs. */
@@ -29,8 +30,8 @@ const world = emptyWorld(Date.now() % 1e6), clock = new Clock(), sound = new Sou
 /** Which side is real: 0 is the left. Picked at random, so nobody knows until they ask. */
 let real = Math.random() < 0.5 ? 0 : 1, how = 1, slow = false, told = false;
 const sideOf = (g: { x: number }) => (g.x < PLAY.width / 2 ? 0 : 1);
-const homes = new Map<number, number>(), sheets = new TwoWays(g => homes.get(g.seed) === real);
-Object.assign(broken, { sheets });
+const homes = new Map<number, number>(), isReal = (g: Glass) => homes.get(g.seed) === real, sheets = new TwoWays(isReal), beats = new TwoBeats(isReal);
+Object.assign(broken, { sheets, shards: beats });
 
 const hung: (Glass | null)[][] = [[], []], due: { at: number; i: number }[] = [];
 /** Hangs a piece on both sides. Twins have seeds one apart: near enough to tell the sides by, and each way draws its own cracks anyway. */
@@ -49,7 +50,7 @@ function fresh(): void {
   due.length = 0;
   homes.clear();
   broken.clear();
-  broken.shards.all = [];
+  beats.clear();
   KINDS.forEach((_, i) => hang(i));
 }
 
@@ -91,8 +92,9 @@ function fit(width: number, height: number): View {
 function words(): void {
   for (const [side, id] of [[0, '#a'], [1, '#b']] as const) {
     // the number of pieces would give the real side away, so it waits for the answer too
-    const w = Number(side === real), out = find(`${id} span`), cost = sheets.left[w] ? `. ${sheets.left[w]} pieces last time. Cracks took ${sheets.worst[w]!.toFixed(1)} ms of the slowest frame` : '';
-    const text = told ? (w ? 'Real' : 'Ours') + cost : '';
+    const w = Number(side === real), out = find(`${id} span`), left = w ? beats.count : sheets.left[w]!, worst = w ? Math.max(beats.worst, sheets.worst[w]!) : sheets.worst[w]!;
+    const cost = left ? `. ${left} pieces last time. Cracks took ${worst.toFixed(1)} ms of the slowest frame` : '';
+    const text = told ? (w ? 'Real, then it bursts' : 'Ours') + cost : '';
     if (out.innerText !== text) out.innerText = text;
   }
 }
@@ -148,5 +150,5 @@ if (stage) {
   });
   for (const [id, key] of [['#slow', 's'], ['#swap', 'x'], ['#tell', 't'], ['#mute', 'm'], ['[data-how="0"]', '1'], ['[data-how="1"]', '2'], ['[data-how="2"]', '3']] as const) find(id).onclick = () => does[key]!();
   addEventListener('keydown', e => { if (!e.repeat && !e.ctrlKey && !e.metaKey) does[e.key.toLowerCase()]?.(); });
-  Object.assign(window, { toy: { world, hung, sheets, broken, stage, GLASS, isReal: () => real } });
+  Object.assign(window, { toy: { world, hung, sheets, beats, broken, stage, GLASS, isReal: () => real } });
 }

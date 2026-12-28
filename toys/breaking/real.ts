@@ -9,16 +9,19 @@ import type { Mark, Point } from '../../src/rules/world.ts';
 
 /**
  * How each kind breaks here. `rays` cracks run out from a blow that shatters it. `snaps` is how often the strips between them break
- * across. `foot` is the share of its height that stays in one piece. `staves` cracks run the whole length of a tube.
+ * across. `foot` is the share of its height that stays in one piece. `staves` cracks run the whole length of a tube. `bits` is how
+ * many bits the whole of it would burst into.
  */
-interface Break { cells: number; crushed: number; rays: number; between: boolean; snaps: readonly [number, number]; foot: number; staves: number }
-const THIN: Break = { cells: 19, crushed: 1.9, rays: 15, between: true, snaps: [1, 2.6], foot: 0, staves: 0 };
-const FOOTED: Break = { cells: 16, crushed: 1.7, rays: 10, between: false, snaps: [0.6, 1.8], foot: 0.2, staves: 0 };
-const TUBE: Break = { cells: 17, crushed: 1.5, rays: 5, between: false, snaps: [0.3, 1.2], foot: 0, staves: 7 };
+interface Break { cells: number; crushed: number; rays: number; between: boolean; snaps: readonly [number, number]; foot: number; staves: number; bits: number }
+const THIN: Break = { cells: 19, crushed: 1.9, rays: 15, between: true, snaps: [1, 2.6], foot: 0, staves: 0, bits: 56 };
+const FOOTED: Break = { cells: 16, crushed: 1.7, rays: 10, between: false, snaps: [0.6, 1.8], foot: 0.2, staves: 0, bits: 30 };
+const TUBE: Break = { cells: 17, crushed: 1.5, rays: 5, between: false, snaps: [0.3, 1.2], foot: 0, staves: 7, bits: 16 };
 export const REAL: Partial<Record<KindName, Break>> = {
   flask: THIN, float: THIN, bottleNeck: THIN, chimneyRing: THIN, bottle: FOOTED, bottleBody: FOOTED, chimney: TUBE, chimneyBody: TUBE,
 };
 
+/** `foot` is the thick bottom of a bottle, which stays whole. */
+export interface RealPiece extends Piece { foot: boolean }
 interface Ray { heading: number; corners: number[] }
 
 /** Cracks as they run in real glass: straight along the curved wall, so they bend in the picture as the wall turns away. */
@@ -66,10 +69,11 @@ export class RealSheet {
     this.marks++;
   }
 
-  pieces(): Piece[] {
-    return connected(this.mesh).map(group => {
+  pieces(): RealPiece[] {
+    const groups = connected(this.mesh), low = groups.map(group => group.filter(i => this.mesh.cells[i]!.y > this.floor).length), most = Math.max(...low);
+    return groups.map((group, i) => {
       const outline = outlineOf(this.mesh, group);
-      return { outline, area: areaOf(outline) };
+      return { outline, area: areaOf(outline), foot: this.how.foot > 0 && low[i] === most };
     }).filter(p => p.outline.length > 2 && p.area > 1);
   }
 
