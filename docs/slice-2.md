@@ -175,6 +175,16 @@ a game, and no full list of first upgrades for any of them. So it gives hints, a
 - **They sink into the floor when the run ends,** and let down what lies on them without a knock, so the sweep meets a flat floor.
 - With pegs up, the two traps break about a fifth of a quick player's glass, by worth, and about a third of a beginner's. They do nothing until a rope is parted.
 
+## Piercing bolt
+
+- **It flies to what it was aimed at, and goes on along the same line,** about a seventh of the room further, parting every rope and knot it
+  crosses there. Ropes on the way to its target are left alone, so the player chooses where the line begins.
+- **All of it can be seen before the press:** every rope it will part is lit, and a line shows where it goes on and where it stops.
+- **It is for a careful hand, and the fireball for a hasty one,** because a fireball goes off wherever it lands. In the same rooms after nine
+  panes, the best first shot is better with the piercing bolt more often, and a beginner's run is over sooner with the fireball more often.
+- It takes its first rope from a little further off than a plain bolt does. Without that a beginner would lose by wearing it.
+- **One of the two is worn.** Setting the pane wears it. Pressing either at the window wears that one, and the other stays set, and dim.
+
 ## The giant sheet
 
 The big one is meant to be different every time (`docs/decisions.md`), and so far there is only the still.
