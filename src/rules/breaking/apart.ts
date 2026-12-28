@@ -1,32 +1,66 @@
 import { APART, CRACKED_KEEPS, SPARED } from '../../data/breaking.ts';
-import { GLASS } from '../../data/glass.ts';
+import { GLASS, type KindName } from '../../data/glass.ts';
 import { addGlass } from '../hanging/hang.ts';
+import { letGo, untie } from '../hanging/ropes.ts';
+import { copyOutline } from '../moving/outline.ts';
 import { SHAPES } from '../moving/shape.ts';
 import { between } from '../random.ts';
 import type { Blow, Glass, World } from '../world.ts';
 import { hit } from './hit.ts';
 
+/** A part of a piece as glass of its own, where it was on the piece, and pushed away from the piece's middle. */
+function takeOff(world: World, g: Glass, kind: KindName, push: readonly [number, number]): Glass {
+  const c = Math.cos(g.a), s = Math.sin(g.a), { scale } = GLASS[g.kind], [ox, oy] = SHAPES[g.kind].middle, [px, py] = SHAPES[kind].middle, mx = px - ox, my = py - oy;
+  const dx = (mx * c - my * s) * scale, dy = (mx * s + my * c) * scale, far = Math.hypot(dx, dy) || 1;
+  const part = addGlass(world, kind, g.x + dx, g.y + dy), out = between(world.dice, ...push);
+  part.a = part.oa = g.a;
+  part.vx = g.vx - g.w * dy + (dx / far) * out;
+  part.vy = g.vy + g.w * dx + (dy / far) * out;
+  part.w = g.w + between(world.dice, -APART.spin, APART.spin);
+  part.free = true;
+  part.hue = g.hue;
+  part.spared = SPARED;
+  return part;
+}
+
 /** What a broken piece leaves as glass of its own: parts cut in advance, already cracked. Most kinds leave nothing. */
 export function comeApart(world: World, g: Glass, blow: Blow): Glass[] {
   const c = Math.cos(g.a), s = Math.sin(g.a), { scale } = GLASS[g.kind];
   return (GLASS[g.kind].into ?? []).map(kind => {
-    const [mx, my] = SHAPES[kind].middle, dx = (mx * c - my * s) * scale, dy = (mx * s + my * c) * scale, far = Math.hypot(dx, dy) || 1;
-    const part = addGlass(world, kind, g.x + dx, g.y + dy), push = between(world.dice, ...APART.push);
-    part.a = part.oa = g.a;
-    part.vx = g.vx - g.w * dy + (dx / far) * push;
-    part.vy = g.vy + g.w * dx + (dy / far) * push;
-    part.w = g.w + between(world.dice, -APART.spin, APART.spin);
-    part.free = true;
-    part.hue = g.hue;
+    const part = takeOff(world, g, kind, APART.push);
     part.piece = g.piece;
     part.cracked = true;
     part.toughness *= CRACKED_KEEPS;
-    part.spared = SPARED;
     part.struck = blow.speed;
     const bx = (blow.x - part.x) / scale, by = (blow.y - part.y) / scale;
     part.marks.push({ step: world.step, x: bx * c + by * s, y: by * c - bx * s, force: APART.force, shatters: false });
     return part;
   });
+}
+
+/** Makes a piece into the kind that is left of it. Nothing of it moves, but its middle is somewhere else now. */
+function become(world: World, g: Glass, kind: KindName): void {
+  const { scale } = GLASS[g.kind], to = SHAPES[kind], shift = to.middle[1] - SHAPES[g.kind].middle[1], down = shift * scale, c = Math.cos(g.a), s = Math.sin(g.a);
+  g.x -= s * down; g.y += c * down;
+  g.ox -= Math.sin(g.oa) * down; g.oy += Math.cos(g.oa) * down;
+  g.vx -= g.w * c * down; g.vy -= g.w * s * down;
+  g.kind = kind;
+  g.im = 1 / GLASS[kind].weight; g.ii = 1 / to.inertia;
+  g.placed = to.outline.map(copyOutline);
+  for (const m of g.marks) m.y -= shift;
+  for (const e of [...world.ropes, ...world.joints].flatMap(r => [r.a, r.b])) if (e.on === g) e.y -= down;
+}
+
+/** The first crack takes a part off some kinds. The part is debris, the rest carries on, and what the part was tied by lets go. */
+export function shed(world: World, g: Glass): void {
+  const { sheds } = GLASS[g.kind];
+  if (!sheds) return;
+  const off = takeOff(world, g, sheds.off, sheds.push);
+  off.piece = null;
+  become(world, g, sheds.leaves);
+  untie(world, g, SHAPES[g.kind].top);
+  letGo(world);
+  world.events.push({ type: 'shed', glass: g, off });
 }
 
 /** Glass drawn out in one run goes ring by ring: whatever of its own kind is joined to a broken piece goes next. */

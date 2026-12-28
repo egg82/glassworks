@@ -1,3 +1,4 @@
+import { WAYS } from '../../data/breaking.ts';
 import { CRACKS } from '../../data/cracks.ts';
 import { GLASS, type KindName } from '../../data/glass.ts';
 import { holds } from '../moving/outline.ts';
@@ -5,7 +6,7 @@ import { PROFILES } from '../moving/profile.ts';
 import { SHAPES } from '../moving/shape.ts';
 import { between, roll, type Dice } from '../random.ts';
 import type { Mark, Point } from '../world.ts';
-import { buildMesh, connected, glassBeside, isOpen, nearestCorner, outlineOf, type Mesh, type Region } from './mesh.ts';
+import { buildMesh, connected, crumble, glassBeside, isOpen, nearestCorner, outlineOf, type Mesh, type Region } from './mesh.ts';
 import { cutAlong, wander } from './run.ts';
 
 /** A crack as it is seen: places along it, when each was reached after the hit, and how wide it is there. */
@@ -33,7 +34,8 @@ function regionOf(kind: KindName): Region {
     const { outline, top, foot, halfWidth } = SHAPES[kind];
     return { left: -halfWidth / scale, right: halfWidth / scale, top: top / scale, bottom: foot / scale, inside: (x, y) => holds(outline[0]!, x * scale, y * scale) };
   }
-  return { left: -p.widest, right: p.widest, top: p.top, bottom: p.foot, inside: (x, y) => Math.abs(x) < p.radius(y) };
+  const [, middle] = SHAPES[kind].middle;
+  return { left: -p.widest, right: p.widest, top: p.top - middle, bottom: p.foot - middle, inside: (x, y) => Math.abs(x) < p.radius(y + middle) };
 }
 
 function sizeOf(kind: KindName): number {
@@ -53,8 +55,11 @@ export class CrackSheet {
   private region: Region;
   private tips: Tip[] = [];
   private marks = 0;
+  /** Cells in each bit it goes to, or 0 if it breaks along its cracks. */
+  private crumbs: number;
 
   constructor(kind: KindName, seed: number) {
+    this.crumbs = WAYS[GLASS[kind].class].crumbs;
     this.dice = { state: seed };
     this.region = regionOf(kind);
     this.size = sizeOf(kind);
@@ -69,7 +74,8 @@ export class CrackSheet {
     for (const t of old) this.run(t, reach * between(this.dice, ...CRACKS.growOn), 0);
     const [x, y] = this.within(mark), around = mix(CRACKS.star, force) * this.mesh.spacing, spokes = this.star(x, y, around, force);
     const paths = spokes.map(s => this.run(s, reach * between(this.dice, ...CRACKS.uneven), 0));
-    if (mark.shatters) {
+    if (mark.shatters && this.crumbs) crumble(this.mesh, this.dice, this.crumbs);
+    else if (mark.shatters) {
       const slivers = this.star(x, y, around, 1).map(s => this.run({ ...s, width: 0.7 }, this.size * between(this.dice, ...CRACKS.slivers), 1));
       this.shatter([x, y], around, [...paths, ...slivers]);
     }

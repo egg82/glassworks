@@ -1,4 +1,4 @@
-import { CRACKED_KEEPS, CRACKS_FROM, GOES_AFTER, SPARED } from '../../data/breaking.ts';
+import { CRACKED_KEEPS, CRACKS_FROM, SPARED, WAYS } from '../../data/breaking.ts';
 import { GLASS } from '../../data/glass.ts';
 import type { Blow, Glass, World } from '../world.ts';
 
@@ -15,7 +15,7 @@ export function hit(world: World, g: Glass, blow: Blow): boolean {
   g.struck = blow.speed;
   if (!g.cracked) g.toughness *= CRACKED_KEEPS;
   g.cracked = true;
-  if (goes) g.going = { blow, left: GOES_AFTER[GLASS[g.kind].class] };
+  if (goes) g.going = { blow, left: WAYS[GLASS[g.kind].class].after };
   world.events.push({ type: goes ? 'going' : 'cracked', glass: g, blow });
   return goes;
 }

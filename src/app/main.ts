@@ -1,5 +1,6 @@
 import { Broken } from '../draw/broken.ts';
 import { Fires } from '../draw/fires.ts';
+import { Flash } from '../draw/flash.ts';
 import { Jolt } from '../draw/jolt.ts';
 import { drawWorld, fittings } from '../draw/scene.ts';
 import { Sledge } from '../draw/sledge.ts';
@@ -16,7 +17,7 @@ import { openScreen } from './screen.ts';
 const asked = new URLSearchParams(location.search), seed = asked.get('seed'), streak = asked.has('streak');
 const game = new Game(seed === null ? null : Number(seed), streak ? 'streak' : 'bolt');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const clock = new Clock(), broken = new Broken(), tool = new Sledge(), jolt = new Jolt(), fires = new Fires(new Sparks(() => calm.matches)), sound = new Sound();
+const clock = new Clock(), broken = new Broken(), tool = new Sledge(), jolt = new Jolt(), flash = new Flash(() => calm.matches), fires = new Fires(new Sparks(() => calm.matches)), sound = new Sound();
 let hand: Hand | null = null;
 
 const controls = new Controls({
@@ -40,7 +41,8 @@ document.addEventListener('visibilitychange', () => sound.pause(document.hidden)
 function advance(stage: Stage, now: number): number {
   const part = clock.tick(now, () => game.step(calm.matches), jolt.frozen, calm.matches ? 0 : jolt.slow), { passed, real } = clock, { world } = game;
   jolt.advance(real);
-  for (const seen of [broken, tool, fires, jolt, sound]) seen.hear(world.events);
+  flash.advance(real);
+  for (const seen of [broken, tool, fires, flash, jolt, sound]) seen.hear(world.events);
   if (!calm.matches && world.events.some(e => e.type === 'over' && e.how === 'cleared')) stage.pile.jump(14);
   world.events = [];
   broken.advance(passed, world.glass);
@@ -58,8 +60,9 @@ const screen = openScreen((stage: Stage, now) => {
   const furnace = fireAt(game.clock(part), calm.matches), blaze = 1 + 0.5 * fires.flare(calm.matches), light = Math.max(0.03, furnace.light * blaze);
   stage.begin({ seconds: now / 1000, furnace: light, thrown: furnace.thrown, flames: fires.lights(world, part, flame, clock.passed) }, () => {});
   fittings(stage.props, furnace.height * blaze, world.heat.lit);
-  drawWorld(stage, world, part, broken, fires);
+  drawWorld(stage, world, part, broken, fires, flash);
   tool.draw(stage.props, hand?.hammerAt ?? null);
+  flash.draw(stage.props);
   fires.draw(stage.props, world, part, flame, calm.matches);
   stage.layer();
   stage.finish(jolt.view(calm.matches));

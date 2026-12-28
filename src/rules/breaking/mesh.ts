@@ -119,6 +119,18 @@ export function connected(m: Mesh): number[][] {
   return out;
 }
 
+/** Parts the whole mesh into bits of about `size` cells, each grown from a cell picked at random. */
+export function crumble(m: Mesh, dice: Dice, size: number): void {
+  const inside = m.cells.flatMap((c, i) => (c.inside ? [i] : [])), owner = new Map<number, number>();
+  for (const i of inside) if (roll(dice) < 1 / size) owner.set(i, i);
+  if (!owner.size && inside.length) owner.set(inside[0]!, inside[0]!);
+  for (const [i, whose] of owner) for (const k of m.cells[i]!.sides) {
+    const s = m.sides[k]!, next = s.cells[0] === i ? s.cells[1] : s.cells[0];
+    if (m.cells[next]?.inside && !owner.has(next)) owner.set(next, whose);
+  }
+  for (const s of m.sides) if (glassBeside(m, s) === 2 && owner.get(s.cells[0]) !== owner.get(s.cells[1])) s.cut = true;
+}
+
 /** The outside of a group of cells, corner by corner. */
 export function outlineOf(m: Mesh, group: number[]): Point[] {
   const mine = new Set(group), next = new Map<number, number>();

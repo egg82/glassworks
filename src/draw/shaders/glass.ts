@@ -1,8 +1,11 @@
-import { KIND_NAMES } from '../../data/glass.ts';
+import { COLOURS, KIND_NAMES } from '../../data/glass.ts';
 import { MOST_FLAMES } from '../../data/light.ts';
 
-/** One vertex: the piece's middle, this corner from it, where the middle lay in the whole vessel, turn and size, then look. */
-export const GLASS_SIZES = [2, 2, 2, 2, 4, 2];
+/**
+ * One vertex: the piece's middle, this corner from it, where the middle lay in the whole vessel, then turn, size and how brightly it
+ * is lit up, its look, and where it was snapped off: the height, and which side of that the glass is on, or 0.
+ */
+export const GLASS_SIZES = [2, 2, 2, 3, 4, 2];
 export const GLASS_NAMES = ['c', 'q', 'm', 't', 'k', 'x'];
 
 /** Loose glass is a flat piece tumbling: `t` also holds the way its axis lies and how far it has turned over. */
@@ -16,17 +19,20 @@ void main(){float cr=cos(t.x),sr=sin(t.x),cp=cos(t.z),sp=sin(t.z),ct=cos(t.w),st
   gl_Position=vec4(P*uMap.xy+uMap.zw,0,1);}`;
 
 export const GLASS_VERTEX = `
-in vec2 c,q,m,t;in vec4 k;in vec2 x;out vec2 l,P;flat out vec4 K;out vec2 X;flat out vec2 turn;flat out float sc;
-void main(){float a=cos(t.x),b=sin(t.x);sc=t.y;turn=vec2(a,b);vec2 z=q*sc;P=c+vec2(z.x*a-z.y*b,z.x*b+z.y*a);l=m+q;K=k;X=x;gl_Position=vec4(P*uMap.xy+uMap.zw,0,1);}`;
+in vec2 c,q,m;in vec3 t;in vec4 k;in vec2 x;out vec2 l,P;flat out vec4 K;out vec2 X;flat out vec2 turn;flat out float sc,lit;
+void main(){float a=cos(t.x),b=sin(t.x);sc=t.y;lit=t.z;turn=vec2(a,b);vec2 z=q*sc;P=c+vec2(z.x*a-z.y*b,z.x*b+z.y*a);l=m+q;K=k;X=x;gl_Position=vec4(P*uMap.xy+uMap.zw,0,1);}`;
 
-/** The four colours glass comes in. */
-export const TINT = `vec3 tintOf(float h){return h<.5?vec3(.78,.035,.06):h<1.5?vec3(.93,.45,.04):h<2.5?vec3(.06,.58,.24):vec3(.06,.17,.80);}`;
+const colour = (c: readonly number[]) => `vec3(${c.map(v => v.toFixed(3)).join()})`;
+/** The colours glass comes in, by number. */
+export const TINT = `const vec3 TINTS[${COLOURS.length}]=vec3[](${COLOURS.map(c => colour(c.glass)).join()});vec3 tintOf(float h){return TINTS[int(h+.5)];}`;
 
 /** What glass does with light: how it bends, colours and mirrors. */
 const OPTICS = `
 in vec2 l,P;flat in vec4 K;in vec2 X;flat in vec2 turn;flat in float sc;uniform sampler2D F,S;out vec4 o; // K: colour, kind, how warm, seed
 vec4 prof(float y){return texture(F,vec2((y+110.)/220.,(K.y+.5)/${KIND_NAMES.length}.));}
 ${TINT}
+// How far inside its broken edge a snapped piece is here. The edge has teeth, and they are small where the glass was narrow.
+float fromBreak(){if(X.y==0.)return 99.;float a=min(9.,prof(X.x+X.y).x*.35),t=l.x/max(a*.9,1.)+K.w;return (l.y-X.x)*X.y-a*mix(h1(vec2(floor(t),7.)),h1(vec2(floor(t)+1.,7.)),fract(t));}
 vec3 soaks(){vec3 c=tintOf(K.x);c=mix(c,c.gbr,.07*(h1(vec2(K.w,3.))-.3));return -log(clamp(c,.02,.97));}
 vec3 behind(vec2 d,float split,float blur){vec2 u=gl_FragCoord.xy/uPicture.xy,k=vec2(d.x,-d.y)*uPicture.z/uPicture.xy;return vec3(textureLod(S,u+k*(1.-split),blur).r,textureLod(S,u+k,blur).g,textureLod(S,u+k*(1.+split),blur).b);}
 // Light carried inside the glass, coloured by it. It goes in on the side that faces a light and pools on the far side, and some
@@ -46,9 +52,9 @@ vec3 mirror(vec3 at,vec3 N,float run){
   return c+uAir.rgb*1.1*max(0.,.6-a.y);}
 `;
 
-export const GLASS_FRAGMENT = `${OPTICS}
+export const GLASS_FRAGMENT = `${OPTICS}flat in float lit;
 void main(){
-  vec4 pr=prof(l.y);float r=pr.x,ax=abs(l.x),dr=clamp(pr.z,-3.5,3.5);if(r<=.3||ax>=r)discard;float bd=(r-ax)*sc/sqrt(1.+pr.z*pr.z); // bd: to the outline
+  vec4 pr=prof(l.y);float r=pr.x,ax=abs(l.x),dr=clamp(pr.z,-3.5,3.5);if(r<=.3||ax>=r)discard;float bd=min((r-ax)/sqrt(1.+pr.z*pr.z),fromBreak())*sc;if(bd<=0.)discard; // bd: to the outline
   vec3 s=soaks(),tint=exp(-s*.55);mat2 M=mat2(turn.x,turn.y,-turn.y,turn.x);
   float u=l.x/r,nz=sqrt(1.-u*u),th=asin(u),cut=0.;vec3 n=vec3(u,-dr,nz);
   if(pr.w>.5&&pr.w<1.5){float qx=ax-62.,qy=abs(l.y)-47.,q=max(qx,qy),gv=(q+14.)/3.2;vec2 gd=qx>qy?vec2(sign(l.x),0.):vec2(0.,sign(l.y));n=vec3(gd*(smoothstep(-9.,-1.,q)*1.3-gv*exp(-gv*gv)*1.1)+vec2(l.x/62.,l.y/47.)*.40,1.);nz=.85;cut=exp(-gv*gv)*.22;}
@@ -65,6 +71,7 @@ void main(){
   c+=mirror(at,N,run)*fr*(1.-.4*cut);
   float rim=smoothstep(3.,.3,bd);vec3 near=lightOn(at,N,1.);c+=tint*cut*near*.5+mix(tint,vec3(1),.35)*rim*(near*.22+lightAround(at)*.05);
   c+=vec3(1.,.36,.09)*K.z*1.4*smoothstep(9.,0.,bd);
+  c+=lit*exp(-s*1.5)*(.45+.9*pow(1.-nz,1.5)+.35*sol); // light from inside, brightest where the glass is deep
   c*=1.+bub;float al=clamp(bd*1.1,0.,1.);o=vec4(c*al,al);}`;
 
 export const SHARD_FRAGMENT = `${OPTICS}flat in vec3 M0,M1,M2;
@@ -80,15 +87,15 @@ void main(){
   c+=mix(tint,vec3(1),.30)*(1.-smoothstep(.4,2.2,e))*(lightOn(at,normalize(vec3(ge,.3)),1.)*.55+lightAround(at)*.05);
   float al=clamp(e*1.2,0.,1.)*clamp((r-ax)*sc,0.,1.);al*=X.y>0.?mix(1.,smoothstep(0.,16.,e)*.72,X.y):1.+X.y;o=vec4(c*al,al);}`;
 
-/** A crack: place, place in the vessel, then across it from -1 to 1 with which way across is, how wide, and look with how new it is. */
-export const CRACK_SIZES = [2, 2, 4, 4];
-export const CRACK_NAMES = ['p', 'l_', 'a', 'k'];
+/** A crack: place, place in the vessel, then across it from -1 to 1 with which way across is, how wide, look with how new it is, and where the piece was snapped off. */
+export const CRACK_SIZES = [2, 2, 4, 4, 2];
+export const CRACK_NAMES = ['p', 'l_', 'a', 'k', 'x'];
 export const CRACK_VERTEX = `
-in vec2 p,l_;in vec4 a,k;out vec2 l,P;flat out vec4 K;out vec4 A;out vec2 X;flat out vec2 turn;flat out float sc;
-void main(){l=l_;P=p;K=k;A=a;X=vec2(0);turn=vec2(1,0);sc=1.;gl_Position=vec4(p*uMap.xy+uMap.zw,0,1);}`;
+in vec2 p,l_,x;in vec4 a,k;out vec2 l,P;flat out vec4 K;out vec4 A;out vec2 X;flat out vec2 turn;flat out float sc;
+void main(){l=l_;P=p;K=k;A=a;X=x;turn=vec2(1,0);sc=1.;gl_Position=vec4(p*uMap.xy+uMap.zw,0,1);}`;
 export const CRACK_FRAGMENT = `${OPTICS}in vec4 A;
 void main(){
-  vec4 pr=prof(l.y);if(abs(l.x)>=pr.x-.3)discard;vec3 tint=exp(-soaks()*.35),at=vec3(P,18.);vec2 n=normalize(A.yz);float d=A.x*A.w,w=A.w*.16,aa=max(fwidth(d),.02);
+  vec4 pr=prof(l.y);if(abs(l.x)>=pr.x-.3||fromBreak()<0.)discard;vec3 tint=exp(-soaks()*.35),at=vec3(P,18.);vec2 n=normalize(A.yz);float d=A.x*A.w,w=A.w*.16,aa=max(fwidth(d),.02);
   // two faces with a gap between them: each catches the lights it faces, and the break goes down into the glass to one side
   float core=smoothstep(w+aa,w-aa*.5,abs(d)),deep_=smoothstep(A.w,w,d)*step(0.,d),dark=smoothstep(A.w*.75,w,-d)*step(d,0.),glint=.25+1.5*pow(ns(l*.16+K.w),1.6);
   vec3 one=lightOn(at,normalize(vec3(n,.18)),1.)+shineOn(at,normalize(vec3(n*.6+(ns(l*.2+K.w)-.5)*.6,1.)),30.,1.)*.5,two=lightOn(at,normalize(vec3(-n,.18)),1.);

@@ -1,10 +1,11 @@
+import type { KindName } from '../data/glass.ts';
 import { CrackSheet, type Piece } from '../rules/breaking/sheet.ts';
 import type { Glass } from '../rules/world.ts';
 
 /** Once a frame has spent this many milliseconds on cracks, the rest waits for the next one. */
 const ENOUGH_MS = 2;
 
-interface Kept { sheet: CrackSheet; marks: number; pieces: Piece[] | null }
+interface Kept { kind: KindName; sheet: CrackSheet; marks: number; pieces: Piece[] | null }
 
 /**
  * Every piece's cracks, each worked out once. Building a sheet and shattering it are slow, so they are done a job at a time:
@@ -15,13 +16,19 @@ export class Sheets {
 
   /** Its cracks so far, or nothing if its sheet isn't built yet. */
   of(g: Glass): CrackSheet | undefined {
-    const k = this.kept.get(g.id);
+    const k = this.find(g);
     if (k) this.crack(k, g);
     return k?.sheet;
   }
 
+  /** A piece that has lost a part is another kind now, and needs a new sheet. */
+  private find(g: Glass): Kept | undefined {
+    const k = this.kept.get(g.id);
+    return k?.kind === g.kind ? k : undefined;
+  }
+
   /** What it broke into, or nothing until that has been worked out. */
-  pieces(g: Glass): Piece[] | null { return this.kept.get(g.id)?.pieces ?? null; }
+  pieces(g: Glass): Piece[] | null { return this.find(g)?.pieces ?? null; }
 
   /** Does some of the work that is due, in the order the glass is given. */
   work(glass: Glass[]): void {
@@ -33,9 +40,9 @@ export class Sheets {
 
   /** Does the next slow thing for a piece. Returns false when there is none. */
   private job(g: Glass): boolean {
-    const k = this.kept.get(g.id);
+    const k = this.find(g);
     if (!k) {
-      this.kept.set(g.id, { sheet: new CrackSheet(g.kind, g.seed), marks: 0, pieces: null });
+      this.kept.set(g.id, { kind: g.kind, sheet: new CrackSheet(g.kind, g.seed), marks: 0, pieces: null });
       return true;
     }
     this.crack(k, g);

@@ -131,14 +131,15 @@ Thick glass that was already cracked in the air does shatter on landing.
 
 **How they break differs, so the kinds are more than outlines:**
 
-- **Pop:** thin glass, into fine bits.
+- **Pop:** thin glass, all at once and from its middle, into fine bits.
 - **Come apart:** a crack takes a part off middle glass and the body carries on: the bottle's neck snaps, the decanter's stopper
-  flies, the chimney loses a ring. A hit that shatters it does both, a few hundredths of a second apart.
-- **Burst:** thick glass cracks where it was hit, then goes all at once.
+  flies, the chimney loses a ring. A hit that shatters it does both, a few hundredths of a second apart. A rope tied to the part
+  lets go, so a hanging bottle that is cracked falls.
+- **Burst:** thick glass cracks where it was hit, stands for a tenth of a second while the cracks run, then goes all at once.
 - **Split:** the glass brick cracks like the rest, but the blow that finishes it splits it in two. Each half is thick glass that is
   already cracked, and must be shattered.
 
-Eight colours, against the toy's four. **Nine kinds make the slice playable;** the retort, the lamp chimney and the string of vials
+Eight colours, against the toy's four: ruby, amber, green, cobalt, violet, turquoise, rose and lime. **Nine kinds make the slice playable;** the retort, the lamp chimney and the string of vials
 come last and never hold it up.
 
 ## Cracks
@@ -179,7 +180,7 @@ one side, and three flasks hanging off its arms. It is about as wide as four jar
 - The flasks, the neck and the coil are thin glass. The coil goes ring by ring, running away from where it was hit.
 - **The belly** weighs 40 and has toughness 420. Its foot hangs no lower than 640 units down, a fall that gives about 530, so landing
   always breaks it. It comes apart into five chunks, cut in
-  advance, which tumble and knock into other glass. They are thick glass that is already cracked, so one full blow finishes each. Any
+  advance along wandering edges, which tumble and knock into other glass. They are thick glass that is already cracked, so one full blow finishes each. Any
   blow of the hammer in the air breaks the belly up early, and its chunks then shatter when they land.
 - Sound drops to a fifth for about 0.4 seconds as its last rope goes.
 - For the count it is one piece, smashed when its last chunk is.
@@ -280,6 +281,11 @@ percentile on the P readout, while the big one lands. Take a first reading at th
 
 - **The toy's effects come along:** the freeze on impact, slow motion once in a long chain, shake, ripple, splinters and dust. Freezes
   and slow motion slow the clock too. The rising score numbers don't.
+- **Slow motion waits for the fifth hung piece in one chain.** Parts of the still and debris make the notes climb and don't count here,
+  or the coil would spend it alone.
+- **Thick glass flashes as it goes:** it lights up in its own colour for a few frames, with a white star where it was hit. The glow stays
+  close to the piece and lights nothing else. The still's belly, as it lands, is the biggest. If other thick glass went within the last
+  third of a second there are only splinters, and with reduced motion there is no flash and no star.
 - **The toy's sounds come along as they are.** New ones are built from its parts: the bolt leaving, a miss, a puff of smoke, the fire guttering, a neck
   snapping, the big one breaking, the clear room's chord.
 - **Reduced motion** doesn't start the rules until the first press, so the first room hangs still. Later rooms sway as usual. It drops shake, ripple, slow motion, embers and the pile's jump. The

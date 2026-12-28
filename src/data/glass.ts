@@ -1,3 +1,17 @@
+import type { Rgb } from './light.ts';
+
+/** The colours glass comes in: what light keeps of itself on its way through, and the light a loose fleck gives off. */
+export const COLOURS: readonly { glass: Rgb; fleck: Rgb }[] = [
+  { glass: [0.78, 0.035, 0.06], fleck: [1, 0.2, 0.22] }, // ruby
+  { glass: [0.93, 0.45, 0.04], fleck: [1, 0.62, 0.16] }, // amber
+  { glass: [0.06, 0.58, 0.24], fleck: [0.22, 0.92, 0.5] }, // green
+  { glass: [0.06, 0.17, 0.8], fleck: [0.3, 0.48, 1] }, // cobalt
+  { glass: [0.46, 0.09, 0.74], fleck: [0.7, 0.34, 1] }, // violet
+  { glass: [0.05, 0.62, 0.72], fleck: [0.2, 0.86, 0.96] }, // turquoise
+  { glass: [0.93, 0.3, 0.55], fleck: [1, 0.44, 0.7] }, // rose
+  { glass: [0.66, 0.8, 0.07], fleck: [0.8, 0.95, 0.22] }, // lime
+];
+
 export type GlassClass = 'thin' | 'middle' | 'thick';
 
 export interface GlassKind {
@@ -16,11 +30,19 @@ export interface GlassKind {
   cut?: readonly (readonly [number, number])[];
   /** The parts it leaves when it breaks. */
   into?: readonly string[];
+  /** What the first crack does to it: this part comes off, thrown at a speed between these two, and the rest carries on as another kind. */
+  sheds?: { off: string; leaves: string; push: readonly [number, number] };
+  /** Snapped off something longer: the stretch of its profile that is left, from lip to foot. */
+  keeps?: readonly [number, number];
   /** When it goes, whatever of its own kind is joined to it goes next. */
   runsOn?: true;
 }
 
 const BELLY = [[-92, 20], [-86, 24], [-80, 22], [-72, 28], [-60, 46], [-40, 64], [-10, 74], [20, 73], [45, 60], [62, 38], [70, 18], [72, 0]] as const;
+const BOTTLE = [[-60, 12], [-58, 14.5], [-52, 14.5], [-49, 10.5], [-36, 10.5], [-29, 14], [-20, 27], [-10, 32], [0, 33], [44, 33], [54, 31.5], [59, 27], [61, 0]] as const;
+const DECANTER = [[-70, 0], [-67, 9], [-58, 13.5], [-49, 9], [-46, 7], [-43, 15], [-39, 15], [-35, 9.5], [-24, 10], [-14, 20], [-2, 33], [10, 36], [44, 34], [52, 35], [58, 32], [60, 0]] as const;
+const BRICK = [[-47, 0], [-46, 54], [-42, 60], [-36, 62], [36, 62], [42, 60], [46, 54], [47, 0]] as const;
+const half = (keeps: GlassKind['keeps']) => ({ class: 'thick', weight: 3, toughness: 900, scale: 0.92, profile: BRICK, part: true, keeps }) as const;
 const chunk = (cut: GlassKind['cut']) => ({ class: 'thick', weight: 8, toughness: 900, scale: 1.9, profile: BELLY, part: true, cut }) as const;
 
 const kinds = {
@@ -41,12 +63,12 @@ const kinds = {
     profile: [[-41, 0], [-40, 8], [-36, 17], [-28, 28], [-16, 37], [0, 41], [16, 37], [28, 28], [36, 17], [40, 8], [41, 0]],
   },
   bottle: {
-    class: 'middle', weight: 1.2, toughness: 550, scale: 1,
-    profile: [[-60, 12], [-58, 14.5], [-52, 14.5], [-49, 10.5], [-36, 10.5], [-29, 14], [-20, 27], [-10, 32], [0, 33], [44, 33], [54, 31.5], [59, 27], [61, 0]],
+    class: 'middle', weight: 1.2, toughness: 550, scale: 1, profile: BOTTLE,
+    sheds: { off: 'bottleNeck', leaves: 'bottleBody', push: [160, 300] },
   },
   decanter: {
-    class: 'middle', weight: 1.2, toughness: 550, scale: 1,
-    profile: [[-70, 0], [-67, 9], [-58, 13.5], [-49, 9], [-46, 7], [-43, 15], [-39, 15], [-35, 9.5], [-24, 10], [-14, 20], [-2, 33], [10, 36], [44, 34], [52, 35], [58, 32], [60, 0]],
+    class: 'middle', weight: 1.2, toughness: 550, scale: 1, profile: DECANTER,
+    sheds: { off: 'stopper', leaves: 'decanterBody', push: [380, 560] },
   },
   jar: {
     class: 'thick', weight: 7, toughness: 900, scale: 0.85,
@@ -56,16 +78,19 @@ const kinds = {
     class: 'thick', weight: 7, toughness: 900, scale: 0.88,
     profile: [[-96, 15], [-93, 20], [-84, 20], [-80, 14.5], [-64, 15.5], [-54, 27], [-38, 54], [-18, 70], [6, 75], [36, 73], [62, 62], [80, 45], [88, 32], [91, 0]],
   },
-  brick: {
-    class: 'thick', weight: 6, toughness: 900, scale: 0.92,
-    profile: [[-47, 0], [-46, 54], [-42, 60], [-36, 62], [36, 62], [42, 60], [46, 54], [47, 0]],
-  },
+  brick: { class: 'thick', weight: 6, toughness: 900, scale: 0.92, profile: BRICK, into: ['brickTop', 'brickFoot'] },
+  brickTop: half([-47, 0]),
+  brickFoot: half([0, 47]),
+  bottleNeck: { class: 'thin', weight: 0.2, toughness: 200, scale: 1, profile: BOTTLE, part: true, keeps: [-60, -31] },
+  bottleBody: { class: 'middle', weight: 1, toughness: 550, scale: 1, profile: BOTTLE, part: true, keeps: [-31, 61] },
+  stopper: { class: 'thin', weight: 0.2, toughness: 200, scale: 1, profile: DECANTER, part: true, keeps: [-70, -46] },
+  decanterBody: { class: 'middle', weight: 1, toughness: 550, scale: 1, profile: DECANTER, part: true, keeps: [-45, 60] },
   belly: { class: 'thick', weight: 40, toughness: 420, scale: 1.9, profile: BELLY, part: true, into: ['crown', 'brow', 'hip', 'keel', 'cheek'] },
-  crown: chunk([[4, 2], [46, -60], [22, -88], [20, -92], [-20, -92], [-22, -88], [-46, -60]]),
-  brow: chunk([[4, 2], [46, -60], [64, -40], [74, -10], [74, 12]]),
-  hip: chunk([[4, 2], [74, 12], [73, 20], [60, 45], [38, 62], [14, 71]]),
-  keel: chunk([[4, 2], [14, 71], [0, 72], [-38, 62], [-60, 45], [-72, 24]]),
-  cheek: chunk([[4, 2], [-72, 24], [-74, -10], [-64, -40], [-46, -60]]),
+  crown: chunk([[-4, -8], [26, -14], [46, -60], [22, -88], [20, -92], [-20, -92], [-22, -88], [-46, -60]]),
+  brow: chunk([[26, -14], [46, -60], [64, -40], [74, -10], [74, 12]]),
+  hip: chunk([[-14, 22], [-4, -8], [26, -14], [74, 12], [73, 20], [60, 45], [38, 62], [14, 71]]),
+  keel: chunk([[-14, 22], [14, 71], [0, 72], [-38, 62], [-60, 45], [-72, 24]]),
+  cheek: chunk([[-4, -8], [-14, 22], [-72, 24], [-74, -10], [-64, -40], [-46, -60]]),
   neck: { class: 'thin', weight: 0.8, toughness: 340, scale: 1, part: true, profile: [[-56, 0], [-52, 11], [-42, 15], [-30, 13], [40, 14], [50, 18], [56, 24]] },
   beak: { class: 'thin', weight: 0.8, toughness: 340, scale: 1, part: true, profile: [[-102, 0], [-98, 9], [-88, 14], [-40, 12], [60, 8], [98, 6], [102, 7]] },
   arm: { class: 'thin', weight: 0.5, toughness: 340, scale: 1, part: true, profile: [[-72, 0], [-70, 6], [-64, 9], [-58, 6], [62, 6], [68, 9], [72, 7]] },
@@ -73,7 +98,7 @@ const kinds = {
 } satisfies Record<string, GlassKind>;
 
 export type KindName = keyof typeof kinds;
-type Kind = Omit<GlassKind, 'into'> & { into?: readonly KindName[] };
+type Kind = Omit<GlassKind, 'into' | 'sheds'> & { into?: readonly KindName[]; sheds?: { off: KindName; leaves: KindName; push: readonly [number, number] } };
 export const GLASS: Record<KindName, Kind> = kinds as Record<KindName, Kind>;
 export const KIND_NAMES = Object.keys(kinds) as KindName[];
 /** A knot is a point where ropes meet. Much lighter than this, and a jar under it stretches its ropes. */
