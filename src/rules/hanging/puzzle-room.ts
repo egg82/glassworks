@@ -60,7 +60,7 @@ function deal(dice: Dice, sets: readonly SetName[], kit: Kit, fresh: boolean): S
   for (const s of all.filter(s => s.mayHangLow).slice(0, ROOM.lowPieces)) { classes.set(s, 'middle'); s.low = true; }
   give('thick', ROOM.thick, s => s.takes === 'any');
   give('middle', ROOM.middle, s => s.takes !== 'thin');
-  const classOf = (s: Slot) => classes.get(s) ?? 'thin', kinds = WHOLE.filter(k => isIn(GLASS[k], kit));
+  const classOf = (s: Slot) => classes.get(s) ?? 'thin', kinds = WHOLE.filter(k => isIn(GLASS[k], kit) && !GLASS[k].oil);
   const fits = (k: KindName, s: Slot) => GLASS[k].class === classOf(s) && !s.without.includes(k);
   for (const s of all) s.kind = pick(dice, kinds.filter(k => fits(k, s)));
   for (const k of fresh ? kinds.filter(k => isNew(GLASS[k], kit) || (kit.balls && k === 'jar')) : []) {
@@ -68,7 +68,15 @@ function deal(dice: Dice, sets: readonly SetName[], kit: Kit, fresh: boolean): S
     if (!place) return null;
     place.kind = k;
   }
+  if (kit.flares && !hangLamps(dice, all.filter(s => fits('oilLamp', s)), fresh)) return null;
   return slots;
+}
+
+/** Puts oil lamps in some of the places for them: at least one in a fresh room, and never more than two. Whether a fresh room got one. */
+function hangLamps(dice: Dice, places: Slot[], fresh: boolean): boolean {
+  const many = fresh || roll(dice) < ROOM.lamps ? (roll(dice) < ROOM.twoLamps ? 2 : 1) : 0;
+  for (const s of places.slice(0, many)) s.kind = 'oilLamp';
+  return !fresh || places.length > 0;
 }
 
 /** A set piece that wants an end goes to the nearer end of the row, so that the wall it leaves the pegs is in one stretch. */

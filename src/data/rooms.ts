@@ -6,6 +6,8 @@ export const ROOM = {
   oftenBrought: [1 / 3, 1 / 2, 2 / 3],
   /** How many of the pieces are middle and thick. The rest are thin. */
   middle: 0.25, thick: 0.25,
+  /** How many rooms have an oil lamp once those hang, and how many of these have two. */
+  lamps: 2 / 3, twoLamps: 0.2,
   /** Space between one set piece and the next, and beside a side wall. */
   apart: 30,
   /** Pieces nearer than this from side to side hang beside each other, and never have the same colour. */

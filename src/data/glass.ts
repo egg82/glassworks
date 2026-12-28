@@ -30,6 +30,8 @@ export interface GlassKind {
   scale: number;
   /** Outline from lip to foot, as [height, radius]. Glassware is this profile spun round its axis. */
   profile: readonly (readonly [number, number])[];
+  /** Fire that is aimed at it lights the oil in it. The rooms are dealt these by themselves. */
+  oil?: true;
   /** A ball meets things as a ball, whatever its profile. */
   ball?: number;
   /** Only ever part of something bigger. */
@@ -63,6 +65,7 @@ const BRICK = [[-47, 0], [-46, 54], [-42, 60], [-36, 62], [36, 62], [42, 60], [4
 const CHIMNEY = [[-76, 14], [-73, 16], [-66, 13.5], [-36, 13], [-12, 16], [6, 28], [22, 34], [36, 31], [52, 21], [62, 19], [70, 22], [74, 22]] as const;
 const HOURGLASS = [[-68, 0], [-67, 27], [-60, 29], [-56, 22], [-49, 26], [-35, 33], [-21, 27], [-8, 9], [0, 5], [8, 9], [21, 27], [35, 33], [49, 26], [56, 22], [60, 29], [67, 27], [68, 0]] as const;
 const LANTERN = [[-46, 25], [-43, 28], [-38, 25], [-26, 18], [-14, 22], [2, 38], [20, 46], [38, 43], [52, 33], [56, 31], [60, 32], [62, 0]] as const;
+const LAMP = [[-86, 10], [-84, 12], [-80, 10.5], [-46, 11], [-34, 17], [-24, 18], [-15, 12], [-13, 20], [-8, 20], [-6, 14], [0, 30], [10, 40], [22, 40], [32, 28], [38, 13], [46, 13], [54, 30], [60, 36], [66, 36], [68, 0]] as const;
 /** A handle is a hoop of three rods. */
 const rod = (long: number, weight: number) => ({ class: 'thin', weight, toughness: 340, scale: 1, part: true, profile: [[-long, 0], [1 - long, 4], [4 - long, 5.5], [long - 4, 5.5], [long - 1, 4], [long, 0]] }) as const;
 /** A coil is rings, each the arm of the one under it. The lowest is the piece, and the rope is on the highest. */
@@ -118,6 +121,10 @@ const kinds = {
     class: 'middle', after: 2, weight: 1.2, toughness: 700, scale: 1, profile: HOURGLASS,
     sheds: { off: 'hourglassTop', leaves: 'hourglassFoot', push: [240, 380] },
   },
+  oilLamp: {
+    class: 'middle', weight: 1.4, toughness: 550, scale: 1, profile: LAMP, oil: true,
+    sheds: { off: 'lampChimney', leaves: 'lampFoot', push: [160, 300] },
+  },
   lantern: {
     class: 'middle', after: 4, weight: 1.1, toughness: 550, scale: 1, profile: LANTERN,
     arm: { kind: 'lanternGrip', at: [0, -88], turn: Math.PI / 2, joint: [0, -46], tie: -94 },
@@ -145,6 +152,8 @@ const kinds = {
   chimneyRing: { class: 'thin', weight: 0.2, toughness: 200, scale: 1, profile: CHIMNEY, part: true, keeps: [-76, -44] },
   chimneyBody: { class: 'middle', weight: 1, toughness: 550, scale: 1, profile: CHIMNEY, part: true, keeps: [-44, 74] },
   spout: { class: 'thin', weight: 0.2, toughness: 200, scale: 1, part: true, profile: [[-75, 26], [-60, 27], [-42, 24], [-22, 17], [12, 9.5], [70, 5], [75, 6]] },
+  lampChimney: { class: 'thin', weight: 0.2, toughness: 200, scale: 1, profile: LAMP, part: true, keeps: [-86, -14] },
+  lampFoot: { class: 'middle', weight: 1.2, toughness: 550, scale: 1, profile: LAMP, part: true, keeps: [-14, 68] },
   lanternGrip: { ...rod(25, 0.1), arm: { kind: 'lanternLeft', at: [-28, 43], turn: 0.2, joint: [-20, 0] } },
   lanternLeft: { ...rod(44, 0.1), arm: { kind: 'lanternRight', at: [56, 0], turn: -0.2, joint: [48, -43] } },
   lanternRight: rod(44, 0.1),

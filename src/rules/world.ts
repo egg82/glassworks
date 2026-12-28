@@ -53,6 +53,8 @@ export interface Glass extends Body {
   marks: Mark[];
   /** The arm it was hung by, if it wasn't by its own neck. */
   hungBy?: Glass;
+  /** An oil lamp that has flared. */
+  burnt?: true;
   /** A jar with steel balls in it. */
   balls?: true;
 }
@@ -100,7 +102,7 @@ export interface Rope {
 export interface Joint { id: number; a: End; b: End; turn: number }
 
 /** A support a bolt can take: a rope, or a knot with every rope that meets there. */
-export type Target = { knot: Mass; rope: null } | { knot: null; rope: Rope };
+export type Target = { knot: Mass; rope: null; lamp?: null } | { knot: null; rope: Rope; lamp?: null } | { knot: null; rope: null; lamp: Glass };
 
 /** Where the hammer goes on swinging by itself, at anything or only when there is glass in its reach. */
 export interface Hold { at: Point; atAnything: boolean }

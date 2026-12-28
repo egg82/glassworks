@@ -19,7 +19,7 @@ export function between(world: World, from: Point, to: Point): ReturnType<typeof
 
 /** All it takes past its first target. */
 export const takesBeyond = (world: World, from: Point, to: Point, first: Target | null): Target[] =>
-  between(world, to, beyond(world, from, to)).map(m => m.target).filter(t => !first || t.knot !== first.knot || t.rope !== first.rope);
+  between(world, to, beyond(world, from, to)).map(m => m.target).filter(t => !first || t.knot !== first.knot || t.rope !== first.rope || t.lamp !== first.lamp);
 
 /** It goes on along its line, as fast as it came. */
 export function goOn(world: World, b: Bolt): void {
