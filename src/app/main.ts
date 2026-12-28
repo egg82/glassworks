@@ -72,6 +72,7 @@ function advance(stage: Stage, now: number): number {
   if (!calm.matches && world.events.some(e => e.type === 'over' && e.how === 'cleared')) stage.pile.jump(14);
   world.events = [];
   broom?.advance(real);
+  broom?.carry(real, visit?.here ? null : hand, calm.matches);
   broken.advance(passed, world.glass);
   sound.shardsLanded(broken.shards.rested, broken.shards.restedX);
   sound.frame(passed);
@@ -93,7 +94,8 @@ const screen = openScreen((stage: Stage, now) => {
   drawWorld(stage, world, part, broken, fires, flash, visit?.lift, broom?.heap.carried.poses());
   broom?.heap.draw(stage.vessels);
   stage.layer();
-  tool.draw(stage.props, visit?.here ? null : hand?.hammerAt ?? null);
+  broom?.rake.draw(stage.props);
+  tool.draw(stage.props, visit?.here || broom?.holds(hand?.at ?? null) ? null : hand?.hammerAt ?? null);
   flash.draw(stage.props);
   fires.draw(stage.props, world, part, flame, calm.matches);
   visit?.drawHand();

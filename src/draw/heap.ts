@@ -18,6 +18,8 @@ const LEFT = BED.left, RIGHT = BED.left + BED.width;
 const STOPS = width + 140;
 /** A push from the left end has caught up with the hand after this far. */
 const CATCHES_UP = 400;
+/** Where the heap's back is drawn for a hand here, in a push from the left end. */
+export const backFor = (at: number): number => at + LEFT * Math.max(0, 1 - at / CATCHES_UP);
 /** How fast the heap that is drawn can get to where the hand is, in play units a second. */
 const CATCHING = 2 * SWEEP.fastest;
 /** How tall a heap that was let go still stands, as a share of its height. */
@@ -97,13 +99,16 @@ export class Heap {
     this.carried.begin(at);
   }
 
+  /** Where the back of the heap is drawn, or null once no push is. */
+  get back(): number | null { return this.push && this.was.at; }
+
   /** The hand has let go. What is left runs out flat once the heap has got there. */
   letGo(): void { this.left = true; }
 
   /** Draws the heap where the hand is, save that it catches up from the wall on the left, and takes its time to go into the fire. */
   private chase(push: Push, seconds: number, world: World): void {
     const { was, left } = this, edge = width - this.size(push).long, last = push.at < width ? push.at : STOPS;
-    const to = left || push.from ? last : last + LEFT * Math.max(0, 1 - push.at / CATCHES_UP), pours = was.at >= edge;
+    const to = left || push.from ? last : last - push.at + backFor(push.at), pours = was.at >= edge;
     const at = Math.min(to, was.at + (pours ? (STOPS - edge) / POURS : CATCHING) * seconds, pours ? RIGHT : edge);
     this.follow(push, at);
     const part = (at - edge) / (STOPS - edge);
