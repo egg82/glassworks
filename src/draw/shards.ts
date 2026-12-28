@@ -11,8 +11,6 @@ import { Bed } from './bed.ts';
 /** One piece of broken glass in the air. Only for looks: it harms nothing. */
 export interface Shard {
   glass: Glass; outline: Point[]; middle: Point;
-  /** Its triangles, worked out once. */
-  fan: ReturnType<typeof fan>;
   x: number; y: number; vx: number; vy: number;
   turn: number; spin: number; axis: number; tilt: number; tumble: number;
   /** Seconds before the break reaches it, and seconds since it came to rest. */
@@ -90,7 +88,7 @@ export class Shards {
       const f = (130 + Math.random() ** 2 * 560) * push * Math.min(1.9, Math.max(0.6, (usual / p.area) ** 0.4));
       const outline = plain(p.outline).map(([x, y]): Point => [x - middle[0], y - middle[1]]);
       this.all.push({
-        glass: g, middle: [middle[0] + mx, middle[1] + my], outline, fan: fan(outline),
+        glass: g, middle: [middle[0] + mx, middle[1] + my], outline,
         x: g.x + rx, y: g.y + ry,
         vx: (g.vx - g.w * ry) * 0.9 + (dx / d) * f + (Math.random() - 0.5) * 120,
         vy: (g.vy + g.w * rx) * 0.9 + (dy / d) * f - 40 - Math.random() * 130,

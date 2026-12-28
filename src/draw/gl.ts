@@ -95,7 +95,7 @@ export function pass(gl: GL, p: Program, to: Target | null, values: Record<strin
 
 /** Triangles gathered through a frame and drawn together. Each vertex is one row of numbers, split into attributes by `sizes`. */
 export class Batch {
-  private rows: Float32Array;
+  readonly rows: Float32Array;
   private used = 0;
   private width: number;
   private array: WebGLVertexArrayObject;
@@ -123,6 +123,15 @@ export class Batch {
     if (this.used + this.width > this.rows.length) return;
     this.rows.set(row, this.used);
     this.used += this.width;
+  }
+
+  /** Adds vertices that were worked out before. Returns where they start in `rows`, so that what has changed can be written over them, or -1 if they don't fit. */
+  addAll(vertices: Float32Array): number {
+    const from = this.used;
+    if (from + vertices.length > this.rows.length) return -1;
+    this.rows.set(vertices, from);
+    this.used += vertices.length;
+    return from;
   }
 
   /** Draws what was gathered over the target, and starts again. Colours come multiplied by their cover. */

@@ -12,10 +12,11 @@ import {
 import { LIBRARY } from './shaders/library.ts';
 import type { CrackSheet } from '../rules/breaking/sheet.ts';
 import type { Pose } from './pose.ts';
-import { faded, type Shard } from './shards.ts';
+import { faded, fan, type Shard } from './shards.ts';
 
 const SAMPLES = 880;
 const MOST_VERTICES = 120000;
+const SHARD_WIDTH = SHARD_SIZES.reduce((a, b) => a + b);
 /** How wide the widest crack is, with the break that shows beside it, in play units. */
 const CRACK_WIDTH = 4.4;
 const CORNERS = [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]] as const;
@@ -66,6 +67,8 @@ export class Vessels {
   private cracks: Batch;
   private shards: Batch;
   private programs: { body: Program; crack: Program; shard: Program };
+  /** Each shard's vertices, worked out when it is first drawn. */
+  private made = new WeakMap<Shard, Float32Array>();
   readonly profiles: WebGLTexture;
 
   constructor(gl: GL) {
@@ -118,11 +121,22 @@ export class Vessels {
     }
   }
 
+  /** A shard's vertices, with nothing yet in the places that `shard` writes over. */
+  private make({ glass: g, outline, middle, axis }: Shard): Float32Array {
+    return new Float32Array(fan(outline).flatMap(([[x, y], inside]) => [0, 0, x, y, ...middle, 0, 0, axis, 0, g.hue, KIND_NAMES.indexOf(g.kind), 0, seedOf(g), inside, 0]));
+  }
+
+  /** Most of a shard stays the same in flight, so only what changes is written every frame. */
   shard(s: Shard): void {
-    const g = s.glass, row = KIND_NAMES.indexOf(g.kind), size = GLASS[g.kind].scale * s.near, blurred = Math.max(0, Math.min(1, (s.near - 1.1) * 3)) - faded(s);
-    const loose = Math.min(1, s.flown / LOOSE_AFTER);
-    for (const [[x, y], inside] of s.fan) {
-      this.shards.add(s.x, s.y, x, y, ...s.middle, s.turn, size, s.axis, s.tilt, g.hue, row, loose, seedOf(g), inside, blurred);
+    let made = this.made.get(s);
+    if (!made) this.made.set(s, made = this.make(s));
+    const { rows } = this.shards, from = this.shards.addAll(made);
+    if (from < 0) return;
+    const size = GLASS[s.glass.kind].scale * s.near, blurred = Math.max(0, Math.min(1, (s.near - 1.1) * 3)) - faded(s), loose = Math.min(1, s.flown / LOOSE_AFTER);
+    for (let i = from; i < from + made.length; i += SHARD_WIDTH) {
+      rows[i] = s.x; rows[i + 1] = s.y;
+      rows[i + 6] = s.turn; rows[i + 7] = size; rows[i + 9] = s.tilt;
+      rows[i + 12] = loose; rows[i + 15] = blurred;
     }
   }
 
