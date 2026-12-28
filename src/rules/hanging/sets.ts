@@ -189,7 +189,7 @@ export const SET_PIECES: Record<SetName, SetPiece> = {
   },
   /** A bar on an iron chain, one thick piece on its short arm and three small ones along its long one. Level until it loses something. */
   mobile: {
-    after: 2, slots: [['thick', false], ['small', false], ['small', false], ['small', false]], bolts: 1,
+    after: 2, most: 1, slots: [['thick', false], ['small', false], ['small', false], ['small', false]], bolts: 1,
     lay(dice, slots) {
       const s = SETS.mobile, facing = roll(dice) < 0.5 ? -1 : 1, [heavy, ...small] = slots as [Slot, ...Slot[]];
       // how far out from the chain each small one hangs, and how far the other way the thick one has to for the bar to lie level

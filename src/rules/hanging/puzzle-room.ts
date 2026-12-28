@@ -32,11 +32,13 @@ function mixes(kit: Kit, puzzles: SetName[], from = 0, so: SetName[] = []): SetN
   return [...here, ...puzzles.flatMap((s, i) => (i < from || so.filter(q => q === s).length >= (SET_PIECES[s].most ?? ROOM.alike) ? [] : mixes(kit, puzzles, i, [...so, s])))];
 }
 
-/** What a room is chosen from. A `fresh` room has in it what the last pane brought. */
-function choicesFor(kit: Kit, fresh: boolean): SetName[][] {
-  const all = mixes(kit, PUZZLES.filter(s => isIn(SET_PIECES[s], kit)));
-  const brought = fresh ? all.filter(m => PUZZLES.every(s => !isNew(SET_PIECES[s], kit) || m.includes(s))) : [];
-  return brought.length ? brought : all;
+/** What a room is chosen from. A `fresh` room has in it what the last pane brought. In any other, whether something that a pane brought hangs there is rolled first. */
+function choicesFor(dice: Dice, kit: Kit, fresh: boolean): SetName[][] {
+  const here: SetName[] = PUZZLES.filter(s => isIn(SET_PIECES[s], kit)), all = mixes(kit, here), brought = here.filter(s => SET_PIECES[s].after), newest = fresh ? brought.filter(s => isNew(SET_PIECES[s], kit)) : [];
+  if (!brought.length) return all;
+  const { oftenBrought } = ROOM, has = roll(dice) < oftenBrought[Math.min(brought.length, oftenBrought.length) - 1]!, one = pick(dice, brought);
+  const wanted = newest.length ? all.filter(m => newest.every(s => m.includes(s))) : all.filter(m => (has ? m.includes(one) : !m.some(s => brought.includes(s))));
+  return wanted.length ? wanted : all;
 }
 
 /** Deals glass to every place in the room: thick and middle in their shares, thin for the rest, and two middle pieces low down. */
@@ -104,11 +106,11 @@ function hangsWell(w: World, noPegs: [number, number][]): boolean {
 /** A room of puzzles from a seed. `clockRuns` starts the run at once, as every room but the first does. `fresh` is for the first room after a pane. */
 export function puzzleRoom(seed: number, kit: Kit, clockRuns = false, fresh = false): World {
   const w = emptyWorld(seed, kit);
-  let turnedUp = kit, choices = choicesFor(kit, fresh);
+  let turnedUp = kit, choices = choicesFor(w.dice, kit, fresh);
   for (let i = 0; i < 2 * TRIES; i++) {
     if (i === TRIES) {
       turnedUp = { ...kit, panes: Math.max(0, kit.panes - 1) };
-      choices = choicesFor(turnedUp, false);
+      choices = choicesFor(w.dice, turnedUp, false);
       if (fresh) w.gaveWay = true;
     }
     Object.assign(w, { glass: [], ropes: [], joints: [], knots: [], racks: [], pegs: [] });

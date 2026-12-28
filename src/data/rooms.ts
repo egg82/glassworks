@@ -2,6 +2,8 @@
 export const ROOM = {
   /** The most set pieces of one kind. */
   alike: 2,
+  /** How many rooms have a way to hang that a pane brought, once there is one of those, two, and three or more. */
+  oftenBrought: [1 / 3, 1 / 2, 2 / 3],
   /** How many of the pieces are middle and thick. The rest are thin. */
   middle: 0.25, thick: 0.25,
   /** Space between one set piece and the next, and beside a side wall. */
