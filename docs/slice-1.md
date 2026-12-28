@@ -26,20 +26,22 @@ at least as satisfying as they are there.
 **The play area is always 2460 by 1383 units,** whatever the window. Every height below is measured in it, so glass falls and breaks
 the same on every screen. The bots play at this size.
 
-- **A brick pier 200 units wide stands at each side of it.** The piers are the walls glass bounces off, and they hold the fittings. The
-  page shows the play area and both piers as large as they fit; a wider or taller window shows more wall or more ceiling around them.
+- **The room's own side walls stand at each side of it,** in brick, seen at a slant as they run towards the player. Glass bounces where
+  they meet the back wall, and they hold the fittings. The page shows the play area and 200 units of each side wall as large as they fit;
+  a wider or taller window shows more of the side walls or more ceiling.
   Resizing never touches a run.
 - Gravity is 2100 units per second squared. A fall from the hanging glass to the floor takes about a second.
 - **Ropes hang from the roof beam,** 50 units from the top, as in the toy.
 - **The floor is 40 units above the bottom edge and never rises.** The pile is only drawn. It grows to at most 100 units deep in the
   middle and 160 at the sides, and glass lands in it up to its ankles. If the pile were solid, a few runs' worth would shorten every
   fall and glass would stop breaking.
-- **Only things the player or the glass can hit stand in the play area.** Everything else is on the piers, on the floor at the back, or
+- **Only things the player or the glass can hit stand in the play area.** Everything else is on the side walls, on the floor at the back, or
   flat on the back wall, and dimmer than the glass.
-- **The furnace is in the foot of the right pier:** an arched mouth about 160 wide and 300 high. It replaces the toy's floor grates.
-  Daylight comes from the high window on the left, so the two lights cross.
-- **Back wall:** brick, as in the toy. The big round window in it stays dark in this slice.
-- An iron bracket on each pier marks how high the hammer reaches. The toy's rail at that height, with its row of candles, is gone. The
+- **The furnace is in the foot of the right wall:** an arched mouth about 130 wide, as it is seen, and 300 high. It replaces the toy's
+  floor grates. It is night, and moonlight comes from the high window in the left wall, so the two lights cross. The window's shape falls
+  on the back wall and the floor.
+- **Back wall:** brick, as in the toy. The big round window in it shows a faint night sky in this slice, dimmer than any glass.
+- An iron bracket on each side wall marks how high the hammer reaches. The toy's rail at that height, with its row of candles, is gone. The
   pointer is a glowing ember above that height and the hammer below it.
 - Everything hanging sways a little, always, in the rules and not only in the drawing.
 
@@ -70,7 +72,7 @@ within 40 units of. A stroke that crosses nothing is free, as in the toy.
 
 **Five quick shots, then a breath.** Heat is there to stop spraying, and somebody who aims should never notice it.
 
-- Five bolts, shown as **five small burners up the right pier, fed by the furnace.** Each shot puts one out, and they relight from the
+- Five bolts, shown as **five small burners up the right wall, fed by the furnace.** Each shot puts one out, and they relight from the
   bottom.
 - The player is looking at the ropes, so the pointer says the one thing that matters: with no bolt ready, its
   white-hot ember goes dull red and smokes. The ember is a dot, its middle exactly where the bolt will go.
@@ -176,7 +178,7 @@ one side, and three flasks hanging off its arms. It is about as wide as four jar
   - the second breaks a neighbour or snaps a part off the still within 1.5 seconds, four times in five;
   - the last brings it down, and the belly breaks as it lands, every time.
 - **Thin glass always hangs within its reach on both sides,** at the height of its widest part. It comes out of the room's usual share, and
-  it means the still never hangs against a pier.
+  it means the still never hangs against a side wall.
 - The flasks, the neck and the coil are thin glass. The coil goes ring by ring, running away from where it was hit.
 - **The belly** weighs 40 and has toughness 420. Its foot hangs no lower than 640 units down, a fall that gives about 530, so landing
   always breaks it. It comes apart into five chunks, cut in
@@ -263,10 +265,10 @@ bolts, and the hammer still works until everything loose has settled.
 - **In the last 8 seconds it gutters.** It drops low, then flares and sinks again and again, quicker towards the end, and the light on
   the whole back wall goes with it. Each flare throws the furnace's light right across the room, so bare wall is at least a quarter
   brighter than at the low point before it, on the far left too. The fire's roar breaks into a sputter.
-- Then it goes out with a last puff of sparks, and only embers and daylight are left.
+- Then it goes out with a last puff of sparks, and only embers and moonlight are left.
 - The pulses stay under three a second. With reduced motion the light steps down in stages instead, which
   also show on the left, and the sputter still plays.
-- **Only the furnace's light falls.** The daylight stays, and is bright enough on glass and ropes to play by, so they are as easy to
+- **Only the furnace's light falls.** The moonlight stays, and is bright enough on glass and ropes to play by, so they are as easy to
   see at the end as at the start.
 - Broken glass feeds the bolts and never the burn-down, so smashing doesn't make a run longer.
 

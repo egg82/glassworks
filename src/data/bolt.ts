@@ -1,13 +1,11 @@
-import { FURNACE } from './light.ts';
-
 export const BOLT = {
   /** How near the pointer a rope or knot must be for a bolt to take it. */
   near: 40,
   /** The shortest and longest flight, in seconds. A flight of `far` units or more takes the longest. */
   seconds: [0.08, 0.12],
   far: 2800,
-  /** The furnace mouth, where every bolt starts. */
-  from: [FURNACE.x, FURNACE.foot - FURNACE.height / 2],
+  /** The foot of the furnace mouth, where every bolt starts. */
+  from: [2560, 1180],
 } as const;
 
 /** The drawn stroke that `?streak` puts in place of the bolt. It parts a knot as near as a bolt would take one. */

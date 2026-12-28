@@ -1,3 +1,5 @@
+import { SIDES } from './sides.ts';
+
 /** Everything drawn as a lit solid or as light itself. One vertex: place, place within the shape, colour, and kind with two numbers. */
 export const PROP_SIZES = [2, 2, 4, 3];
 export const PROP_NAMES = ['p', 'l', 'c', 'k'];
@@ -7,7 +9,7 @@ export const PROP_VERTEX = `
 in vec2 p,l;in vec4 c;in vec3 k;out vec2 L,P;out vec4 C;flat out vec3 K;
 void main(){L=l;C=c;K=k;P=p;gl_Position=vec4(p*uMap.xy+uMap.zw,0,1);}`;
 
-export const PROP_FRAGMENT = `
+export const PROP_FRAGMENT = `${SIDES}
 in vec2 L,P;in vec4 C;flat in vec3 K;out vec4 o;
 float box(vec2 p,vec2 h){vec2 d=abs(p)-h;return max(max(d.x,d.y),(d.x+d.y+9.)*.7071);}
 // al: its colour. tight: how polished it is. shine: how much it mirrors.
@@ -34,10 +36,11 @@ vec4 ember(){ // a coal half as wide as its square. K.y: 1 white-hot, 0 going ou
   vec3 hot=mix(vec3(1.5,.62,.14),vec3(2.2,1.9,1.45),smoothstep(.48,.26,d)),dull=vec3(.55,.045,.016)*(.6+.8*ns(L*5.+uPicture.w*.6));
   return vec4(mix(dull,hot,K.y)*a,max(a,dark));}
 float mouth(vec2 q,float k){float w=1./k,top=-1.+w;q.x*=w;return q.y<top?length(q-vec2(0,top))-w:max(abs(q.x)-w,q.y-1.);} // an arch filling -1..1, k times as tall as wide
-vec4 sky(){float d=mouth(L,K.y);if(d>0.)discard;float bars=smoothstep(.03,.07,abs(L.x))*smoothstep(.012,.03,abs(fract(L.y*2.5)-.5)/2.5);
-  vec3 c=mix(vec3(.62,.80,1.),vec3(.40,.56,.86),L.y*.5+.5)*(.75+.5*fbm(L*2.+3.))*1.5;return vec4(mix(vec3(.02),c,bars*smoothstep(0.,-.03,d)),1);}
+vec2 opening(){return (sideAt(P).xy-C.xy)/C.zw;} // where in an arch in a side wall. C: its middle, then half its size
+vec4 sky(){vec2 L=opening();float d=mouth(L,K.y);if(d>0.)discard;float bars=smoothstep(.03,.07,abs(L.x))*smoothstep(.012,.03,abs(fract(L.y*2.5)-.5)/2.5);
+  vec3 c=mix(vec3(.16,.23,.40),vec3(.34,.46,.70),L.y*.5+.5)*(.6+.8*fbm(L*2.+3.));return vec4(mix(vec3(.02),c,bars*smoothstep(0.,-.03,d)),1);}
 vec4 fire(){ // the furnace mouth. K.z: how high it burns
-  float d=mouth(L,K.y);if(d>0.)discard;float t=uPicture.w,up=(1.-L.y)*.5;vec2 q=vec2(L.x*2.,L.y*3.+t*1.6);
+  vec2 L=opening();float d=mouth(L,K.y);if(d>0.)discard;float t=uPicture.w,up=(1.-L.y)*.5;vec2 q=vec2(L.x*2.,L.y*3.+t*1.6);
   float n=fbm(q+vec2(ns(q*1.5+t)*.7,0.)),top=.13+.10*ns(vec2(L.x*4.+3.,2.))+.04*ns(vec2(L.x*11.,7.)),bed=smoothstep(top+.02,top-.03,up);
   // the coals: dark lumps with fire in the cracks between them. They dim with the fire and never quite go out
   vec2 lump=vec2(L.x*5.,L.y*13.);float cell=ns(lump)*.6+ns(lump*2.3+5.)*.4,crack=smoothstep(.62,.30,cell),breath=.7+.5*ns(vec2(cell*7.,t*.9));

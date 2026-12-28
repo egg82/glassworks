@@ -7,6 +7,7 @@ import { Planks } from './planks.ts';
 import { drawPointer, lightAbove } from './pointer.ts';
 import { poseOf, ropePath } from './pose.ts';
 import { COLOUR, type Props } from './props.ts';
+import { onSide } from './shaders/sides.ts';
 import type { Flame } from './shared.ts';
 import type { Sparks } from './sparks.ts';
 import { Tails } from './tails.ts';
@@ -47,8 +48,8 @@ export class Fires {
       else if (e.type === 'puff') sparks.smoke(e.x, e.y - 14, 9, 26);
       else if (e.type === 'over' && e.how === 'cleared') this.cleared = 0;
       else if (e.type === 'fireOut') {
-        sparks.embers(FURNACE.x, FURNACE.foot - 120, 50, 420, -160, -260);
-        sparks.smoke(FURNACE.x, FURNACE.foot - FURNACE.height, 6, 50);
+        sparks.embers(...onSide(1, FURNACE.far, FURNACE.foot - 120), 50, 420, -160, -260);
+        sparks.smoke(...onSide(1, FURNACE.far, FURNACE.foot - FURNACE.height), 6, 50);
       } else if (e.type === 'landed') {
         sparks.glint(e.x, e.y, 110);
         sparks.embers(e.x, e.y, 14, 420, 0, -60);

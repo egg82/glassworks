@@ -1,6 +1,5 @@
 import { KIT } from '../data/kit.ts';
 import { GLASS } from '../data/glass.ts';
-import { FURNACE, WINDOW } from '../data/light.ts';
 import { PILE } from '../data/pile.ts';
 import { BEAM, BURNERS, FLOOR, HAMMER_LINE, PLAY } from '../data/room.ts';
 import { PROFILES } from '../rules/moving/profile.ts';
@@ -17,8 +16,8 @@ import type { Stage } from './stage.ts';
 /** What is built into the room: the window's sky, the furnace's fire, and the brackets at the hammer's reach. */
 export function fittings(props: Props, furnace: number, lit = KIT.burners, burners = KIT.burners): void {
   drawBurners(props, lit, burners);
-  props.sky(WINDOW.x, (WINDOW.top + WINDOW.bottom) / 2, WINDOW.halfWidth, (WINDOW.bottom - WINDOW.top) / 2);
-  props.fire(FURNACE.x, FURNACE.foot - FURNACE.height / 2, FURNACE.halfWidth, FURNACE.height / 2, furnace);
+  props.sky();
+  props.fire(furnace);
   for (const [wall, out] of [[0, -1], [PLAY.width, 1]] as const) {
     props.bar(wall + out * 4, HAMMER_LINE, wall + out * 74, HAMMER_LINE, 6, COLOUR.iron);
     props.bar(wall + out * 70, HAMMER_LINE, wall + out * 70, HAMMER_LINE + 56, 5, COLOUR.iron);
@@ -26,7 +25,7 @@ export function fittings(props: Props, furnace: number, lit = KIT.burners, burne
   }
 }
 
-/** Small burners up the pier, on a pipe from the furnace. They light from the bottom, and the next one glows as it comes back. */
+/** Small burners up the right wall, on a pipe from the furnace. They light from the bottom, and the next one glows as it comes back. */
 function drawBurners(props: Props, lit: number, burners: number): void {
   const { x, lowest, apart } = BURNERS, at = (i: number) => lowest - i * apart;
   props.bar(x + 26, lowest + 90, x + 26, at(burners - 1) + 14, 5, COLOUR.iron);
