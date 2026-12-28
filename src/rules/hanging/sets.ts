@@ -1,5 +1,5 @@
 import { ROOM, SETS } from '../../data/rooms.ts';
-import { BEAM } from '../../data/room.ts';
+import { BEAM, HAMMER_LINE } from '../../data/room.ts';
 import { STILL } from '../../data/still.ts';
 import { GLASS, type KindName } from '../../data/glass.ts';
 import { SHAPES } from '../moving/shape.ts';
@@ -12,8 +12,9 @@ import { hangStill } from './still.ts';
 /** One piece that a set piece needs: what glass may go there, and whether it can hang low. The room fills in the rest. */
 export interface Slot { takes: 'thick' | 'small' | 'thin' | 'any'; mayHangLow: boolean; kind: KindName; low: boolean }
 
-export type SetName = 'chain' | 'knot' | 'counterweight' | 'rack' | 'swing' | 'still';
-interface Hung { width: number; hang(w: World, left: number): void }
+export type SetName = 'chain' | 'knot' | 'counterweight' | 'rack' | 'swing' | 'still' | 'garland';
+/** `noPegs` is a stretch, counted from its left, that it swings through. */
+interface Hung { width: number; noPegs?: readonly [number, number]; hang(w: World, left: number): void }
 interface SetPiece { /** How many panes must be set before it turns up in a room. */ after?: number; slots: readonly (readonly [takes: Slot['takes'], mayHangLow: boolean])[]; bolts: number; lay(dice: Dice, slots: Slot[]): Hung }
 
 /** Half the width a piece needs, with its arm if it has one. */
@@ -38,6 +39,14 @@ function row(slots: Slot[], space: number): { width: number; at: number[] } {
   const at = slots.map(s => { x += space + 2 * half(s); return x - half(s); });
   return { width: x, at };
 }
+
+/** How deep each weight on a slack rope between two level hooks pulls it, as a share of the deepest. */
+function sags(at: number[], weights: number[], span: number): number[] {
+  const lift = at.reduce((t, x, i) => t + weights[i]! * (span - x), 0) / span;
+  const bend = at.map(x => lift * x - at.reduce((t, q, j) => t + weights[j]! * Math.max(0, x - q), 0)), most = Math.max(...bend);
+  return bend.map(b => b / most);
+}
+const weight = ({ kind }: Slot) => GLASS[kind].weight + (GLASS[kind].arm ? GLASS[GLASS[kind].arm.kind].weight : 0);
 
 export const SET_PIECES: Record<SetName, SetPiece> = {
   /** Three, each tied under the one before. */
@@ -117,6 +126,24 @@ export const SET_PIECES: Record<SetName, SetPiece> = {
         hangStill(w, left + before);
         toBeam(w, addGlass(w, a.kind, left + half(a), ys[0]!));
         toBeam(w, addGlass(w, b.kind, left + width - half(b), ys[1]!));
+      } };
+    },
+  },
+  /** Four along one slack rope from hook to hook, and a thin one of its own under one end, for the loose end to come down on. */
+  garland: {
+    after: 1, slots: [['small', false], ['small', false], ['small', false], ['small', false], ['thin', false]], bolts: 1,
+    lay(dice, slots) {
+      const s = SETS.garland, line = slots.slice(0, 4), under = slots[4]!, facing = roll(dice) < 0.5 ? -1 : 1;
+      const at = line.map((_, i) => s.end + s.step * i), span = 2 * s.end + s.step * (line.length - 1), depth = sags(at, line.map(weight), span);
+      // the rope sags no further than lets every foot clear the hammer
+      const low = HAMMER_LINE - ROOM.aboveLine - BEAM, sag = Math.min(between(dice, ...s.sag), ...line.map((p, i) => (low - lowest(p) + SHAPES[p.kind].tie) / depth[i]!));
+      const inward = between(dice, ...s.under), foot = footOf(dice, under, s.feet);
+      return { width: span, noPegs: [-s.clear, span + s.clear], hang(w, left) {
+        const glass = line.map((p, i) => addGlass(w, p.kind, left + at[i]!, BEAM + sag * depth[i]! - SHAPES[p.kind].tie));
+        toBeam(w, glass[0]!, -s.end);
+        glass.slice(1).forEach((g, i) => tie(w, neckOf(glass[i]!), neckOf(g)));
+        toBeam(w, glass.at(-1)!, s.end);
+        toBeam(w, put(w, under, left + (facing > 0 ? span - inward : inward), foot));
       } };
     },
   },
