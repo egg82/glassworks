@@ -1,10 +1,10 @@
 import { expect, test } from 'vitest';
-import { toyRoom } from '../src/rules/hanging/toy-room.ts';
+import { puzzleRoom } from '../src/rules/hanging/puzzle-room.ts';
 import { step } from '../src/rules/step.ts';
 import { wholeRun } from './whole-run.ts';
 
 const places = (seed: number) => {
-  const world = toyRoom(seed);
+  const world = puzzleRoom(seed);
   for (let i = 0; i < 2000; i++) step(world);
   return world.glass.map(g => [g.kind, g.x, g.y, g.a]);
 };

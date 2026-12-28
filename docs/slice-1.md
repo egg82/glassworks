@@ -193,19 +193,21 @@ more than two alike, and at most two single pieces.
 
 | Set piece | Width | Bolts | Pieces |
 |---|---|---|---|
-| Chain of three | 130 | 1 | 3 |
-| Four pieces on one knot | 300 | 1 | 4 |
-| Counterweight over a pulley, one side a jar | 330 | 1 | 2 |
-| Rack on two ropes, bottles under it | 360 | 2 | 4 |
-| Jar tied back, to swing through three neighbours | 480 | 2 | 4 |
-| Single piece | 130 | 1 | 1 |
+| Chain of three | 51 to 132 | 1 | 3 |
+| Four pieces on one knot | 288 to 612 | 1 | 4 |
+| Counterweight over a pulley, one side thick glass | 227 to 276 | 1 | 2 |
+| Rack on two ropes, thin and middle glass under it | 276 to 392 | 2 | 4 |
+| Thick glass tied back, to swing through three neighbours | 449 to 473 | 2 | 4 |
+| The big one, with a single thin piece in its reach on each side | 680 to 742 | 5 | 2 and the big one |
 
-- **The generator picks only what fits:** the big one takes about 520 of the 2460, and every piece needs about 30 of space beside
-  it. The widths are estimates from the toy's spacing. Measure them once the pieces hang, and correct them here. By this table, 84
-  of the 85 mixes that fit free two or more pieces a bolt.
+- **The generator picks only what fits.** Each set piece works out its own width from the glass it was dealt, and 30 units stay free beside
+  it. The big one and its two single pieces are in every room, beside four or five others. At their usual widths 43 mixes fit, and 35 of
+  those free two or more pieces a bolt before any glass breaks other glass.
+- **A rack is a wooden bar.** Burn one of its ropes and it tips, so what hangs from it slides together. Burn both and it lets go of
+  everything. The bar itself hits nothing.
 - **16 to 20 pieces besides the big one,** about half thin, a quarter middle and a quarter thick.
 - **Every foot starts at least 40 units above the hammer's line,** so nothing can be hit before it is brought down. Within that, glass
-  hangs at every height. At least two middle pieces have their feet between 650 and 760 units down, low enough to crack.
+  hangs at every height. Four middle pieces have their feet between 660 and 750 units down, low enough to crack and carry on.
 - **The first room is made by hand** from the same set pieces, with an obvious knot near the middle, and the big one once that exists.
   The first shot must already be a joy. `?seed=` skips it and starts with a generated room.
 - **The game hangs whatever fits these rules,** with no trial shots, so the next run starts at once. The bot reports how many of 200

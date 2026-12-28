@@ -45,22 +45,32 @@ function strokeThrough([x, y]: Point, dice: Dice): Point[] {
   return [[x - c * before, above(y - s * before)], [x + c * STREAK.carries, above(y + s * STREAK.carries)]];
 }
 
-/** How much glass a shot breaks, tried in a copy of the room. */
+/** How much glass that counts a shot breaks, tried in a copy of the room. */
 function worth(world: World, [press, ...drawn]: Point[]): number {
   const copy = structuredClone(world);
   copy.events = [];
   step(copy, press, drawn);
   for (let i = 1; i < WATCHES * STEPS_PER_SECOND; i++) step(copy);
-  return copy.events.filter(e => e.type === 'shattered').length;
+  return copy.events.filter(e => e.type === 'shattered' && e.glass.piece !== null).length;
 }
 
-/** Tries shots in a copy of the room and takes the one that breaks most. */
-export function aimer(seed: number): Hand {
+/** How often a player shot, and how often it had to wait for a burner first. */
+export interface Tally { shots: number; heldUp: number }
+
+/** Tries shots in a copy of the room and takes the one that smashes most. */
+export function aimer(seed: number, tally: Tally = { shots: 0, heldUp: 0 }): Hand {
   const dice = { state: seed ^ 0x6c078965 };
-  let last = -Infinity;
+  let last = -Infinity, waiting = false;
   return world => {
     const since = (world.step - last) / STEPS_PER_SECOND;
-    if (!ready(world.heat) || !(since > WAITS.anyway || (since > WAITS.quiet && !moving(world)))) return null;
+    if (!(since > WAITS.anyway || (since > WAITS.quiet && !moving(world)))) return null;
+    if (!ready(world.heat)) {
+      if (!waiting) tally.heldUp++;
+      waiting = true;
+      return null;
+    }
+    waiting = false;
+    tally.shots++;
     last = world.step;
     let top: Point[] | null = null, most = -1;
     for (let i = 0; i < TRIES; i++) {

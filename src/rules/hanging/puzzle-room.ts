@@ -1,0 +1,76 @@
+import { GLASS, WHOLE, type GlassClass } from '../../data/glass.ts';
+import { HAMMER_LINE, PLAY } from '../../data/room.ts';
+import { ROOM } from '../../data/rooms.ts';
+import { SHAPES } from '../moving/shape.ts';
+import { move } from '../moving/step.ts';
+import { pick, roll, shuffled, type Dice } from '../random.ts';
+import { hang } from '../run.ts';
+import { emptyWorld, type World } from '../world.ts';
+import { SET_PIECES, type SetName, type Slot } from './sets.ts';
+
+const PUZZLES = (Object.keys(SET_PIECES) as SetName[]).filter(k => k !== 'still');
+const TRIES = 60;
+/** A room hangs this many steps before anybody sees it, to be sure that nothing in it touches. */
+const SETTLE_STEPS = 225;
+
+const count = (sets: readonly SetName[]) => sets.reduce((n, s) => n + SET_PIECES[s].slots.length, 0);
+
+/** Every choice of set pieces with the right number of pieces. The big one and the two beside it are always there. */
+export const MIXES: SetName[][] = (function add(from: number, so: SetName[]): SetName[][] {
+  const all = [...so, 'still' as const], n = count(all), here = so.length >= ROOM.sets[0] && n >= ROOM.pieces[0] && n <= ROOM.pieces[1] ? [all] : [];
+  if (so.length === ROOM.sets[1]) return here;
+  return [...here, ...PUZZLES.flatMap((s, i) => (i < from || so.filter(q => q === s).length >= ROOM.alike ? [] : add(i, [...so, s])))];
+})(0, []);
+
+/** Deals glass to every place in the room: thick and middle in their shares, thin for the rest, and two middle pieces low down. */
+function deal(dice: Dice, sets: readonly SetName[]): Slot[][] {
+  const slots = sets.map(s => SET_PIECES[s].slots.map(([takes, mayHangLow]) => ({ takes, mayHangLow, low: false, kind: 'bulb' as Slot['kind'] }))), all = shuffled(dice, slots.flat());
+  const classes = new Map<Slot, GlassClass>(all.filter(s => s.takes === 'thick').map(s => [s, 'thick']));
+  const give = (c: GlassClass, share: number, may: (s: Slot) => boolean) => {
+    const wanted = Math.round(share * all.length) - [...classes.values()].filter(k => k === c).length;
+    for (const s of all.filter(s => !classes.has(s) && may(s)).slice(0, Math.max(0, wanted))) classes.set(s, c);
+  };
+  for (const s of all.filter(s => s.mayHangLow).slice(0, ROOM.lowPieces)) { classes.set(s, 'middle'); s.low = true; }
+  give('thick', ROOM.thick, s => s.takes === 'any');
+  give('middle', ROOM.middle, s => s.takes !== 'thin');
+  for (const s of all) s.kind = pick(dice, WHOLE.filter(k => GLASS[k].class === (classes.get(s) ?? 'thin')));
+  return slots;
+}
+
+/** Hangs one choice of set pieces side by side, with the space left over shared out between them. Returns false if they don't fit. */
+function rig(w: World): boolean {
+  const sets = shuffled(w.dice, pick(w.dice, MIXES)), slots = deal(w.dice, sets), laid = sets.map((s, i) => SET_PIECES[s].lay(w.dice, slots[i]!));
+  const spare = PLAY.width - laid.reduce((t, l) => t + l.width, 0) - ROOM.apart * (laid.length + 1);
+  if (spare < 0) return false;
+  const shares = Array.from({ length: laid.length + 1 }, () => 0.3 + roll(w.dice)), all = shares.reduce((a, b) => a + b);
+  let x = 0;
+  laid.forEach((l, i) => {
+    x += ROOM.apart + (spare * shares[i]!) / all;
+    l.hang(w, x);
+    x += l.width;
+  });
+  return true;
+}
+
+/** Nothing touches, nothing snaps, and nothing hangs in reach of the hammer. */
+function hangsWell(w: World): boolean {
+  for (let i = 0; i < SETTLE_STEPS; i++) {
+    move(w);
+    if (w.touching.length || w.glass.some(g => g.free || g.y + SHAPES[g.kind].foot > HAMMER_LINE - ROOM.aboveLine)) return false;
+  }
+  return true;
+}
+
+/** A room of puzzles from a seed. `clockRuns` starts the run at once, as every room but the first does. */
+export function puzzleRoom(seed: number, clockRuns = false): World {
+  const w = emptyWorld(seed);
+  for (let i = 0; i < TRIES; i++) {
+    Object.assign(w, { glass: [], ropes: [], joints: [], knots: [], racks: [] });
+    if (rig(w) && hangsWell(w)) break;
+  }
+  for (const m of [...w.glass, ...w.racks]) m.vx = m.vy = m.w = 0;
+  w.step = 0;
+  hang(w, clockRuns);
+  w.events = [];
+  return w;
+}

@@ -43,6 +43,9 @@ export interface Glass extends Mass {
   marks: Mark[];
 }
 
+/** A bar that hangs on ropes and has glass tied under it, reaching `half` to each side. */
+export interface Rack extends Mass { half: number }
+
 export type HitBy = 'floor' | 'wall' | 'glass' | 'wheel' | 'jam' | 'hammer';
 /** `speed` is the change of speed it forced on the glass, in units per second. */
 export interface Blow { speed: number; x: number; y: number; by: HitBy }
@@ -125,6 +128,8 @@ export type RuleEvent =
   | { type: 'shed'; glass: Glass; off: Glass }
   /** A glass joint has given way here. */
   | { type: 'snapped'; joint: Joint; x: number; y: number }
+  /** Nothing holds a rack any more. Everything tied to it has let go, and it is only seen from here on. */
+  | { type: 'rackFell'; rack: Rack }
   /** Nothing holds this up any more. */
   | { type: 'freed'; glass: Glass }
   | { type: 'land'; body: Glass; speed: number; x: number; y: number }
@@ -151,6 +156,7 @@ export interface World {
   glass: Glass[];
   /** Points where several ropes meet. One with no weight is a ring fixed in place. */
   knots: Mass[];
+  racks: Rack[];
   ropes: Rope[];
   joints: Joint[];
   bolts: Bolt[];
@@ -170,7 +176,7 @@ export interface World {
 
 export const emptyWorld = (seed: number): World =>
   ({
-    dice: { state: seed >>> 0 }, step: 0, glass: [], knots: [], ropes: [], joints: [], bolts: [], fire: 'bolt', stroke: null, heat: fullHeat(),
+    dice: { state: seed >>> 0 }, step: 0, glass: [], knots: [], racks: [], ropes: [], joints: [], bolts: [], fire: 'bolt', stroke: null, heat: fullHeat(),
     run: { begun: null, hung: 0, smashed: 0, out: false, quiet: 0, over: null }, hammer: { rest: 0, kept: null },
     events: [], touching: [], nextId: 0,
   });

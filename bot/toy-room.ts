@@ -1,14 +1,14 @@
-import { SMALL, THICK } from '../../data/glass.ts';
-import { BEAM, HAMMER_LINE, PLAY } from '../../data/room.ts';
-import { move } from '../moving/step.ts';
-import { SHAPES } from '../moving/shape.ts';
-import { hang } from '../run.ts';
-import { between, pick, roll } from '../random.ts';
-import { emptyWorld, type Point, type World } from '../world.ts';
-import { STILL } from '../../data/still.ts';
-import { addGlass, drop, neckOf, toBeam, under } from './hang.ts';
-import { tie } from './ropes.ts';
-import { hangStill } from './still.ts';
+import { SMALL, THICK } from '../src/data/glass.ts';
+import { BEAM, HAMMER_LINE, PLAY } from '../src/data/room.ts';
+import { move } from '../src/rules/moving/step.ts';
+import { SHAPES } from '../src/rules/moving/shape.ts';
+import { hang } from '../src/rules/run.ts';
+import { between, pick, roll } from '../src/rules/random.ts';
+import { emptyWorld, type Point, type World } from '../src/rules/world.ts';
+import { STILL } from '../src/data/still.ts';
+import { addGlass, drop, neckOf, toBeam, under } from '../src/rules/hanging/hang.ts';
+import { tie } from '../src/rules/hanging/ropes.ts';
+import { hangStill } from '../src/rules/hanging/still.ts';
 
 /** Rooms like the toy's, one group beside the next, until the puzzle rooms take over. */
 type Group = 'still' | 'one' | 'stack' | 'thick' | 'swing' | 'pulley';

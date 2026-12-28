@@ -1,6 +1,6 @@
 import { DT } from '../data/motion.ts';
 import { firstRoom } from '../rules/hanging/first-room.ts';
-import { toyRoom } from '../rules/hanging/toy-room.ts';
+import { puzzleRoom } from '../rules/hanging/puzzle-room.ts';
 import { clockOf, stop } from '../rules/run.ts';
 import { step } from '../rules/step.ts';
 import type { Point, World } from '../rules/world.ts';
@@ -21,7 +21,7 @@ export class Game {
   constructor(seed: number | null, fire: World['fire']) {
     this.fire = fire;
     this.seed = seed ?? Math.floor(Math.random() * 2 ** 32);
-    this.world = seed === null ? firstRoom(this.seed) : toyRoom(seed);
+    this.world = seed === null ? firstRoom(this.seed) : puzzleRoom(seed);
     this.world.fire = fire;
   }
 
@@ -52,7 +52,7 @@ export class Game {
     }
     this.seed = (this.seed + 1) >>> 0;
     this.acts = [];
-    this.world = toyRoom(this.seed, true);
+    this.world = puzzleRoom(this.seed, true);
     this.world.fire = this.fire;
     return true;
   }
