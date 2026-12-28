@@ -34,8 +34,10 @@ Start with `ropes`, which the game grew out of. The others are earlier ideas.
 | `verdigris` | Strike a corroded bronze disc until it shines |
 | `ice` | Score river ice and watch the crack run |
 | `ballast` | Throw junk off a floating island |
+| `window` | Set coloured panes in the round window, with three ways for one to click home |
 
-They need a browser with WebGL 2 and nothing else. From this folder:
+They need a browser with WebGL 2 and nothing else, except `window`, which borrows the game's code: open it at `/toys/window/` under
+`npm run dev`. For the others, from this folder:
 
 ```sh
 python3 -m http.server 8000
