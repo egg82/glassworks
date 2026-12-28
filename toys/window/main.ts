@@ -5,16 +5,16 @@ import { openScreen } from '../../src/app/screen.ts';
 import { Voices } from '../../src/sound/voices.ts';
 import { Panes } from './glass.ts';
 import { middleOf, paneAt, PANES, ROSE, touches } from './panes.ts';
-import { play, WAYS } from './ways.ts';
+import { CHOICES, play, SNAPS, WAY } from './ways.ts';
 
-/** Does choosing a pane and setting it feel good? The round window from the game, ten panes, and three ways for one to click home. */
+/** Does choosing a pane and setting it feel good? The round window from the game, ten panes, and how each clicks home. */
 const MOVES_FOR = 0.38;
 const CLOSE = { top: 58, bottom: 1318 };
 const find = <T extends HTMLElement>(q: string) => document.querySelector<T>(q)!;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const voices = new Voices(), state = new Float32Array(PANES.length * 4);
 const set: { at: number; way: number; calm: boolean }[] = [];
-let now = 0, way = 0, glass: Panes | null = null, mouse: { x: number; y: number } | null = null, shown = -1, aimed = -1;
+let now = 0, chosen = 0, snap = 0, glass: Panes | null = null, mouse: { x: number; y: number } | null = null, shown = -1, aimed = -1;
 /** Close up or not, and when the view last began to move. */
 let close = false, moved = -9, painted = false;
 
@@ -76,14 +76,19 @@ function press(e: PointerEvent): void {
   look(i);
   if (!read) return;
   if (!open(i)) { if (!set[i]) voices.play('thud', 0.2, 1.6, 0); return; }
+  const way = PANES[i]!.ring === 1 ? CHOICES[chosen]!.way : WAY.key;
   set[i] = { at: now, way, calm: calm.matches };
-  play(voices, way, i, middleOf(PANES[i]!)[0] * 0.4);
+  play(voices, way, i, middleOf(PANES[i]!)[0] * 0.4, snap);
   look(i);
 }
 
 function choose(to: number): void {
-  way = to;
-  document.querySelectorAll<HTMLElement>('[data-way]').forEach((b, i) => b.setAttribute('aria-pressed', String(i === way)));
+  chosen = to;
+  document.querySelectorAll<HTMLElement>('[data-way]').forEach((b, i) => b.setAttribute('aria-pressed', String(i === chosen)));
+}
+function nextSnap(to: number): void {
+  snap = to % SNAPS.length;
+  find('#snap').textContent = `S  Snap: ${SNAPS[snap]}`;
 }
 function empty(): void { set.length = 0; shown = -1; look(aimed); }
 
@@ -114,7 +119,9 @@ const screen = openScreen((stage, ms) => {
 
 if (screen) {
   const room = find('#room');
-  WAYS.forEach((name, i) => { const b = find<HTMLButtonElement>(`[data-way="${i}"]`); b.textContent = `${i + 1}  ${name}`; b.onclick = () => choose(i); });
+  nextSnap(0);
+  find('#snap').onclick = () => nextSnap(snap + 1);
+  CHOICES.forEach(({ name }, i) => { const b = find<HTMLButtonElement>(`[data-way="${i}"]`); b.textContent = `${i + 1}  ${name}`; b.onclick = () => choose(i); });
   find('#fresh').onclick = empty;
   find('#turn').onclick = () => turn(!close);
   find('#mute').onclick = () => { voices.mute(!voices.muted); find('#mute').setAttribute('aria-pressed', String(voices.muted)); };
@@ -127,6 +134,7 @@ if (screen) {
   addEventListener('keydown', e => {
     if (e.repeat) return;
     if (/^[123]$/.test(e.key)) choose(Number(e.key) - 1);
+    else if (e.key.toLowerCase() === 's') nextSnap(snap + 1);
     else if (e.key.toLowerCase() === 'r') empty();
     else if (e.key === 'Escape') turn(false);
   });
