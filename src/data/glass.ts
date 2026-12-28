@@ -25,6 +25,8 @@ export interface GlassKind {
   toughness: number;
   /** How many blows it stands, each cracking it further, before the next one finishes it. Without this it goes by toughness alone. */
   stands?: number;
+  /** How fast the hammer sends it off along the floor, and how fast up, if it isn't thrown as its class is. */
+  driven?: { along: number; up: number };
   scale: number;
   /** Outline from lip to foot, as [height, radius]. Glassware is this profile spun round its axis. */
   profile: readonly (readonly [number, number])[];
