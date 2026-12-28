@@ -4,7 +4,7 @@ import type { Blow, Glass, World } from '../world.ts';
 
 /**
  * The one rule for breaking. At its toughness or above, a piece shatters; from a share of it upward, it cracks; below that,
- * nothing. A kind that stands a number of blows goes by that number instead. Glass that snaps shatters only on the floor while it is joined to more:
+ * nothing. A kind that stands a number of blows goes by that number instead. Glass that snaps shatters only on the floor or under the hammer while it is joined to more:
  * from any other blow the mark says where it was hit, and the step snaps the joint nearest to it. Returns whether it gives way.
  */
 export function hit(world: World, g: Glass, blow: Blow): boolean {
