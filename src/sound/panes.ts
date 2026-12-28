@@ -22,10 +22,12 @@ function snap(voices: Voices, pan: number, at: number): void {
   voices.tone(104, at, 0.13, 0.14, pan, 'triangle', 66);
 }
 
-/** A pane rings on its own note, just after it snaps. */
+/** A large glass bell on the pane's own note, an octave down and soft at the start, just after it snaps. Two tones a little apart beat as it fades. */
 function ring(voices: Voices, pane: number, home: number): void {
-  voices.chime(noteOf(pane), home + 0.05, 2.6, 0.13);
-  voices.chime(noteOf(pane) * 2, home + 0.07, 1.4, 0.03);
+  const note = noteOf(pane), at = home + 0.05;
+  voices.tone(note / 2, at, 4.2, 0.095, 0, 'sine', 0, 0.06);
+  voices.tone(note / 2 + 1.5, at, 4.2, 0.067, 0, 'sine', 0, 0.06);
+  voices.tone(note, at, 2.4, 0.03, 0, 'sine', 0, 0.06);
 }
 
 /** How far ahead a landing is handed over, in seconds. Many panes at once would run out of voices if each played everything at its press. */
