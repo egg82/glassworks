@@ -4,10 +4,10 @@ The first playable piece of the game. It answers one question: **is a run fun wi
 `docs/design.md`, and what is settled is in `docs/decisions.md`. Numbers here are where to start, and most of them came from
 running the rules of `toys/ropes`. Change one when play says so, and change it here too.
 
-**Status: agreed by the owner, so its code can be written;** for this slice, that is the agreement `CLAUDE.md` asks for. The rest of `docs/design.md` is still a proposal, and nothing from slice 2 is
-started early.
+**Status: finished.** The owner played it beside `toys/ropes`, with sound, and found the game the more satisfying of the two. A graphics-time
+reading on the target laptop and a try on a real touch screen are still to be done, each with its own issue.
 
-It is finished when the owner has played it on the target laptop, with sound, beside `toys/ropes`, and the fall and the break are
+It was to be finished when the owner had played it on the target laptop, with sound, beside `toys/ropes`, and the fall and the break were
 at least as satisfying as they are there.
 
 ## In and out

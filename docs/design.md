@@ -20,7 +20,7 @@ You can't lose. A bad run is a smaller pile.
 
 1. **It starts at once.** No setup, no countdown. The room is already hung.
 2. **Fire above, hammer below.** A bolt costs heat. It comes back by itself, and faster when glass breaks. It is there to stop
-   spraying: five quick shots, then a breath (`docs/slice-1.md`).
+   spraying: a few quick shots, then a breath. A new game starts with three (`docs/slice-2.md`).
 3. **The big one** hangs among the rest on several ropes, worth more than anything else in the room. Save it for last, or drop it
    early to take out half of what hangs below.
 4. **The run ends** when everything is smashed, when the clock runs out, or when you stop it, whichever comes first
@@ -38,7 +38,7 @@ them, later a clear room does. Panes that hang more glass make them longer again
 About five seconds, or as long as you like. The view can move in to the window; the pile glitters below it.
 
 - **Start again:** one press, always in the same place.
-- **Sweep:** one drag pushes the whole pile into the fire. Any time, never required. A bigger load burns hotter, up to 15% extra.
+- **Sweep:** one drag pushes the whole pile into the fire. Any time, never required.
   Nothing on the floor is ever lost.
 - **Set a pane:** the ones you can afford glimmer. Point at one to read its name and one line. One click sets it.
 - **Move a trap,** if you feel like it.
@@ -111,13 +111,8 @@ That is about 4.7 hours for a brisk player and nearer 6 for a relaxed one (*gues
 
 | About | Something new |
 |---|---|
-| 0 min | One bolt, one rope, one small hammer. The first shot must already be a joy |
-| 2 min | The first sweep and the first pane: hold to keep swinging |
-| 5 min | Pegs. Glass starts hitting other glass |
-| 9 min | Thick jars that crack and bounce |
-| 14 min | Fireball or piercing bolt |
-| 19 min | Spikes |
-| 25 min | Lamp oil, the first thing worth hunting for |
+| 0 min | Three bolts, a small hammer, the still. The first shot must already be a joy |
+| 1 to 20 min | The first ten panes, in the order in `docs/slice-2.md`: pegs after the first run, then hold to swing, the fireball, steel balls, spikes, the piercing bolt, lamp oil |
 | 31 min | Shockwave or follow-through hammer |
 | 37 min | The crossbow |
 | 43 min | A longer handle: more of the room is yours |
@@ -189,13 +184,13 @@ TypeScript and WebGL 2 with no engine: the look already runs this way at about 5
 laptop. The rules are a separate part that never touches drawing or sound, so a bot can play whole games. No server. They rest on
 six base systems, with every tool, trap and place as data on top (`docs/systems.md`).
 
-Build in slices, and stop to play after each one. Slice 1 is specified in `docs/slice-1.md`:
+Build in slices, and stop to play after each one. Slice 1 is specified in `docs/slice-1.md` and slice 2 in `docs/slice-2.md`:
 
 | Slice | Holds | The question it answers |
 |---|---|---|
 | 1 | Bolt, hammer, heat, clock, breaking, one big one, and the toy's sound | Is a run fun with nothing unlocked? |
 | 2 | Earning, sweep, window, the first ten workshop panes | Do you want one more run? |
-| 3 | The whole workshop, sound chosen by ear to replace the toy's, saving | Would you play an hour? |
+| 3 | The whole workshop, sound chosen by ear to replace the toy's, a save file | Would you play an hour? |
 | 4 | Greenhouse, then the ballroom, then the ship and the ending | Does each place feel new? |
 
 ## What could go wrong

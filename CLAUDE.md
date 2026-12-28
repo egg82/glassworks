@@ -3,7 +3,7 @@
 A short, active incremental game for the browser: burn the ropes, smash the glass that falls, melt it, and build a
 stained-glass window. The game is in `src/` and `bot/`, and is being built one slice at a time. `toys/` holds earlier playable toys.
 Read `README.md`, then `docs/decisions.md` (settled) and `docs/design.md` (the proposed game), before designing
-anything. What is being built now: `docs/slice-1.md`. How code is built and shipped: `docs/engineering.md`. The inventory of systems: `docs/systems.md`.
+anything. What is built: `docs/slice-1.md`. What is being built now: `docs/slice-2.md`. How code is built and shipped: `docs/engineering.md`. The inventory of systems: `docs/systems.md`.
 The queue is this repo's issues; a change that finishes one says `Closes #n`.
 **Load the `agentic-engineering` skill before changing game code**, and `game-design` before a design or feel change.
 
@@ -27,7 +27,7 @@ The queue is this repo's issues; a change that finishes one says `Closes #n`.
 
 ## Only here
 
-- **No game code before its slice of the design is agreed.** The owner argues over it first. Slice 1 is agreed; toys that answer a
+- **No game code before its slice of the design is agreed.** The owner argues over it first. Slices 1 and 2 are agreed; toys that answer a
   question are always fine.
 - **A look is judged on a real frame of running code**, never on generated or painted pictures.
 - **Sound is judged by a person listening.** An agent can check levels and timing, and never reports a sound as good.

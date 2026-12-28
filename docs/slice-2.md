@@ -3,8 +3,8 @@
 The second playable piece. It answers one question: **when a run ends, do you want one more?** Broken glass is pushed into the
 furnace, melted into panes, and set in the round window. Each pane changes how you smash.
 
-**Status: proposed. The owner has not agreed to it, so none of it is built,** except toys that answer a question. What is settled is
-in `docs/decisions.md`. Numbers are guesses until a bot or a player has tried them.
+**Status: agreed by the owner, so its code can be written,** in the order under Build order. What is settled for the whole game is in
+`docs/decisions.md`. Numbers are guesses until a bot or a player has tried them.
 
 ## In and out
 
@@ -39,8 +39,7 @@ held up by heat, so more shots on top of that would be worth nothing.
   start, and about 150 once it hangs as much as in slice 1.
 - **Only broken glass counts,** and it counts when it breaks. What it is worth lies on the floor until it is burnt.
 - Clearing the room adds a tenth.
-- **No bonus for a bigger load.** `docs/design.md` offers up to 15% for waiting. That pays the player to put off the fun part, so it is
-  left out here.
+- **No bonus for a bigger load.** It would pay the player to put off the fun part.
 
 ## The sweep
 
@@ -88,8 +87,7 @@ A brisk player's path. Seven change what you do, and three are smaller. Runs are
 - **Any trap can be taken down again,** so nobody has to watch the room play for them.
 - Steady arm can be held or switched on and off, for tired hands.
 - That is about 27 runs, or 20 minutes.
-- **Thick jars are not a pane.** `docs/design.md` brings them in at nine minutes, but slice 1 has them from the start and they are a
-  large part of what is fun.
+- **Thick jars are not a pane.** They are there from the first run, and are a large part of what is fun.
 - Traps place themselves, in a spot that always leaves work for the hammer. Moving them comes later.
 - Everything is data on the six bases in `docs/systems.md`. A pane that needs a rule of its own is the wrong pane.
 
@@ -106,8 +104,6 @@ a game, and no full list of first upgrades for any of them. So it gives hints, a
 - Nothing found supports dropping any of the ten.
 
 ## Steel balls
-
-What `docs/design.md` calls steel marbles, made into something the player throws.
 
 - **While they last, a press in the upper part throws one** where the pointer is, in place of the bolt. It costs no heat. Five seconds, then
   the bolt is back.
@@ -134,8 +130,8 @@ means changing the table.
 
 ## Saving
 
-Panes, glass on the floor and glass melted are kept in the browser after every run, by name. `docs/design.md` leaves saving to
-slice 3, but nobody should lose 20 minutes to a closed tab. The first save format is thrown away without regret if it has to change
+Panes, glass on the floor and glass melted are kept in the browser after every run, by name. Nobody should lose 20 minutes to a closed
+tab. The first save format is thrown away without regret if it has to change
 before the game is shared.
 
 ## Build order
