@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Glassworks: sheet</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../src/app/page.css">
+<style>
+canvas { cursor: crosshair; }
+.keys { position: fixed; right: 16px; top: 14px; display: grid; gap: 8px; }
+.keys button { font: inherit; font-size: 17px; text-align: left; color: inherit; cursor: pointer; background: #120d0bdd; border: 1px solid #efe4d244; border-radius: 6px; min-height: 42px; padding: 4px 14px; }
+.keys button:hover { background: #2a1d16; }
+.keys button[aria-pressed="true"] { border-color: #ffb45c; }
+.keys button:focus-visible { outline: 2px solid #ffb45c; outline-offset: 2px; }
+@media (max-width: 1000px) { body nav { display: grid; bottom: auto; top: 14px; } }
+@media (max-width: 700px) { .keys button { font-size: 15px; padding: 4px 10px; } }
+</style>
+</head>
+<body>
+<canvas id="room" aria-label="A dark workshop with a great sheet of window glass in an iron frame"></canvas>
+<div class="keys">
+<button data-key="1" data-tool="ball">1 &nbsp;Steel ball</button>
+<button data-key="2" data-tool="jar">2 &nbsp;Jar</button>
+<button data-key="3" data-tool="hammer">3 &nbsp;Hammer</button>
+<button data-key="c">C &nbsp;Cut the ropes</button>
+<button data-key="r">R &nbsp;Hang a new sheet</button>
+</div>
+<nav><button id="mute" data-key="m" aria-pressed="false">Mute</button></nav>
+<pre id="meter" hidden></pre>
+<script type="module" src="./main.ts"></script>
+</body>
+</html>

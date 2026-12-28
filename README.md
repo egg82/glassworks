@@ -35,9 +35,10 @@ Start with `ropes`, which the game grew out of. The others are earlier ideas.
 | `ice` | Score river ice and watch the crack run |
 | `ballast` | Throw junk off a floating island |
 | `window` | Set coloured panes in the round window. Pieces of hot glass fly in and make the pane, or it is wiggled in whole and snaps home. W changes which, and E tries another ring for a set pane |
+| `sheet` | Throw steel balls and jars at a great sheet of window glass, or cut its ropes. It breaks where it is hit and the rest hangs on |
 
-They need a browser with WebGL 2 and nothing else, except `window`, which borrows the game's code: open it at
-`/toys/window/` under `npm run dev`. For the others, from this folder:
+They need a browser with WebGL 2 and nothing else, except `window` and `sheet`, which borrow the game's code: open them at
+`/toys/window/` and `/toys/sheet/` under `npm run dev`. For the others, from this folder:
 
 ```sh
 python3 -m http.server 8000
