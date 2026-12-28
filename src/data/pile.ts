@@ -1,6 +1,6 @@
 import { FLOOR, PLAY } from './room.ts';
 
-/** The broken glass on the floor. It is only drawn, and the rules never read this. */
+/** The broken glass on the floor. How deep it lies is only drawn: the rules are told it when the pile is pushed, and nothing in a run depends on it. */
 export const PILE = {
   /** The deepest it gets, in the middle of the room and at the sides. */
   middle: 100, sides: 160,
@@ -28,3 +28,24 @@ export function deepest(x: number): number {
 
 /** Where a shard at `x` lies: `lane` is 0 for the back of the pile, along its top, and 1 for its front edge. */
 export const surface = (depth: number, lane: number): number => FLOOR - depth * (1 - lane) + PILE.front * lane;
+
+/** A pile worth this much is filled to all but 1/e of its deepest. Fitted to six series of 14 bot runs. */
+export const FILLS = 560;
+
+/** The heap that a push gathers. */
+export const HEAP = {
+  /** How tall and how long it gets. What doesn't fit into that is still in it, only not seen. */
+  tallest: 200, longest: 480,
+  /** How tall it stands for its length, until it is at its tallest. */
+  steep: 0.6,
+  /** Let go, it runs on to this many times its length, and falls back this far behind the hand. */
+  runs: 1.2, back: 90,
+} as const;
+
+/** Pushing the pile along the floor. */
+export const SWEEP = {
+  /** A hand this near to an end of the floor, as a share of its width, is at that end. */
+  near: 0.1,
+  /** Seconds until broken glass has come down, about, and how far to each side of its place it scatters. */
+  falls: 1.2, scatters: 150,
+} as const;
