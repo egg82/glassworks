@@ -8,9 +8,11 @@ import type { Pile } from './pile.ts';
 import { longWay, type Shard } from './shards.ts';
 
 /** How much of the pile one shard stands for. The pile a player makes is of many more and smaller ones, which would hold up the page. */
-const FILLED_BY = 230;
-/** From its middle to its corners, in play units: the least, and how much more the biggest is. The big ones lie at the bottom, so that no floor shows through, save this share of the rest. */
-const SIZES = { least: 9, more: 58, onTop: 0.05 } as const;
+const FILLED_BY = 75;
+/** This share of them, laid first, are big, so that no floor shows through. From middle to corners, in play units, they are between these. */
+const UNDER = { share: 0.12, sizes: [30, 55] } as const;
+/** The rest are as in a pile that was broken: most are not much bigger than `least`, and a few are up to `most`. */
+const OVER = { least: 5.5, most: 60 } as const;
 /** Bigger than this, a shard is too wide to have come from a bottle. */
 const FROM_BOTTLES = 28;
 
@@ -18,7 +20,7 @@ const between = (a: number, b: number) => a + Math.random() * (b - a);
 
 /** A shard that lies at `x`, `lane` of the way from the top of the pile to its front. `deep` is 1 for the first to lie there, and 0 for the last. */
 function lying(bed: Bed, id: number, x: number, lane: number, deep: number): Shard {
-  const size = SIZES.least + SIZES.more * between(0.5, 1) * (Math.random() < SIZES.onTop ? 0.8 : deep ** 1.3), kind: KindName = size > FROM_BOTTLES ? 'jar' : 'bottle', long = size / GLASS[kind].scale, wide = between(0.4 + 0.3 * deep, 0.95);
+  const size = deep > 1 - UNDER.share ? between(...UNDER.sizes) : Math.min(OVER.most, OVER.least / Math.sqrt(1 - Math.random())), kind: KindName = size > FROM_BOTTLES ? 'jar' : 'bottle', long = size / GLASS[kind].scale, wide = between(0.25 + 0.45 * deep, 0.95);
   const corners = Math.floor(between(3, 6)), first = between(0, 6.3);
   const outline = Array.from({ length: corners }, (_, i): Point => {
     const a = first + ((i + between(-0.38, 0.38)) * Math.PI * 2) / corners, out = long * between(0.55, 1.1);
