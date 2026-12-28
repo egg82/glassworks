@@ -19,15 +19,22 @@ export interface Mass {
   free: boolean;
 }
 
-export interface Glass extends Mass {
+/** Something that meets glass. */
+export interface Body extends Mass {
+  /** One over what all it is joined to weighs together, itself included. */
+  gim: number;
+  /** Its outline in the room, refreshed every step. */
+  placed: Outline[];
+}
+
+export interface Glass extends Body {
+  steel?: never;
   kind: KindName;
   hue: number;
   /** The hung thing it counts towards, which is smashed once nothing of it is left. Debris counts towards none. */
   piece: number | null;
-  /** All the glass it is joined to: the same number for each, and one over what they weigh together. */
-  group: number; gim: number;
-  /** Its outline in the room, refreshed every step. */
-  placed: Outline[];
+  /** All the glass it is joined to: the same number for each. */
+  group: number;
   onFloor: boolean;
   hops: number;
   /** The change of speed that shatters it now. The first crack halves it. */
@@ -46,12 +53,23 @@ export interface Glass extends Mass {
   marks: Mark[];
   /** The arm it was hung by, if it wasn't by its own neck. */
   hungBy?: Glass;
+  /** A jar with steel balls in it. */
+  balls?: true;
+}
+
+/** A steel ball that has been thrown. */
+export interface Ball extends Body {
+  steel: true;
+  /** Steps until it reaches the place it was thrown at. Until then it is in front of the room, and meets only the glass it was thrown `at`, by id. */
+  coming: number; at: number[];
+  /** Steps until it is gone, and whether it has met the floor. */
+  left: number; landed: boolean;
 }
 
 /** A bar that hangs on ropes and has glass tied under it, reaching `half` to each side. */
 export interface Rack extends Mass { half: number }
 
-export type HitBy = 'floor' | 'wall' | 'peg' | 'glass' | 'wheel' | 'jam' | 'hammer';
+export type HitBy = 'floor' | 'wall' | 'peg' | 'glass' | 'wheel' | 'jam' | 'hammer' | 'ball';
 /** `speed` is the change of speed it forced on the glass, in units per second. */
 export interface Blow { speed: number; x: number; y: number; by: HitBy }
 
@@ -129,7 +147,8 @@ export type RuleEvent =
   /** A stroke went on this far, in a straight line. */
   | { type: 'drawn'; from: Point; to: Point }
   | { type: 'parted'; rope: Rope; path: Point[]; segment: number; x: number; y: number; burnt: boolean }
-  | { type: 'knock'; speed: number; x: number; y: number; a: Glass; b: Glass | null }
+  | { type: 'knock'; speed: number; x: number; y: number; a: Glass; b: Glass | Ball | null }
+  | { type: 'thrown'; ball: Ball }
   | { type: 'cracked'; glass: Glass; blow: Blow }
   /** The blow has landed; the glass flies apart a moment later. */
   | { type: 'going'; glass: Glass; blow: Blow }
@@ -186,6 +205,9 @@ export interface World {
   /** What a press up among the ropes does: fire a bolt, or start a stroke. */
   fire: 'bolt' | 'streak';
   stroke: Stroke | null;
+  balls: Ball[];
+  /** Steps in which a press up among the ropes still throws a ball in place of that, steps until the next can be thrown, and the press waiting for it. */
+  steel: { left: number; rest: number; kept: Point | null };
   heat: Heat;
   run: Run;
   /** What happened since somebody last emptied this. */
@@ -202,7 +224,7 @@ export interface World {
 export const emptyWorld = (seed: number, kit = KIT): World =>
   ({
     kit,
-    dice: { state: seed >>> 0 }, step: 0, glass: [], knots: [], racks: [], pegs: [], ropes: [], joints: [], bolts: [], fire: 'bolt', stroke: null, heat: fullHeat(kit),
+    dice: { state: seed >>> 0 }, step: 0, glass: [], knots: [], racks: [], pegs: [], ropes: [], joints: [], bolts: [], fire: 'bolt', stroke: null, balls: [], steel: { left: 0, rest: 0, kept: null }, heat: fullHeat(kit),
     run: { begun: null, hung: 0, smashed: 0, earned: 0, out: false, quiet: 0, over: null }, hammer: { rest: 0, kept: null, holds: 0 },
     events: [], touching: [], nextId: 0,
   });

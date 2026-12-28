@@ -1,5 +1,6 @@
 import { HAMMER_LINE } from '../data/room.ts';
 import { fire, fly } from './acting/bolt.ts';
+import { throwAt, throwOn } from './acting/balls.ts';
 import { begin, draw } from './acting/streak.ts';
 import { holdAt, swingAt, swingOn } from './acting/hammer.ts';
 import { aftermath } from './breaking/aftermath.ts';
@@ -15,8 +16,9 @@ import type { Hold, Point, World } from './world.ts';
 export function step(world: World, press?: Point | null, drawn: readonly Point[] = [], held: Hold | null = null): void {
   if (fireLit(world)) relight(world);
   swingOn(world);
+  throwOn(world);
   const at = takePress(world, press);
-  if (at) (at[1] >= HAMMER_LINE ? swingAt : world.fire === 'bolt' ? fire : begin)(world, ...at);
+  if (at) (at[1] >= HAMMER_LINE ? swingAt : world.steel.left ? throwAt : world.fire === 'bolt' ? fire : begin)(world, ...at);
   if (held && world.run.begun !== null && !world.run.over) holdAt(world, held);
   for (const to of drawn) draw(world, to);
   move(world);

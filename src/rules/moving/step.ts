@@ -2,6 +2,7 @@ import { DRAG, DT, GRAVITY, SWAY } from '../../data/motion.ts';
 import { heldJoints, holdOn, snapJoints } from '../hanging/joints.ts';
 import { pullIn, takeUp, tautRopes } from '../hanging/ropes.ts';
 import type { Glass, Mass, World } from '../world.ts';
+import { meetBalls, restBalls } from './balls.ts';
 import { easeApart, meet, pushApart, type Contact } from './contacts.ts';
 import { meetFloor, meetWalls } from './floor.ts';
 import { meetPegs, restPegs } from './pegs.ts';
@@ -38,7 +39,7 @@ function meetEachOther(world: World, list: Contact[], a: Glass, b: Glass): void 
 
 /** Moves everything on by one step, breaking whatever is hit too hard on the way. */
 export function move(world: World): void {
-  const { glass } = world, masses: Mass[] = [...glass, ...world.knots.filter(k => k.im), ...world.racks], contacts: Contact[] = [];
+  const { glass } = world, masses: Mass[] = [...glass, ...world.knots.filter(k => k.im), ...world.racks, ...world.balls], contacts: Contact[] = [];
   world.touching = [];
   restPegs(world);
   for (const m of masses) fall(world, m);
@@ -52,6 +53,7 @@ export function move(world: World): void {
     if (!a.going) meetWalls(world, contacts, a);
     if (!a.going) meetPegs(world, contacts, a);
   });
+  meetBalls(world, contacts);
   const taut = tautRopes(world), held = heldJoints(world);
   for (let i = 0; i < PASSES; i++) {
     for (const t of taut) pullIn(t, DT);
@@ -69,5 +71,6 @@ export function move(world: World): void {
   contacts.forEach(easeApart);
   taut.forEach(takeUp);
   snapJoints(world, held);
+  restBalls(world);
   world.step++;
 }

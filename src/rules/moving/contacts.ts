@@ -1,6 +1,6 @@
 import { SURFACE } from '../../data/motion.ts';
 import { hit } from '../breaking/hit.ts';
-import type { Glass, Mass, Point, World } from '../world.ts';
+import type { Ball, Glass, Mass, Point, World } from '../world.ts';
 import type { Touch } from './touch.ts';
 
 /** The part of a body the solver pushes on. The room itself is one that never gives. */
@@ -31,9 +31,9 @@ function shareBlow(a: Pushed, b: Pushed, n: Point, j: number, aGoes: boolean, bG
 }
 
 /** Two things have met: see what the blow does to them, and keep them apart if both live. */
-export function meet(world: World, list: Contact[], a: Glass, other: Glass | null, t: Touch, on: keyof typeof SURFACE): void {
+export function meet(world: World, list: Contact[], a: Glass, other: Glass | Ball | null, t: Touch, on: keyof typeof SURFACE): void {
   const b = other ?? room(), { n } = t, { passes } = SURFACE[on];
-  if (other) world.touching.push([a, other]);
+  if (other && !other.steel) world.touching.push([a, other]);
   let speed = 0, hx = 0, hy = 0;
   for (const [x, y] of t.at) {
     const v = closing(a, b, n, x, y);
@@ -43,7 +43,7 @@ export function meet(world: World, list: Contact[], a: Glass, other: Glass | nul
   if (speed > 25) {
     const forA = a.gim, forB = other?.gim ?? 0, all = speed / (forA + forB), j = speed / (a.im + b.im);
     const aGoes = hit(world, a, { speed: all * forA * passes, x: hx, y: hy, by: on });
-    const bGoes = !!other && hit(world, other, { speed: all * forB * passes, x: hx, y: hy, by: on });
+    const bGoes = !!other && !other.steel && hit(world, other, { speed: all * forB * passes, x: hx, y: hy, by: on });
     if (aGoes || bGoes) return shareBlow(a, b, n, j, aGoes, bGoes);
   }
   press(list, a, b, t, on);
