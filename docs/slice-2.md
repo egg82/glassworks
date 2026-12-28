@@ -74,7 +74,7 @@ A brisk player's path. Seven change what you do, and three are smaller. Runs are
 
 | | Pane | What it does | Base it uses | Runs |
 |---|---|---|---|---|
-| 1 | **Pegs** | Iron pegs in the wall. Falling glass bounces off them into other glass | Moving | 1 |
+| 1 | **Pegs** | Iron pegs in the wall. One goes off when glass touches it, with a small bang that breaks thin glass close by and cracks more | Moving | 1 |
 | 2 | **Steady arm** | Hold to keep swinging the hammer | Acting | 1.5 |
 | 3 | **Fireball** | A bolt that parts every rope in a small circle | Acting | 2 |
 | 4 | Fourth burner | One more bolt before you wait | a change | 2.5 |

@@ -3,6 +3,7 @@ import { BURNERS } from '../data/room.ts';
 import { aim, headOf, ropesOf } from '../rules/acting/bolt.ts';
 import { ready } from '../rules/paying/heat.ts';
 import type { Mass, Point, RuleEvent, World } from '../rules/world.ts';
+import { Pegs } from './pegs.ts';
 import { Planks } from './planks.ts';
 import { drawPointer, lightAbove } from './pointer.ts';
 import { poseOf, ropePath } from './pose.ts';
@@ -25,6 +26,7 @@ export class Fires {
   readonly tails = new Tails();
   readonly trail = new Trail();
   readonly planks = new Planks();
+  readonly pegs = new Pegs();
   readonly sparks: Sparks;
   /** Iron rings whose knot has burnt away. The ring itself stays where it was. */
   readonly rings: Mass[] = [];
@@ -39,6 +41,7 @@ export class Fires {
   hear(events: RuleEvent[]): void {
     this.tails.hear(events);
     this.planks.hear(events);
+    this.pegs.hear(events, this.sparks);
     this.trail.hear(events, this.sparks);
     const { sparks } = this;
     sparks.hear(events);
@@ -66,6 +69,7 @@ export class Fires {
     this.tails.advance(dt, world, part, this.sparks);
     this.sparks.advance(dt);
     this.planks.advance(dt, this.sparks);
+    this.pegs.advance(dt);
     this.trail.advance(dt);
     this.cleared += dt;
     for (const [id, w] of this.warmth) if (w > dt / WARM) this.warmth.set(id, w - dt / WARM); else this.warmth.delete(id);
@@ -86,6 +90,7 @@ export class Fires {
   clear(): void {
     this.tails.clear();
     this.planks.clear();
+    this.pegs.clear();
     this.trail.clear();
     this.rings.length = 0;
     this.warmth.clear();
@@ -124,6 +129,7 @@ export class Fires {
     if (pointer && world.fire === 'bolt' && !world.run.over) this.target(props, world, part, pointer);
     this.tails.drawFlames(props);
     this.trail.draw(props);
+    this.pegs.drawRings(props, world.kit.blast, calm);
     for (const b of world.bolts) {
       const now = b.flown - 1 + part, [x, y] = headOf(b, now);
       for (let i = 0; i < 4; i++) props.streak(...headOf(b, now - (STREAK * (i + 1)) / 4), x, y, 15 - i * 2.5, COLOUR.flame, 0.75);

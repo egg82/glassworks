@@ -7,6 +7,7 @@ import { SHAPES } from '../rules/moving/shape.ts';
 import { endAt } from '../rules/hanging/ropes.ts';
 import type { Glass, Mass, World } from '../rules/world.ts';
 import { placeOn, poseOf, ropePath, type Pose } from './pose.ts';
+import { drawPegs } from './pegs.ts';
 import { COLOUR, type Props } from './props.ts';
 import type { Broken } from './broken.ts';
 import type { Fires } from './fires.ts';
@@ -119,6 +120,7 @@ function drawThings(stage: Stage, world: World, part: number, broken: Broken, fi
   ropes(props, world, part);
   if (loose) fires?.planks.draw(props, fires.sparks.calm());
   if (hung) fires?.tails.draw(props);
+  if (hung) drawPegs(props, world.pegs);
   if (loose) for (const r of fires?.rings ?? []) ring(props, r, part, false);
   const poses = [...world.glass.map(g => [g, poseOf(g, part)] as const), ...(loose ? broken.waiting() : []).map(g => [g, poseOf(g, 1)] as const)];
   for (const [g, at] of poses) if (!GLASS[g.kind].part) yoke(props, g, at);

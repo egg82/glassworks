@@ -8,6 +8,7 @@ import { pick, roll, shuffled, type Dice } from '../random.ts';
 import { hang } from '../run.ts';
 import { emptyWorld, type World } from '../world.ts';
 import { dealColours } from './colours.ts';
+import { placePegs } from './place-pegs.ts';
 import { SET_PIECES, type SetName, type Slot } from './sets.ts';
 
 const PUZZLES = (Object.keys(SET_PIECES) as SetName[]).filter(k => k !== 'still');
@@ -71,6 +72,7 @@ export function puzzleRoom(seed: number, kit: Kit, clockRuns = false): World {
     if (rig(w, choices) && hangsWell(w)) break;
   }
   dealColours(w);
+  placePegs(w);
   for (const m of [...w.glass, ...w.racks]) m.vx = m.vy = m.w = 0;
   w.step = 0;
   hang(w, clockRuns);

@@ -1,17 +1,18 @@
 import { COLOURS, GLASS } from '../data/glass.ts';
 import { SHAPES } from '../rules/moving/shape.ts';
 import type { Glass, RuleEvent } from '../rules/world.ts';
-import type { Props } from './props.ts';
+import { COLOUR, type Props } from './props.ts';
 
 /** Seconds the glass stays lit, and its star, which is gone before the glass flies apart. */
 const LASTS = 0.16, STAR_LASTS = 0.09;
-/** No thick glass may have gone for this many seconds before a flash, so there are never more than three in a second. */
+/** No thick glass may have gone, and no peg have flashed, for this many seconds before a flash, so there are never more than three in a second. */
 const APART = 0.34;
 const RAYS = 7;
 
-interface Burst { glass: Glass; x: number; y: number; size: number; age: number; turn: number }
+/** `glass` is null for the bang of a peg. */
+interface Burst { glass: Glass | null; x: number; y: number; size: number; age: number; turn: number }
 
-/** Thick glass lights up in its own colour as it goes, with a white star where it was hit. Only for looks: it lights nothing else. */
+/** Thick glass lights up in its own colour as it goes, with a white star where it was hit. A peg going off is a small orange flash. Only for looks: it lights nothing else. */
 export class Flash {
   private all: Burst[] = [];
   /** Seconds since thick glass last went, flash or none. */
@@ -24,6 +25,12 @@ export class Flash {
       if (e.type !== 'going' || GLASS[e.glass.kind].class !== 'thick') continue;
       const { top, foot, halfWidth } = SHAPES[e.glass.kind];
       if (this.since >= APART && !this.calm()) this.all.push({ glass: e.glass, x: e.blow.x, y: e.blow.y, size: Math.max(halfWidth, (foot - top) / 2), age: 0, turn: Math.random() * 6 });
+      this.since = 0;
+    }
+    // after the glass, which matters more when both come at once
+    for (const e of events) {
+      if (e.type !== 'bang' || this.since < APART || this.calm()) continue;
+      this.all.push({ glass: null, x: e.x, y: e.y, size: 95, age: 0, turn: 0 });
       this.since = 0;
     }
   }
@@ -41,6 +48,11 @@ export class Flash {
   draw(props: Props): void {
     for (const { glass: g, x, y, size, age, turn } of this.all) {
       const left = 1 - age / LASTS;
+      if (!g) {
+        props.glow(x, y, size * 1.7, COLOUR.flame, 1.3 * left);
+        props.glow(x, y, size * 0.5, [1, 0.85, 0.6], 2 * left);
+        continue;
+      }
       props.glow(g.x, g.y, size * 1.7, COLOURS[g.hue]!.fleck, 0.4 * left);
       const star = 1 - age / STAR_LASTS;
       if (star <= 0) continue;

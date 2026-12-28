@@ -25,5 +25,7 @@ export function turnTrap(kept: Saved, pane: Pane): Saved {
   return { ...kept, off: isOff(kept, pane) ? kept.off.filter(name => name !== pane.name) : [...kept.off, pane.name] };
 }
 
-/** What a run is started with once these panes are set. */
+/** What a run is started with once these panes are set, and none of them is taken down. */
 export const kitOf = (set: readonly Pane[]): Kit => set.reduce((kit, { changes }) => ({ ...kit, ...changes }), START);
+
+export const kitFrom = (kept: Saved): Kit => kitOf(PANES.filter(p => isSet(kept, p) && !isOff(kept, p)));

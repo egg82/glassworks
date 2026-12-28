@@ -15,6 +15,12 @@ export function hit(voices: Voices, pan: number): void {
   voices.play('thud', .5, jitter(.12), pan);
 }
 
+/** A peg going off: a short dull bang, quieter than any break, so that the glass it breaks is what is heard. */
+export function bang(voices: Voices, pan: number): void {
+  voices.play('thud', .34, .8 * jitter(.1), pan);
+  voices.hiss(0, .12, .10, 420, .7, 'bandpass', .004);
+}
+
 export function swish(voices: Voices): void {
   voices.hiss(0, .12, .05, 700, 1.1, 'bandpass', .03);
 }
