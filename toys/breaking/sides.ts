@@ -3,7 +3,7 @@ import { CrackSheet, type Piece } from '../../src/rules/breaking/sheet.ts';
 import type { Glass } from '../../src/rules/world.ts';
 import { REAL, RealSheet } from './real.ts';
 
-/** Once a frame has spent this long on cracks, the rest waits for the next one, as in the game. */
+/** Once a side has spent this long on cracks in a frame, the rest of its glass waits for the next one, as in the game. */
 const ENOUGH_MS = 2;
 interface Kept { sheet: CrackSheet | RealSheet; marks: number; pieces: Piece[] | null }
 
@@ -29,17 +29,17 @@ export class TwoWays extends Sheets {
 
   /** Works out new marks. Both sides are hit in the same step, so each side's time is counted by itself. */
   override work(glass: Glass[]): void {
-    const spent = [0, 0], from = performance.now();
+    const spent = [0, 0];
     for (const g of glass) {
       const k = this.keep(g), side = Number(this.isReal(g)), began = performance.now();
-      if (k.marks === g.marks.length) continue;
+      // neither side waits for the other, or one would always seem slower to crack
+      if (k.marks === g.marks.length || spent[side]! > ENOUGH_MS) continue;
       for (; k.marks < g.marks.length; k.marks++) {
         const m = g.marks[k.marks]!;
         k.sheet.hit(m);
         if (m.shatters) this.left[side] = (k.pieces = k.sheet.pieces()).length;
       }
       spent[side]! += performance.now() - began;
-      if (performance.now() - from > ENOUGH_MS * 2) break;
     }
     spent.forEach((ms, i) => { this.worst[i] = Math.max(this.worst[i]!, ms); });
   }
