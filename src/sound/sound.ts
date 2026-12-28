@@ -2,7 +2,7 @@
 
 import { GLASS } from '../data/glass.ts';
 import type { RuleEvent } from '../rules/world.ts';
-import { crack, hit, knock, snap, swish, thump } from './blows.ts';
+import { crack, hit, knock, snap, snapGlass, swish, thump } from './blows.ts';
 import { breath, cough, lastBreath, splash } from './flame.ts';
 import { Pile } from './pile.ts';
 import { panAt } from './place.ts';
@@ -86,6 +86,12 @@ export class Sound {
         break;
       case 'drawn':
         this.drawn += Math.hypot(event.to[0] - event.from[0], event.to[1] - event.from[1]);
+        break;
+      case 'snapped':
+        snapGlass(voices, panAt(event.x));
+        break;
+      case 'freed':
+        if (GLASS[event.glass.kind].into) voices.hush(.2, .4);
         break;
       case 'missed':
         splash(voices, panAt(event.x));

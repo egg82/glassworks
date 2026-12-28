@@ -23,6 +23,12 @@ export function crack(voices: Voices, pan: number, thick: boolean): void {
   voices.play('crack', thick ? .6 : .42, jitter(.2) * (thick ? .7 : 1), pan);
 }
 
+/** A glass joint giving way: a sharp crack, and the tube ringing for a moment. */
+export function snapGlass(voices: Voices, pan: number): void {
+  voices.play('crack', .5, 1.35 * jitter(.12), pan);
+  voices.tone(1180 * jitter(.2), .003, .16, .07, pan);
+}
+
 /** Thick glass coming down whole: the floor's thump, and the vessel booming once. `force` runs from 0 to 1. */
 export function thump(voices: Voices, force: number, pan: number): void {
   voices.play('thud', .35 + .55 * force, .62, pan);

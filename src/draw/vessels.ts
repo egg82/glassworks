@@ -1,7 +1,8 @@
 import { GLASS, KIND_NAMES } from '../data/glass.ts';
 import { STEPS_PER_SECOND } from '../data/motion.ts';
 import { PROFILES } from '../rules/moving/profile.ts';
-import type { Glass } from '../rules/world.ts';
+import { SHAPES } from '../rules/moving/shape.ts';
+import type { Glass, Point } from '../rules/world.ts';
 import { Batch, compile, type GL, type Program } from './gl.ts';
 import {
   CRACK_FRAGMENT, CRACK_NAMES, CRACK_SIZES, CRACK_VERTEX, GLASS_FRAGMENT, GLASS_NAMES, GLASS_SIZES, GLASS_VERTEX, SHARD_FRAGMENT, SHARD_SIZES,
@@ -18,9 +19,11 @@ const MOST_VERTICES = 120000;
 const CRACK_WIDTH = 4.4;
 const CORNERS = [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]] as const;
 /** How thick each kind's wall and foot are, and how it is cut: 0 smooth, 1 a pressed slab, 5 diamonds. */
+const BELLY = [6, 13, 0] as const;
 const MAKE: Record<(typeof KIND_NAMES)[number], readonly [wall: number, foot: number, cut: number]> = {
   bulb: [2.6, 3, 0], flask: [3.4, 8, 0], wine: [3.6, 12, 0], float: [4, 5, 0], bottle: [4, 9, 0], decanter: [6, 14, 5],
   jar: [7, 15, 0], demijohn: [9, 16, 0], brick: [60, 0, 1],
+  belly: BELLY, crown: BELLY, brow: BELLY, hip: BELLY, keel: BELLY, cheek: BELLY, neck: [3, 0, 0], beak: [3, 0, 0], arm: [3, 4, 0], ring: [9, 0, 0],
 };
 
 /** Every kind's outline as one row of a picture: radius, radius of the hollow, slope, cut. */
@@ -70,6 +73,7 @@ export class Vessels {
 
   /** `warm` is 1 as a bolt passes it, and fades to 0. */
   whole(g: Glass, at: Pose, warm = 0): void {
+    if (GLASS[g.kind].cut) return this.chunk(g, at);
     const p = PROFILES[g.kind], r = p.widest + 1, row = KIND_NAMES.indexOf(g.kind);
     for (const [i, j] of CORNERS) {
       const x = i ? r : -r, y = j ? p.foot + 1 : p.top - 1;
@@ -77,9 +81,18 @@ export class Vessels {
     }
   }
 
+  /** A part cut from something bigger, drawn as a thick piece of its wall. */
+  private chunk(g: Glass, at: Pose): void {
+    const { scale } = GLASS[g.kind], { outline: [own], middle } = SHAPES[g.kind];
+    if (!own || own.round) return;
+    for (const [[x, y], inside] of fan(own.v.map(([x, y]): Point => [x / scale, y / scale]))) {
+      this.shards.add(at.x, at.y, x, y, ...middle, at.a, scale, 0, 0, g.hue, KIND_NAMES.indexOf(g.kind), 1, seedOf(g), inside, 0);
+    }
+  }
+
   /** The cracks in a piece, as far as they have run by now. `steps` counts from when the room was hung. */
   cracked(g: Glass, at: Pose, sheet: CrackSheet, steps: number): void {
-    const { scale } = GLASS[g.kind], row = KIND_NAMES.indexOf(g.kind), c = Math.cos(at.a) * scale, s = Math.sin(at.a) * scale;
+    const { scale } = GLASS[g.kind], row = KIND_NAMES.indexOf(g.kind), c = Math.cos(at.a) * scale, s = Math.sin(at.a) * scale, [mx, my] = SHAPES[g.kind].middle;
     for (const line of sheet.lines) {
       const age = (steps - g.marks[line.mark]!.step) / STEPS_PER_SECOND, fresh = Math.exp(-age * 7);
       for (let i = 1; i < line.points.length; i++) {
@@ -91,7 +104,7 @@ export class Vessels {
         for (const [j, side] of CORNERS) {
           const e = j ? q : p, w = (0.16 + 0.84 * line.width[i - 1 + j]!) * CRACK_WIDTH * (line.hair ? 0.55 : 1), k = (side * 2 - 1) * w / scale;
           const x = e[0] + nx * k, y = e[1] + ny * k;
-          this.cracks.add(at.x + x * c - y * s, at.y + x * s + y * c, x, y, side * 2 - 1, nx * c - ny * s, nx * s + ny * c, w, g.hue, row, fresh, seedOf(g));
+          this.cracks.add(at.x + x * c - y * s, at.y + x * s + y * c, x + mx, y + my, side * 2 - 1, nx * c - ny * s, nx * s + ny * c, w, g.hue, row, fresh, seedOf(g));
         }
       }
     }

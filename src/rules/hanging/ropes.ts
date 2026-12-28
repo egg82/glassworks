@@ -1,4 +1,4 @@
-import type { End, Glass, Mass, Point, Rope, World } from '../world.ts';
+import type { End, Glass, Joint, Mass, Point, Rope, World } from '../world.ts';
 
 /** Where a rope's end is in the room. */
 export function endAt(e: End): Point {
@@ -17,7 +17,7 @@ export function lengthOf(path: Point[]): number {
 
 /** Hangs a rope between two ends, just long enough for where they are now. */
 export function tie(world: World, a: End, b: End, over: Point[] = [], wheels = false): Rope {
-  const rope: Rope = { id: world.nextId++, a, b, over, wheels, length: 0 };
+  const rope: Rope = { id: world.nextId++, a, b, over, wheels, length: 0, slips: 0 };
   rope.length = lengthOf(pathOf(rope));
   world.ropes.push(rope);
   return rope;
@@ -32,12 +32,23 @@ function drop(world: World, rope: Rope, segment: number, x: number, y: number, b
 export function part(world: World, rope: Rope, segment: number, x: number, y: number): void {
   if (!world.ropes.includes(rope)) return;
   drop(world, rope, segment, x, y);
+  slip(world, rope);
   letGo(world);
+}
+
+/** The nearest rope that holds up the same piece takes the strain, and slips. */
+function slip(world: World, gone: Rope): void {
+  const beside = world.ropes.filter(r => r.slips && r.b.on === gone.b.on), off = (r: Rope) => Math.hypot(r.b.x - gone.b.x, r.b.y - gone.b.y);
+  const next = beside.sort((p, q) => off(p) - off(q))[0];
+  if (!next) return;
+  next.length += next.slips;
+  next.slips = 0;
 }
 
 /** Takes a piece out of the room. Its ropes fall slack from where it was. */
 export function takeAway(world: World, gone: Glass): void {
   world.glass = world.glass.filter(g => g !== gone);
+  world.joints = world.joints.filter(j => j.a.on !== gone && j.b.on !== gone);
   for (const r of world.ropes) {
     if (r.a.on === gone) drop(world, r, 1, ...endAt(r.a), false);
     else if (r.b.on === gone) drop(world, r, r.over.length + 1, ...endAt(r.b), false);
@@ -60,11 +71,34 @@ function loosen(world: World, knot: Mass, burnt: boolean): void {
   }
 }
 
+/** Everything joined to a mass, itself included. `without` leaves one joint out. */
+export function joinedTo(world: World, from: Mass, without: Joint | null = null): Set<Mass> {
+  const found = new Set([from]);
+  for (const m of found) for (const j of world.joints) {
+    if (j === without) continue;
+    if (j.a.on === m) found.add(j.b.on!);
+    else if (j.b.on === m) found.add(j.a.on!);
+  }
+  return found;
+}
+
+export const weightOf = (all: Set<Mass>) => [...all].reduce((t, m) => t + 1 / m.im, 0);
+
+/** Glass that is joined never meets itself, and strikes with all its weight. */
+function regroup(world: World): void {
+  for (const g of world.glass) {
+    const all = joinedTo(world, g);
+    g.group = Math.min(...[...all].map(m => m.id));
+    g.gim = 1 / weightOf(all);
+  }
+}
+
 /**
- * A mass is held while a chain of ropes leads from it up to the beam. Over a wheel, each side holds the other. A knot that
+ * A mass is held while a chain of ropes leads from it up to the beam. Over a wheel, or by a joint, each side holds the other. A knot that
  * nothing holds comes undone, so no loose point is left to drag glass about.
  */
 export function letGo(world: World): void {
+  regroup(world);
   const held = new Set<Mass>(world.knots.filter(k => !k.im));
   for (let grew = true; grew;) {
     const before = held.size;
@@ -72,9 +106,16 @@ export function letGo(world: World): void {
       if (b.on && (!a.on || held.has(a.on))) held.add(b.on);
       if (over.length && a.on && b.on && held.has(b.on)) held.add(a.on);
     }
+    for (const { a, b } of world.joints) {
+      if (held.has(a.on!)) held.add(b.on!);
+      else if (held.has(b.on!)) held.add(a.on!);
+    }
     grew = held.size > before;
   }
-  for (const g of world.glass) g.free = !held.has(g);
+  for (const g of world.glass) {
+    if (!g.free && !held.has(g)) world.events.push({ type: 'freed', glass: g });
+    g.free = !held.has(g);
+  }
   for (const k of world.knots) if (!held.has(k)) loosen(world, k, false);
 }
 

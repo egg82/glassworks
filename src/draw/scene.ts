@@ -5,6 +5,7 @@ import { PILE } from '../data/pile.ts';
 import { BEAM, BURNERS, FLOOR, HAMMER_LINE, PLAY } from '../data/room.ts';
 import { PROFILES } from '../rules/moving/profile.ts';
 import { SHAPES } from '../rules/moving/shape.ts';
+import { endAt } from '../rules/hanging/ropes.ts';
 import type { Glass, Mass, World } from '../rules/world.ts';
 import { placeOn, poseOf, ropePath, type Pose } from './pose.ts';
 import { COLOUR, type Props } from './props.ts';
@@ -85,6 +86,19 @@ function collar(props: Props, g: Glass, at: Pose): void {
   if (g.kind === 'brick') props.rope([placeOn(at, 0, p.top * k), placeOn(at, 0, p.foot * k)], r);
 }
 
+/** A brass collar where glass is joined to glass. */
+function joints(props: Props, world: World, part: number): void {
+  for (const { a, b } of world.joints) {
+    const at = poseOf(a.on!, part), [x, y] = placeOn(at, a.x, a.y), to = poseOf(b.on!, part), dx = to.x - x, dy = to.y - y, long = Math.hypot(dx, dy) || 1;
+    props.bar(x - (dx / long) * 8, y - (dy / long) * 8, x + (dx / long) * 8, y + (dy / long) * 8, 8, COLOUR.brass);
+  }
+}
+
+/** Brass lugs where the still's ropes are tied. */
+function lugs(props: Props, world: World): void {
+  for (const r of world.ropes) if (world.glass.some(g => g === r.b.on && g.kind === 'belly')) props.disc(...endAt(r.b), 8, COLOUR.brass, 1);
+}
+
 /** Everything that hangs or lies in the room, `part` of the way to the next step. */
 export function drawWorld(stage: Stage, world: World, part: number, broken: Broken, fires?: Fires): void {
   const { props, vessels } = stage;
@@ -92,14 +106,16 @@ export function drawWorld(stage: Stage, world: World, part: number, broken: Brok
   fires?.tails.draw(props);
   for (const r of fires?.rings ?? []) ring(props, r, part, false);
   const poses = [...world.glass.map(g => [g, poseOf(g, part)] as const), ...broken.waiting().map(g => [g, poseOf(g, 1)] as const)];
-  for (const [g, at] of poses) yoke(props, g, at);
+  for (const [g, at] of poses) if (!GLASS[g.kind].part) yoke(props, g, at);
   for (const [g, at] of poses) {
     vessels.whole(g, at, fires?.warmthOf(g.id));
     const sheet = g.cracked && broken.sheets.of(g);
     if (sheet) vessels.cracked(g, at, sheet, world.step + part);
   }
   stage.layer();
-  for (const [g, at] of poses) collar(props, g, at);
+  for (const [g, at] of poses) if (!GLASS[g.kind].part) collar(props, g, at);
+  joints(props, world, part);
+  lugs(props, world);
   stage.layer();
   stage.settle(broken.shards);
   for (const [g, at] of poses) if (at.y + SHAPES[g.kind].reach > FLOOR - PILE.ankles) stage.pile.drawFront(at.x, SHAPES[g.kind].reach);
