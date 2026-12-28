@@ -111,6 +111,8 @@ export interface Bolt {
   target: Target | null;
   /** Where the press was, and where the bolt is heading now. */
   aim: Point; to: Point;
+  /** Where it set out from, and whether it is past what it was aimed at and parts all it meets. */
+  from: Point; through: boolean;
   /** The steps the flight takes, and the steps flown. */
   steps: number; flown: number;
   /** The ids of the glass it has passed. */
