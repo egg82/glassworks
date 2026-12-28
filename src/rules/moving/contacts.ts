@@ -17,7 +17,7 @@ export interface Contact {
   j: number; f: number;
 }
 
-const room = (): Pushed => ({ x: 0, y: 0, vx: 0, vy: 0, w: 0, im: 0, ii: 0 });
+export const room = (): Pushed => ({ x: 0, y: 0, vx: 0, vy: 0, w: 0, im: 0, ii: 0 });
 
 /** How fast `a` closes on `b` at a place. */
 const closing = (a: Pushed, b: Pushed, n: Point, x: number, y: number) =>
@@ -30,9 +30,9 @@ function shareBlow(a: Pushed, b: Pushed, n: Point, j: number, aGoes: boolean, bG
   b.vx += n[0] * forB; b.vy += n[1] * forB;
 }
 
-/** Two things have met: see what the blow does to them, and add what the solver needs to keep them apart. */
+/** Two things have met: see what the blow does to them, and keep them apart if both live. */
 export function meet(world: World, list: Contact[], a: Glass, other: Glass | null, t: Touch, on: keyof typeof SURFACE): void {
-  const b = other ?? room(), { n } = t, { e, mu, passes } = SURFACE[on];
+  const b = other ?? room(), { n } = t, { passes } = SURFACE[on];
   if (other) world.touching.push([a, other]);
   let speed = 0, hx = 0, hy = 0;
   for (const [x, y] of t.at) {
@@ -46,6 +46,12 @@ export function meet(world: World, list: Contact[], a: Glass, other: Glass | nul
     const bGoes = !!other && hit(world, other, { speed: all * forB * passes, x: hx, y: hy, by: on });
     if (aGoes || bGoes) return shareBlow(a, b, n, j, aGoes, bGoes);
   }
+  press(list, a, b, t, on);
+}
+
+/** Adds what the solver needs to keep two things apart. */
+export function press(list: Contact[], a: Pushed, b: Pushed, t: Touch, on: keyof typeof SURFACE): void {
+  const { n } = t, { e, mu } = SURFACE[on];
   for (const [x, y, depth] of t.at) {
     const ax = x - a.x, ay = y - a.y, bx = x - b.x, by = y - b.y, tx = -n[1], ty = n[0];
     const turnA = ax * n[1] - ay * n[0], turnB = bx * n[1] - by * n[0];
@@ -84,5 +90,3 @@ export function easeApart(c: Contact): void {
   a.x -= (n[0] * d * a.im) / s; a.y -= (n[1] * d * a.im) / s;
   b.x += (n[0] * d * b.im) / s; b.y += (n[1] * d * b.im) / s;
 }
-
-
