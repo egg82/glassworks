@@ -9,4 +9,7 @@ export interface Kit {
   readonly pieces: readonly [number, number];
 }
 
+/** What a new game starts with. The panes climb from here back up to about the other one. */
+export const START: Kit = { burners: 3, relight: 2.5, sets: [3, 3], pieces: [9, 14] };
+
 export const KIT: Kit = { burners: 5, relight: 1.5, sets: [4, 5], pieces: [16, 20] };

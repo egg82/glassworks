@@ -17,9 +17,8 @@ const SECONDS_BETWEEN_CUTS = 1;
 const LONGEST = 60;
 
 /** Lets a hand play a room for `acts` seconds, or until no rope is left, then gives it `settles` at most to lie still. */
-export function play(seed: number, hand: Hand, acts: number, settles: number, fire: World['fire'] = 'bolt'): RunReport {
+export function play(seed: number, hand: Hand, acts: number, settles: number): RunReport {
   const world = puzzleRoom(seed, KIT), { hung } = world.run;
-  world.fire = fire;
   const acting = () => world.ropes.length > 0 && world.step < acts * STEPS_PER_SECOND;
   while (world.step < (acts + settles) * STEPS_PER_SECOND && (acting() || moving(world))) {
     const [press, ...drawn] = (acting() && hand(world)) || [];
@@ -32,6 +31,16 @@ export function play(seed: number, hand: Hand, acts: number, settles: number, fi
     stillUp: world.glass.filter(g => !g.free).length,
     lost: world.glass.filter(g => !inside(g.x, g.y)).length,
   };
+}
+
+/** Lets a hand play a run as the game does, until it is over. */
+export function playOut(world: World, hand: Hand): void {
+  world.run.begun = world.step;
+  while (!world.run.over) {
+    const [press, ...drawn] = hand(world) ?? [];
+    step(world, press, drawn);
+    world.events = [];
+  }
 }
 
 /** Parts a rope a second, at random, until none are left and everything lies still. */
