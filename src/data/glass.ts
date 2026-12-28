@@ -63,6 +63,9 @@ const HOURGLASS = [[-68, 0], [-67, 27], [-60, 29], [-56, 22], [-49, 26], [-35, 3
 const LANTERN = [[-46, 25], [-43, 28], [-38, 25], [-26, 18], [-14, 22], [2, 38], [20, 46], [38, 43], [52, 33], [56, 31], [60, 32], [62, 0]] as const;
 /** A handle is a hoop of three rods. */
 const rod = (long: number, weight: number) => ({ class: 'thin', weight, toughness: 340, scale: 1, part: true, profile: [[-long, 0], [1 - long, 4], [4 - long, 5.5], [long - 4, 5.5], [long - 1, 4], [long, 0]] }) as const;
+/** A coil is rings, each the arm of the one under it. The lowest is the piece, and the rope is on the highest. */
+const coil = { class: 'middle', weight: 0.24, toughness: 550, scale: 1, runsOn: true, profile: [[-13, 12], [-10, 18], [-6, 27], [0, 31], [6, 27], [10, 18], [13, 12]] } as const;
+const nextUp = (kind: string, rings: number) => ({ kind, at: [0, -24], turn: 0, joint: [0, -12], tie: -24 * rings - 11 }) as const;
 const half = (keeps: GlassKind['keeps']) => ({ class: 'thick', weight: 3, toughness: 900, scale: 0.92, profile: BRICK, part: true, keeps }) as const;
 const bulbOf = (keeps: GlassKind['keeps']) => ({ class: 'middle', weight: 0.6, toughness: 480, scale: 1, profile: HOURGLASS, part: true, alike: true, keeps }) as const;
 const chunk = (cut: GlassKind['cut']) => ({ class: 'thick', weight: 8, toughness: 900, scale: 1.9, profile: BELLY, part: true, cut }) as const;
@@ -113,6 +116,7 @@ const kinds = {
     class: 'middle', after: 4, weight: 1.1, toughness: 550, scale: 1, profile: LANTERN,
     arm: { kind: 'lanternGrip', at: [0, -88], turn: Math.PI / 2, joint: [0, -46], tie: -94 },
   },
+  coil: { ...coil, after: 5, arm: nextUp('coilFourth', 4) },
   jar: {
     class: 'thick', weight: 7, toughness: 900, scale: 0.85,
     profile: [[-98, 41], [-95, 46], [-86, 46], [-82, 40], [-74, 40], [-66, 48], [-54, 65], [-40, 72], [-26, 74], [66, 74], [82, 71], [92, 62], [96, 0]],
@@ -138,6 +142,10 @@ const kinds = {
   lanternGrip: { ...rod(25, 0.1), arm: { kind: 'lanternLeft', at: [-28, 43], turn: 0.2, joint: [-20, 0] } },
   lanternLeft: { ...rod(44, 0.1), arm: { kind: 'lanternRight', at: [56, 0], turn: -0.2, joint: [48, -43] } },
   lanternRight: rod(44, 0.1),
+  coilFourth: { ...coil, part: true, arm: nextUp('coilThird', 3) },
+  coilThird: { ...coil, part: true, arm: nextUp('coilSecond', 2) },
+  coilSecond: { ...coil, part: true, arm: nextUp('coilTop', 1) },
+  coilTop: { ...coil, part: true },
   stopper: { class: 'thin', weight: 0.2, toughness: 200, scale: 1, profile: DECANTER, part: true, keeps: [-70, -46] },
   decanterBody: { class: 'middle', weight: 1, toughness: 550, scale: 1, profile: DECANTER, part: true, keeps: [-45, 60] },
   belly: { class: 'thick', weight: 40, worth: 40, toughness: 420, scale: 1.9, profile: BELLY, part: true, into: ['crown', 'brow', 'hip', 'keel', 'cheek'] },
