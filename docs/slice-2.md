@@ -35,7 +35,7 @@ held up by heat, so more shots on top of that would be worth nothing.
 
 ## Earning
 
-- **One currency: glass, by weight.** Thin and middle glass is worth 3, thick 15, the still 40. A full room holds about 110 at the
+- **One currency: glass, by weight.** Thin and middle glass is worth 3, thick 15, the still 40, a long tube 12. A full room holds about 110 at the
   start, and about 135 once it hangs as much as in slice 1.
 - **Only broken glass counts,** and it counts when it breaks. What it is worth lies on the floor until it is burnt.
 - Clearing the room adds a tenth.
@@ -123,13 +123,13 @@ A way to hang and a kind of glass can come with the same pane, and share its fir
 | **Mobile:** a bar on an iron chain, which fire can't part, with one thick piece on one side and small glass on the other | Take one side off, and the other sinks and swings |
 | **Clash:** two thick pieces held apart, with small glass between them, on ropes that meet at a ring | Part both at once, and they meet in the middle and crack. Then the ring drops them |
 | **Two racks,** one under the other | The glass of the upper one falls onto the glass of the lower, and both break. Part a lower rope first, and more goes |
-| **Level:** a long tube on two ropes, with a small piece at each end. It never shares a room with a garland or a clash, so that the pegs keep their places | Part one, and the tube swings down on the other into the piece on that side. Part both, and it lands flat and comes apart into its four lengths |
+| **Level:** a long tube on two ropes, with a small piece at each end. It never shares a room with a garland or a clash, so that the pegs keep their places | Part one, and the tube swings down on the other into the piece on that side. Part both, and it bursts on the floor, often all but a length or two |
 
 | Glass | How it goes |
 |---|---|
 | **Hourglass** | Snaps at the waist, and both halves fall by themselves |
 | **Coil,** as on the still | Goes ring by ring, away from the hit |
-| **Long tube** | Four lengths that look like one. A blow that would crack it snaps it at the joint nearest to where it lands, and both sides stay glass, on whatever rope still holds them. A single length just breaks. It pays once, when the last one does |
+| **Long tube** | Four lengths that look like one. A blow that would crack it snaps it at the joint nearest to where it lands, and both sides stay glass, on whatever rope still holds them. The floor breaks its lengths as it would any glass, and a single length just breaks. It pays once, when the last one does |
 | **Lantern** | Its handle comes off first and stays on the rope |
 | **Oil lamp** without oil | The thin chimney pops, and the heavy foot falls on |
 | **Paperweight** | A small solid ball, the heaviest for its size. The hammer drives it across the floor through other glass. It stands two blows, cracking further with each, and the third finishes it. It never hangs in a clash |

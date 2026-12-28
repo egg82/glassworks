@@ -52,7 +52,7 @@ export interface GlassKind {
   alike?: true;
   /** When it goes, whatever is joined to it and runs on as well goes next. Nothing takes its arm off before that. */
   runsOn?: true;
-  /** While it is joined to other glass, a blow that would crack or break it snaps the nearest joint instead of breaking it. Nothing else snaps one. */
+  /** While it is joined to other glass, a blow that would crack or break it snaps the nearest joint instead of breaking it, unless it is one that `BREAKS_JOINED`. Nothing else snaps one. */
   snaps?: true;
 }
 
@@ -70,7 +70,7 @@ const coil = { class: 'middle', weight: 0.24, toughness: 550, scale: 1, runsOn: 
 const nextUp = (kind: string, rings: number) => ({ kind, at: [0, -24], turn: 0, joint: [0, -12], tie: -24 * rings - 11 }) as const;
 /** A long tube is four lengths of one profile, each the arm of the one before. It hangs level, so each lies on its side, foot to the left. */
 const TUBE = [[-100, 8], [-98.6, 9.8], [-96, 9.8], [-93.4, 8.6], [93.4, 8.6], [96, 9.8], [98.6, 9.8], [100, 8]] as const;
-const length = (keeps: GlassKind['keeps']) => ({ class: 'middle', weight: 0.4, toughness: 550, scale: 1.52, profile: TUBE, part: true, alike: true, snaps: true, keeps }) as const;
+const length = (keeps: GlassKind['keeps']) => ({ class: 'middle', weight: 0.4, worth: 12, toughness: 400, scale: 1.52, profile: TUBE, part: true, alike: true, snaps: true, keeps }) as const;
 const nextAlong = (kind: string) => ({ kind, at: [76, 0], turn: Math.PI / 2, joint: [38, 0] }) as const;
 const half = (keeps: GlassKind['keeps']) => ({ class: 'thick', weight: 3, toughness: 900, scale: 0.92, profile: BRICK, part: true, keeps }) as const;
 const bulbOf = (keeps: GlassKind['keeps']) => ({ class: 'middle', weight: 0.6, toughness: 480, scale: 1, profile: HOURGLASS, part: true, alike: true, keeps }) as const;
