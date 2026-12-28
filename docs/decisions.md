@@ -149,13 +149,12 @@ see it.
 
 - **Rejected:** a separate window above the room, which the view tilts up to.
 
-## A pane clicks into place
+## A pane fills with pieces of glass
 
-Setting a pane should feel like a mechanism in The Room.
+One press sends a bunch of hot glass flying from the furnace into the pane, all at once. The pieces cool to its colour on the way, land
+with small clinks that climb a scale, and fit together exactly. The last one snaps home like a wooden piece, the lines between them close,
+and the pane rings its own note. What was smashed becomes the window. As built in `toys/window`.
 
-- **Round panes turn like a key.**
-- **Long petals are fitted like a jigsaw piece:** brought up a little askew, caught on the edge, wiggled until they find their place, and
-  snapped in. The catch and the snap must be seen as well as heard. A smooth turn into place looks mechanical.
-- **The snap sounds like a wooden piece going home.**
+- **Rejected:** a whole pane fitted like a jigsaw piece or turned like a key. Good, but it doesn't show where the glass came from.
+- **Rejected:** a pane that slides into place, and lead that closes round it.
 - **Rejected:** holding a button to pour each pane. Repetitive by the tenth.
-- **Rejected:** a pane that slides into place, and lead that closes round a petal, which looked a little odd on a long piece.
