@@ -118,8 +118,11 @@ export type RuleEvent =
   | { type: 'cracked'; glass: Glass; blow: Blow }
   /** The blow has landed; the glass flies apart a moment later. */
   | { type: 'going'; glass: Glass; blow: Blow }
-  /** `chain` counts the breaks that have followed each other closely, this one included. `into` is the glass it left behind. */
-  | { type: 'shattered'; glass: Glass; blow: Blow; chain: number; into: Glass[] }
+  /** `chain` counts the breaks that have followed each other closely, this one included. `into` is the glass it left behind, and it
+   * `counts` when that was the last of something that was hung. */
+  | { type: 'shattered'; glass: Glass; blow: Blow; chain: number; into: Glass[]; counts: boolean }
+  /** A crack has taken this part off a piece, which carries on without it. */
+  | { type: 'shed'; glass: Glass; off: Glass }
   /** A glass joint has given way here. */
   | { type: 'snapped'; joint: Joint; x: number; y: number }
   /** Nothing holds this up any more. */

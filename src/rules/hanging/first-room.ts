@@ -1,3 +1,4 @@
+import { COLOURS } from '../../data/glass.ts';
 import { BEAM, PLAY } from '../../data/room.ts';
 import { hang } from '../run.ts';
 import { emptyWorld, type World } from '../world.ts';
@@ -28,7 +29,7 @@ export function firstRoom(seed: number): World {
   under(w, drop(w, 'jar', 2080, 290), 'bulb', 12);
   drop(w, 'decanter', 2300, 640);
   // No two neighbours alike.
-  w.glass.filter(g => g.piece !== null).forEach((g, i) => { g.hue = (i * 3) % 4; });
+  w.glass.filter(g => g.piece !== null).forEach((g, i) => { g.hue = (i * 3) % COLOURS.length; });
   const belly = w.glass.find(g => g.kind === 'belly')!;
   for (const g of w.glass) if (g.piece === null) g.hue = belly.hue;
   hang(w, false);

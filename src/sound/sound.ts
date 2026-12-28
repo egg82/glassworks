@@ -90,6 +90,9 @@ export class Sound {
       case 'snapped':
         snapGlass(voices, panAt(event.x));
         break;
+      case 'shed':
+        snapGlass(voices, panAt(event.off.x));
+        break;
       case 'freed':
         if (GLASS[event.glass.kind].into) voices.hush(.2, .4);
         break;

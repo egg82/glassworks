@@ -1,3 +1,4 @@
+import { WAYS } from '../data/breaking.ts';
 import { GLASS } from '../data/glass.ts';
 import { GRAVITY } from '../data/motion.ts';
 import { surface } from '../data/pile.ts';
@@ -10,6 +11,8 @@ import { Bed } from './bed.ts';
 /** One piece of broken glass in the air. Only for looks: it harms nothing. */
 export interface Shard {
   glass: Glass; outline: Point[]; middle: Point;
+  /** Its triangles, worked out once. */
+  fan: ReturnType<typeof fan>;
   x: number; y: number; vx: number; vy: number;
   turn: number; spin: number; axis: number; tilt: number; tumble: number;
   /** Seconds before the break reaches it, and seconds since it came to rest. */
@@ -22,7 +25,6 @@ export interface Shard {
   lane: number; sunk: number; lies: readonly [turn: number, tilt: number]; laid: boolean;
 }
 
-const BREAK_SPEED = 2600;
 const MOST = 1600;
 /** Seconds a shard takes to lie down once it has landed, and then to fade over its likeness in the pile. */
 const LIE = 0.2;
@@ -33,6 +35,22 @@ function middleOf(outline: Point[]): Point {
   let x = 0, y = 0;
   for (const p of outline) { x += p[0]; y += p[1]; }
   return [x / outline.length, y / outline.length];
+}
+
+/** A corner that adds less than this share of a piece's area is left out. Every corner costs three on the graphics card, every frame. */
+const PLAIN = 0.035;
+
+/** The same outline with the corners nobody would see left out. */
+function plain(outline: Point[]): Point[] {
+  const out = [...outline], least = areaOf(outline) * PLAIN;
+  const adds = (i: number) => areaOf([out.at(i - 1)!, out[i]!, out[(i + 1) % out.length]!]);
+  while (out.length > 4) {
+    let at = 0, area = Infinity;
+    for (let i = 0; i < out.length; i++) { const a = adds(i); if (a < area) { area = a; at = i; } }
+    if (area > least) break;
+    out.splice(at, 1);
+  }
+  return out;
 }
 
 /** Which way the longest part of an outline runs. */
@@ -54,23 +72,24 @@ export class Shards {
   /** Shards that have come to lie, until the pile takes them. */
   private lying: Shard[] = [];
 
-  /** Sends a piece flying apart, away from where the last blow landed. */
+  /** Sends a piece flying apart, the way its class goes. */
   burst(g: Glass, blow: Blow, pieces: Piece[]): void {
-    const scale = GLASS[g.kind].scale, thick = GLASS[g.kind].class === 'thick', c = Math.cos(g.a), s = Math.sin(g.a), [mx, my] = SHAPES[g.kind].middle;
+    const scale = GLASS[g.kind].scale, way = WAYS[GLASS[g.kind].class], thick = GLASS[g.kind].class === 'thick', c = Math.cos(g.a), s = Math.sin(g.a), [mx, my] = SHAPES[g.kind].middle;
     const usual = pieces.reduce((t, p) => t + p.area, 0) / pieces.length;
-    const push = (0.7 + Math.min(1.6, blow.speed / 650)) * (thick ? 1.25 : 1), room = Math.max(0, 1 - this.all.length / MOST);
+    const push = (0.7 + Math.min(1.6, blow.speed / 650)) * way.push, room = Math.max(0, 1 - this.all.length / MOST);
     pieces.forEach((p, i) => {
       if (room < 0.3 && i % 2) return;
       const middle = middleOf(p.outline), rx = (middle[0] * c - middle[1] * s) * scale, ry = (middle[0] * s + middle[1] * c) * scale;
-      const dx = g.x + rx - blow.x, dy = g.y + ry - blow.y, d = Math.hypot(dx, dy) + 16;
+      const fx = blow.x + (g.x - blow.x) * way.outward, fy = blow.y + (g.y - blow.y) * way.outward, dx = g.x + rx - fx, dy = g.y + ry - fy, d = Math.hypot(dx, dy) + 16;
       const f = (130 + Math.random() ** 2 * 560) * push * Math.min(1.9, Math.max(0.6, (usual / p.area) ** 0.4));
+      const outline = plain(p.outline).map(([x, y]): Point => [x - middle[0], y - middle[1]]);
       this.all.push({
-        glass: g, middle: [middle[0] + mx, middle[1] + my], outline: p.outline.map(([x, y]): Point => [x - middle[0], y - middle[1]]),
+        glass: g, middle: [middle[0] + mx, middle[1] + my], outline, fan: fan(outline),
         x: g.x + rx, y: g.y + ry,
         vx: (g.vx - g.w * ry) * 0.9 + (dx / d) * f + (Math.random() - 0.5) * 120,
         vy: (g.vy + g.w * rx) * 0.9 + (dy / d) * f - 40 - Math.random() * 130,
         turn: g.a, spin: g.w * 0.6 + (Math.random() - 0.5) * 12, axis: Math.random() * Math.PI * 2, tilt: 0, tumble: either() * (3 + Math.random() * 14),
-        wait: d / BREAK_SPEED, resting: 0, flown: 0, near: 1, nearing: Math.random() < (thick ? 0.1 : 0.05) * room ? 1.1 + Math.random() * 1.8 : 0,
+        wait: d / way.runs, resting: 0, flown: 0, near: 1, nearing: Math.random() < (thick ? 0.1 : 0.05) * room ? 1.1 + Math.random() * 1.8 : 0,
         lane: Math.random() ** 1.7, sunk: Math.min(24, Math.sqrt(p.area) * scale * 0.5), lies: [0, 0], laid: false,
       });
     });

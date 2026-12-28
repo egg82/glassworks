@@ -11,16 +11,16 @@ export interface Shape {
   top: number; foot: number; halfWidth: number;
   /** Where its rope is tied. */
   tie: number;
-  /** Where its middle lies on its profile, in the profile's units. Only a chunk's is not 0. */
+  /** Where its middle lies on its profile, in the profile's units. It is 0 unless the piece came off something bigger. */
   middle: Point;
   inertia: number;
 }
 
-function span(kind: KindName, from: number, to: number, slices: number): Outline {
+function span(kind: KindName, middle: number, from: number, to: number, slices: number): Outline {
   const s = GLASS[kind].scale, points: Point[] = [];
   for (let i = 0; i <= slices; i++) {
     const y = from + ((to - from) * i) / slices, r = Math.max(2, PROFILES[kind].radius(y) - 1);
-    points.push([-r * s, y * s], [r * s, y * s]);
+    points.push([-r * s, (y - middle) * s], [r * s, (y - middle) * s]);
   }
   return convex(hull(points));
 }
@@ -43,17 +43,17 @@ function chunk(kind: KindName, cut: readonly (readonly [number, number])[]): Sha
 
 function shape(kind: KindName): Shape {
   if (GLASS[kind].cut) return chunk(kind, GLASS[kind].cut);
-  const g = GLASS[kind], p = PROFILES[kind], s = g.scale;
-  const top = p.top * s, foot = p.foot * s, halfWidth = p.widest * s;
+  const g = GLASS[kind], p = PROFILES[kind], s = g.scale, middle = g.keeps ? (p.top + p.foot) / 2 : 0;
+  const top = (p.top - middle) * s, foot = (p.foot - middle) * s, halfWidth = p.widest * s;
   let outline: Outline[];
   if (g.ball) outline = [{ round: true, x: 0, y: 0, r: g.ball }];
-  else if (p.neck !== null) outline = [span(kind, p.top, p.neck, 3), span(kind, p.neck + 2, p.foot - 0.5, 5)];
-  else outline = [span(kind, p.top + 1, p.foot - 0.5, 7)];
+  else if (p.neck !== null) outline = [span(kind, middle, p.top, p.neck, 3), span(kind, middle, p.neck + 2, p.foot - 0.5, 5)];
+  else outline = [span(kind, middle, p.top + 1, p.foot - 0.5, 7)];
   return {
     outline, top, foot, halfWidth,
     reach: furthest(outline) + 2,
     tie: top - TIE_ABOVE[g.class],
-    middle: [0, 0],
+    middle: [0, middle],
     inertia: (g.weight * ((foot - top) ** 2 + (2 * halfWidth) ** 2)) / 12,
   };
 }

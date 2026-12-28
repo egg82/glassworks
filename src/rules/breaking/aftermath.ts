@@ -4,7 +4,7 @@ import { endAt, takeAway } from '../hanging/ropes.ts';
 import { SHAPES } from '../moving/shape.ts';
 import { payFor } from '../paying/heat.ts';
 import type { Glass, World } from '../world.ts';
-import { comeApart, runOn } from './apart.ts';
+import { comeApart, runOn, shed } from './apart.ts';
 import { hit } from './hit.ts';
 
 /** Glass snatched up into a wheel is bitten by it. */
@@ -50,13 +50,14 @@ export function aftermath(world: World): void {
     g.spared -= DT;
     jams(world, g, down);
   }
+  for (const g of [...world.glass]) if (g.cracked) shed(world, g);
   for (const g of world.glass) {
     if (!g.going || (g.going.left -= DT) > 0) continue;
     const { blow } = g.going;
     runOn(world, g, blow);
     takeAway(world, g);
-    const into = comeApart(world, g, blow);
-    if (g.piece !== null && !world.glass.some(q => q.piece === g.piece)) world.run.smashed++;
-    world.events.push({ type: 'shattered', glass: g, blow, chain: payFor(world, g), into });
+    const into = comeApart(world, g, blow), counts = g.piece !== null && !world.glass.some(q => q.piece === g.piece);
+    if (counts) world.run.smashed++;
+    world.events.push({ type: 'shattered', glass: g, blow, chain: payFor(world, g), into, counts });
   }
 }

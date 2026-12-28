@@ -11,6 +11,7 @@ import { placeOn, poseOf, ropePath, type Pose } from './pose.ts';
 import { COLOUR, type Props } from './props.ts';
 import type { Broken } from './broken.ts';
 import type { Fires } from './fires.ts';
+import type { Flash } from './flash.ts';
 import type { Stage } from './stage.ts';
 
 /** What is built into the room: the window's sky, the furnace's fire, and the brackets at the hammer's reach. */
@@ -100,7 +101,7 @@ function lugs(props: Props, world: World): void {
 }
 
 /** Everything that hangs or lies in the room, `part` of the way to the next step. */
-export function drawWorld(stage: Stage, world: World, part: number, broken: Broken, fires?: Fires): void {
+export function drawWorld(stage: Stage, world: World, part: number, broken: Broken, fires?: Fires, flash?: Flash): void {
   const { props, vessels } = stage;
   ropes(props, world, part);
   fires?.tails.draw(props);
@@ -108,7 +109,7 @@ export function drawWorld(stage: Stage, world: World, part: number, broken: Brok
   const poses = [...world.glass.map(g => [g, poseOf(g, part)] as const), ...broken.waiting().map(g => [g, poseOf(g, 1)] as const)];
   for (const [g, at] of poses) if (!GLASS[g.kind].part) yoke(props, g, at);
   for (const [g, at] of poses) {
-    vessels.whole(g, at, fires?.warmthOf(g.id));
+    vessels.whole(g, at, fires?.warmthOf(g.id), flash?.litOf(g));
     const sheet = g.cracked && broken.sheets.of(g);
     if (sheet) vessels.cracked(g, at, sheet, world.step + part);
   }

@@ -1,4 +1,4 @@
-import { GLASS } from '../data/glass.ts';
+import { COLOURS, GLASS } from '../data/glass.ts';
 import type { Rgb } from '../data/light.ts';
 import type { Blow, Glass, RuleEvent } from '../rules/world.ts';
 import { COLOUR, type Props } from './props.ts';
@@ -13,8 +13,6 @@ const MOST = 900;
 const MOST_SPLINTERS = 1500;
 /** No more dust is raised once this many flecks are about, so splinters still have room. */
 const MOST_DUST = 1300;
-/** The light a fleck of each hue gives off. */
-const TINT: readonly Rgb[] = [[1, 0.2, 0.22], [1, 0.62, 0.16], [0.22, 0.92, 0.5], [0.3, 0.48, 1]];
 const WHITE: Rgb = [1, 1, 1];
 /** What pulls a splinter down, and the share of its speed the air takes each second. */
 const FALL = 800, SLOWS = 1.3;
@@ -52,7 +50,7 @@ export class Sparks {
 
   hear(events: RuleEvent[]): void {
     for (const e of events) {
-      if (e.type === 'cracked' || e.type === 'going') this.splinters(e.blow.x, e.blow.y, TINT[e.glass.hue]!, e.type === 'going' ? 5 : 9, 230);
+      if (e.type === 'cracked' || e.type === 'going') this.splinters(e.blow.x, e.blow.y, COLOURS[e.glass.hue]!.fleck, e.type === 'going' ? 5 : 9, 230);
       else if (e.type === 'shattered') this.shatter(e.glass, e.blow);
     }
   }
@@ -61,9 +59,10 @@ export class Sparks {
     const big = GLASS[g.kind].class === 'thick', hard = Math.min(1.5, 0.6 + blow.speed / 1100);
     this.crowd += big ? 2.5 : 1;
     const thin = 1 / (1 + Math.max(0, this.crowd - 2) * 0.45), vx = g.vx * 0.5, vy = g.vy * 0.4;
-    this.splinters(g.x, g.y, TINT[g.hue]!, (big ? 95 : 34) * thin * hard, (big ? 760 : 520) * hard, vx, vy);
+    const { fleck } = COLOURS[g.hue]!;
+    this.splinters(g.x, g.y, fleck, (big ? 95 : 34) * thin * hard, (big ? 760 : 520) * hard, vx, vy);
     this.splinters(blow.x, blow.y, WHITE, (big ? 30 : 10) * thin, 700, vx, vy);
-    this.dust(g.x, g.y, TINT[g.hue]!, (big ? 150 : 42) * thin * hard, (big ? 420 : 230) * hard, vx * 0.7, vy * 0.5);
+    this.dust(g.x, g.y, fleck, (big ? 150 : 42) * thin * hard, (big ? 420 : 230) * hard, vx * 0.7, vy * 0.5);
   }
 
   /** Fast flecks thrown every way from one place, two in five of them white. */

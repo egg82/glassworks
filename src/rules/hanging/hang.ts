@@ -1,4 +1,4 @@
-import { GLASS, KNOT_WEIGHT, type KindName } from '../../data/glass.ts';
+import { COLOURS, GLASS, KNOT_WEIGHT, type KindName } from '../../data/glass.ts';
 import { BEAM } from '../../data/room.ts';
 import { copyOutline } from '../moving/outline.ts';
 import { SHAPES } from '../moving/shape.ts';
@@ -6,12 +6,10 @@ import { roll } from '../random.ts';
 import type { End, Glass, Mass, World } from '../world.ts';
 import { tie } from './ropes.ts';
 
-export const COLOURS = 4;
-
 export function addGlass(world: World, kind: KindName, x: number, y: number): Glass {
   const s = SHAPES[kind], id = world.nextId++;
   const body: Glass = {
-    id, piece: id, group: id, gim: 1 / GLASS[kind].weight, kind, hue: Math.floor(roll(world.dice) * COLOURS),
+    id, piece: id, group: id, gim: 1 / GLASS[kind].weight, kind, hue: Math.floor(roll(world.dice) * COLOURS.length),
     x, y, a: 0, vx: 0, vy: 0, w: 0, ox: x, oy: y, oa: 0,
     im: 1 / GLASS[kind].weight, ii: 1 / s.inertia, placed: s.outline.map(copyOutline),
     free: false, onFloor: false, hops: 0,

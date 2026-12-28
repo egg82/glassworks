@@ -45,14 +45,19 @@ function slip(world: World, gone: Rope): void {
   next.slips = 0;
 }
 
+/** Every rope tied to a piece higher than `y` on it falls slack. */
+export function untie(world: World, g: Glass, y = Infinity): void {
+  for (const r of world.ropes) {
+    if (r.a.on === g && r.a.y < y) drop(world, r, 1, ...endAt(r.a), false);
+    else if (r.b.on === g && r.b.y < y) drop(world, r, r.over.length + 1, ...endAt(r.b), false);
+  }
+}
+
 /** Takes a piece out of the room. Its ropes fall slack from where it was. */
 export function takeAway(world: World, gone: Glass): void {
   world.glass = world.glass.filter(g => g !== gone);
   world.joints = world.joints.filter(j => j.a.on !== gone && j.b.on !== gone);
-  for (const r of world.ropes) {
-    if (r.a.on === gone) drop(world, r, 1, ...endAt(r.a), false);
-    else if (r.b.on === gone) drop(world, r, r.over.length + 1, ...endAt(r.b), false);
-  }
+  untie(world, gone);
   letGo(world);
 }
 
