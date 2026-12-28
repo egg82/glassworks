@@ -122,7 +122,7 @@ const kinds = {
   },
   brick: { class: 'thick', weight: 6, toughness: 900, scale: 0.92, profile: BRICK, into: ['brickTop', 'brickFoot'] },
   paperweight: {
-    class: 'thick', after: 3, weight: 9, toughness: 700, scale: 1.05,
+    class: 'thick', after: 3, weight: 9, toughness: 900, stands: 2, driven: { along: 2800, up: 600 }, scale: 1.05,
     profile: [[-38, 0], [-37, 10], [-33, 21], [-25, 31], [-12, 40], [4, 44], [18, 42], [28, 36], [32, 31], [34, 27.5], [35, 0]],
   },
   brickTop: half([-47, 0]),
