@@ -46,6 +46,7 @@ export const STRIPS: Partial<Record<KindName, Strips>> = {
   nest: { ...FOOTED, foot: 0.12 }, nestSecond: { ...FOOTED, foot: 0.12, bits: 24 }, nestLast: { ...THIN, cells: 12, rays: 9, bits: 24 },
   oilLamp: { ...FOOTED, foot: 0.12 }, lampChimney: { ...TUBE, rays: 4, staves: 4, bits: 16 }, lampFoot: { ...FOOTED, foot: 0.12, bits: 26 },
   lantern: { ...FOOTED, foot: 0.15 }, lanternGrip: { ...TUBE, rays: 3, staves: 2, bits: 8 }, lanternLeft: { ...TUBE, rays: 3, staves: 2, bits: 10 }, lanternRight: { ...TUBE, rays: 3, staves: 2, bits: 10 },
+  rung: { ...TUBE, rays: 4, staves: 2, bits: 14 },
   tube: LENGTH, tubeSecond: LENGTH, tubeThird: LENGTH, tubeLast: LENGTH,
   hourglass: { ...FOOTED, foot: 0.12 }, hourglassTop: { ...FOOTED, foot: 0, bits: 24 }, hourglassFoot: { ...FOOTED, bits: 24 },
   decanter: { ...FOOTED, rays: 9, bits: 26 }, decanterBody: { ...FOOTED, rays: 9, bits: 26 }, stopper: { ...FOOTED, cells: 9, rays: 5, snaps: [0, 1], foot: 0, bits: 10 },

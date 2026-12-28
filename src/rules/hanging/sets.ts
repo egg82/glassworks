@@ -6,17 +6,19 @@ import { SHAPES } from '../moving/shape.ts';
 import { between, roll, shuffled, type Dice } from '../random.ts';
 import type { World } from '../world.ts';
 import { addGlass, addRack, fromRing, level, neckOf, ring, toBeam, under } from './hang.ts';
+import { endOn } from './joints.ts';
 import { tie } from './ropes.ts';
 import { hangStill } from './still.ts';
 
 /** One piece that a set piece needs: what glass may go there and what never does, and whether it can hang low. The room fills in the rest. */
 export interface Slot { takes: 'thick' | 'small' | 'thin' | 'any'; mayHangLow: boolean; without: readonly KindName[]; kind: KindName; low: boolean }
 
-export type SetName = 'chain' | 'knot' | 'counterweight' | 'rack' | 'swing' | 'still' | 'garland' | 'racks' | 'clash' | 'mobile' | 'level';
+export type SetName = 'chain' | 'knot' | 'counterweight' | 'rack' | 'swing' | 'still' | 'garland' | 'racks' | 'clash' | 'mobile' | 'level' | 'ladder';
 /** `noPegs` is a stretch, counted from its left, that it swings through. */
 interface Hung { width: number; noPegs?: readonly [number, number]; hang(w: World, left: number): void }
 interface SetPiece {
   /** How many panes must be set before it turns up in a room. */ after?: number;
+  /** Glass it has besides what the room deals it. */ rungs?: number;
   /** The most of it in one room, where that is fewer than of other kinds. */ most?: number;
   /** Glass that never hangs in it. */ without?: readonly KindName[];
   /** It keeps pegs off so long a stretch that, where there are any, it hangs at an end of the row. `only` never shares a room with another like that. */ pegsBesideIt?: true | 'only';
@@ -202,6 +204,20 @@ export const SET_PIECES: Record<SetName, SetPiece> = {
         level(w, 'tube', left + before, y, s.tiedIn);
         toBeam(w, put(w, a, left + half(a), feet[0]!));
         toBeam(w, put(w, b, left + width - half(b), feet[1]!));
+      } };
+    },
+  },
+  /** Glass rods between two ropes, tied from each to the next. Both ropes are in reach of one fireball, and how high it goes off decides how many fall. */
+  ladder: {
+    after: 7, most: 1, rungs: 3, slots: [], bolts: 2,
+    lay(dice) {
+      const s = SETS.ladder, wide = SHAPES.rung.foot, low = between(dice, ...s.low), apart = between(dice, ...s.apart), side = wide - s.tiedIn;
+      return { width: 2 * wide, noPegs: [0, 2 * wide], hang(w, left) {
+        const x = left + wide, rungs = [2, 1, 0].map(up => addGlass(w, 'rung', x, low - up * apart, Math.PI / 2));
+        for (const at of [x - side, x + side]) rungs.forEach((g, i) => {
+          const above = rungs[i - 1];
+          tie(w, above ? endOn(above, at, above.y + SHAPES.rung.halfWidth) : { on: null, x: at, y: BEAM }, endOn(g, at, g.y - SHAPES.rung.halfWidth));
+        });
       } };
     },
   },

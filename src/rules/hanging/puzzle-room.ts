@@ -25,7 +25,7 @@ const LOOK_EVERY = 50;
 const isIn = ({ after = 0 }: { after?: number }, kit: Kit) => after <= kit.panes;
 const isNew = ({ after }: { after?: number }, kit: Kit) => after === kit.panes;
 
-const count = (sets: readonly SetName[]) => sets.reduce((n, s) => n + SET_PIECES[s].slots.length, 0);
+const count = (sets: readonly SetName[]) => sets.reduce((n, s) => n + SET_PIECES[s].slots.length + (SET_PIECES[s].rungs ?? 0), 0);
 
 /** Every choice of these set pieces with the right number of pieces. The big one and the two beside it are always there. */
 function mixes(kit: Kit, puzzles: SetName[], from = 0, so: SetName[] = []): SetName[][] {

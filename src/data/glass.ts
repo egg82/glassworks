@@ -37,6 +37,8 @@ export interface GlassKind {
   oil?: true;
   /** A ball meets things as a ball, whatever its profile. */
   ball?: number;
+  /** It hangs on its side, with a rope round it near each end. */
+  lies?: true;
   /** Only ever part of something bigger. */
   part?: true;
   /** A chunk cut from a bigger piece: its corners, on that piece's profile. */
@@ -174,6 +176,7 @@ const kinds = {
   lanternGrip: { ...rod(25, 0.1), arm: { kind: 'lanternLeft', at: [-28, 43], turn: 0.2, joint: [-20, 0] } },
   lanternLeft: { ...rod(44, 0.1), arm: { kind: 'lanternRight', at: [56, 0], turn: -0.2, joint: [48, -43] } },
   lanternRight: rod(44, 0.1),
+  rung: { class: 'middle', weight: 2, toughness: 420, scale: 1, part: true, lies: true, profile: [[-75, 0], [-73, 7], [-68, 10], [-62, 8.5], [62, 8.5], [68, 10], [73, 7], [75, 0]] },
   coilFourth: { ...coil, part: true, arm: nextUp('coilThird', 3) },
   coilThird: { ...coil, part: true, arm: nextUp('coilSecond', 2) },
   coilSecond: { ...coil, part: true, arm: nextUp('coilTop', 1) },
