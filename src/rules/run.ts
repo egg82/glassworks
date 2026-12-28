@@ -20,6 +20,7 @@ export function hang(world: World, clockRuns: boolean): void {
 function end(world: World, how: 'cleared' | 'stopped' | 'out'): void {
   world.run.over = { how, step: world.step };
   world.hammer.kept = null;
+  world.stroke = null;
   world.events.push({ type: 'over', how });
 }
 

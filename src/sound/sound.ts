@@ -18,6 +18,9 @@ export class Sound {
   private pile = new Pile(this.voices);
   private parted = 0;
   private sinceParted = Infinity;
+  /** How far a stroke went since the last frame, and how fast it goes. */
+  private drawn = 0;
+  private speed = 0;
 
   /** Call on a press: a browser lets no sound start before one. */
   wake(): void { this.voices.wake(); }
@@ -38,6 +41,16 @@ export class Sound {
   frame(dt: number): void {
     this.sinceParted += dt;
     this.pile.frame(dt);
+    this.stroke(dt);
+  }
+
+  /** The breath of a drawn stroke, which follows the hand. */
+  private stroke(dt: number): void {
+    if (!dt) return;
+    this.speed += (this.drawn / dt - this.speed) * (1 - Math.exp(-dt * 25));
+    this.drawn = 0;
+    const v = Math.min(1, this.speed / 2600);
+    this.voices.strokeAt(v > .01 ? .05 + v * .22 : 0, 260 + v * 900);
   }
 
   /** `count` shards came to rest around `x`. Shards are drawing's, so the page passes this across. */
@@ -70,6 +83,9 @@ export class Sound {
         break;
       case 'fired':
         breath(voices);
+        break;
+      case 'drawn':
+        this.drawn += Math.hypot(event.to[0] - event.from[0], event.to[1] - event.from[1]);
         break;
       case 'missed':
         splash(voices, panAt(event.x));

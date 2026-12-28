@@ -77,9 +77,19 @@ export interface Bolt {
   warmed: number[];
 }
 
+/** A line of fire being drawn. */
+export interface Stroke {
+  /** Where it has got to. */
+  at: Point;
+  /** How much further it can go. None until it has burnt something, because until then it is free. */
+  left: number | null;
+}
+
 export interface Heat {
   /** Burners lit, with the part of the one that is relighting. */
   lit: number;
+  /** Burners put out so far. */
+  spent: number;
   /** Breaks in the chain so far, and the step of the last one. */
   chain: number; broke: number;
 }
@@ -92,6 +102,8 @@ export type RuleEvent =
   /** A press with no burner lit. */
   | { type: 'puff'; x: number; y: number }
   | { type: 'warmed'; glass: Glass }
+  /** A stroke went on this far, in a straight line. */
+  | { type: 'drawn'; from: Point; to: Point }
   | { type: 'parted'; rope: Rope; path: Point[]; segment: number; x: number; y: number; burnt: boolean }
   | { type: 'knock'; speed: number; x: number; y: number; a: Glass; b: Glass | null }
   | { type: 'cracked'; glass: Glass; blow: Blow }
@@ -125,6 +137,9 @@ export interface World {
   knots: Mass[];
   ropes: Rope[];
   bolts: Bolt[];
+  /** What a press up among the ropes does: fire a bolt, or start a stroke. */
+  fire: 'bolt' | 'streak';
+  stroke: Stroke | null;
   heat: Heat;
   run: Run;
   /** What happened since somebody last emptied this. */
@@ -138,7 +153,7 @@ export interface World {
 
 export const emptyWorld = (seed: number): World =>
   ({
-    dice: { state: seed >>> 0 }, step: 0, glass: [], knots: [], ropes: [], bolts: [], heat: fullHeat(),
+    dice: { state: seed >>> 0 }, step: 0, glass: [], knots: [], ropes: [], bolts: [], fire: 'bolt', stroke: null, heat: fullHeat(),
     run: { begun: null, hung: 0, smashed: 0, out: false, quiet: 0, over: null }, hammer: { rest: 0, kept: null },
     events: [], touching: [], nextId: 0,
   });

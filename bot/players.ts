@@ -1,4 +1,5 @@
 import { STEPS_PER_SECOND } from '../src/data/motion.ts';
+import { STREAK } from '../src/data/bolt.ts';
 import { HAMMER_LINE, PLAY } from '../src/data/room.ts';
 import { pathOf } from '../src/rules/hanging/ropes.ts';
 import { ready } from '../src/rules/paying/heat.ts';
@@ -8,10 +9,20 @@ import { step } from '../src/rules/step.ts';
 import type { Point, World } from '../src/rules/world.ts';
 import type { Hand } from './whole-run.ts';
 
-/** Fires anywhere above the hammer's line, the moment a burner is lit. */
+/** Seconds between a sprayer's strokes. One that crosses nothing is free, so heat alone would let it draw without end. */
+const BETWEEN_STROKES = 0.25;
+
+/** Fires anywhere above the hammer's line, the moment a burner is lit, or draws from anywhere to anywhere. */
 export function sprayer(seed: number): Hand {
-  const dice = { state: seed ^ 0x2545f491 };
-  return world => (ready(world.heat) ? [between(dice, 0, PLAY.width), between(dice, 0, HAMMER_LINE)] : null);
+  const dice = { state: seed ^ 0x2545f491 }, anywhere = (): Point => [between(dice, 0, PLAY.width), between(dice, 0, HAMMER_LINE)];
+  let last = -Infinity;
+  return world => {
+    if (!ready(world.heat)) return null;
+    if (world.fire === 'bolt') return [anywhere()];
+    if (world.step - last < BETWEEN_STROKES * STEPS_PER_SECOND) return null;
+    last = world.step;
+    return [anywhere(), anywhere()];
+  };
 }
 
 /** How many shots the aimer tries, and how long it watches each. */
@@ -27,11 +38,18 @@ function onARope(world: World, dice: Dice): Point {
   return [ax + (bx - ax) * f, ay + (by - ay) * f];
 }
 
+/** A stroke through a place, at any angle, that starts just before it and goes on as far as it can. */
+function strokeThrough([x, y]: Point, dice: Dice): Point[] {
+  const turn = between(dice, 0, Math.PI * 2), before = between(dice, 0, 60), c = Math.cos(turn), s = Math.sin(turn);
+  const above = (h: number) => Math.min(h, HAMMER_LINE - 1);
+  return [[x - c * before, above(y - s * before)], [x + c * STREAK.carries, above(y + s * STREAK.carries)]];
+}
+
 /** How much glass a shot breaks, tried in a copy of the room. */
-function worth(world: World, shot: Point): number {
+function worth(world: World, [press, ...drawn]: Point[]): number {
   const copy = structuredClone(world);
   copy.events = [];
-  step(copy, shot);
+  step(copy, press, drawn);
   for (let i = 1; i < WATCHES * STEPS_PER_SECOND; i++) step(copy);
   return copy.events.filter(e => e.type === 'shattered').length;
 }
@@ -44,10 +62,11 @@ export function aimer(seed: number): Hand {
     const since = (world.step - last) / STEPS_PER_SECOND;
     if (!ready(world.heat) || !(since > WAITS.anyway || (since > WAITS.quiet && !moving(world)))) return null;
     last = world.step;
-    let top: Point | null = null, most = -1;
+    let top: Point[] | null = null, most = -1;
     for (let i = 0; i < TRIES; i++) {
-      const shot = onARope(world, dice);
-      if (shot[1] >= HAMMER_LINE) continue;
+      const at = onARope(world, dice);
+      if (at[1] >= HAMMER_LINE) continue;
+      const shot = world.fire === 'bolt' ? [at] : strokeThrough(at, dice);
       const got = worth(world, shot);
       if (got > most) { most = got; top = shot; }
     }

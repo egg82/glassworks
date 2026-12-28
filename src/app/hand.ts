@@ -5,34 +5,43 @@ import { playPlace } from './screen.ts';
 
 /**
  * The player's pointer. Every press is passed on the moment it happens, so a tap between two frames counts. A finger can't
- * hover, so up among the ropes it aims while it is down and the bolt goes when it lifts.
+ * hover, so up among the ropes it aims while it is down and the bolt goes when it lifts. With `draw`, a press up there starts a
+ * stroke instead, for a finger and a mouse alike, and every move until it lifts is passed on.
  */
 export class Hand {
   private at: Point | null = null;
-  /** The finger that is aiming, by its id. */
+  /** The finger that is aiming, or the pointer that is drawing, by its id. */
   private aiming: number | null = null;
 
-  constructor(stage: Stage, press: (at: Point) => void) {
+  constructor(stage: Stage, press: (at: Point) => void, draw: ((at: Point) => void) | null) {
     const room = document.querySelector<HTMLElement>('#room')!;
     const follow = (e: PointerEvent): Point => {
       const [x, y] = playPlace(stage, e);
-      // A finger that started up there keeps aiming, wherever it strays.
+      // One that started up there stays up there, wherever it strays.
       return (this.at = [x, e.pointerId === this.aiming ? Math.min(y, HAMMER_LINE - 1) : y]);
     };
-    room.addEventListener('pointermove', e => { if (this.aiming === null || e.pointerId === this.aiming) follow(e); });
+    room.addEventListener('pointermove', e => {
+      if (this.aiming !== null && e.pointerId !== this.aiming) return;
+      const at = follow(e);
+      if (this.aiming !== null) draw?.(at);
+    });
     room.addEventListener('pointerdown', e => {
       if (e.button !== 0) return;
       const at = playPlace(stage, e);
-      if (e.pointerType !== 'touch' || at[1] >= HAMMER_LINE) {
+      if ((e.pointerType !== 'touch' && !draw) || at[1] >= HAMMER_LINE) {
         if (this.aiming === null) this.at = at;
         press(at);
       } else if (this.aiming === null) {
         this.aiming = e.pointerId;
         this.at = at;
+        if (draw) press(at);
       }
     });
     room.addEventListener('pointerup', e => {
-      if (e.pointerId === this.aiming) press(follow(e));
+      if (e.pointerId === this.aiming) {
+        (draw ?? press)(follow(e));
+        this.aiming = null;
+      }
       if (e.pointerType === 'touch') this.leave(e);
     });
     room.addEventListener('pointercancel', e => this.leave(e));

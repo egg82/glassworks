@@ -7,7 +7,7 @@ import type { Glass, Heat, World } from '../world.ts';
 /** Relighting adds a little each step, so a whole burner can come out a hair short of one. */
 const HAIR = 1e-9;
 
-export const fullHeat = (): Heat => ({ lit: HEAT.burners, chain: 0, broke: 0 });
+export const fullHeat = (): Heat => ({ lit: HEAT.burners, spent: 0, chain: 0, broke: 0 });
 
 export const ready = (heat: Heat): boolean => heat.lit >= 1 - HAIR;
 
@@ -19,6 +19,7 @@ export function relight(heat: Heat): void {
 export function spend(heat: Heat): boolean {
   if (!ready(heat)) return false;
   heat.lit -= 1;
+  heat.spent++;
   return true;
 }
 
