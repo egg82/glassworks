@@ -36,8 +36,8 @@ export class Broom {
     this.bed = bed;
     this.heap = heap;
     this.melted = melted;
-    // Of a floor from an earlier visit only the number was kept.
-    spreadOver(this.spread, game.floor, bed.depths.map(() => 1));
+    // Of a floor from an earlier visit only the number was kept. The bed has been filled to match.
+    spreadOver(this.spread, game.floor, bed.depths);
   }
 
   /** No run is on. */
