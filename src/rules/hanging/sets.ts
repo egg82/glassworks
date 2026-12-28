@@ -51,7 +51,9 @@ function sags(at: number[], weights: number[], span: number): number[] {
   const bend = at.map(x => lift * x - at.reduce((t, q, j) => t + weights[j]! * Math.max(0, x - q), 0)), most = Math.max(...bend);
   return bend.map(b => b / most);
 }
-const weight = ({ kind }: Slot) => GLASS[kind].weight + (GLASS[kind].arm ? GLASS[GLASS[kind].arm.kind].weight : 0);
+/** What a kind weighs with its arm, and with whatever arm that has. */
+const weighs = (kind: KindName): number => GLASS[kind].weight + (GLASS[kind].arm ? weighs(GLASS[kind].arm.kind) : 0);
+const weight = ({ kind }: Slot) => weighs(kind);
 
 export const SET_PIECES: Record<SetName, SetPiece> = {
   /** Three, each tied under the one before. */
