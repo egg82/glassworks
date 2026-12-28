@@ -114,7 +114,7 @@ A way to hang and a kind of glass can come with the same pane, and share its fir
 | 3 | Clash | Paperweight |
 | 4 | Two racks | Lantern |
 | 5 | | Coil |
-| 6 | | Long tube |
+| 6 | Level | Long tube |
 | 10 | | Oil lamp |
 
 | Way to hang | What parting a rope does |
@@ -123,17 +123,19 @@ A way to hang and a kind of glass can come with the same pane, and share its fir
 | **Mobile:** a bar on an iron chain, which fire can't part, with one thick piece on one side and small glass on the other | Take one side off, and the other sinks and swings |
 | **Clash:** two thick pieces held apart, with small glass between them, on ropes that meet at a ring | Part both at once, and they meet in the middle and crack. Then the ring drops them |
 | **Two racks,** one under the other | The glass of the upper one falls onto the glass of the lower, and both break. Part a lower rope first, and more goes |
+| **Level:** a long tube on two ropes, with a small piece at each end. It never shares a room with a garland or a clash, so that the pegs keep their places | Part one, and the tube swings down on the other into the piece on that side. Part both, and it lands flat and comes apart into its four lengths |
 
 | Glass | How it goes |
 |---|---|
 | **Hourglass** | Snaps at the waist, and both halves fall by themselves |
 | **Coil,** as on the still | Goes ring by ring, away from the hit |
-| **Long tube** | Breaks into lengths, one after another |
+| **Long tube** | Four lengths that look like one. A blow that would crack it snaps it at the joint nearest to where it lands, and both sides stay glass, on whatever rope still holds them. A single length just breaks. It pays once, when the last one does |
 | **Lantern** | Its handle comes off first and stays on the rope |
 | **Oil lamp** without oil | The thin chimney pops, and the heavy foot falls on |
 | **Paperweight** | A small solid ball, the heaviest for its size. The hammer drives it across the floor through other glass. It stands two blows, cracking further with each, and the third finishes it. It never hangs in a clash |
 
-They are data on Hanging and Breaking, like those there now. One that needs a rule of its own is the wrong one.
+They are data on Hanging and Breaking, like those there now. One that needs a rule of its own is the wrong one. The long tube is an
+exception made on purpose: its one field, `snaps`, is for any glass made of joined parts.
 
 ### Where this order comes from
 

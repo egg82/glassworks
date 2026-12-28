@@ -2,7 +2,7 @@ import { GLASS, KIND_NAMES } from '../data/glass.ts';
 import { STEPS_PER_SECOND } from '../data/motion.ts';
 import { PROFILES } from '../rules/moving/profile.ts';
 import { SHAPES } from '../rules/moving/shape.ts';
-import type { Glass } from '../rules/world.ts';
+import type { Glass, Joint } from '../rules/world.ts';
 import { CHUNKS } from './chunks.ts';
 import { Batch, compile, type GL, type Program } from './gl.ts';
 import {
@@ -29,6 +29,7 @@ const MAKE: Record<(typeof KIND_NAMES)[number], readonly [wall: number, foot: nu
   chimney: [3, -20, 0], chimneyRing: [3, -20, 0], chimneyBody: [3, -20, 0], retort: [4, 8, 0], spout: [3, -20, 0], vials: [2.6, 4, 0],
   lantern: [5, 10, 0], lanternGrip: [60, 0, 0], lanternLeft: [60, 0, 0], lanternRight: [60, 0, 0],
   coil: [9, 0, 0], coilFourth: [9, 0, 0], coilThird: [9, 0, 0], coilSecond: [9, 0, 0], coilTop: [9, 0, 0],
+  tube: [3, -20, 0], tubeSecond: [3, -20, 0], tubeThird: [3, -20, 0], tubeLast: [3, -20, 0],
   hourglass: [4, 8, 0], hourglassTop: [4, 0, 0], hourglassFoot: [4, 8, 0],
   bottleNeck: [4, -20, 0], bottleBody: [4, 9, 0], stopper: [60, 0, 5], decanterBody: [6, 14, 5],
   belly: BELLY, crown: BELLY, brow: BELLY, hip: BELLY, keel: BELLY, cheek: BELLY, neck: [3, 0, 0], beak: [3, 0, 0], arm: [3, 4, 0], ring: [9, 0, 0],
@@ -38,9 +39,9 @@ const MAKE: Record<(typeof KIND_NAMES)[number], readonly [wall: number, foot: nu
 function profiles(gl: GL): WebGLTexture {
   const rows = new Float32Array(SAMPLES * KIND_NAMES.length * 4);
   KIND_NAMES.forEach((kind, j) => {
-    const p = PROFILES[kind], [wall, foot, cut] = MAKE[kind];
+    const p = PROFILES[kind], [wall, foot, cut] = MAKE[kind], [from, to] = BREAKS[kind];
     for (let i = 0; i < SAMPLES; i++) {
-      const y = ((i + 0.5) / SAMPLES) * 220 - 110, r = p.radius(y);
+      const y = ((i + 0.5) / SAMPLES) * 220 - 110, r = p.radius(Math.max(from, Math.min(to, y))); // the shader cuts a break
       const rounding = Math.max(0, Math.min(1, (p.foot - foot - y) / 9)), hollow = Math.max(0, r - wall) * Math.sqrt(1 - (1 - rounding) ** 2);
       const slope = r ? (p.radius(Math.min(p.foot, y + 0.4)) - p.radius(Math.max(p.top, y - 0.4))) / 0.8 : 0;
       rows.set([r, hollow, slope, cut], (j * SAMPLES + i) * 4);
@@ -56,14 +57,29 @@ function profiles(gl: GL): WebGLTexture {
 
 /** Seconds in which a shard stops looking like part of the vessel. */
 const LOOSE_AFTER = 0.12;
+/** How far joined lengths overlap, in the profile's units: a seam that only just meets can leave a pixel to neither. */
+const LAP = 0.05;
 
-/** Where a kind was snapped off something longer, on its profile, and which side of that it is on: 1 below it, -1 above. */
+/** Between which heights of its profile a piece is left: broken off there, or as far as it goes. */
+type Ends = readonly [top: number, foot: number];
+const GOES_ON = 1000;
 const BREAKS = Object.fromEntries(KIND_NAMES.map(k => {
   const { keeps, profile } = GLASS[k];
-  return [k, !keeps ? [0, 0] : keeps[0] > profile[0]![0] ? [keeps[0], 1] : [keeps[1], -1]];
-})) as unknown as Record<(typeof KIND_NAMES)[number], readonly [number, number]>;
+  return [k, !keeps ? [-GOES_ON, GOES_ON] : [keeps[0] > profile[0]![0] ? keeps[0] : -GOES_ON, keeps[1] < profile.at(-1)![0] ? keeps[1] : GOES_ON]];
+})) as unknown as Record<(typeof KIND_NAMES)[number], Ends>;
 
-export const seedOf = (g: Look) => (g.id * 7.31) % 97;
+/** Where a piece is broken off now. Glass that snaps isn't yet, where it is still joined. */
+export function endsOf(g: Glass, joints: readonly Joint[]): Ends {
+  let [top, foot] = BREAKS[g.kind];
+  if (GLASS[g.kind].snaps) for (const { a, b } of joints) for (const e of [a, b]) if (e.on === g) {
+    if (e.y < 0) top = -GOES_ON;
+    else foot = GOES_ON;
+  }
+  return [top, foot];
+}
+
+/** Glass that snaps looks like one piece, so all of it has the same flaws. */
+export const seedOf = (g: Look) => (((GLASS[g.kind].snaps && g.piece) || g.id) * 7.31) % 97;
 
 /** Everything made of glass: whole pieces, the cracks in them, and shards. */
 export class Vessels {
@@ -87,13 +103,15 @@ export class Vessels {
     this.profiles = profiles(gl);
   }
 
-  /** `warm` is 1 as a bolt passes it, and fades to 0. `lit` is how brightly it is lit up from inside. */
-  whole(g: Glass, at: Pose, warm = 0, lit = 0): void {
+  /** `ends` is where it is broken off. `warm` is 1 as a bolt passes it, and fades to 0. `lit` is how brightly it is lit up from inside. */
+  whole(g: Glass, at: Pose, ends = BREAKS[g.kind], warm = 0, lit = 0): void {
     if (GLASS[g.kind].cut) return this.chunk(g, at);
     const p = PROFILES[g.kind], r = p.widest + 1, row = KIND_NAMES.indexOf(g.kind), { middle } = SHAPES[g.kind];
+    // where it is still joined it runs a hair into the next piece, so that nothing shows between them
+    const [top, foot] = BREAKS[g.kind], from = ends[0] === top ? p.top - 1 : p.top - LAP, to = ends[1] === foot ? p.foot + 1 : p.foot + LAP;
     for (const [i, j] of CORNERS) {
-      const x = i ? r : -r, y = (j ? p.foot + 1 : p.top - 1) - middle[1];
-      this.bodies.add(at.x, at.y, x, y, ...middle, at.a, GLASS[g.kind].scale * (at.size ?? 1), lit, g.hue, row, warm, seedOf(g), ...BREAKS[g.kind]);
+      const x = i ? r : -r, y = (j ? to : from) - middle[1];
+      this.bodies.add(at.x, at.y, x, y, ...middle, at.a, GLASS[g.kind].scale * (at.size ?? 1), lit, g.hue, row, warm, seedOf(g), ...ends);
     }
   }
 
@@ -106,7 +124,7 @@ export class Vessels {
   }
 
   /** The cracks in a piece, as far as they have run by now. `steps` counts from when the room was hung. */
-  cracked(g: Glass, at: Pose, sheet: Cracks, steps: number): void {
+  cracked(g: Glass, at: Pose, sheet: Cracks, steps: number, ends = BREAKS[g.kind]): void {
     const scale = GLASS[g.kind].scale * (at.size ?? 1), row = KIND_NAMES.indexOf(g.kind), c = Math.cos(at.a) * scale, s = Math.sin(at.a) * scale, [mx, my] = SHAPES[g.kind].middle;
     for (const line of sheet.lines) {
       const age = (steps - g.marks[line.mark]!.step) / STEPS_PER_SECOND, fresh = Math.exp(-age * 7);
@@ -119,7 +137,7 @@ export class Vessels {
         for (const [j, side] of CORNERS) {
           const e = j ? q : p, w = (0.16 + 0.84 * line.width[i - 1 + j]!) * CRACK_WIDTH * (line.hair ? 0.55 : 1), k = (side * 2 - 1) * w / scale;
           const x = e[0] + nx * k, y = e[1] + ny * k;
-          this.cracks.add(at.x + x * c - y * s, at.y + x * s + y * c, x + mx, y + my, side * 2 - 1, nx * c - ny * s, nx * s + ny * c, w, g.hue, row, fresh, seedOf(g), ...BREAKS[g.kind]);
+          this.cracks.add(at.x + x * c - y * s, at.y + x * s + y * c, x + mx, y + my, side * 2 - 1, nx * c - ny * s, nx * s + ny * c, w, g.hue, row, fresh, seedOf(g), ...ends);
         }
       }
     }

@@ -14,6 +14,7 @@ import type { Broken } from './broken.ts';
 import type { Fires } from './fires.ts';
 import type { Flash } from './flash.ts';
 import type { Stage } from './stage.ts';
+import { endsOf } from './vessels.ts';
 
 /** What is built into the room: the window's sky, the furnace's fire, and the brackets at the hammer's reach. `row` is what is left of each steel ball that stands in for a burner. */
 export function fittings(props: Props, furnace: number, lit = KIT.burners, burners = KIT.burners, row: readonly number[] | null = null): void {
@@ -92,15 +93,16 @@ function yoke(props: Props, g: Glass, at: Pose): void {
   props.disc(...tie, weightOf(g) ? 6 : 3.8, COLOUR.rope);
 }
 
-/** Kinds that hang by their own neck, and those that something hangs by. */
-const NECKED = new Set(KIND_NAMES.filter(k => !GLASS[k].part && GLASS[k].arm?.tie === undefined)), HANDLES = new Set(KIND_NAMES.flatMap(k => (GLASS[k].arm?.tie === undefined ? [] : [GLASS[k].arm!.kind])));
+/** Kinds that hang by their own neck, and those that a rope is tied round: a handle, and glass that snaps, which has no neck. */
+const NECKED = new Set(KIND_NAMES.filter(k => !GLASS[k].part && GLASS[k].arm?.tie === undefined)), HANDLES = new Set(KIND_NAMES.flatMap(k => (GLASS[k].snaps ? [k] : GLASS[k].arm?.tie === undefined ? [] : [GLASS[k].arm!.kind])));
 
 /** Cord wound round a handle where a rope is tied to it. */
 function wound(props: Props, world: World, part: number): void {
   for (const r of world.ropes) for (const e of [r.a, r.b]) {
     if (!e.on || !world.glass.some(g => g === e.on && HANDLES.has(g.kind))) continue;
-    const at = poseOf(e.on, part), out = Math.hypot(e.x, e.y) || 1, ux = e.x / out, uy = e.y / out;
-    for (const side of [-1.7, 1.7]) props.rope([placeOn(at, e.x - uy * side, e.y + ux * side), placeOn(at, -e.x - uy * side, -e.y + ux * side)], 1.6);
+    // tied to its side, the cord goes straight across there; tied to its top, right down over it
+    const at = poseOf(e.on, part), mid = Math.abs(e.x) > 1 ? e.y : 0, up = e.y - mid, out = Math.hypot(e.x, up) || 1, ux = e.x / out, uy = up / out;
+    for (const side of [-1.7, 1.7]) props.rope([placeOn(at, e.x - uy * side, mid + up + ux * side), placeOn(at, -e.x - uy * side, mid - up + ux * side)], 1.6);
     props.disc(...placeOn(at, e.x, e.y), 3.8, COLOUR.rope);
   }
 }
@@ -160,9 +162,9 @@ function drawThings(stage: Stage, world: World, part: number, broken: Broken, fi
   const poses = [...world.glass.map(g => [g, poseOf(g, part)] as const), ...(loose ? broken.waiting() : []).map(g => [g, poseOf(g, 1)] as const), ...carried];
   for (const [g, at] of poses) if (NECKED.has(g.kind)) yoke(props, g, at);
   for (const [g, at] of poses) {
-    vessels.whole(g, at, fires?.warmthOf(g.id), flash?.litOf(g));
-    const sheet = g.cracked && broken.sheets.of(g);
-    if (sheet) vessels.cracked(g, at, sheet, world.step + part);
+    const ends = endsOf(g, world.joints), sheet = g.cracked && broken.sheets.of(g);
+    vessels.whole(g, at, ends, fires?.warmthOf(g.id), flash?.litOf(g));
+    if (sheet) vessels.cracked(g, at, sheet, world.step + part, ends);
   }
   stage.layer();
   for (const [g, at] of poses) if (NECKED.has(g.kind)) collar(props, g, at);

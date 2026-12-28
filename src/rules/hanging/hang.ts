@@ -31,7 +31,7 @@ function addArm(world: World, body: Glass, { kind, at, turn, joint, tie: hung }:
   if (hung !== undefined) body.hungBy = arm.hungBy ?? arm;
   // one piece from the start, so they never meet each other. An arm can have an arm of its own
   const all = joinedTo(world, body), gim = 1 / weightOf(all);
-  for (const m of all) Object.assign(m, { hue: body.hue, group: body.group, gim });
+  for (const m of all) Object.assign(m, { hue: body.hue, group: body.group, gim, ...(GLASS[kind].alike && { piece: body.piece }) });
 }
 
 /** Where a piece's rope is tied. */
@@ -55,6 +55,13 @@ export function addRack(world: World, x: number, y: number, half: number, weight
 
 /** A ring fixed to the wall just under the beam, for ropes that fan out from it. */
 export const ring = (world: World, x: number, y: number): Mass => addKnot(world, x, y, 0);
+
+/** A row of like parts joined end to end, hung level from the beam by a rope near each end. `x` is its left end. */
+export function level(world: World, kind: KindName, x: number, y: number, tiedIn: number): Glass {
+  const first = addGlass(world, kind, x + SHAPES[kind].foot, y, Math.PI / 2), row = world.glass.filter(g => g.group === first.group), last = row.reduce((a, b) => (b.x > a.x ? b : a));
+  for (const [g, at] of [[first, x + tiedIn], [last, last.x + SHAPES[last.kind].foot - tiedIn]] as const) tie(world, { on: null, x: at, y: BEAM }, endOn(g, at, y - SHAPES[g.kind].halfWidth));
+  return first;
+}
 
 /** Ties a piece to a ring by a rope that runs over a hook on the beam, straight above the piece. */
 export const fromRing = (world: World, from: Mass, g: Glass) =>

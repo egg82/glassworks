@@ -9,7 +9,7 @@ import type { Blow, Glass, Point } from '../rules/world.ts';
 import { Bed } from './bed.ts';
 
 /** All that a piece of broken glass still shows of what it came from. */
-export type Look = Pick<Glass, 'id' | 'kind' | 'hue'>;
+export type Look = Pick<Glass, 'id' | 'kind' | 'hue'> & { piece?: Glass['piece'] };
 
 /** One piece of broken glass in the air. Only for looks: it harms nothing. */
 export interface Shard {
