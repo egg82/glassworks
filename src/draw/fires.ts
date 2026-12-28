@@ -37,6 +37,7 @@ export class Fires {
     this.tails.hear(events);
     this.trail.hear(events, this.sparks);
     const { sparks } = this;
+    sparks.hear(events);
     for (const e of events) {
       if (e.type === 'warmed') this.warmth.set(e.glass.id, 1);
       else if (e.type === 'shattered') this.warmth.delete(e.glass.id);
