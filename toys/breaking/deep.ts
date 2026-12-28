@@ -5,6 +5,7 @@ import { LIBRARY } from '../../src/draw/shaders/library.ts';
 import { faded, fan, type Shard } from '../../src/draw/shards.ts';
 import type { Stage } from '../../src/draw/stage.ts';
 import { seedOf } from '../../src/draw/vessels.ts';
+import { areaOf } from '../../src/rules/breaking/sheet.ts';
 import { PROFILES } from '../../src/rules/moving/profile.ts';
 import type { Point } from '../../src/rules/world.ts';
 
@@ -14,16 +15,19 @@ import type { Point } from '../../src/rules/world.ts';
  *
  * One more attribute: which way is out across this edge, then 0 for the face or 1 and 2 for the outer and inner side of the broken
  * edge, then how deep it still is, which goes to 0 as the piece lies down in the flat pile.
+ * And another: how far out the piece's middle is, how far from that a corner may lie, and how thick the edge is.
  */
-const SIZES = [...SHARD_SIZES, 4, 1], NAMES = [...GLASS_NAMES, 'r', 'z0'], WIDTH = SIZES.reduce((a, b) => a + b);
+const SIZES = [...SHARD_SIZES, 4, 3], NAMES = [...GLASS_NAMES, 'r', 'z'], WIDTH = SIZES.reduce((a, b) => a + b);
 /** The game's batch takes one vertex at a time. Whole pieces go straight into its rows here, which is several times quicker. */
 type Rows = Pick<Batch, 'flush'> & { rows: Float32Array; used: number };
 
-/** The thinnest and thickest a broken edge is drawn, in the vessel's units. A solid foot would be far thicker than any wall. */
-const EDGE = [3.4, 9] as const;
+/** How thick a broken edge is, in the vessel's units, but never more than this share of the piece's narrow width. */
+const EDGE = { thin: 1.7, middle: 2.4, thick: 7 } as const, OF_WIDTH = 0.25, LEAST = 0.9;
+/** How far out of flat a corner may lie, as a share of the piece's size. Near the vessel's sides the wall runs straight back, and a piece would fold. */
+const BOWS = 0.3;
 
 const VERTEX = `
-in vec2 c,q,m;in vec4 t,k;in vec2 x;in vec4 r;in float z0;uniform sampler2D F;
+in vec2 c,q,m;in vec4 t,k;in vec2 x;in vec4 r;in vec3 z;uniform sampler2D F;
 out vec2 l,P;flat out vec4 K;out vec2 X;flat out vec2 turn;flat out float sc,rim;flat out vec3 M0,M1,M2;out vec3 V;out float across;
 // The wall at a place on the vessel: how far out it is, and which way it faces. A pressed brick is flat.
 vec4 wall(vec2 at,vec4 p){if(p.w>.5&&p.w<1.5)return vec4(0,0,1,0);float u=clamp(at.x/max(p.x,1.),-1.,1.),z=sqrt(1.-u*u);return vec4(normalize(vec3(u,-clamp(p.z,-3.5,3.5),z+.02)),z*p.x);}
@@ -31,13 +35,13 @@ void main(){
   float cr=cos(t.x),sr=sin(t.x),cp=cos(t.z),sp=sin(t.z),ct=cos(t.w),st=sin(t.w);sc=t.y;turn=vec2(cr,sr);l=m+q;K=k;X=vec2(x.x*sc,x.y);
   vec4 p=texture(F,vec2((l.y+110.)/220.,(k.y+.5)/${KIND_NAMES.length}.)),w=wall(l,p);
   // seen from behind, the face is the inner side of the wall
-  float thick=clamp(p.x-p.y,${EDGE[0].toFixed(1)},${EDGE[1].toFixed(1)}),inner=r.z>.5?r.z-1.:smoothstep(.12,-.12,ct);
-  vec3 o=vec3(q,(w.w-z0)*r.w)-w.xyz*thick*inner*r.w;
+  float inner=r.z>.5?r.z-1.:smoothstep(.12,-.12,ct);
+  vec3 o=vec3(q,z.y*tanh((w.w-z.x)/z.y)*r.w)-w.xyz*z.z*inner*r.w;
   vec2 ax=vec2(cp,sp),pp=vec2(-sp,cp);vec3 A0=vec3(ax,0),A1=vec3(pp,0),ex=A0*ax.x+vec3(pp*ct,st)*pp.x,ey=A0*ax.y+vec3(pp*ct,st)*pp.y,ez=vec3(-pp*st,ct);
   mat3 Z=mat3(cr,sr,0,-sr,cr,0,0,0,1);M0=Z*ex;M1=Z*ey;M2=Z*ez;mat3 M=mat3(M0,M1,M2);
   // out across the edge, and along the wall
   vec3 out_=vec3(r.xy,0);V=M*normalize(out_-w.xyz*dot(out_,w.xyz));rim=min(r.z,1.);across=r.z-1.;
-  vec3 z=M*o;z.xy*=sc*(1.+z.z*sc/420.*k.z);P=c+z.xy;gl_Position=vec4(P*uMap.xy+uMap.zw,0,1);}`;
+  vec3 v=M*o;v.xy*=sc*(1.+v.z*sc/420.*k.z);P=c+v.xy;gl_Position=vec4(P*uMap.xy+uMap.zw,0,1);}`;
 
 const FRAGMENT = `${SHARD_FRAGMENT.replace('void main()', 'void face()')}
 flat in float rim;in vec3 V;in float across;
@@ -47,8 +51,9 @@ void main(){
   vec3 N=normalize(V);if(N.z<=0.||K.z<=0.)discard;
   vec2 b=l*.22+K.w;N=normalize(N+vec3(ns(b)-.5,ns(b+17.)-.5,0.)*.7);
   vec3 s=soaks(),tint=exp(-s*.55),at=vec3(P,20.);
-  vec3 c=behind(N.xy*24.,.09,1.2)*exp(-s*1.5)*1.1+carried(s,34.,.9,.7,at,N)*(.75+.7*ns(b*1.7+5.));
-  c+=mirror(at,N,0.)*(.08+.6*pow(1.-clamp(N.z,0.,1.),3.))*mix(tint,vec3(1),.6)+shineOn(at,N,46.,1.)*mix(tint,vec3(1),.6)*.22+mix(tint,vec3(1),.35)*lightOn(at,N,1.)*.24;
+  // Light has come a long way through the glass to get here, so it is deeper in colour than the face, and bright only where it mirrors a light.
+  vec3 c=behind(N.xy*24.,.09,1.2)*exp(-s*2.4)*.9+carried(s,75.,.55,.5,at,N)*.5;
+  c+=(mirror(at,N,0.)*(.04+.5*pow(1.-clamp(N.z,0.,1.),4.))+shineOn(at,N,26.,1.)*.34)*mix(tint,vec3(1),.45);
   float w=max(fwidth(across),1e-4),al=clamp(min(across,1.-across)/w+.5,0.,1.)*K.z;al*=X.y>0.?1.-.5*X.y:1.+X.y;o=vec4(c*al,al);}`;
 
 /** How far out a kind's wall is at a place on it. */
@@ -70,6 +75,14 @@ function within({ outline, middle: [mx, my], glass }: Shard): Point[] {
     }
     return best;
   });
+}
+
+/** How wide a piece is where it is narrowest. */
+function narrow(outline: Point[]): number {
+  return Math.min(...Array.from({ length: 12 }, (_, i) => {
+    const c = Math.cos((i * Math.PI) / 12), s = Math.sin((i * Math.PI) / 12), along = outline.map(([x, y]) => x * c + y * s);
+    return Math.max(...along) - Math.min(...along);
+  }));
 }
 
 /** Its vertices with all that stays the same in flight, the face's first, and how many numbers the face takes. */
@@ -98,7 +111,8 @@ export class Deep {
     let twice = 0, deep = 0;
     outline.forEach((p, i) => { const q = next(i); twice += p[0] * q[1] - q[0] * p[1]; deep += depthAt(glass.kind, mx + p[0], my + p[1]); });
     const turn = Math.sign(twice) || 1, middle = (deep / n + depthAt(glass.kind, mx, my)) / 2, row = KIND_NAMES.indexOf(glass.kind), seed = seedOf(glass);
-    const put = ([x, y]: Point, inside: number, wx: number, wy: number, side: number) => out.push(0, 0, x, y, mx, my, 0, 0, 0, 0, glass.hue, row, 0, seed, inside, 0, wx, wy, side, 0, middle);
+    const bows = Math.max(1, Math.sqrt(areaOf(outline)) * BOWS), thick = Math.max(LEAST, Math.min(EDGE[GLASS[glass.kind].class], narrow(outline) * OF_WIDTH));
+    const put = ([x, y]: Point, inside: number, wx: number, wy: number, side: number) => out.push(0, 0, x, y, mx, my, 0, 0, 0, 0, glass.hue, row, 0, seed, inside, 0, wx, wy, side, 0, middle, bows, thick);
     for (const [p, inside] of fan(outline)) put(p, inside, 0, 0, 0);
     const face = out.length;
     outline.forEach((p, i) => {
