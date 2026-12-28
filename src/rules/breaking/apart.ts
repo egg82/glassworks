@@ -20,6 +20,7 @@ function takeOff(world: World, g: Glass, kind: KindName, push: readonly [number,
   part.w = g.w + between(world.dice, -APART.spin, APART.spin);
   part.free = true;
   part.hue = g.hue;
+  part.seed = g.seed; // so drawing can work out its cracks while the whole piece still hangs
   part.spared = SPARED;
   return part;
 }

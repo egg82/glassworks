@@ -43,12 +43,18 @@ const PLAIN = 0.035;
 /** The same outline with the corners nobody would see left out. */
 function plain(outline: Point[]): Point[] {
   const out = [...outline], least = areaOf(outline) * PLAIN;
-  const adds = (i: number) => areaOf([out.at(i - 1)!, out[i]!, out[(i + 1) % out.length]!]);
+  const adds = (i: number) => {
+    const n = out.length, [ax, ay] = out[(i + n - 1) % n]!, [bx, by] = out[i]!, [cx, cy] = out[(i + 1) % n]!;
+    return Math.abs((bx - ax) * (cy - ay) - (cx - ax) * (by - ay)) / 2;
+  };
+  const added = out.map((_, i) => adds(i));
   while (out.length > 4) {
-    let at = 0, area = Infinity;
-    for (let i = 0; i < out.length; i++) { const a = adds(i); if (a < area) { area = a; at = i; } }
-    if (area > least) break;
+    let at = 0;
+    for (let i = 1; i < added.length; i++) if (added[i]! < added[at]!) at = i;
+    if (added[at]! > least) break;
     out.splice(at, 1);
+    added.splice(at, 1);
+    for (const i of [(at + out.length - 1) % out.length, at % out.length]) added[i] = adds(i);
   }
   return out;
 }
