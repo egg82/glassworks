@@ -2,8 +2,8 @@ import { GLASS } from '../../data/glass.ts';
 import { SHAPES } from '../moving/shape.ts';
 import type { Glass, World } from '../world.ts';
 
-/** It hangs, and fire can light it. */
-export const holdsOil = (g: Glass): boolean => !!GLASS[g.kind].oil && !g.free && !g.burnt && !g.going;
+/** Fire can light it, whether it hangs or falls. */
+export const holdsOil = (g: Glass): boolean => !!GLASS[g.kind].oil && !g.burnt && !g.going;
 
 /** How far a place is from the glass of a lamp, about, and 0 on it. */
 export function offLamp(g: Glass, x: number, y: number): number {
