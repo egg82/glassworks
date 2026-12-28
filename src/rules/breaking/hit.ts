@@ -7,16 +7,15 @@ import type { Blow, Glass, World } from '../world.ts';
  * nothing. A kind that stands a number of blows goes by that number instead. Returns whether it gives way.
  */
 export function hit(world: World, g: Glass, blow: Blow): boolean {
-  const { scale, stands } = GLASS[g.kind], wears = stands !== undefined && WEARS.some(by => by === blow.by);
-  if (g.going || (g.spared > 0 && blow.speed <= g.struck) || (!wears && blow.speed < g.toughness * CRACKS_FROM)) return false;
-  const stood = (g.stood ?? 0) + 1, goes = stands === undefined ? blow.speed >= g.toughness : wears && stood > stands;
-  const force = wears ? stood / (stands + 1) : blow.speed / g.toughness;
-  if (wears) g.stood = stood;
+  const { scale, stands } = GLASS[g.kind], marked = stands === undefined ? blow.speed >= g.toughness * CRACKS_FROM : WEARS.some(by => by === blow.by);
+  if (g.going || (g.spared > 0 && blow.speed <= g.struck) || !marked) return false;
+  if (stands !== undefined) g.stood = (g.stood ?? 0) + 1;
+  const force = stands === undefined ? blow.speed / g.toughness : g.stood! / (stands + 1), goes = force >= 1;
   const dx = (blow.x - g.x) / scale, dy = (blow.y - g.y) / scale, c = Math.cos(g.a), s = Math.sin(g.a);
   g.marks.push({ step: world.step, x: dx * c + dy * s, y: dy * c - dx * s, force, shatters: goes });
   g.spared = SPARED;
   g.struck = blow.speed;
-  if (!g.cracked && stands === undefined) g.toughness *= CRACKED_KEEPS;
+  if (!g.cracked) g.toughness *= CRACKED_KEEPS;
   g.cracked = true;
   if (goes) g.going = { blow, left: WAYS[GLASS[g.kind].class].after };
   world.events.push({ type: goes ? 'going' : 'cracked', glass: g, blow });
