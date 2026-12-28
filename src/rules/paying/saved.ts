@@ -23,3 +23,6 @@ export function readSaved(text: string): Saved {
   if (!areNames(panes) || !areNames(off)) throw new Error('its panes are not names');
   return { floor, melted, panes, off };
 }
+
+/** Glass of this worth goes from the floor into what is melted. */
+export const melt = (saved: Saved, worth: number): Saved => ({ ...saved, floor: saved.floor - worth, melted: saved.melted + worth });
