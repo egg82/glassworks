@@ -153,8 +153,8 @@ a game, and no full list of first upgrades for any of them. So it gives hints, a
   the bolt is back.
 - **It is the one time hanging glass can be hit directly,** which is why it is short and comes out of a jar. If it lasted, the ropes
   would stop mattering.
-- **A small, fast, heavy thing breaks glass its own way.** It punches through thin glass and flies on, leaves a hole with cracks running
-  out from it in a big sheet, and only cracks a jar.
+- **A small, fast, heavy thing breaks glass its own way.** It punches through thin and middle glass and flies on, leaves a hole with
+  cracks running out from it in a big sheet, and only cracks thick glass.
 - It follows the one breaking rule: a ball is a small heavy body moving fast.
 
 ## The giant sheet
