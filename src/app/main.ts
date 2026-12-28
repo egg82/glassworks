@@ -16,6 +16,7 @@ import { Clock } from './clock.ts';
 import { Controls } from './controls.ts';
 import { Game } from './game.ts';
 import { Hand } from './hand.ts';
+import { Hint } from './hint.ts';
 import { Keep } from './keep.ts';
 import { openScreen } from './screen.ts';
 import { Visit } from './visit.ts';
@@ -25,7 +26,7 @@ const keep = new Keep(), game = new Game(seed === null ? null : Number(seed), st
 /** How high the furnace burns while the player is at the window, between runs. */
 const STIRS = 0.45;
 const room = document.querySelector<HTMLCanvasElement>('#room')!, calm = matchMedia('(prefers-reduced-motion: reduce)');
-const clock = new Clock(), broken = new Broken(), tool = new Sledge(), jolt = new Jolt(), flash = new Flash(() => calm.matches), fires = new Fires(new Sparks(() => calm.matches)), sound = new Sound();
+const clock = new Clock(), hint = new Hint(), broken = new Broken(), tool = new Sledge(), jolt = new Jolt(), flash = new Flash(() => calm.matches), fires = new Fires(new Sparks(() => calm.matches)), sound = new Sound();
 const save = () => { if (!game.isNew) keep.save(game.kept); };
 let broom: Broom | null = null, hand: Hand | null = null, visit: Visit | null = null;
 
@@ -81,6 +82,7 @@ function advance(stage: Stage, now: number): number {
   fires.advance(passed, world, part, hand?.flameAt ?? null);
   visit?.advance(now / 1000);
   controls.show(world, visit?.here ?? false, broom?.done ?? false, broom?.amount ?? 0);
+  hint.advance(real, world.run.over !== null && !game.kept.swept && !visit?.here && !!broom?.ready && broom.heap.back === null);
   if (game.between) save();
   return part;
 }
