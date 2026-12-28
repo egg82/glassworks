@@ -154,7 +154,7 @@ export const SET_PIECES: Record<SetName, SetPiece> = {
   },
   /** Two racks, one under the other: thin glass under the lower one, straight below the upper one's, for that to come down on. */
   racks: {
-    after: 2, most: 1, slots: [['small', false], ['small', false], ['small', false], ['thin', false], ['thin', false], ['thin', false]], bolts: 2,
+    after: 4, most: 1, slots: [['small', false], ['small', false], ['small', false], ['thin', false], ['thin', false], ['thin', false]], bolts: 2,
     lay(dice, slots) {
       const s = SETS.racks, widest = Math.max(...slots.map(half)), step = 2 * widest + s.between;
       // No fireball takes both upper ropes, and one aimed at an upper rope misses the lower rack's, which pass outside the upper rack and its glass.
