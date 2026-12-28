@@ -56,7 +56,7 @@ export class Hand {
       if (e.pointerId === this.low?.id) {
         const { pushes, at } = this.low;
         this.low = null;
-        if (pushes) broom.end();
+        if (pushes) broom.release();
         else if (broom.ready && !away()) press(at);
       }
       if (e.pointerId === this.aiming) {
@@ -68,7 +68,7 @@ export class Hand {
     room.addEventListener('pointercancel', e => {
       if (e.pointerId === this.low?.id) {
         this.low = null;
-        broom.end();
+        broom.release();
       }
       this.leave(e);
     });

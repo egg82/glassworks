@@ -2,6 +2,7 @@ import { KIT } from '../data/kit.ts';
 import { Broken } from '../draw/broken.ts';
 import { Fires } from '../draw/fires.ts';
 import { Flash } from '../draw/flash.ts';
+import { Heap } from '../draw/heap.ts';
 import { Jolt } from '../draw/jolt.ts';
 import { drawWorld, fittings } from '../draw/scene.ts';
 import { Sledge } from '../draw/sledge.ts';
@@ -26,14 +27,13 @@ const STIRS = 0.45;
 const room = document.querySelector<HTMLCanvasElement>('#room')!, calm = matchMedia('(prefers-reduced-motion: reduce)');
 const clock = new Clock(), broken = new Broken(), tool = new Sledge(), jolt = new Jolt(), flash = new Flash(() => calm.matches), fires = new Fires(new Sparks(() => calm.matches)), sound = new Sound();
 const save = () => { if (!game.isNew) keep.save(game.kept); };
-const broom = new Broom(game, broken.shards.bed, save);
-let hand: Hand | null = null, visit: Visit | null = null;
+let broom: Broom | null = null, hand: Hand | null = null, visit: Visit | null = null;
 
 const controls = new Controls({
   again() {
     sound.wake();
     if (visit?.here && !game.begun) return visit.turn(false);
-    broom.end();
+    broom?.end();
     if (!game.stopOrNext()) return;
     visit?.hang();
     broken.clear();
@@ -55,10 +55,11 @@ function advance(stage: Stage, now: number): number {
   const part = clock.tick(now, () => game.step(calm.matches), jolt.frozen, calm.matches ? 0 : jolt.slow), { passed, real } = clock, { world } = game;
   jolt.advance(real);
   flash.advance(real);
-  for (const seen of [broom, broken, tool, fires, flash, jolt, sound]) seen.hear(world.events);
+  broom?.hear(world.events);
+  for (const seen of [broken, tool, fires, flash, jolt, sound]) seen.hear(world.events);
   if (!calm.matches && world.events.some(e => e.type === 'over' && e.how === 'cleared')) stage.pile.jump(14);
   world.events = [];
-  broom.advance(real);
+  broom?.advance(real);
   broken.advance(passed, world.glass);
   sound.shardsLanded(broken.shards.rested, broken.shards.restedX);
   sound.frame(passed);
@@ -73,11 +74,13 @@ function advance(stage: Stage, now: number): number {
 
 const screen = openScreen((stage: Stage, now) => {
   const part = advance(stage, now), { world } = game, flame = visit?.here ? null : hand?.flameAt ?? null, stirs = STIRS * (visit?.approach.near ?? 0);
-  const furnace = fireAt(game.clock(part), calm.matches), blaze = 1 + 0.5 * fires.flare(calm.matches), light = Math.max(0.03, stirs, furnace.light * blaze);
+  const furnace = fireAt(game.clock(part), calm.matches), blaze = 1 + 0.5 * fires.flare(calm.matches), fed = broom?.heap.flare ?? 0, light = Math.max(0.03, stirs, furnace.light * blaze) + fed;
   stage.begin({ seconds: now / 1000, furnace: light, thrown: furnace.thrown, flames: fires.lights(world, part, flame, clock.passed) }, () => visit?.drawFar());
   visit?.drawNear();
-  fittings(stage.props, Math.max(stirs, furnace.height * blaze), stirs ? world.heat.lit * (1 - stirs / STIRS) : world.heat.lit, world.kit.burners);
+  fittings(stage.props, Math.max(stirs, furnace.height * blaze) + fed * 0.8, stirs ? world.heat.lit * (1 - stirs / STIRS) : world.heat.lit, world.kit.burners);
   drawWorld(stage, world, part, broken, fires, flash, visit?.lift);
+  broom?.heap.draw(stage.vessels);
+  stage.layer();
   tool.draw(stage.props, visit?.here ? null : hand?.hammerAt ?? null);
   flash.draw(stage.props);
   fires.draw(stage.props, world, part, flame, calm.matches);
@@ -87,8 +90,9 @@ const screen = openScreen((stage: Stage, now) => {
   stage.finish(visit?.jolt(thrown) ?? thrown);
 });
 if (screen) {
-  const press = (at: Point) => { broom.end(); game.press(at); };
+  const { bed } = broken.shards, sweeps = broom = new Broom(game, bed, new Heap(bed, screen.pile, screen.vessels.profiles), save);
+  const press = (at: Point) => { sweeps.end(); game.press(at); };
   visit = new Visit(screen, room.getContext('webgl2')!, game, sound.panes, () => calm.matches);
-  hand = new Hand(screen, press, streak ? at => game.draw(at) : null, () => visit!.here, broom);
+  hand = new Hand(screen, press, streak ? at => game.draw(at) : null, () => visit!.here, sweeps);
 }
 room.style.cursor = 'none';
