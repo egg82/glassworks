@@ -33,6 +33,8 @@ export interface Glass extends Mass {
   /** The change of speed that shatters it now. The first crack halves it. */
   toughness: number;
   cracked: boolean;
+  /** How many of the blows its kind stands have been used up. */
+  stood?: number;
   /** Seconds in which only a harder blow than the last can hurt it, so one blow is never counted twice, and how hard the last was. */
   spared: number; struck: number;
   /** Seconds it has been stuck in the air. */

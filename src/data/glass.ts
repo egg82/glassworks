@@ -23,6 +23,8 @@ export interface GlassKind {
   worth?: number;
   /** The change of speed that shatters it, in units per second. */
   toughness: number;
+  /** How many blows it stands, each cracking it further, before the next one finishes it. Without this it goes by toughness alone. */
+  stands?: number;
   scale: number;
   /** Outline from lip to foot, as [height, radius]. Glassware is this profile spun round its axis. */
   profile: readonly (readonly [number, number])[];
