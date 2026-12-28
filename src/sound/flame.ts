@@ -14,6 +14,12 @@ export function splash(voices: Voices, pan: number): void {
   for (const at of [0, .04, .09]) voices.play('tick', .07, .7 * jitter(.4), pan, at);
 }
 
+/** A fireball going off: a soft low gust, under the ropes it parts. */
+export function whoomp(voices: Voices, pan: number): void {
+  voices.hiss(0, .34, .16, 300, .7, 'bandpass', .02);
+  voices.play('thud', .22, .55 * jitter(.1), pan);
+}
+
 /** A press with no burner lit: a cough of smoke. */
 export function cough(voices: Voices): void {
   voices.hiss(0, .16, .12, 500, .8);

@@ -13,9 +13,11 @@ export interface Kit {
   readonly blast: number;
   /** Seconds between the blows of a hammer that is held down, or 0 when holding does nothing. */
   readonly steady: number;
+  /** How far round the place it is aimed at a bolt parts every rope, or 0 when it takes only the nearest. */
+  readonly fireball: number;
 }
 
 /** What a new game starts with. The panes climb from here back up to about the other one. */
-export const START: Kit = { burners: 3, relight: 2.5, sets: [3, 3], pieces: [9, 14], pegs: 0, blast: 260, steady: 0 };
+export const START: Kit = { burners: 3, relight: 2.5, sets: [3, 3], pieces: [9, 14], pegs: 0, blast: 260, steady: 0, fireball: 0 };
 
-export const KIT: Kit = { burners: 5, relight: 1.5, sets: [4, 5], pieces: [16, 20], pegs: 0, blast: 260, steady: 0 };
+export const KIT: Kit = { burners: 5, relight: 1.5, sets: [4, 5], pieces: [16, 20], pegs: 0, blast: 260, steady: 0, fireball: 0 };
