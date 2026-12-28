@@ -27,7 +27,7 @@ void main(){
   vec4 p=texture(F,vec2((l.y+110.)/220.,(k.y+.5)/${KIND_NAMES.length}.)),w=wall(l,p);
   // seen from behind, the face is the inner side of the wall
   float inner=r.z>.5?r.z-1.:smoothstep(.12,-.12,ct);
-  vec3 o=vec3(q,z.y*tanh((w.w-z.x)/z.y)*r.w)-w.xyz*z.z*inner*r.w;
+  vec3 o=vec3(q,z.y*tanh(clamp((w.w-z.x)/max(z.y,1.),-9.,9.))*r.w)-w.xyz*z.z*inner*r.w;
   vec2 ax=vec2(cp,sp),pp=vec2(-sp,cp);vec3 A0=vec3(ax,0),A1=vec3(pp,0),ex=A0*ax.x+vec3(pp*ct,st)*pp.x,ey=A0*ax.y+vec3(pp*ct,st)*pp.y,ez=vec3(-pp*st,ct);
   mat3 Z=mat3(cr,sr,0,-sr,cr,0,0,0,1);M0=Z*ex;M1=Z*ey;M2=Z*ez;mat3 M=mat3(M0,M1,M2);
   // out across the edge, and along the wall
