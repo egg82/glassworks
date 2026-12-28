@@ -18,7 +18,7 @@ void main(){
   if(X.y>.5){A=vec4(0,0,0,smoothstep(0.,7.,e)*.6);B=vec4(0);return;} // the shade it throws on what lies under it
   vec4 pr=texture(F,vec2((l.y+110.)/220.,(K.y+.5)/${KIND_NAMES.length}.));if(abs(l.x)>=pr.x)discard;
   vec2 wb=vec2(ns(l*.13+K.w),ns(l*.13+K.w+9.))-.5,ge=vec2(dFdx(e),dFdy(e));ge/=max(length(ge),1e-4);
-  vec3 N=normalize(mat3(M0,M1,M2)*normalize(vec3(wb*.22,1.)));if(N.z<0.)N=-N;
+  vec3 N=normalize(mat3(M0,M1,M2)*normalize(vec3(wb*.07,1.)));if(N.z<0.)N=-N;
   N=normalize(N-vec3(ge,0.)*smoothstep(3.4,.6,e)*.9);
   float a=clamp(e*1.4,0.,1.)*mix(.78,.97,h1(vec2(K.w,5.)));
   vec3 s=-log(clamp(tintOf(K.x),.02,.97));A=vec4(exp(-s*(.12+.8*h1(vec2(K.w,2.))+.5*ns(l*.05+K.w*3.)))*a,a);B=vec4((N.xy*.5+.5)*a,smoothstep(2.1,.5,e)*a,a);}`;
