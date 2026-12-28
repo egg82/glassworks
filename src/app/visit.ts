@@ -5,7 +5,7 @@ import { Approach } from '../draw/window/approach.ts';
 import { piecesOf } from '../draw/window/cut.ts';
 import { FRAME } from '../draw/window/flights.ts';
 import { RoseWindow, type PaneLook } from '../draw/window/rose.ts';
-import { canSet, isNext, isOff, isSet, sweepPays } from '../rules/unlocking/panes.ts';
+import { canSet, canTurn, isNext, isOff, isSet, sweepPays } from '../rules/unlocking/panes.ts';
 import { middleOf, outOf, paneAt } from '../rules/unlocking/places.ts';
 import type { PaneSounds } from '../sound/panes.ts';
 import type { Game } from './game.ts';
@@ -107,8 +107,8 @@ export class Visit {
   private choose(i: number): void {
     const pane = PANES[i]!, { kept } = this.game;
     if (isSet(kept, pane)) {
-      if (!pane.trap) return;
-      this.game.turnTrap(pane);
+      if (!canTurn(kept, pane)) return;
+      this.game.turnPane(pane);
       this.sounds.knock();
     } else if (canSet(kept, pane)) {
       this.game.setPane(pane);

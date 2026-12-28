@@ -6,7 +6,7 @@ import { puzzleRoom } from '../rules/hanging/puzzle-room.ts';
 import { melt, NEW_GAME, type Saved } from '../rules/paying/saved.ts';
 import { clockOf, stop } from '../rules/run.ts';
 import { step } from '../rules/step.ts';
-import { kitFrom, setPane, turnTrap } from '../rules/unlocking/panes.ts';
+import { kitFrom, setPane, turnPane } from '../rules/unlocking/panes.ts';
 import type { Hold, Point, World } from '../rules/world.ts';
 
 /** A press, and where the pointer was drawn after it. */
@@ -82,7 +82,7 @@ export class Game {
   get isNew(): boolean { return this.kept === NEW_GAME; }
 
   setPane(pane: Pane): void { this.change(setPane(this.before, pane)); }
-  turnTrap(pane: Pane): void { this.change(turnTrap(this.before, pane)); }
+  turnPane(pane: Pane): void { this.change(turnPane(this.before, pane)); }
 
   /** Turns whether the hammer keeps swinging without being held. */
   turnSwings(): void { this.before = { ...this.before, swings: !this.before.swings }; }

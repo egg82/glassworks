@@ -5,7 +5,7 @@ export interface Saved {
   melted: number;
   /** The names of the panes that are set, first to last. */
   panes: readonly string[];
-  /** The names of the traps among them that are taken down. */
+  /** The names of those among them that do nothing now: traps that are taken down, and panes that another is worn in place of. */
   off: readonly string[];
   /** With a steady arm, the hammer keeps swinging wherever it is carried. */
   swings: boolean;
