@@ -153,4 +153,9 @@ see it.
 
 Setting a pane should feel like a mechanism in The Room.
 
+- **Round panes turn like a key.**
+- **Long petals are fitted like a jigsaw piece:** brought up a little askew, caught on the edge, wiggled until they find their place, and
+  snapped in. The catch and the snap must be seen as well as heard. A smooth turn into place looks mechanical.
+- **The snap sounds like a wooden piece going home.**
 - **Rejected:** holding a button to pour each pane. Repetitive by the tenth.
+- **Rejected:** a pane that slides into place, and lead that closes round a petal, which looked a little odd on a long piece.

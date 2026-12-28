@@ -60,8 +60,7 @@ they can see it.
 - Any pane that touches a set one can be set next. The first is the middle.
 - Pointing at a pane shows its name, one line on what it does, and its price. On a touch screen the first tap does that and the
   second sets it.
-- **It clicks into place like a mechanism:** slide, clunk, click, and it rings its own note. It takes about a second and never blocks a
-  press.
+- **It clicks into place** (`docs/decisions.md`), and rings its own note. It takes about a second and never blocks a press.
 - **During a run the set panes stay dim,** so nothing behind the glass is mistaken for something to hit.
 
 ## The first ten panes

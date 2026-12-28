@@ -148,7 +148,7 @@ A new trap places itself in a good spot. Moving it is worth a little and never n
   the rest hangs on; small ones pop.
 - **Frequent moments are quick; rare ones go all out.** A pane sets in a second and never blocks play. A window's last pane gets
   the full slow pour.
-- **The click:** slide, clunk, click, then the pane rings its own note. The window becomes a chord.
+- **The click:** a pane snaps into place (`docs/decisions.md`), then rings its own note. The window becomes a chord.
 - **Chains climb a scale,** a note for every break within about a second of the last. A very long chain ends with the furnace
   roaring and the pile jumping.
 - **Sound:** ambience always, its own for each place. No music during a run. Between runs, a few notes that grow with the
@@ -212,7 +212,7 @@ Build in slices, and stop to play after each one. Slice 1 is specified in `docs/
   built.
 - Traps that place themselves: right, or should placing be the player's?
 - Would a room taller than the screen, with the view following the glass, feel better? Aiming gets harder. A toy could answer it.
-- Does choosing a pane feel good? Untested: the rope toy's window fills by itself. Make a toy of it before slice 2.
+- Does choosing a pane feel good? `toys/window` tests setting one, with nothing to pay. The first three panes in slice 2 will show the rest.
 - Which clicks and breaks sound right? Make a page of several to choose by ear, before slice 3.
 - What do the four pictures show?
 - Where is it released: its own site, itch.io, Steam?
