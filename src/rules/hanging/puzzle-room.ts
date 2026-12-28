@@ -63,12 +63,15 @@ function deal(dice: Dice, sets: readonly SetName[], kit: Kit, fresh: boolean): S
   const classOf = (s: Slot) => classes.get(s) ?? 'thin', kinds = WHOLE.filter(k => isIn(GLASS[k], kit) && !GLASS[k].oil);
   const fits = (k: KindName, s: Slot) => GLASS[k].class === classOf(s) && !s.without.includes(k);
   for (const s of all) s.kind = pick(dice, kinds.filter(k => fits(k, s)));
+  // a place that one of these has got goes to nothing else
+  const promised = new Set<Slot>();
   for (const k of fresh ? kinds.filter(k => isNew(GLASS[k], kit) || (kit.balls && k === 'jar')) : []) {
-    const place = all.find(s => fits(k, s));
+    const place = all.find(s => fits(k, s) && !promised.has(s));
     if (!place) return null;
     place.kind = k;
+    promised.add(place);
   }
-  if (kit.flares && !hangLamps(dice, all.filter(s => fits('oilLamp', s)), fresh)) return null;
+  if (kit.flares && !hangLamps(dice, all.filter(s => fits('oilLamp', s) && !promised.has(s)), fresh)) return null;
   return slots;
 }
 
