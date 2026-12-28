@@ -22,7 +22,7 @@ interface Job { kit: keyof typeof KITS; room: keyof typeof ROOMS; name: keyof ty
 interface Run extends Tally { hung: number; smashed: number; earned: number; cleared: boolean; bolts: number }
 
 function run({ kit, room, name, seed, fire }: Job): Run {
-  const tally: Tally = { shots: 0, heldUp: 0 }, world = ROOMS[room](seed, KITS[kit]);
+  const tally: Tally = { shots: 0, heldUp: 0, waited: 0 }, world = ROOMS[room](seed, KITS[kit]);
   world.fire = fire;
   playOut(world, PLAYERS[name](seed, tally));
   const { hung, smashed, earned, over } = world.run;

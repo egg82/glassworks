@@ -82,19 +82,20 @@ function worth(world: World, [press, ...drawn]: Point[]): number {
   return copy.events.filter(e => e.type === 'shattered' && e.glass.piece !== null).length;
 }
 
-/** How often a player shot, and how often it had to wait for a burner first. */
-export interface Tally { shots: number; heldUp: number }
+/** How often a player shot, how often it had to wait for a burner first, and for how many seconds in all. */
+export interface Tally { shots: number; heldUp: number; waited: number }
 
-/** Tries shots in a copy of the room and takes the one that smashes most. */
-export function aimer(seed: number, tally: Tally = { shots: 0, heldUp: 0 }): Hand {
+/** Tries shots in a copy of the room and takes the one that smashes most. With `every` it shoots that many seconds apart, whatever the room does. */
+export function aimer(seed: number, tally: Tally = { shots: 0, heldUp: 0, waited: 0 }, every?: number): Hand {
   const dice = { state: seed ^ 0x6c078965 };
   let last = -Infinity, waiting = false;
   return world => {
     const since = (world.step - last) / STEPS_PER_SECOND;
-    if (!(since > WAITS.anyway || (since > WAITS.quiet && !moving(world)))) return null;
+    if (every ? since < every : !(since > WAITS.anyway || (since > WAITS.quiet && !moving(world)))) return null;
     if (!ready(world.heat)) {
       if (!waiting) tally.heldUp++;
       waiting = true;
+      tally.waited += 1 / STEPS_PER_SECOND;
       return null;
     }
     waiting = false;
