@@ -16,6 +16,8 @@ export type GlassClass = 'thin' | 'middle' | 'thick';
 
 export interface GlassKind {
   class: GlassClass;
+  /** How many panes must be set before it turns up in a room. */
+  after?: number;
   weight: number;
   /** What it pays when it breaks, if that isn't what its class pays. */
   worth?: number;

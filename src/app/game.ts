@@ -22,6 +22,8 @@ export class Game {
   /** What was kept from the runs before this one. */
   private before: Saved;
   private acts: Act[] = [];
+  /** How many panes were set when the last room that was played was hung. */
+  private seen: number;
   /** How much of what this run has earned is in `before` already. */
   private counted = 0;
   /** Nothing has been pressed since the page opened. */
@@ -33,12 +35,16 @@ export class Game {
     this.fire = fire;
     this.fixed = fixed;
     this.seed = seed ?? Math.floor(Math.random() * 2 ** 32);
-    this.world = seed === null && !kept ? firstRoom(this.seed, this.kit) : puzzleRoom(this.seed, this.kit);
+    // a visit's first room shows what the newest pane brought, in case the page was closed before it was seen
+    this.seen = this.before.panes.length - 1;
+    this.world = seed === null && !kept ? firstRoom(this.seed, this.kit) : this.hung(false);
     this.world.fire = fire;
   }
 
   /** What the next room is hung with. */
   private get kit(): Kit { return this.fixed ?? kitFrom(this.before); }
+
+  private hung(clockRuns: boolean): World { return puzzleRoom(this.seed, this.kit, clockRuns, this.kit.panes > this.seen); }
 
   press(at: Point): void { this.acts.push({ press: at, drawn: [] }); }
 
@@ -86,7 +92,7 @@ export class Game {
     if (to === this.before) return;
     this.before = to;
     if (this.begun) return;
-    this.world = puzzleRoom(this.seed, this.kit);
+    this.world = this.hung(false);
     this.world.fire = this.fire;
   }
 
@@ -102,7 +108,8 @@ export class Game {
     this.acts = [];
     this.before = this.kept;
     this.counted = 0;
-    this.world = puzzleRoom(this.seed, this.kit, true);
+    this.seen = this.world.kit.panes;
+    this.world = this.hung(true);
     this.world.fire = this.fire;
     return true;
   }
