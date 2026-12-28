@@ -3,8 +3,11 @@ import type { Bed } from '../draw/bed.ts';
 import type { Heap } from '../draw/heap.ts';
 import { beginPush, burnt, dropped, emptySpread, letGo, pushOn, reaches, settle, spreadOver, type Push } from '../rules/paying/sweep.ts';
 import { worthOf } from '../rules/paying/worth.ts';
-import type { RuleEvent } from '../rules/world.ts';
+import type { RuleEvent, World } from '../rules/world.ts';
 import type { Game } from './game.ts';
+
+/** How fast the number of what has melted climbs to where it belongs, and the seconds it stays once it is there. */
+const CLIMBS = 7, STAYS = 1.3;
 
 /** The player pushing the pile along the floor, between two runs. */
 export class Broom {
@@ -16,6 +19,10 @@ export class Broom {
   private game: Game;
   private bed: Bed;
   private melted: () => void;
+  /** The room whose glass was last pushed. */
+  private swept: World | null = null;
+  /** What the last push has burnt, how much of that is shown, and for how much longer. */
+  private burnt = { worth: 0, shown: 0, left: 0 };
 
   /** `melted` is called at once whenever glass has burnt. */
   constructor(game: Game, bed: Bed, heap: Heap, melted: () => void) {
@@ -30,6 +37,12 @@ export class Broom {
   /** There is glass to push, and no run is on. */
   get ready(): boolean { return this.game.between && this.game.floor > 0; }
 
+  /** The floor has been swept since this room's run was over. */
+  get done(): boolean { return this.swept === this.game.world; }
+
+  /** What to show as melted now, or 0 for nothing. */
+  get amount(): number { return this.burnt.left > 0 ? Math.round(this.burnt.shown) : 0; }
+
   hear(events: RuleEvent[]): void {
     for (const e of events) if (e.type === 'shattered') dropped(this.spread, e.glass.x, worthOf(e.glass));
   }
@@ -39,6 +52,8 @@ export class Broom {
     this.push = beginPush(x);
     this.to = this.push.at;
     this.held = true;
+    this.swept = this.game.world;
+    this.burnt = { worth: 0, shown: 0, left: 0 };
     this.heap.begin(this.push);
   }
 
@@ -63,6 +78,17 @@ export class Broom {
       if (!this.held && this.push.at >= this.to) this.end();
     }
     this.heap.advance(seconds, this.game.world);
+    this.count(seconds);
+  }
+
+  /** The number waits for the first glass to reach the fire. */
+  private count(seconds: number): void {
+    const { burnt: b } = this;
+    if (b.shown === b.worth) b.left -= seconds;
+    else if (b.shown || this.heap.flare > 0) {
+      b.shown = Math.min(b.worth, b.shown + (b.worth - b.shown) * (1 - Math.exp(-seconds * CLIMBS)) + 0.2);
+      b.left = STAYS;
+    }
   }
 
   private reach(to: number): void {
@@ -71,6 +97,7 @@ export class Broom {
     const worth = burnt(this.spread, push, this.game.floor);
     if (!worth) return;
     this.game.burn(worth);
+    this.burnt.worth += worth;
     this.melted();
   }
 }

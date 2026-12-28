@@ -68,7 +68,7 @@ function advance(stage: Stage, now: number): number {
   tool.advance(real);
   fires.advance(passed, world, part, hand?.flameAt ?? null);
   visit?.advance(now / 1000);
-  controls.show(world, visit?.here ?? false);
+  controls.show(world, visit?.here ?? false, broom?.done ?? false, broom?.amount ?? 0);
   if (game.between) save();
   return part;
 }
