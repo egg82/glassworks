@@ -53,9 +53,9 @@ function become(world: World, g: Glass, kind: KindName): void {
   for (const e of [...world.ropes, ...world.joints].flatMap(r => [r.a, r.b])) if (e.on === g) e.y -= down;
 }
 
-/** The first crack takes an arm or another part off some kinds. The part is debris, unless the two are alike. The rest carries on, and what the part was tied by lets go. */
+/** The first crack takes an arm or another part off some kinds, but never an arm of glass that runs on. The part is debris, unless the two are alike. The rest carries on, and what the part was tied by lets go. */
 export function shed(world: World, g: Glass): void {
-  const { sheds, arm } = GLASS[g.kind], joint = arm && world.joints.find(j => j.a.on === g);
+  const { sheds, arm, runsOn } = GLASS[g.kind], joint = arm && !runsOn && world.joints.find(j => j.a.on === g);
   if (joint) {
     snap(world, joint);
     letGo(world);
@@ -69,12 +69,12 @@ export function shed(world: World, g: Glass): void {
   world.events.push({ type: 'shed', glass: g, off });
 }
 
-/** Glass drawn out in one run goes ring by ring: whatever of its own kind is joined to a broken piece goes next. */
+/** Glass drawn out in one run goes ring by ring: whatever is joined to a broken piece and runs on as well goes next. */
 export function runOn(world: World, g: Glass, blow: Blow): void {
   if (!GLASS[g.kind].runsOn) return;
   for (const { a, b } of world.joints) {
     const other = a.on === g ? b.on : b.on === g ? a.on : null, next = world.glass.find(q => q === other);
-    if (next?.kind !== g.kind) continue;
+    if (!next || !GLASS[next.kind].runsOn) continue;
     next.spared = 0;
     hit(world, next, { speed: Math.max(next.toughness, blow.speed), x: next.x, y: next.y, by: blow.by });
   }

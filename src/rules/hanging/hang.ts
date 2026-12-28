@@ -28,7 +28,7 @@ function addArm(world: World, body: Glass, { kind, at, turn, joint, tie: hung }:
   const arm = addGlass(world, kind, body.x + at[0], body.y + at[1], turn);
   arm.piece = null;
   join(world, body, arm, body.x + joint[0], body.y + joint[1]);
-  if (hung !== undefined) body.hungBy = arm;
+  if (hung !== undefined) body.hungBy = arm.hungBy ?? arm;
   // one piece from the start, so they never meet each other. An arm can have an arm of its own
   const all = joinedTo(world, body), gim = 1 / weightOf(all);
   for (const m of all) Object.assign(m, { hue: body.hue, group: body.group, gim });
