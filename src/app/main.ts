@@ -13,10 +13,11 @@ import { Clock } from './clock.ts';
 import { Controls } from './controls.ts';
 import { Game } from './game.ts';
 import { Hand } from './hand.ts';
+import { Keep } from './keep.ts';
 import { openScreen } from './screen.ts';
 
 const asked = new URLSearchParams(location.search), seed = asked.get('seed'), streak = asked.has('streak');
-const game = new Game(seed === null ? null : Number(seed), streak ? 'streak' : 'bolt', asked.has('start') ? START : KIT);
+const keep = new Keep(), game = new Game(seed === null ? null : Number(seed), streak ? 'streak' : 'bolt', asked.has('start') ? START : KIT, keep.load());
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const clock = new Clock(), broken = new Broken(), tool = new Sledge(), jolt = new Jolt(), flash = new Flash(() => calm.matches), fires = new Fires(new Sparks(() => calm.matches)), sound = new Sound();
 let hand: Hand | null = null;
@@ -53,6 +54,7 @@ function advance(stage: Stage, now: number): number {
   tool.advance(real);
   fires.advance(passed, world, part, hand?.flameAt ?? null);
   controls.show(world);
+  if (world.run.over) keep.save(game.kept);
   return part;
 }
 

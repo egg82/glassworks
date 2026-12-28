@@ -1,0 +1,22 @@
+/** What is kept between visits, by name. A new field needs a value for saves from before it. */
+export interface Saved {
+  /** What the glass on the floor is worth, and what has been melted and not yet spent. */
+  floor: number;
+  melted: number;
+  /** The names of the panes that are set, first to last. */
+  panes: readonly string[];
+}
+
+export const NEW_GAME: Saved = { floor: 0, melted: 0, panes: [] };
+
+const isWorth = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0;
+
+/** Reads a save. A field that isn't there gets what a new game has, and a save that makes no sense throws. */
+export function readSaved(text: string): Saved {
+  const found: unknown = JSON.parse(text);
+  if (typeof found !== 'object' || found === null || Array.isArray(found)) throw new Error('it is not a set of fields');
+  const { floor, melted, panes } = { ...NEW_GAME, ...found } as Record<keyof Saved, unknown>;
+  if (!isWorth(floor) || !isWorth(melted)) throw new Error('it has glass that is no amount');
+  if (!Array.isArray(panes) || !panes.every(p => typeof p === 'string')) throw new Error('its panes are not names');
+  return { floor, melted, panes };
+}
