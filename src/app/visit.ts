@@ -53,7 +53,12 @@ export class Visit {
     const room = document.querySelector<HTMLElement>('#room')!;
     room.addEventListener('pointermove', e => { this.mouse = hovering(e); });
     room.addEventListener('pointerleave', () => { this.mouse = null; });
-    room.addEventListener('pointerdown', e => { if (e.button === 0) this.press(e); });
+    room.addEventListener('pointerdown', e => {
+      if (e.button !== 0) return;
+      // a press at the window is not for the hand as well, which would fire a bolt at the one that steps back
+      if (this.here) e.stopImmediatePropagation();
+      this.press(e);
+    });
     addEventListener('keydown', e => { if (e.key === 'Escape') this.turn(false); });
   }
 
