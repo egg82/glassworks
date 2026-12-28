@@ -147,5 +147,5 @@ before the game is shared.
 - **By the owner, three times:** the toy, the first three panes, and all ten. After the last: did you stop because you were done, or
   because we asked?
 - **By the bot:** the pace against the table; that a quick player who often misses, with about half a second between shots, waits for a
-  burner at the start, for a quarter of the run at most, and seldom once it has all ten, or the fourth burner and the hotter fire are worth nothing; that a quick run and a full one earn about the same a minute, within a tenth; that traps
+  burner at the start, for no more than about a quarter of the run, and seldom once it has all ten, or the fourth burner and the hotter fire are worth nothing; that a quick run and a full one earn about the same a minute, within a tenth; that traps
   alone earn under half of what a player does; and that neither the fireball nor the piercing bolt is always the better one.
