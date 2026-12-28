@@ -14,6 +14,7 @@ import { SHAPES } from '../../src/rules/moving/shape.ts';
 import { step } from '../../src/rules/step.ts';
 import { emptyWorld, type Glass } from '../../src/rules/world.ts';
 import { Sound } from '../../src/sound/sound.ts';
+import { Deep } from './deep.ts';
 import { TwoWays } from './sides.ts';
 
 /** The same four pieces twice. What is done to one is done to its twin, and only where the cracks run differs. */
@@ -115,11 +116,14 @@ const stage = openScreen((s, now) => {
   s.finish();
 });
 
+/** Both sides get it at once, so it never gives the real side away. */
+const deep = stage && new Deep(document.querySelector<HTMLCanvasElement>('#room')!.getContext('webgl2')!, stage);
 const pressed = (q: string, on: boolean) => find(q).setAttribute('aria-pressed', String(on));
 function choose(to: number): void { how = to; for (const i of [0, 1, 2]) pressed(`[data-how="${i}"]`, i === how); }
 const does: Record<string, () => void> = {
   1: () => choose(0), 2: () => choose(1), 3: () => choose(2),
   s: () => { slow = !slow; pressed('#slow', slow); },
+  d: () => { if (deep) { deep.depth = deep.depth === 'flat' ? 'deep' : 'flat'; pressed('#deep', deep.depth !== 'flat'); } },
   t: () => { told = !told; pressed('#tell', told); },
   m: () => { sound.mute(!sound.muted); pressed('#mute', sound.muted); },
   x: () => {
@@ -146,7 +150,7 @@ if (stage) {
     const i = pieces.findIndex(g => g && world.glass.includes(g) && Math.abs(x - g.x) < SHAPES[g.kind].halfWidth + 14 && y > g.y + SHAPES[g.kind].top - 14 && y < g.y + SHAPES[g.kind].foot + 14), g = pieces[i];
     if (g) strike(i, x - g.x, y - g.y);
   });
-  for (const [id, key] of [['#slow', 's'], ['#swap', 'x'], ['#tell', 't'], ['#mute', 'm'], ['[data-how="0"]', '1'], ['[data-how="1"]', '2'], ['[data-how="2"]', '3']] as const) find(id).onclick = () => does[key]!();
+  for (const [id, key] of [['#slow', 's'], ['#deep', 'd'], ['#swap', 'x'], ['#tell', 't'], ['#mute', 'm'], ['[data-how="0"]', '1'], ['[data-how="1"]', '2'], ['[data-how="2"]', '3']] as const) find(id).onclick = () => does[key]!();
   addEventListener('keydown', e => { if (!e.repeat && !e.ctrlKey && !e.metaKey) does[e.key.toLowerCase()]?.(); });
-  Object.assign(window, { toy: { world, hung, sheets, broken, GLASS, isReal: () => real } });
+  Object.assign(window, { toy: { world, hung, sheets, broken, deep, stage, GLASS, isReal: () => real } });
 }
