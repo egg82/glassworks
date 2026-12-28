@@ -7,8 +7,8 @@ import { Meter } from './meter.ts';
  */
 const LEAST_MS = 9.5;
 
-/** The canvas, the stage on it, and the frame loop. Returns null after telling the player why there is nothing to see. */
-export function openScreen(frame: (stage: Stage, now: number) => void): Stage | null {
+/** The canvas, the stage on it, and the frame loop. `more` is what else the P readout says. Returns null after telling the player why there is nothing to see. */
+export function openScreen(frame: (stage: Stage, now: number) => void, more: () => string[] = () => []): Stage | null {
   const canvas = document.querySelector<HTMLCanvasElement>('#room')!;
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
   let stage: Stage;
@@ -20,7 +20,7 @@ export function openScreen(frame: (stage: Stage, now: number) => void): Stage | 
     document.body.append('This game needs a browser with WebGL 2 and float textures.');
     return null;
   }
-  const meter = new Meter(canvas, gl, document.querySelector<HTMLElement>('#meter')!);
+  const meter = new Meter(canvas, gl, document.querySelector<HTMLElement>('#meter')!, more);
   const fit = () => stage.resize(innerWidth, innerHeight, devicePixelRatio || 1);
   let last = 0, held = true;
   const tick = (now: number) => {

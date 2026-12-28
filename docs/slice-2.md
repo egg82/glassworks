@@ -219,6 +219,9 @@ Panes, glass on the floor and glass melted are kept in the browser after every r
 tab. The first save format is thrown away without regret if it has to change
 before the game is shared.
 
+The save also says how the game went: how long each run took, how long passed before it, and after which run each pane was set. P shows it.
+It never leaves the browser, and time with the page hidden isn't counted.
+
 ## Build order
 
 1. **A toy of the window:** ten panes, prices that don't matter, and two or three ways for a pane to click home. It answers whether

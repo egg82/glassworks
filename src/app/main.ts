@@ -20,7 +20,9 @@ import { Game } from './game.ts';
 import { Hand } from './hand.ts';
 import { Hint } from './hint.ts';
 import { Keep } from './keep.ts';
+import { paceOf } from './pace.ts';
 import { openScreen } from './screen.ts';
+import { Stopwatch } from './stopwatch.ts';
 import { Visit } from './visit.ts';
 
 const asked = new URLSearchParams(location.search), seed = asked.get('seed'), streak = asked.has('streak');
@@ -28,7 +30,7 @@ const keep = new Keep(), game = new Game(seed === null ? null : Number(seed), st
 /** How high the furnace burns while the player is at the window, between runs. */
 const STIRS = 0.45;
 const room = document.querySelector<HTMLCanvasElement>('#room')!, calm = matchMedia('(prefers-reduced-motion: reduce)');
-const clock = new Clock(), hint = new Hint(), broken = new Broken(), tool = new Sledge(), jolt = new Jolt(), flash = new Flash(() => calm.matches), fires = new Fires(new Sparks(() => calm.matches)), steel = new Steel(() => calm.matches), sound = new Sound();
+const clock = new Clock(), stopwatch = new Stopwatch(), hint = new Hint(), broken = new Broken(), tool = new Sledge(), jolt = new Jolt(), flash = new Flash(() => calm.matches), fires = new Fires(new Sparks(() => calm.matches)), steel = new Steel(() => calm.matches), sound = new Sound();
 const save = () => { if (!game.isNew) keep.save(game.kept); };
 let broom: Broom | null = null, hand: Hand | null = null, visit: Visit | null = null;
 
@@ -69,6 +71,8 @@ function held(): Hold | null {
 /** Runs the rules up to now, and lets everything that is seen or heard take in what happened. */
 function advance(stage: Stage, now: number): number {
   const part = clock.tick(now, () => game.step(calm.matches, held()), jolt.frozen, calm.matches ? 0 : jolt.slow), { passed, real } = clock, { world } = game;
+  const run = stopwatch.tick(now, !game.between);
+  if (run) game.timed(run);
   jolt.advance(real);
   flash.advance(real);
   broom?.hear(world.events);
@@ -112,7 +116,7 @@ const screen = openScreen((stage: Stage, now) => {
   stage.layer();
   const thrown = jolt.view(calm.matches);
   stage.finish(visit?.jolt(thrown) ?? thrown);
-});
+}, () => paceOf(game.kept));
 if (screen) {
   const { bed } = broken.shards;
   refill(game.floor, bed, screen.pile, screen.vessels.profiles);

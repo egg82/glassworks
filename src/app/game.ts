@@ -3,7 +3,7 @@ import { DT } from '../data/motion.ts';
 import type { Pane } from '../data/panes.ts';
 import { firstRoom } from '../rules/hanging/first-room.ts';
 import { puzzleRoom } from '../rules/hanging/puzzle-room.ts';
-import { melt, NEW_GAME, type Saved } from '../rules/paying/saved.ts';
+import { melt, NEW_GAME, timed, type Saved } from '../rules/paying/saved.ts';
 import { clockOf, stop } from '../rules/run.ts';
 import { step } from '../rules/step.ts';
 import { kitFrom, setPane, turnPane } from '../rules/unlocking/panes.ts';
@@ -54,6 +54,9 @@ export class Game {
     if (last) last.drawn.push(at);
     else this.acts.push({ press: null, drawn: [at] });
   }
+
+  /** The run that is over was timed. */
+  timed(run: Saved['runs'][number]): void { this.before = timed(this.before, run); }
 
   /** One step of the rules. `still` leaves the very first room hanging still until somebody presses. `held` is where the hammer swings on, if it does. */
   step(still: boolean, held: Hold | null): void {
