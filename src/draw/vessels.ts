@@ -6,17 +6,18 @@ import type { Glass } from '../rules/world.ts';
 import { CHUNKS } from './chunks.ts';
 import { Batch, compile, type GL, type Program } from './gl.ts';
 import {
-  CRACK_FRAGMENT, CRACK_NAMES, CRACK_SIZES, CRACK_VERTEX, GLASS_FRAGMENT, GLASS_NAMES, GLASS_SIZES, GLASS_VERTEX, SHARD_FRAGMENT, SHARD_SIZES,
-  SHARD_VERTEX,
+  CRACK_FRAGMENT, CRACK_NAMES, CRACK_SIZES, CRACK_VERTEX, GLASS_FRAGMENT, GLASS_NAMES, GLASS_SIZES, GLASS_VERTEX, SHARD_FRAGMENT,
+  SHARD_VERTEX, SOLID_NAMES, SOLID_SIZES,
 } from './shaders/glass.ts';
 import { LIBRARY } from './shaders/library.ts';
 import type { CrackSheet } from '../rules/breaking/sheet.ts';
 import type { Pose } from './pose.ts';
-import { faded, fan, type Shard } from './shards.ts';
+import { faded, type Shard } from './shards.ts';
+import { solid } from './solid.ts';
 
 const SAMPLES = 880;
 const MOST_VERTICES = 120000;
-const SHARD_WIDTH = SHARD_SIZES.reduce((a, b) => a + b);
+const SHARD_WIDTH = SOLID_SIZES.reduce((a, b) => a + b);
 /** How wide the widest crack is, with the break that shows beside it, in play units. */
 const CRACK_WIDTH = 4.4;
 const CORNERS = [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]] as const;
@@ -75,11 +76,11 @@ export class Vessels {
     this.programs = {
       body: compile(gl, LIBRARY, GLASS_VERTEX, GLASS_FRAGMENT, GLASS_NAMES),
       crack: compile(gl, LIBRARY, CRACK_VERTEX, CRACK_FRAGMENT, CRACK_NAMES),
-      shard: compile(gl, LIBRARY, SHARD_VERTEX, SHARD_FRAGMENT, GLASS_NAMES),
+      shard: compile(gl, LIBRARY, SHARD_VERTEX, SHARD_FRAGMENT, SOLID_NAMES),
     };
     this.bodies = new Batch(gl, GLASS_SIZES, 2000);
     this.cracks = new Batch(gl, CRACK_SIZES, MOST_VERTICES);
-    this.shards = new Batch(gl, SHARD_SIZES, MOST_VERTICES);
+    this.shards = new Batch(gl, SOLID_SIZES, MOST_VERTICES);
     this.profiles = profiles(gl);
   }
 
@@ -97,7 +98,7 @@ export class Vessels {
   private chunk(g: Glass, at: Pose): void {
     const { scale } = GLASS[g.kind], { middle } = SHAPES[g.kind];
     for (const [[x, y], inside] of CHUNKS[g.kind]!) {
-      this.shards.add(at.x, at.y, x, y, ...middle, at.a, scale, 0, 0, g.hue, KIND_NAMES.indexOf(g.kind), 1, seedOf(g), inside, 0);
+      this.shards.add(at.x, at.y, x, y, ...middle, at.a, scale, 0, 0, g.hue, KIND_NAMES.indexOf(g.kind), 1, seedOf(g), inside, 0, 0, 0, 0, 0, 0, 1, 0);
     }
   }
 
@@ -121,15 +122,10 @@ export class Vessels {
     }
   }
 
-  /** A shard's vertices, with nothing yet in the places that `shard` writes over. */
-  private make({ glass: g, outline, middle, axis }: Shard): Float32Array {
-    return new Float32Array(fan(outline).flatMap(([[x, y], inside]) => [0, 0, x, y, ...middle, 0, 0, axis, 0, g.hue, KIND_NAMES.indexOf(g.kind), 0, seedOf(g), inside, 0]));
-  }
-
   /** Most of a shard stays the same in flight, so only what changes is written every frame. */
   shard(s: Shard): void {
     let made = this.made.get(s);
-    if (!made) this.made.set(s, made = this.make(s));
+    if (!made) this.made.set(s, made = solid(s.glass, s.outline, s.middle, s.axis, seedOf(s.glass), MAKE[s.glass.kind][2] === 1));
     const { rows } = this.shards, from = this.shards.addAll(made);
     if (from < 0) return;
     const size = GLASS[s.glass.kind].scale * s.near, blurred = Math.max(0, Math.min(1, (s.near - 1.1) * 3)) - faded(s), loose = Math.min(1, s.flown / LOOSE_AFTER);
