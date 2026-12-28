@@ -23,3 +23,18 @@ nav button {
 nav button:hover { background: #2a1d16; }
 nav button:focus-visible { outline: 2px solid #ffb45c; outline-offset: 2px; }
 #mute[aria-pressed="true"] { background: var(--ink); color: #120d0b; }
+#purse {
+  position: fixed; left: 50%; top: 14px; transform: translateX(-50%); padding: 6px 20px; border-radius: 6px; white-space: nowrap;
+  background: #120d0bdd; font-size: 24px; pointer-events: none;
+}
+#plate {
+  position: fixed; left: 50%; bottom: 2.6vh; transform: translateX(-50%); display: grid; grid-template-columns: 1fr auto; column-gap: 22px; align-items: baseline;
+  width: min(560px, 92vw); padding: 11px 30px 12px; color: #2a1a07; text-shadow: 0 1px 0 #f3d79a88; pointer-events: none; transition: opacity .12s;
+  background: radial-gradient(circle at 13px 50%, #3a2710 0 3px, #0000 4px), radial-gradient(circle at calc(100% - 13px) 50%, #3a2710 0 3px, #0000 4px), linear-gradient(175deg, #d9b061, #a97b33 45%, #8a6026 80%, #a5772f);
+  border-radius: 4px; box-shadow: 0 0 0 1px #4a3212, inset 0 1px 0 #f5dc9f99, inset 0 -2px 3px #4a321288, 0 6px 22px #000b;
+}
+#plate[hidden] { display: none; }
+#plate b { font-size: 25px; font-weight: 600; line-height: 1.2; }
+#plate i { font-style: normal; font-size: 19px; font-weight: 600; white-space: nowrap; }
+#plate span { grid-column: 1 / -1; font-size: 17px; line-height: 1.3; min-height: 1.3em; }
+#purse[hidden] { display: none; }

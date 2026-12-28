@@ -5,8 +5,8 @@ pieces into a stained-glass window.
 
 ![Ropes on fire as bottles and jars fall in a dark brick workshop](docs/images/ropes.jpg)
 
-**This is an early prototype.** One room of the game can be played: bring the glass down, smash it, and start again. Nothing can be
-earned or unlocked yet. Beside it is a set of small toys, each built to find out whether one action feels good. It's a one-person
+**This is an early prototype.** One room of the game can be played: bring the glass down, smash it, and start again. The round
+window can be visited between runs, but its panes don't do anything yet. Beside it is a set of small toys, each built to find out whether one action feels good. It's a one-person
 project, made mostly with Claude Code.
 
 ## Play the game so far

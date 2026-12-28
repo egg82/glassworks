@@ -104,14 +104,23 @@ function lugs(props: Props, world: World): void {
   for (const r of world.ropes) if (world.glass.some(g => g === r.b.on && g.kind === 'belly')) props.disc(...endAt(r.b), 8, COLOUR.brass, 1);
 }
 
-/** Everything that hangs or lies in the room, `part` of the way to the next step. */
-export function drawWorld(stage: Stage, world: World, part: number, broken: Broken, fires?: Fires, flash?: Flash): void {
+/** Everything that hangs or lies in the room, `part` of the way to the next step. What still hangs is drawn `lift` play units up from its place. */
+export function drawWorld(stage: Stage, world: World, part: number, broken: Broken, fires?: Fires, flash?: Flash, lift = 0): void {
+  if (!lift) return drawThings(stage, world, part, broken, fires, flash, true, true);
+  stage.layer();
+  stage.raise(lift);
+  drawThings(stage, { ...world, glass: world.glass.filter(g => !g.free) }, part, broken, fires, flash, true, false);
+  stage.raise(0);
+  drawThings(stage, { ...world, glass: world.glass.filter(g => g.free), ropes: [], knots: [], racks: [], joints: [] }, part, broken, fires, flash, false, true);
+}
+
+function drawThings(stage: Stage, world: World, part: number, broken: Broken, fires: Fires | undefined, flash: Flash | undefined, hung: boolean, loose: boolean): void {
   const { props, vessels } = stage;
   ropes(props, world, part);
-  fires?.planks.draw(props, fires.sparks.calm());
-  fires?.tails.draw(props);
-  for (const r of fires?.rings ?? []) ring(props, r, part, false);
-  const poses = [...world.glass.map(g => [g, poseOf(g, part)] as const), ...broken.waiting().map(g => [g, poseOf(g, 1)] as const)];
+  if (loose) fires?.planks.draw(props, fires.sparks.calm());
+  if (hung) fires?.tails.draw(props);
+  if (loose) for (const r of fires?.rings ?? []) ring(props, r, part, false);
+  const poses = [...world.glass.map(g => [g, poseOf(g, part)] as const), ...(loose ? broken.waiting() : []).map(g => [g, poseOf(g, 1)] as const)];
   for (const [g, at] of poses) if (!GLASS[g.kind].part) yoke(props, g, at);
   for (const [g, at] of poses) {
     vessels.whole(g, at, fires?.warmthOf(g.id), flash?.litOf(g));
@@ -123,6 +132,7 @@ export function drawWorld(stage: Stage, world: World, part: number, broken: Brok
   joints(props, world, part);
   lugs(props, world);
   stage.layer();
+  if (!loose) return;
   stage.settle(broken.shards);
   for (const [g, at] of poses) if (at.y + SHAPES[g.kind].reach > FLOOR - PILE.ankles) stage.pile.drawFront(at.x, SHAPES[g.kind].reach);
   for (const s of broken.shards.all) vessels.shard(s);

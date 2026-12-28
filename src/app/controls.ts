@@ -7,11 +7,13 @@ export class Controls {
   private title = find('title');
   private count = find('count');
   private again = find<HTMLButtonElement>('again');
+  private turn = find<HTMLButtonElement>('turn');
   private shown = '';
 
-  constructor(on: { again(): void; mute(): boolean }) {
+  constructor(on: { again(): void; turn(): void; mute(): boolean }) {
     const mute = find<HTMLButtonElement>('mute');
     const isRun = (e: KeyboardEvent) => e.code === 'Space' && e.target !== mute;
+    this.turn.onclick = () => on.turn();
     this.again.onclick = () => on.again();
     mute.onclick = () => {
       const muted = on.mute();
@@ -26,13 +28,15 @@ export class Controls {
     addEventListener('keyup', e => { if (isRun(e)) e.preventDefault(); });
   }
 
-  /** Brings the words up to date. The count can still rise after a stop. */
-  show({ run }: World): void {
-    const count = run.over ? `${run.smashed} of ${run.hung}` : '', state = `${count}|${run.begun !== null}`;
+  /** Brings the words up to date. The count can still rise after a stop. `close` is while the player is at the window. */
+  show({ run }: World, close: boolean): void {
+    const count = run.over ? `${run.smashed} of ${run.hung}` : '', state = `${count}|${run.begun !== null}|${close}`;
     if (state === this.shown) return;
     this.shown = state;
-    this.title.hidden = run.begun !== null;
-    this.count.textContent = count;
+    this.title.hidden = run.begun !== null || close;
+    this.count.textContent = close ? '' : count;
+    this.turn.textContent = close ? 'Step back' : 'Window';
+    this.turn.style.visibility = run.begun === null || run.over ? 'visible' : 'hidden';
     this.again.textContent = run.over ? 'Again' : 'Stop';
     this.again.style.visibility = run.begun === null ? 'hidden' : 'visible';
   }

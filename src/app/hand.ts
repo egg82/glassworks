@@ -13,7 +13,8 @@ export class Hand {
   /** The finger that is aiming, or the pointer that is drawing, by its id. */
   private aiming: number | null = null;
 
-  constructor(stage: Stage, press: (at: Point) => void, draw: ((at: Point) => void) | null) {
+  /** `away` is true while the player is at the window, where this does nothing. */
+  constructor(stage: Stage, press: (at: Point) => void, draw: ((at: Point) => void) | null, away: () => boolean) {
     const room = document.querySelector<HTMLElement>('#room')!;
     const follow = (e: PointerEvent): Point => {
       const [x, y] = playPlace(stage, e);
@@ -21,12 +22,13 @@ export class Hand {
       return (this.at = [x, e.pointerId === this.aiming ? Math.min(y, HAMMER_LINE - 1) : y]);
     };
     room.addEventListener('pointermove', e => {
+      if (away()) return this.leave(e);
       if (this.aiming !== null && e.pointerId !== this.aiming) return;
       const at = follow(e);
       if (this.aiming !== null) draw?.(at);
     });
     room.addEventListener('pointerdown', e => {
-      if (e.button !== 0) return;
+      if (e.button !== 0 || away()) return;
       const at = playPlace(stage, e);
       if ((e.pointerType !== 'touch' && !draw) || at[1] >= HAMMER_LINE) {
         if (this.aiming === null) this.at = at;

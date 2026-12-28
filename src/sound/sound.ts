@@ -4,6 +4,7 @@ import { GLASS } from '../data/glass.ts';
 import type { RuleEvent } from '../rules/world.ts';
 import { crack, hit, knock, snap, snapGlass, swish, thump } from './blows.ts';
 import { breath, cough, lastBreath, splash } from './flame.ts';
+import { PaneSounds } from './panes.ts';
 import { Pile } from './pile.ts';
 import { panAt } from './place.ts';
 import { Smashes } from './smashes.ts';
@@ -16,6 +17,7 @@ export class Sound {
   private voices = new Voices();
   private smashes = new Smashes(this.voices);
   private pile = new Pile(this.voices);
+  readonly panes = new PaneSounds(this.voices);
   private parted = 0;
   private sinceParted = Infinity;
   /** How far a stroke went since the last frame, and how fast it goes. */

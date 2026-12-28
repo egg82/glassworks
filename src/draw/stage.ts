@@ -26,6 +26,7 @@ export class Stage {
   private shared: Shared;
   private programs: Record<'paint' | 'light' | 'blur' | 'copy' | 'grade', Program>;
   private targets: Targets | null = null;
+  private glow: Glow = { seconds: 0, furnace: 0, flames: [] };
 
   constructor(gl: GL) {
     if (!gl.getExtension('EXT_color_buffer_float')) throw new Error('This needs WebGL 2 with float textures.');
@@ -66,6 +67,7 @@ export class Stage {
   begin(glow: Glow, far: () => void): void {
     const { gl, targets: t, programs: p } = this;
     if (!t) throw new Error('resize the stage before drawing');
+    this.glow = glow;
     this.shared.send(this.view, glow);
     pass(gl, p.light, t.room, { A: t.painted.textures[0]!, B: t.painted.textures[1]!, R: this.span() });
     far();
@@ -79,6 +81,9 @@ export class Stage {
     gl.generateMipmap(gl.TEXTURE_2D);
     into(gl, t.main);
   }
+
+  /** Draws everything that follows this far up from its place, in play units, until it is called again. */
+  raise(by: number): void { this.shared.send({ ...this.view, y: this.view.y - by * this.view.scale }, this.glow); }
 
   /** Lays the shards that have come to rest in the pile. */
   settle(shards: Shards): void {

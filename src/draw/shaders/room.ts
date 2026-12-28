@@ -1,4 +1,4 @@
-import { BEAM, PLAY } from '../../data/room.ts';
+import { BEAM, PLAY, ROSE as WHEEL } from '../../data/room.ts';
 import { FURNACE, MOONBEAM, NEAR_Z, SIDE, WALL_Z, WINDOW } from '../../data/light.ts';
 import { f, SIDES } from './sides.ts';
 
@@ -38,7 +38,7 @@ float rose(vec2 p){
   if(r>.59){float ro=length(q-vec2(0,.842))-.080;vec2 b=s-vec2(SA,CA)*.815;b=vec2(b.x*CA-b.y*SA,b.x*SA+b.y*CA);float qu=quat(b,.035,.034);o=min(min(o,ro),min(qu,max(max(r-.952,.60-r),.018-min(min(ro,qu),pe))));}
   return o;}
 void roseAt(vec2 p,inout vec3 N,inout vec3 base,inout float open){
-  vec2 q=(p-vec2(${f(PLAY.width / 2)},${f(PLAY.height * 0.435)}))/${f(PLAY.height * 0.335)};float r=length(q);if(r>1.12){base*=mix(.35,1.,smoothstep(1.10,1.34,r));return;}
+  vec2 q=(p-vec2(${f(WHEEL.x)},${f(WHEEL.y)}))/${f(WHEEL.r)};float r=length(q);if(r>1.12){base*=mix(.35,1.,smoothstep(1.10,1.34,r));return;}
   float e=.0035,d=rose(q);vec2 g=vec2(rose(q+vec2(e,0))-d,rose(q+vec2(0,e))-d)/e;
   if(d<-.0075){open=1.;N=normalize(vec3(-g*smoothstep(.03,0.,-d)*.5,1.));base=vec3(.012,.016,.024)*(.6+.8*fbm(p*.02));return;}
   float dep=smoothstep(.002,-.0075,d),bev=1.-smoothstep(0.,.0135,d);vec2 gr=vec2(fbm(q*42.),fbm(q*42.+9.))-.5;
