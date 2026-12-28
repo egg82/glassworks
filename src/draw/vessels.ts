@@ -27,6 +27,7 @@ const MAKE: Record<(typeof KIND_NAMES)[number], readonly [wall: number, foot: nu
   bulb: [2.6, 3, 0], flask: [3.4, 8, 0], wine: [3.6, 12, 0], float: [4, 5, 0], bottle: [4, 9, 0], decanter: [6, 14, 5],
   jar: [7, 15, 0], demijohn: [9, 16, 0], brick: [60, 0, 1], brickTop: [60, 0, 1], brickFoot: [60, 0, 1],
   chimney: [3, -20, 0], chimneyRing: [3, -20, 0], chimneyBody: [3, -20, 0], retort: [4, 8, 0], spout: [3, -20, 0], vials: [2.6, 4, 0],
+  hourglass: [4, 8, 0], hourglassTop: [4, 0, 0], hourglassFoot: [4, 8, 0],
   bottleNeck: [4, -20, 0], bottleBody: [4, 9, 0], stopper: [60, 0, 5], decanterBody: [6, 14, 5],
   belly: BELLY, crown: BELLY, brow: BELLY, hip: BELLY, keel: BELLY, cheek: BELLY, neck: [3, 0, 0], beak: [3, 0, 0], arm: [3, 4, 0], ring: [9, 0, 0],
 };
