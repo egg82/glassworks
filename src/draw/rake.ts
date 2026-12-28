@@ -14,7 +14,7 @@ const PALE: Rgb = [0.5, 0.31, 0.16];
 const STANDS = FLOOR - 8, BEHIND = 50;
 /** How far left it is still seen whole, and still clear of the buttons on a wide screen once it lies. */
 const LEFTMOST = { stands: -40, lies: 190 } as const;
-/** How fast it gets to where it should be and lies down, and the seconds it takes to come and go. */
+/** How fast it gets to where it should be and lies down, and the seconds it takes to come. It goes at once, as the hammer is back in the hand. */
 const FOLLOWS = 28, TURNS = 14, COMES = 0.12;
 
 /** Where the rake is to be. `pushes` is while the heap is ahead of it, which it never overtakes. */
@@ -27,9 +27,12 @@ export class Rake {
 
   /** `to` is null when it is not to be seen. */
   advance(seconds: number, to: Stand | null, calm: boolean): void {
-    this.size = Math.max(0, Math.min(1, this.size + (calm ? 1 : seconds / COMES) * (to ? 1 : -1)));
-    if (!this.size) this.at = null;
-    if (!to) return;
+    if (!to) {
+      this.at = null;
+      this.size = 0;
+      return;
+    }
+    this.size = calm ? 1 : Math.min(1, this.size + seconds / COMES);
     const x = Math.max(to.lies ? LEFTMOST.lies : LEFTMOST.stands, to.x), lies = Number(to.lies), at = (this.at ??= { x, lies });
     at.x = to.pushes && x >= at.x ? x : x + (at.x - x) * Math.exp(-seconds * FOLLOWS);
     at.lies = calm ? lies : lies + (at.lies - lies) * Math.exp(-seconds * TURNS);
