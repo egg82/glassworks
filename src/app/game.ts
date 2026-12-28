@@ -2,6 +2,7 @@ import type { Kit } from '../data/kit.ts';
 import { DT } from '../data/motion.ts';
 import { firstRoom } from '../rules/hanging/first-room.ts';
 import { puzzleRoom } from '../rules/hanging/puzzle-room.ts';
+import { NEW_GAME, type Saved } from '../rules/paying/saved.ts';
 import { clockOf, stop } from '../rules/run.ts';
 import { step } from '../rules/step.ts';
 import type { Point, World } from '../rules/world.ts';
@@ -16,18 +17,19 @@ export class Game {
   private fire: World['fire'];
   /** What the next room is hung with. */
   private kit: Kit;
-  /** What the glass from the runs before this one is worth. */
-  private before = 0;
+  /** What was kept from the runs before this one. */
+  private before: Saved;
   private acts: Act[] = [];
   /** Nothing has been pressed since the page opened. */
   private untouched = true;
 
-  /** Without a seed it opens on the room made by hand, and goes on from a seed of its own. */
-  constructor(seed: number | null, fire: World['fire'], kit: Kit) {
+  /** Without a seed it goes on from one of its own, and a new game opens on the room made by hand. `kept` is null for a new game. */
+  constructor(seed: number | null, fire: World['fire'], kit: Kit, kept: Saved | null) {
+    this.before = kept ?? NEW_GAME;
     this.fire = fire;
     this.kit = kit;
     this.seed = seed ?? Math.floor(Math.random() * 2 ** 32);
-    this.world = seed === null ? firstRoom(this.seed, kit) : puzzleRoom(seed, kit);
+    this.world = seed === null && !kept ? firstRoom(this.seed, kit) : puzzleRoom(this.seed, kit);
     this.world.fire = fire;
   }
 
@@ -49,7 +51,10 @@ export class Game {
   }
 
   /** What the broken glass on the floor is worth, from every run since it was last burnt. */
-  get floor(): number { return this.before + this.world.run.earned; }
+  get floor(): number { return this.before.floor + this.world.run.earned; }
+
+  /** What to keep now: everything up to the last run that is over. Its glass can still be falling, and still counts. */
+  get kept(): Saved { return this.world.run.over ? { ...this.before, floor: this.floor } : this.before; }
 
   get begun(): boolean { return this.world.run.begun !== null; }
 
@@ -61,7 +66,7 @@ export class Game {
     }
     this.seed = (this.seed + 1) >>> 0;
     this.acts = [];
-    this.before = this.floor;
+    this.before = this.kept;
     this.world = puzzleRoom(this.seed, this.kit, true);
     this.world.fire = this.fire;
     return true;
