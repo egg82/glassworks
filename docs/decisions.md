@@ -137,6 +137,13 @@ address. So the final address is chosen before the game is shared widely.
 
 - **Rejected:** accounts, sync and leaderboards. They are the only things that would need a database or an API.
 
+## The window is the one in the room
+
+The panes go into the big round window in the back wall. The player looks at it in every run, so it fills with colour where they can
+see it.
+
+- **Rejected:** a separate window above the room, which the view tilts up to.
+
 ## A pane clicks into place
 
 Setting a pane should feel like a mechanism in The Room.

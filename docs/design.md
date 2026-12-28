@@ -35,7 +35,7 @@ them, later a clear room does. Panes that hang more glass make them longer again
 
 ## Between runs
 
-About five seconds, or as long as you like. The view tilts up to the window; the pile glitters below it.
+About five seconds, or as long as you like. The view can move in to the window; the pile glitters below it.
 
 - **Start again:** one press, always in the same place.
 - **Sweep:** one drag pushes the whole pile into the fire. Any time, never required. A bigger load burns hotter, up to 15% extra.
@@ -52,7 +52,7 @@ Any pane touching one you've set can be set next, so the window grows outward al
 - **You see the shape of what's coming.** Unset panes show a faint symbol; the ones next in reach show their name and price.
 - **Nothing is missable.** Finishing a window means setting every pane.
 
-**There is no menu box.** The view moves up until the window fills the screen, and the window is the menu. Panes you can afford
+**There is no menu box.** The view moves in until the window fills the screen, and the window is the menu. Panes you can afford
 glow as if lit from behind. A large pane carries its picture in lead and colour: a hammer, spikes, a flame. Its name, one line and
 its price show on a small brass plate on the sill. Setting it throws its colour across the floor.
 
@@ -76,8 +76,8 @@ different, and an upgrade you'd half forgotten becomes the one you need.
 | **Tools that shine** | Hammer | Spikes, pegs, saw; the hammer, for what floats | Fireball, piercing bolt, anything set high | Trampoline, crossbow, anything on the walls |
 | **Glass** | Bottles, bulbs, jars, flasks | Panes, cloches, terrariums, watering cans | Goblets on trays, mirrors, decanters, baubles | Lenses, floats, storm lamps, glass bricks |
 | **New traps** | Pegs, spikes, crossbow | Fan, trampoline, saw on a rail | Swinging hammer, spring fist, rolling press | Tesla coil, pendulum blade |
-| **What's inside** | Lamp oil | Fireflies, a bell | Hourglass sand, quicksilver | Lightning, steel marbles |
-| **The big ones** | A giant still, a rack of flasks, a furnace door | An aquarium, the roof itself, pane by pane | A chandelier, a grandfather clock, a glass piano | The lighthouse lens in its crate, ring by ring |
+| **What's inside** | Steel balls, lamp oil | Fireflies, a bell | Hourglass sand, quicksilver | Lightning |
+| **The big ones** | A giant still, a giant sheet of window glass, a rack of flasks | An aquarium, the roof itself, pane by pane | A chandelier, a grandfather clock, a glass piano | The lighthouse lens in its crate, ring by ring |
 | **Look** | Brick, embers, night | Wet green, morning mist | Gold, candles, dust | A tall ship's stern: black timber, rain, lightning far off |
 | **Panes** | 20 | 24 | 26 | 24 |
 
@@ -91,7 +91,7 @@ not been built, but it grows out of the rope puzzles the owner likes most.
 **Mirrors** are glass to smash, in the ballroom. Break one and it is seven strikes of bad luck, for the glass: the next seven
 pieces break at the slightest touch.
 
-Steel marbles, which let you smash hanging glass for five seconds, can turn up anywhere once found, and stay rare.
+Steel balls, which you throw at hanging glass for five seconds, can turn up anywhere once found, and stay rare.
 Prince Rupert's drops hide in the ballroom: the hammer does nothing until it finds the tail. Nothing explains them.
 
 ## When new things arrive

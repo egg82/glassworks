@@ -11,14 +11,15 @@ in `docs/decisions.md`. Numbers are guesses until a bot or a player has tried th
 | In | Out, and where it goes |
 |---|---|
 | Earning by weight, the sweep, the window | The other ten workshop panes: slice 3 |
-| Ten panes, two of them traps and one with something inside | Crossbow, shockwave, longer handle: slice 3 |
+| Ten panes, two of them traps and two with something inside | Crossbow, shockwave, longer handle, fifth burner: slice 3 |
+| A second big one, a giant sheet of glass | Mirrors: the ballroom |
 | A plain save in the browser | A save file to download, settings: slice 3 |
 | The toy's sounds, and a click for the pane | Chosen sounds and ambience: slice 3 |
 | A bot that earns and buys | The slow pour for a finished window: slice 3 |
 
 ## Where the player starts
 
-**The game starts below slice 1, and the first ten panes climb back up to it and past it.** In slice 1 a player who aims is almost never
+**The game starts below slice 1, and the first ten panes climb back up to about there while adding new things to do.** In slice 1 a player who aims is almost never
 held up by heat, so more shots on top of that would be worth nothing.
 
 | | Slice 1 | A new game |
@@ -51,9 +52,8 @@ held up by heat, so more shots on top of that would be worth nothing.
 
 ## The window
 
-**It is the round window that already hangs in the back wall.** `docs/design.md` has the view tilt up to a window somewhere above.
-The one in the room is better: the player looks at it in every run, so it fills with colour where they can see it, and a finished pane
-is never out of sight.
+**It is the big round window in the back wall** (`docs/decisions.md`). The player looks at it in every run, so it fills with colour where
+they can see it.
 
 - **Between runs one press brings the view in** until the window fills the screen, in under half a second. One press goes back.
 - **A pane that can be paid for glows faintly from behind,** in the room as well, so the player knows without looking for it.
@@ -66,7 +66,7 @@ is never out of sight.
 
 ## The first ten panes
 
-A brisk player's path. Six change what you do, and four are smaller. Runs are how long each one should take to earn.
+A brisk player's path. Seven change what you do, and three are smaller. Runs are how long each one should take to earn.
 
 | | Pane | What it does | Base it uses | Runs |
 |---|---|---|---|---|
@@ -78,14 +78,36 @@ A brisk player's path. Six change what you do, and four are smaller. Runs are ho
 | 6 | Hotter fire | A burner comes back every 1.5 seconds | a change | 3 |
 | 7 | **Piercing bolt** | A bolt that goes on through a row of ropes. Wear this or the fireball | Acting | 3 |
 | 8 | **Spikes** | A strip of floor that shatters what lands on it | Moving | 3.5 |
-| 9 | **Lamp oil** | Some bottles hold oil. Break one and it bursts into flame, which frees the ropes near it | Acting | 4 |
-| 10 | Fifth burner | One more bolt again | a change | 4 |
+| 9 | **Steel balls** | Some jars hold them. Break one and for five seconds you throw steel balls at anything, hanging glass too | Acting | 4 |
+| 10 | **Lamp oil** | Some bottles hold oil. Break one and it bursts into flame, which frees the ropes near it | Acting | 4 |
 
 - That is about 27 runs, or 20 minutes.
 - **Thick jars are not a pane.** `docs/design.md` brings them in at nine minutes, but slice 1 has them from the start and they are a
   large part of what is fun.
 - Traps place themselves, in a spot that always leaves work for the hammer. Moving them comes later.
 - Everything is data on the six bases in `docs/systems.md`. A pane that needs a rule of its own is the wrong pane.
+
+## Steel balls
+
+What `docs/design.md` calls steel marbles, made into something the player throws.
+
+- **While they last, a press in the upper part throws one** where the pointer is, in place of the bolt. It costs no heat. Five seconds, then
+  the bolt is back.
+- **It is the one time hanging glass can be hit directly,** which is why it is short and comes out of a jar. If it lasted, the ropes
+  would stop mattering.
+- **A small, fast, heavy thing breaks glass its own way.** It punches through thin glass and flies on, leaves a hole with cracks running
+  out from it in a big sheet, and only cracks a jar.
+- It follows the one breaking rule: a ball is a small heavy body moving fast.
+
+## The giant sheet
+
+The big one is meant to be different every time (`docs/decisions.md`), and so far there is only the still.
+
+- **A sheet of window glass as wide as the still,** in an iron frame on two ropes. Rooms hang one or the other.
+- **It breaks where it is hit and the rest hangs on.** A swinging jar or a steel ball leaves a hole with cracks around it. Each further
+  hit takes out more, until what is left falls out of the frame in great plates.
+- Drop it whole and it goes all at once, the widest smash in the game.
+- It is the first flat glass. The greenhouse roof and the ballroom's mirrors are made from the same thing later.
 
 ## Prices
 
@@ -104,12 +126,12 @@ before the game is shared.
    choosing and setting a pane feels good, which nothing has tested yet.
 2. Earning, the sweep and the save.
 3. The window in the room, with the first three panes. **The owner plays it here,** before the rest is built.
-4. The other seven panes, one at a time.
+4. The giant sheet, then the other seven panes, one at a time.
 
 ## How it's checked
 
 - **By the owner, three times:** the toy, the first three panes, and all ten. After the last: did you stop because you were done, or
   because we asked?
-- **By the bot:** the pace against the table; that the aimer now does wait for a burner at the start, and hardly ever once it has all
+- **By the bot:** the pace against the table; that the aimer now does wait for a burner at the start, and seldom once it has all
   ten; that a quick run and a full one earn about the same a minute, within a tenth; that traps
   alone earn under half of what a player does; and that neither the fireball nor the piercing bolt is always the better one.
