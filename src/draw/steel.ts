@@ -21,6 +21,8 @@ export class Steel {
   /** How much of each ball in the row shows above its cup, the lowest first. */
   private row: number[] = [];
   private calm: () => boolean;
+  /** How many dropped into the row since the last frame. */
+  cupped = 0;
 
   constructor(calm: () => boolean) { this.calm = calm; }
 
@@ -37,6 +39,7 @@ export class Steel {
 
   advance(dt: number, { steel, kit }: World, part: number): void {
     for (const s of this.spilt) s.age += dt;
+    this.cupped = steel.left ? this.spilt.filter(s => s.to !== null && s.age >= s.lasts).length : 0;
     this.spilt = this.spilt.filter(s => s.age < s.lasts && (s.to === null || steel.left > 0));
     const left = Math.max(0, steel.left - part) / (kit.balls * STEPS_PER_SECOND) * kit.burners;
     this.row = Array.from({ length: steel.left ? kit.burners : 0 }, (_, i) => (this.spilt.some(s => s.to === i) ? 0 : Math.max(0, Math.min(1, (left - i) / SINKS))));

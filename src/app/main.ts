@@ -86,6 +86,7 @@ function advance(stage: Stage, now: number): number {
   tool.advance(real);
   fires.advance(passed, world, part, hand?.flameAt ?? null);
   steel.advance(passed, world, part);
+  sound.balls(world, steel.cupped);
   visit?.advance(now / 1000);
   controls.show(world, visit?.here ?? false, broom?.done ?? false, broom?.amount ?? 0);
   hint.advance(real, world.run.over !== null && !game.kept.swept && !visit?.here && !!broom?.ready && broom.heap.back === null);
