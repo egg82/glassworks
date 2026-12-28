@@ -62,15 +62,27 @@ export function snap(world: World, joint: Joint): void {
   world.events.push({ type: 'snapped', joint, x, y });
 }
 
-/** A break runs along an arm of glass that runs on, so nothing short of that takes it off. */
-function runsAlong({ a }: Joint): boolean {
-  const { arm, runsOn } = GLASS[(a.on as Glass).kind];
-  return !!arm && !!runsOn;
+/** The joint of a piece that is nearest to its last mark. */
+function nearestToMark(world: World, g: Glass): Joint | undefined {
+  const { scale } = GLASS[g.kind], { x, y } = g.marks.at(-1)!, endOf = (j: Joint) => (j.a.on === g ? j.a : j.b);
+  const off = (j: Joint) => Math.hypot(endOf(j).x - x * scale, endOf(j).y - y * scale);
+  return world.joints.filter(j => j.a.on === g || j.b.on === g).sort((p, q) => off(p) - off(q))[0];
 }
 
-/** Snaps every joint that was strained too hard this step, and lets go whatever nothing else holds. */
+/** The joints that this step's blows take off glass that snaps. A blow that lands on both sides of a joint takes only that one. */
+const struck = (world: World): Set<Joint | undefined> =>
+  new Set(world.glass.filter(g => GLASS[g.kind].snaps && g.marks.at(-1)?.step === world.step).map(g => nearestToMark(world, g)));
+
+/** Whether no jerk snaps it: only a blow takes glass that snaps apart, and a break runs along an arm of glass that runs on. */
+function standsJerks({ a }: Joint): boolean {
+  const { arm, runsOn, snaps } = GLASS[(a.on as Glass).kind];
+  return !!snaps || (!!arm && !!runsOn);
+}
+
+/** Snaps every joint that a blow took or that was strained too hard this step, and lets go whatever nothing else holds. */
 export function snapJoints(world: World, held: Held[]): void {
-  const over = held.filter(h => !runsAlong(h.joint) && world.joints.includes(h.joint) && strain(world, h) > JOINT.snaps);
+  const hit = struck(world), jerked = (h: Held) => !standsJerks(h.joint) && strain(world, h) > JOINT.snaps;
+  const over = held.filter(h => world.joints.includes(h.joint) && (hit.has(h.joint) || jerked(h)));
   if (!over.length) return;
   for (const h of over) snap(world, h.joint);
   letGo(world);

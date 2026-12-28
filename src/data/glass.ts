@@ -52,6 +52,8 @@ export interface GlassKind {
   alike?: true;
   /** When it goes, whatever is joined to it and runs on as well goes next. Nothing takes its arm off before that. */
   runsOn?: true;
+  /** While it is joined to other glass, a blow that would crack or break it snaps the nearest joint instead of breaking it. Nothing else snaps one. */
+  snaps?: true;
 }
 
 const BELLY = [[-92, 20], [-86, 24], [-80, 22], [-72, 28], [-60, 46], [-40, 64], [-10, 74], [20, 73], [45, 60], [62, 38], [70, 18], [72, 0]] as const;
