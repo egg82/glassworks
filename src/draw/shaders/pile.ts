@@ -6,7 +6,7 @@ import { SHARD_VERTEX, TINT } from './glass.ts';
 const f = (n: number) => n.toFixed(1);
 
 /** A shard, as it lies in the air, painted onto the bed instead of the picture. */
-export const LAY_VERTEX = `const vec4 uBed=vec4(${(2 / BED.width).toFixed(9)},${(2 / BED.height).toFixed(9)},-1.,${((-2 * BED.top) / BED.height - 1).toFixed(6)});
+export const LAY_VERTEX = `const vec4 uBed=vec4(${(2 / BED.width).toFixed(9)},${(2 / BED.height).toFixed(9)},${((-2 * BED.left) / BED.width - 1).toFixed(6)},${((-2 * BED.top) / BED.height - 1).toFixed(6)});
 ${SHARD_VERTEX.replace('uMap.xy+uMap.zw', 'uBed.xy+uBed.zw')}`;
 
 /** What is kept of it: the colour light has after going through it, then which way it faces and how much its edges catch. */
@@ -32,11 +32,11 @@ void main(){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1);P=vec2(mix(uSpan.x,uSpan.y
 export const PILE_FRAGMENT = `
 in vec2 P;uniform sampler2D A,B,D;uniform float uLift,uFront;out vec4 o;
 void main(){
-  vec2 p=vec2(P.x,P.y+uLift*min(1.,(${f(BED.top + BED.height)}-P.y)/60.)),q=vec2(p.x/${f(BED.width)},(p.y-${f(BED.top)})/${f(BED.height)});vec4 a=texture(A,q),b=texture(B,q);if(a.a<.01){o=vec4(0);return;}
+  vec2 p=vec2(P.x,P.y+uLift*min(1.,(${f(BED.top + BED.height)}-P.y)/60.)),q=vec2((p.x+${f(-BED.left)})/${f(BED.width)},(p.y-${f(BED.top)})/${f(BED.height)});vec4 a=texture(A,q),b=texture(B,q);if(a.a<.01){o=vec4(0);return;}
   vec3 al=a.rgb/a.a;b.xyz/=max(b.a,.01);vec2 n=b.xy*2.-1.;vec3 N=normalize(vec3(n,sqrt(max(.02,1.-dot(n,n)))));
   // whole shards stand in front or behind: which way each one faces moves the line for all of it
   float cover=uFront>.5?smoothstep(-1.5,1.5,p.y-${f(FLOOR - PILE.ankles)}-(n.x+n.y)*9.)*smoothstep(.3,.8,b.a):1.;if(cover<=0.){o=vec4(0);return;}
-  float under=max(0.,texture(D,vec2((p.x/${f(PILE.column)}+.5)/float(textureSize(D,0).x),.5)).r-(${f(FLOOR)}-p.y));vec3 at=vec3(P,30.),thick=al*al,clear=mix(al,vec3(1),.35);
+  float under=max(0.,texture(D,vec2(((p.x+${f(-BED.left)})/${f(PILE.column)}+.5)/float(textureSize(D,0).x),.5)).r-(${f(FLOOR)}-p.y));vec3 at=vec3(P,30.),thick=al*al,clear=mix(al,vec3(1),.35);
   vec3 near=lightOn(at,N,.9);
   // light comes up through a shard that leans away from us, and one that lies flat shows only the dark under it
   float lean=1.-N.z;vec3 c=thick*near*.30+al*lightAround(at)*(.07+1.1*lean)+clear*b.z*near*.5;
@@ -51,9 +51,9 @@ void main(){
 export const PLOUGH_FRAGMENT = `
 uniform sampler2D A,B,D;uniform vec4 uSwath;uniform float uEnd;layout(location=0)out vec4 a;layout(location=1)out vec4 b;
 void main(){
-  float x=gl_FragCoord.x,y=gl_FragCoord.y+${f(BED.top)};ivec2 at=ivec2(gl_FragCoord.xy);if(x>=uSwath.y&&x<uSwath.z)at.x-=int(uSwath.w);
+  float x=gl_FragCoord.x-${f(-BED.left)},y=gl_FragCoord.y+${f(BED.top)};ivec2 at=ivec2(gl_FragCoord.xy);if(x>=uSwath.y&&x<uSwath.z)at.x-=int(uSwath.w);
   a=texelFetch(A,at,0);b=texelFetch(B,at,0);if(a.a<=0.||x>uEnd)return;
   // whole shards stay or go, by the way each one faces
-  vec2 n=b.a>0.?b.xy/b.a*2.-1.:vec2(0);float rag=(n.x+n.y)*9.,deep=texture(D,vec2((x/${f(PILE.column)}+.5)/float(textureSize(D,0).x),.5)).r;
+  vec2 n=b.a>0.?b.xy/b.a*2.-1.:vec2(0);float rag=(n.x+n.y)*9.,deep=texture(D,vec2(((x+${f(-BED.left)})/${f(PILE.column)}+.5)/float(textureSize(D,0).x),.5)).r;
   bool bare=x>uSwath.x+rag*2.&&x<uSwath.y+rag,above=x>uSwath.x+rag*2.&&y<${f(FLOOR - 12)}-deep+rag;
   if(bare||above){a=vec4(0);b=vec4(0);}}`;

@@ -82,7 +82,7 @@ export class Pile {
 
   /** Moves and clears what is painted, after the depths have changed. */
   plough(bed: Bed, { bare, at, moved, by, end }: Swath): void {
-    const { gl } = this, lo = Math.max(0, Math.floor(bare) - 40), wide = Math.min(BED.width, Math.ceil(end) + 1) - lo;
+    const { gl } = this, lo = Math.max(0, Math.floor(bare - BED.left) - 40), wide = Math.min(BED.width, Math.ceil(end - BED.left) + 1) - lo;
     this.measure(bed);
     gl.enable(gl.SCISSOR_TEST);
     gl.scissor(lo, 0, wide, BED.height);
@@ -93,14 +93,14 @@ export class Pile {
       gl.bindTexture(gl.TEXTURE_2D, t);
       gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, lo, 0, lo, 0, wide, BED.height);
     });
-    this.top = Math.max(BED.top, FLOOR - Math.max(...bed.depths) - RAGGED);
+    this.top = Math.max(BED.top, FLOOR - Math.max(...bed.all) - RAGGED);
   }
 
   /** Tells the graphics card how deep the pile now is. */
   private measure(bed: Bed): void {
     const { gl } = this;
     gl.bindTexture(gl.TEXTURE_2D, this.depths);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, bed.depths.length, 1, 0, gl.RED, gl.FLOAT, bed.depths);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, bed.all.length, 1, 0, gl.RED, gl.FLOAT, bed.all);
   }
 
   /** `shade` is 1 for the shade a shard throws, and 0 for the shard. */
@@ -118,12 +118,12 @@ export class Pile {
     if (hop.began < 0) hop.began = seconds;
     const part = (seconds - hop.began) / JUMP_SECONDS;
     this.lift = part >= 0 && part < 1 ? hop.height * 4 * part * (1 - part) : 0;
-    this.strip(this.top, [0, BED.width], 0);
+    this.strip(this.top, [BED.left, BED.left + BED.width], 0);
   }
 
   /** Draws what lies in front of a piece of glass that stands in it, `reach` to each side of `x`. */
   drawFront(x: number, reach: number): void {
-    const across = [Math.max(0, x - reach), Math.min(BED.width, x + reach)] as const;
+    const across = [Math.max(BED.left, x - reach), Math.min(BED.left + BED.width, x + reach)] as const;
     this.strip(Math.max(this.top, FLOOR - PILE.ankles - 16), across, 1);
   }
 

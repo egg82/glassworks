@@ -1,3 +1,4 @@
+import { SIDE } from './light.ts';
 import { FLOOR, PLAY } from './room.ts';
 
 /** The broken glass on the floor. How deep it lies is only drawn: the rules are told it when the pile is pushed, and nothing in a run depends on it. */
@@ -17,11 +18,20 @@ export const PILE = {
 /** How many of those columns there are. */
 export const COLUMNS = Math.ceil(PLAY.width / PILE.column) + 1;
 
-/** What the pile is painted on, in play units: the bottom of the play area, with room for shards that stick up out of the top. */
-export const BED = { width: PLAY.width, top: PLAY.height - 300, height: 300 } as const;
+/** The pile runs on past each side of the play area for this many columns, thinning out along the foot of the wall. They are only seen, and hold no worth. */
+export const EDGE = 32;
+
+/** What the pile is painted on, in play units: the bottom of the room, with space for shards that stick up out of the top. */
+export const BED = { left: -EDGE * PILE.column, width: PLAY.width + 2 * EDGE * PILE.column, top: PLAY.height - 300, height: 300 } as const;
+
+/** How far a place is past the side of the play area, or 0 inside it. */
+const past = (x: number): number => Math.max(0, -x, x - PLAY.width);
+/** How deep glass can lie before it would hide the foot of a side wall. */
+export const underWall = (x: number): number => (past(x) ? Math.max(0, FLOOR - SIDE.foot - past(x) * SIDE.falls) : Infinity);
 
 /** The deepest the pile gets at a place. */
 export function deepest(x: number): number {
+  if (past(x)) return Math.min(underWall(x), PILE.sides * Math.max(0, 1 - (past(x) / (EDGE * PILE.column)) ** 1.5));
   const out = Math.min(1, Math.max(0, (Math.abs((x / PLAY.width) * 2 - 1) - 0.3) / 0.7));
   return PILE.middle + (PILE.sides - PILE.middle) * out * out * (3 - 2 * out);
 }
