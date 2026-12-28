@@ -6,6 +6,7 @@ import { PROFILES } from '../rules/moving/profile.ts';
 import { SHAPES } from '../rules/moving/shape.ts';
 import { endAt } from '../rules/hanging/ropes.ts';
 import type { Glass, Mass, World } from '../rules/world.ts';
+import { drawBalls, drawHeap } from './balls.ts';
 import { placeOn, poseOf, ropePath, type Pose } from './pose.ts';
 import { drawPegs } from './pegs.ts';
 import { COLOUR, type Props } from './props.ts';
@@ -154,6 +155,7 @@ function drawThings(stage: Stage, world: World, part: number, broken: Broken, fi
   }
   stage.layer();
   for (const [g, at] of poses) if (NECKED.has(g.kind)) collar(props, g, at);
+  for (const [g, at] of poses) if (g.balls) drawHeap(props, at);
   wound(props, world, part);
   joints(props, world, part);
   lugs(props, world);
@@ -163,4 +165,5 @@ function drawThings(stage: Stage, world: World, part: number, broken: Broken, fi
   for (const [g, at] of poses) if (at.y + SHAPES[g.kind].reach > FLOOR - PILE.ankles) stage.pile.drawFront(at.x, SHAPES[g.kind].reach);
   for (const s of broken.shards.all) vessels.shard(s);
   stage.layer();
+  drawBalls(props, world, part);
 }

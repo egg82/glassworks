@@ -3,6 +3,7 @@ import { BURNERS } from '../data/room.ts';
 import { catches, headOf, ropesOf } from '../rules/acting/bolt.ts';
 import { ready } from '../rules/paying/heat.ts';
 import type { Mass, Point, RuleEvent, World } from '../rules/world.ts';
+import { drawBall } from './balls.ts';
 import { Planks } from './planks.ts';
 import { drawPointer, lightAbove } from './pointer.ts';
 import { poseOf, ropePath } from './pose.ts';
@@ -74,7 +75,7 @@ export class Fires {
     this.cleared += dt;
     for (const [id, w] of this.warmth) if (w > dt / WARM) this.warmth.set(id, w - dt / WARM); else this.warmth.delete(id);
     for (const b of world.bolts) this.sparks.embers(...headOf(b), 1, 120);
-    if (!pointer || this.burns(world) || (this.wisp -= dt) > 0) return;
+    if (!pointer || world.steel.left || this.burns(world) || (this.wisp -= dt) > 0) return;
     this.wisp = 0.12;
     this.sparks.smoke(pointer[0], pointer[1] - 10, 1, 9);
   }
@@ -105,7 +106,7 @@ export class Fires {
   /** What throws light: bolts first, then the pointer, then as many burning ends as there is room for. */
   lights(world: World, part: number, pointer: Point | null, dt: number): Flame[] {
     const out: Flame[] = world.bolts.map(b => { const [x, y] = headOf(b, b.flown - 1 + part); return { x, y, strength: 1.5 }; });
-    if (pointer) out.push({ x: pointer[0], y: pointer[1] - lightAbove(world.fire), strength: this.trail.head ? 1.5 : this.burns(world) ? 1 : 0.15 });
+    if (pointer && !world.steel.left) out.push({ x: pointer[0], y: pointer[1] - lightAbove(world.fire), strength: this.trail.head ? 1.5 : this.burns(world) ? 1 : 0.15 });
     return [...out, ...this.tails.lights(Math.max(0, MOST_FLAMES - out.length), dt)];
   }
 
@@ -127,7 +128,7 @@ export class Fires {
   draw(props: Props, world: World, part: number, pointer: Point | null, calm: boolean): void {
     const flare = this.flare(calm);
     if (flare > 0) burnerGlow(props, flare, world.kit.burners);
-    if (pointer && world.fire === 'bolt' && !world.run.over) this.target(props, world, part, pointer);
+    if (pointer && world.fire === 'bolt' && !world.run.over && !world.steel.left) this.target(props, world, part, pointer);
     this.tails.drawFlames(props);
     this.trail.draw(props);
     this.rounds.draw(props, calm);
@@ -140,6 +141,7 @@ export class Fires {
     }
     this.sparks.draw(props);
     if (!pointer) return;
+    if (world.steel.left) return drawBall(props, ...pointer, 0.7);
     drawPointer(props, world.fire, ...pointer, this.burns(world), flare);
   }
 }
