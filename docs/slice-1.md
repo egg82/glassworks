@@ -219,7 +219,7 @@ more than two alike, and at most two single pieces.
 | Pieces brought down or smashed by the aimer's bolt, leaving out the big one and its bolts | 2 or more |
 | The best rope against a random one, leaving out the same, for each of the first three shots | at least twice as much |
 | Bolts to clear the room | 8 to 12, three of them for the big one |
-| Pieces left for the hammer | 5 to 7, before the big one's chunks. **Missed:** 4.0 over 200 rooms |
+| Pieces left for the hammer | about 4, before the big one's chunks. The owner played rooms like that and found plenty to hammer |
 
 The second row is for the first three shots because that is where the choice is: the last rope left always scores 1. Over a whole room it is
 1.82, and the bot reports both.
@@ -301,6 +301,6 @@ percentile on the P readout, while the big one lands. Take a first reading at th
 ## How it's checked
 
 - **By the owner, three times.** One cracked jar and bottle, early. Then a whole run with plain drawing and the toy's sounds, before
-  the rest is built on it. Then the finished slice: the hammer's share; whether small glass should ever fly when hammered.
+  the rest is built on it. Then the finished slice: whether small glass should ever fly when hammered.
 - **By the bot,** at the page's room size: the tables above, a sprayer against an aimer, and that no run gets stuck.
 - **On the target laptop,** with P: 60 frames a second, inside the budget above. Numbers from a desktop graphics card don't count.
