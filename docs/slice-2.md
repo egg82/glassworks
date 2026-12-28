@@ -99,8 +99,11 @@ A brisk player's path. Seven change what you do, and three are smaller. Runs are
 ### More to smash with every pane
 
 **Each pane that is set also lets one new thing into the rooms:** a new way to hang glass, or a new kind of it. A room starts with what is
-there now, so there is always something not seen before. The next room has the newcomer in it for certain; after that it is dealt like
-the rest. Where a full room has no place for both the newcomer and its pegs, it comes in the room after. Nothing announces it.
+there now, so there is always something not seen before. The next room has the newcomer in it for certain. Where a
+full room has no place for both the newcomer and its pegs, it comes in the room after. Nothing announces it.
+
+After that, a third of the rooms have a way to hang that a pane brought. With two of those it is half, and with three or more, two in
+three. Which one is an even choice. A new kind of glass is dealt like the rest.
 
 | Way to hang | What parting a rope does |
 |---|---|
