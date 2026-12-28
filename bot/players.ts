@@ -25,6 +25,21 @@ export function sprayer(seed: number): Hand {
   };
 }
 
+/** How a player swings: seconds between looks at the floor, how far off the pointer lands, and how often a look turns into a swing. */
+export interface Swings { every: number; off: number; often: number }
+export const DEFT: Swings = { every: 0.35, off: 15, often: 1 }, CLUMSY: Swings = { every: 0.8, off: 90, often: 0.5 };
+
+/** Gives a player a hammer too. It goes for the piece nearest the floor, where it was a moment ago, whenever the first hand has nothing to do. */
+export function withHammer(hand: Hand, seed: number, { every, off, often }: Swings): Hand {
+  const dice = { state: seed ^ 0x3c6ef372 };
+  return world => {
+    const shot = world.ropes.length ? hand(world) : null;
+    if (shot || world.step % Math.round(every * STEPS_PER_SECOND) || roll(dice) > often) return shot;
+    const low = world.glass.filter(g => g.free && g.y > HAMMER_LINE).sort((a, b) => b.y - a.y)[0];
+    return low ? [[low.x + between(dice, -off, off), Math.max(HAMMER_LINE, Math.min(PLAY.height, low.y + between(dice, -off, off)))]] : null;
+  };
+}
+
 /** How many shots the aimer tries, and how long it watches each. */
 const TRIES = 16;
 const WATCHES = 2.4;
@@ -36,6 +51,19 @@ function onARope(world: World, dice: Dice): Point {
   const path = pathOf(pick(dice, world.ropes)), i = 1 + Math.floor(roll(dice) * (path.length - 1)), f = between(dice, 0.1, 0.9);
   const [ax, ay] = path[i - 1]!, [bx, by] = path[i]!;
   return [ax + (bx - ax) * f, ay + (by - ay) * f];
+}
+
+/** Seconds between a beginner's shots, and how far off each lands. */
+const BEGINS = { every: 1.5, off: 60 } as const;
+
+/** Picks any rope, aims at it badly, and looks for a moment before the next. */
+export function beginner(seed: number): Hand {
+  const dice = { state: seed ^ 0x1b873593 };
+  return world => {
+    if (world.step % (BEGINS.every * STEPS_PER_SECOND) || !ready(world.heat)) return null;
+    const [x, y] = onARope(world, dice), off = () => between(dice, -BEGINS.off, BEGINS.off);
+    return [[x + off(), Math.min(HAMMER_LINE - 1, y + off())]];
+  };
 }
 
 /** A stroke through a place, at any angle, that starts just before it and goes on as far as it can. */

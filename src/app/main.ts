@@ -1,4 +1,4 @@
-import { KIT } from '../data/kit.ts';
+import { KIT, START } from '../data/kit.ts';
 import { Broken } from '../draw/broken.ts';
 import { Fires } from '../draw/fires.ts';
 import { Flash } from '../draw/flash.ts';
@@ -16,7 +16,7 @@ import { Hand } from './hand.ts';
 import { openScreen } from './screen.ts';
 
 const asked = new URLSearchParams(location.search), seed = asked.get('seed'), streak = asked.has('streak');
-const game = new Game(seed === null ? null : Number(seed), streak ? 'streak' : 'bolt', KIT);
+const game = new Game(seed === null ? null : Number(seed), streak ? 'streak' : 'bolt', asked.has('start') ? START : KIT);
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const clock = new Clock(), broken = new Broken(), tool = new Sledge(), jolt = new Jolt(), flash = new Flash(() => calm.matches), fires = new Fires(new Sparks(() => calm.matches)), sound = new Sound();
 let hand: Hand | null = null;
