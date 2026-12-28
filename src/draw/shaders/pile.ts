@@ -43,3 +43,17 @@ void main(){
   c+=clear*shineOn(at,N,70.,.9)*.45;c*=.40+.60*exp(-under/60.);
   // always dimmer than whole glass standing in it, and most of all where the light is strong
   c*=.52/(1.+2.4*max(c.r,max(c.g,c.b)));o=vec4(c*b.a,a.a)*cover;}`;
+
+/**
+ * The bed after a push. uSwath: from where on the floor is bare, the hand, how far the glass that moves with it reaches, and by how
+ * much that has moved. Up to uEnd the pile is cut to its new depth.
+ */
+export const PLOUGH_FRAGMENT = `
+uniform sampler2D A,B,D;uniform vec4 uSwath;uniform float uEnd;layout(location=0)out vec4 a;layout(location=1)out vec4 b;
+void main(){
+  float x=gl_FragCoord.x,y=gl_FragCoord.y+${f(BED.top)};ivec2 at=ivec2(gl_FragCoord.xy);if(x>=uSwath.y&&x<uSwath.z)at.x-=int(uSwath.w);
+  a=texelFetch(A,at,0);b=texelFetch(B,at,0);if(a.a<=0.||x>uEnd)return;
+  // whole shards stay or go, by the way each one faces
+  vec2 n=b.a>0.?b.xy/b.a*2.-1.:vec2(0);float rag=(n.x+n.y)*9.,deep=texture(D,vec2((x/${f(PILE.column)}+.5)/float(textureSize(D,0).x),.5)).r;
+  bool bare=x>uSwath.x+rag*2.&&x<uSwath.y+rag,above=x>uSwath.x+rag*2.&&y<${f(FLOOR - 12)}-deep+rag;
+  if(bare||above){a=vec4(0);b=vec4(0);}}`;

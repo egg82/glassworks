@@ -3,10 +3,11 @@ import { BED, PILE } from '../data/pile.ts';
 import { FLOOR } from '../data/room.ts';
 import type { Point } from '../rules/world.ts';
 import type { Bed } from './bed.ts';
-import { Batch, compile, into, target, use, type GL, type Program, type Target } from './gl.ts';
+import { Batch, compile, FULL, into, pass, target, use, type GL, type Program, type Target } from './gl.ts';
 import { GLASS_NAMES, SHARD_SIZES } from './shaders/glass.ts';
 import { LIBRARY } from './shaders/library.ts';
-import { LAY_FRAGMENT, LAY_VERTEX, PILE_FRAGMENT, PILE_VERTEX } from './shaders/pile.ts';
+import { LAY_FRAGMENT, LAY_VERTEX, PILE_FRAGMENT, PILE_VERTEX, PLOUGH_FRAGMENT } from './shaders/pile.ts';
+import { areaOf } from '../rules/breaking/sheet.ts';
 import { fan, type Shard } from './shards.ts';
 import { seedOf } from './vessels.ts';
 
@@ -15,6 +16,11 @@ const RAGGED = 50;
 /** Shards painted with one call. */
 const AT_ONCE = 30;
 const JUMP_SECONDS = 0.32;
+/** This many of the shards last laid are remembered, if they are no smaller than `least`. */
+const REMEMBERS = { most: 300, least: 80 } as const;
+
+/** Where a push has got to. Glass from `at` to `moved` has gone `by` to the right, and the floor from `bare` to `at` is swept. The pile is cut to its depth up to `end`. */
+export interface Swath { bare: number; at: number; moved: number; by: number; end: number }
 
 /** A sliver no bigger than `size`. */
 function crumb(size: number): Point[] {
@@ -28,8 +34,10 @@ function crumb(size: number): Point[] {
  */
 export class Pile {
   private bed: Target;
+  private spare: Target;
+  private seen: Shard[] = [];
   private batch: Batch;
-  private programs: { lay: Program; light: Program };
+  private programs: Record<'lay' | 'light' | 'plough', Program>;
   private depths: WebGLTexture;
   /** The highest place that anything lies, and nothing at all to begin with. */
   private top: number = BED.top + BED.height;
@@ -40,8 +48,9 @@ export class Pile {
 
   constructor(gl: GL) {
     this.gl = gl;
-    this.programs = { lay: compile(gl, LIBRARY, LAY_VERTEX, LAY_FRAGMENT, GLASS_NAMES), light: compile(gl, LIBRARY, PILE_VERTEX, PILE_FRAGMENT) };
+    this.programs = { lay: compile(gl, LIBRARY, LAY_VERTEX, LAY_FRAGMENT, GLASS_NAMES), light: compile(gl, LIBRARY, PILE_VERTEX, PILE_FRAGMENT), plough: compile(gl, LIBRARY, FULL, PLOUGH_FRAGMENT) };
     this.bed = target(gl, BED.width, BED.height, [gl.RGBA8, gl.RGBA8]);
+    this.spare = target(gl, BED.width, BED.height, [gl.RGBA8, gl.RGBA8]);
     this.batch = new Batch(gl, SHARD_SIZES, 12000);
     this.nothing = gl.createVertexArray();
     this.depths = gl.createTexture();
@@ -60,11 +69,31 @@ export class Pile {
       this.put(s, s.outline.map(([x, y]): Point => [x * 1.1, y * 1.1]), s.middle, s.x, s.y + 5, size, 1);
       this.put(s, s.outline, s.middle, s.x, s.y, size, 0);
       for (let n = Math.random() * 2; n > 1; n--) this.put(s, crumb(3 + Math.random() ** 2 * 9), [0, 0], s.x + (Math.random() - 0.5) * 40, s.y + Math.random() * 8, 1, 0);
+      if (areaOf(s.outline) * size * size >= REMEMBERS.least) this.seen[this.seen.length < REMEMBERS.most ? this.seen.length : Math.floor(Math.random() * REMEMBERS.most)] = s;
       this.top = Math.min(this.top, s.y - RAGGED);
       if (i % AT_ONCE === AT_ONCE - 1 || i === shards.length - 1) this.batch.flush(this.programs.lay, { F: profiles });
     });
     this.top = Math.max(BED.top, this.top);
     this.measure(bed);
+  }
+
+  /** One of the shards laid not long ago, or null before there are any. */
+  some(): Shard | null { return this.seen[Math.floor(Math.random() * this.seen.length)] ?? null; }
+
+  /** Moves and clears what is painted, after the depths have changed. */
+  plough(bed: Bed, { bare, at, moved, by, end }: Swath): void {
+    const { gl } = this, lo = Math.max(0, Math.floor(bare) - 40), wide = Math.min(BED.width, Math.ceil(end) + 1) - lo;
+    this.measure(bed);
+    gl.enable(gl.SCISSOR_TEST);
+    gl.scissor(lo, 0, wide, BED.height);
+    pass(gl, this.programs.plough, this.spare, { A: this.bed.textures[0]!, B: this.bed.textures[1]!, D: this.depths, uSwath: [bare, Math.round(at), moved, by], uEnd: end });
+    gl.disable(gl.SCISSOR_TEST);
+    this.bed.textures.forEach((t, i) => {
+      gl.readBuffer(gl.COLOR_ATTACHMENT0 + i);
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, lo, 0, lo, 0, wide, BED.height);
+    });
+    this.top = Math.max(BED.top, FLOOR - Math.max(...bed.depths) - RAGGED);
   }
 
   /** Tells the graphics card how deep the pile now is. */

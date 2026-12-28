@@ -18,7 +18,7 @@ export const PILE = {
 export const COLUMNS = Math.ceil(PLAY.width / PILE.column) + 1;
 
 /** What the pile is painted on, in play units: the bottom of the play area, with room for shards that stick up out of the top. */
-export const BED = { width: PLAY.width, top: PLAY.height - 230, height: 230 } as const;
+export const BED = { width: PLAY.width, top: PLAY.height - 300, height: 300 } as const;
 
 /** The deepest the pile gets at a place. */
 export function deepest(x: number): number {
@@ -47,7 +47,9 @@ export const SWEEP = {
   /** A hand this near to an end of the floor, as a share of its width, is at that end. */
   near: 0.1,
   /** The heap follows the hand, but no faster than this, in play units a second. */
-  fastest: 6000,
+  fastest: 3500,
+  /** Seconds a heap takes to run out flat once it is let go. */
+  slumps: 0.3,
   /** A press on the floor that has moved this far sideways is a push. */
   starts: 12,
   /** Seconds until broken glass has come down, about, and how far to each side of its place it scatters. */
