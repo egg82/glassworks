@@ -47,7 +47,7 @@ export interface Glass extends Mass {
 /** A bar that hangs on ropes and has glass tied under it, reaching `half` to each side. */
 export interface Rack extends Mass { half: number }
 
-export type HitBy = 'floor' | 'wall' | 'glass' | 'wheel' | 'jam' | 'hammer';
+export type HitBy = 'floor' | 'wall' | 'peg' | 'glass' | 'wheel' | 'jam' | 'hammer';
 /** `speed` is the change of speed it forced on the glass, in units per second. */
 export interface Blow { speed: number; x: number; y: number; by: HitBy }
 
@@ -134,12 +134,17 @@ export type RuleEvent =
   /** Nothing holds this up any more. */
   | { type: 'freed'; glass: Glass }
   | { type: 'land'; body: Glass; speed: number; x: number; y: number }
+  /** A peg here has gone off. */
+  | { type: 'bang'; x: number; y: number }
   | { type: 'fireOut' }
   | { type: 'over'; how: 'cleared' | 'stopped' | 'out' }
   /** A press after the run is over. */
   | { type: 'idle'; x: number; y: number }
   /** The hammer came down here. `struck` is empty when it met nothing. */
   | { type: 'swung'; x: number; y: number; struck: Glass[] };
+
+/** A round peg: its middle, its size, and the seconds until it can go off again. */
+export interface Peg { round: true; x: number; y: number; r: number; rests: number }
 
 /** One round, from the first press to the count. */
 export interface Run {
@@ -163,6 +168,8 @@ export interface World {
   knots: Mass[];
   racks: Rack[];
   ropes: Rope[];
+  /** Iron pegs in the wall. They never move. */
+  pegs: Peg[];
   joints: Joint[];
   bolts: Bolt[];
   /** What a press up among the ropes does: fire a bolt, or start a stroke. */
@@ -182,7 +189,7 @@ export interface World {
 export const emptyWorld = (seed: number, kit = KIT): World =>
   ({
     kit,
-    dice: { state: seed >>> 0 }, step: 0, glass: [], knots: [], racks: [], ropes: [], joints: [], bolts: [], fire: 'bolt', stroke: null, heat: fullHeat(kit),
+    dice: { state: seed >>> 0 }, step: 0, glass: [], knots: [], racks: [], pegs: [], ropes: [], joints: [], bolts: [], fire: 'bolt', stroke: null, heat: fullHeat(kit),
     run: { begun: null, hung: 0, smashed: 0, earned: 0, out: false, quiet: 0, over: null }, hammer: { rest: 0, kept: null },
     events: [], touching: [], nextId: 0,
   });

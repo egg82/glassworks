@@ -14,6 +14,7 @@ export const DRAG = {
 export const SURFACE = {
   glass: { e: 0.25, mu: 0.2, passes: 1 },
   floor: { e: 0.12, mu: 0.6, passes: 0.31 },
+  peg: { e: 0.6, mu: 0.1, passes: 0.12 },
   wall: { e: 0.4, mu: 0.2, passes: 0.3 },
 } as const;
 

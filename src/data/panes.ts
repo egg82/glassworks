@@ -24,7 +24,7 @@ export interface Pane {
 
 /** In the order of the table in docs/slice-2.md. A save keeps a pane by its name, so a name never changes. */
 const TABLE: readonly Omit<Pane, 'price'>[] = [
-  { name: 'Pegs', line: 'Iron pegs in the wall. Falling glass bounces off them into other glass', runs: 1, ring: 0, part: 0, hue: 1, trap: true },
+  { name: 'Pegs', line: 'Iron pegs in the wall. They go off when glass falls on them, and break thin glass close by', runs: 1, ring: 0, part: 0, hue: 1, trap: true, changes: { pegs: 6 } },
   { name: 'Steady arm', line: 'Hold to keep swinging the hammer', runs: 1.5, ring: 1, part: 0, hue: 0 },
   { name: 'Fireball', line: 'A bolt that parts every rope in a small circle', runs: 2, ring: 1, part: 2, hue: 3 },
   { name: 'Fourth burner', line: 'One more bolt before you wait', runs: 2.5, ring: 1, part: 4, hue: 2, changes: { burners: 4 }, waits: true },

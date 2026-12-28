@@ -6,7 +6,7 @@ import { puzzleRoom } from '../rules/hanging/puzzle-room.ts';
 import { NEW_GAME, type Saved } from '../rules/paying/saved.ts';
 import { clockOf, stop } from '../rules/run.ts';
 import { step } from '../rules/step.ts';
-import { setPane, turnTrap } from '../rules/unlocking/panes.ts';
+import { kitFrom, setPane, turnTrap } from '../rules/unlocking/panes.ts';
 import type { Point, World } from '../rules/world.ts';
 
 /** A press, and where the pointer was drawn after it. */
@@ -17,8 +17,8 @@ export class Game {
   world: World;
   private seed: number;
   private fire: World['fire'];
-  /** What the next room is hung with. */
-  private kit: Kit;
+  /** What every room is hung with, whatever panes are set, or null to go by the panes. */
+  private fixed: Kit | null;
   /** What was kept from the runs before this one. */
   private before: Saved;
   private acts: Act[] = [];
@@ -26,14 +26,17 @@ export class Game {
   private untouched = true;
 
   /** Without a seed it goes on from one of its own, and a new game opens on the room made by hand. `kept` is null for a new game. */
-  constructor(seed: number | null, fire: World['fire'], kit: Kit, kept: Saved | null) {
+  constructor(seed: number | null, fire: World['fire'], fixed: Kit | null, kept: Saved | null) {
     this.before = kept ?? NEW_GAME;
     this.fire = fire;
-    this.kit = kit;
+    this.fixed = fixed;
     this.seed = seed ?? Math.floor(Math.random() * 2 ** 32);
-    this.world = seed === null && !kept ? firstRoom(this.seed, kit) : puzzleRoom(this.seed, kit);
+    this.world = seed === null && !kept ? firstRoom(this.seed, this.kit) : puzzleRoom(this.seed, this.kit);
     this.world.fire = fire;
   }
+
+  /** What the next room is hung with. */
+  private get kit(): Kit { return this.fixed ?? kitFrom(this.before); }
 
   press(at: Point): void { this.acts.push({ press: at, drawn: [] }); }
 
@@ -61,8 +64,17 @@ export class Game {
   /** A new game in which nothing has happened worth keeping, so the next visit opens on the first room again. */
   get isNew(): boolean { return this.kept === NEW_GAME; }
 
-  setPane(pane: Pane): void { this.before = setPane(this.before, pane); }
-  turnTrap(pane: Pane): void { this.before = turnTrap(this.before, pane); }
+  setPane(pane: Pane): void { this.change(setPane(this.before, pane)); }
+  turnTrap(pane: Pane): void { this.change(turnTrap(this.before, pane)); }
+
+  /** A room that waits for its first press is hung again, so that the change is in it. */
+  private change(to: Saved): void {
+    if (to === this.before) return;
+    this.before = to;
+    if (this.begun) return;
+    this.world = puzzleRoom(this.seed, this.kit);
+    this.world.fire = this.fire;
+  }
 
   get begun(): boolean { return this.world.run.begun !== null; }
 

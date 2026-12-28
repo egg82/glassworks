@@ -1,4 +1,4 @@
-import { KIT, START } from '../data/kit.ts';
+import { KIT } from '../data/kit.ts';
 import { Broken } from '../draw/broken.ts';
 import { Fires } from '../draw/fires.ts';
 import { Flash } from '../draw/flash.ts';
@@ -18,7 +18,7 @@ import { openScreen } from './screen.ts';
 import { Visit } from './visit.ts';
 
 const asked = new URLSearchParams(location.search), seed = asked.get('seed'), streak = asked.has('streak');
-const keep = new Keep(), game = new Game(seed === null ? null : Number(seed), streak ? 'streak' : 'bolt', asked.has('slice1') ? KIT : START, keep.load());
+const keep = new Keep(), game = new Game(seed === null ? null : Number(seed), streak ? 'streak' : 'bolt', asked.has('slice1') ? KIT : null, keep.load());
 /** How high the furnace burns while the player is at the window, between runs. */
 const STIRS = 0.45;
 const room = document.querySelector<HTMLCanvasElement>('#room')!, calm = matchMedia('(prefers-reduced-motion: reduce)');
