@@ -15,7 +15,12 @@ export interface Slot { takes: 'thick' | 'small' | 'thin' | 'any'; mayHangLow: b
 export type SetName = 'chain' | 'knot' | 'counterweight' | 'rack' | 'swing' | 'still' | 'garland';
 /** `noPegs` is a stretch, counted from its left, that it swings through. */
 interface Hung { width: number; noPegs?: readonly [number, number]; hang(w: World, left: number): void }
-interface SetPiece { /** How many panes must be set before it turns up in a room. */ after?: number; slots: readonly (readonly [takes: Slot['takes'], mayHangLow: boolean])[]; bolts: number; lay(dice: Dice, slots: Slot[]): Hung }
+interface SetPiece {
+  /** How many panes must be set before it turns up in a room. */ after?: number;
+  /** The most of it in one room, where that is fewer than of other kinds. */ most?: number;
+  /** It keeps pegs off so long a stretch that, where there are any, it hangs at an end of the row. */ pegsBesideIt?: true;
+  slots: readonly (readonly [takes: Slot['takes'], mayHangLow: boolean])[]; bolts: number; lay(dice: Dice, slots: Slot[]): Hung
+}
 
 /** Half the width a piece needs, with its arm if it has one. */
 const half = ({ kind }: Slot) => {
@@ -131,7 +136,7 @@ export const SET_PIECES: Record<SetName, SetPiece> = {
   },
   /** Four along one slack rope from hook to hook, and a thin one of its own under one end, for the loose end to come down on. */
   garland: {
-    after: 1, slots: [['small', false], ['small', false], ['small', false], ['small', false], ['thin', false]], bolts: 1,
+    after: 1, most: 1, pegsBesideIt: true, slots: [['small', false], ['small', false], ['small', false], ['small', false], ['thin', false]], bolts: 1,
     lay(dice, slots) {
       const s = SETS.garland, line = slots.slice(0, 4), under = slots[4]!, facing = roll(dice) < 0.5 ? -1 : 1;
       const at = line.map((_, i) => s.end + s.step * i), span = 2 * s.end + s.step * (line.length - 1), depth = sags(at, line.map(weight), span);

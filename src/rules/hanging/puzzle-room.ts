@@ -15,6 +15,8 @@ const PUZZLES = (Object.keys(SET_PIECES) as SetName[]).filter(k => k !== 'still'
 const TRIES = 60;
 /** A room hangs this many steps before anybody sees it, to be sure that nothing in it touches. */
 const SETTLE_STEPS = 225;
+/** How often in that time the pegs' places are looked for again. */
+const LOOK_EVERY = 50;
 
 /** Whether a set piece or a kind of glass has turned up, and whether it is the one that the last pane brought. */
 const isIn = ({ after = 0 }: { after?: number }, kit: Kit) => after <= kit.panes;
@@ -26,7 +28,7 @@ const count = (sets: readonly SetName[]) => sets.reduce((n, s) => n + SET_PIECES
 function mixes(kit: Kit, puzzles: SetName[], from = 0, so: SetName[] = []): SetName[][] {
   const { sets, pieces } = kit, all = [...so, 'still' as const], n = count(all), here = so.length >= sets[0] && n >= pieces[0] && n <= pieces[1] ? [all] : [];
   if (so.length === sets[1]) return here;
-  return [...here, ...puzzles.flatMap((s, i) => (i < from || so.filter(q => q === s).length >= ROOM.alike ? [] : mixes(kit, puzzles, i, [...so, s])))];
+  return [...here, ...puzzles.flatMap((s, i) => (i < from || so.filter(q => q === s).length >= (SET_PIECES[s].most ?? ROOM.alike) ? [] : mixes(kit, puzzles, i, [...so, s])))];
 }
 
 /** What a room is chosen from. A `fresh` room has in it what the last pane brought. */
@@ -56,9 +58,17 @@ function deal(dice: Dice, sets: readonly SetName[], kit: Kit, fresh: boolean): S
   return slots;
 }
 
+/** A set piece that wants an end goes to the nearer end of the row, so that the wall it leaves the pegs is in one stretch. */
+function toAnEnd(sets: SetName[]): SetName[] {
+  const i = sets.findIndex(s => SET_PIECES[s].pegsBesideIt);
+  if (i < 0) return sets;
+  const one = sets[i]!, rest = sets.filter((_, k) => k !== i);
+  return i < sets.length / 2 ? [one, ...rest] : [...rest, one];
+}
+
 /** Hangs one choice of set pieces side by side, with the space left over shared out between them. Returns where no peg may stand, or null if they don't fit. */
 function rig(w: World, choices: SetName[][], fresh: boolean): [number, number][] | null {
-  const sets = shuffled(w.dice, pick(w.dice, choices)), slots = deal(w.dice, sets, w.kit, fresh), laid = sets.map((s, i) => SET_PIECES[s].lay(w.dice, slots[i]!));
+  const order = shuffled(w.dice, pick(w.dice, choices)), sets = w.kit.pegs ? toAnEnd(order) : order, slots = deal(w.dice, sets, w.kit, fresh), laid = sets.map((s, i) => SET_PIECES[s].lay(w.dice, slots[i]!));
   const spare = PLAY.width - laid.reduce((t, l) => t + l.width, 0) - ROOM.apart * (laid.length + 1);
   if (spare < 0) return null;
   const shares = Array.from({ length: laid.length + 1 }, () => 0.3 + roll(w.dice)), all = shares.reduce((a, b) => a + b);
@@ -73,10 +83,18 @@ function rig(w: World, choices: SetName[][], fresh: boolean): [number, number][]
   return noPegs;
 }
 
-/** Nothing touches, nothing snaps, and nothing hangs in reach of the hammer. */
-function hangsWell(w: World): boolean {
+/** Whether the pegs have places as things hang now. Settling is slow, and seldom finds places where there were none. */
+function mayHavePegs(w: World, noPegs: [number, number][]): boolean {
+  const may = placePegs(w, noPegs);
+  w.pegs = [];
+  return may;
+}
+
+/** Nothing touches, nothing snaps, and nothing hangs in reach of the hammer. Gives up early once the pegs have lost their places. */
+function hangsWell(w: World, noPegs: [number, number][]): boolean {
   for (let i = 0; i < SETTLE_STEPS; i++) {
     move(w);
+    if (i % LOOK_EVERY === LOOK_EVERY - 1 && !mayHavePegs(w, noPegs)) return false;
     if (w.touching.length || w.glass.some(g => g.free || g.y + Math.cos(g.a) * SHAPES[g.kind].foot > HAMMER_LINE - ROOM.aboveLine)) return false;
   }
   return true;
@@ -88,7 +106,7 @@ export function puzzleRoom(seed: number, kit: Kit, clockRuns = false, fresh = fa
   for (let i = 0; i < TRIES; i++) {
     Object.assign(w, { glass: [], ropes: [], joints: [], knots: [], racks: [], pegs: [] });
     const noPegs = rig(w, choices, fresh);
-    if (noPegs && hangsWell(w) && placePegs(w, noPegs)) break;
+    if (noPegs && mayHavePegs(w, noPegs) && hangsWell(w, noPegs) && placePegs(w, noPegs)) break;
   }
   dealColours(w);
   for (const m of [...w.glass, ...w.racks]) m.vx = m.vy = m.w = 0;
