@@ -1,5 +1,5 @@
 import { BOLT, STREAK } from '../../data/bolt.ts';
-import { pathOf } from '../hanging/ropes.ts';
+import { burns, pathOf } from '../hanging/ropes.ts';
 import { ready, spend } from '../paying/heat.ts';
 import type { Point, Target, World } from '../world.ts';
 import { stands, take } from './bolt.ts';
@@ -30,7 +30,7 @@ function meets(world: World, from: Point, u: Point, long: number): Met[] {
     const along = nearing(from, u, long, knot.x, knot.y);
     if (along !== null) found.push({ target: { knot, rope: null }, along, segment: 0 });
   }
-  for (const rope of world.ropes) {
+  for (const rope of world.ropes.filter(burns)) {
     const path = pathOf(rope);
     let first: Met | null = null;
     for (let i = 1; i < path.length; i++) {

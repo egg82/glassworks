@@ -1,7 +1,7 @@
 import { KIT } from '../src/data/kit.ts';
 import { STEPS_PER_SECOND } from '../src/data/motion.ts';
 import { PLAY } from '../src/data/room.ts';
-import { part, pathOf } from '../src/rules/hanging/ropes.ts';
+import { burns, part, pathOf } from '../src/rules/hanging/ropes.ts';
 import { puzzleRoom } from '../src/rules/hanging/puzzle-room.ts';
 import { moving } from '../src/rules/run.ts';
 import { step } from '../src/rules/step.ts';
@@ -16,10 +16,10 @@ export type Hand = (world: World) => Point[] | null;
 const SECONDS_BETWEEN_CUTS = 1;
 const LONGEST = 60;
 
-/** Lets a hand play a room for `acts` seconds, or until no rope is left, then gives it `settles` at most to lie still. */
+/** Lets a hand play a room for `acts` seconds, or until no rope is left that fire takes, then gives it `settles` at most to lie still. */
 export function play(seed: number, hand: Hand, acts: number, settles: number): RunReport {
   const world = puzzleRoom(seed, KIT), { hung } = world.run;
-  const acting = () => world.ropes.length > 0 && world.step < acts * STEPS_PER_SECOND;
+  const acting = () => world.ropes.some(burns) && world.step < acts * STEPS_PER_SECOND;
   while (world.step < (acts + settles) * STEPS_PER_SECOND && (acting() || moving(world))) {
     const [press, ...drawn] = (acting() && hand(world)) || [];
     step(world, press, drawn);
@@ -48,7 +48,7 @@ export function wholeRun(seed: number): RunReport {
   const dice = { state: seed ^ 0x5bd1e995 };
   return play(seed, world => {
     if (world.step % (SECONDS_BETWEEN_CUTS * STEPS_PER_SECOND) === 0) {
-      const rope = pick(dice, world.ropes), [a, b] = pathOf(rope);
+      const rope = pick(dice, world.ropes.filter(burns)), [a, b] = pathOf(rope);
       part(world, rope, 1, (a![0] + b![0]) / 2, (a![1] + b![1]) / 2);
     }
     return null;

@@ -12,6 +12,9 @@ export const COLOUR = {
 const SQUARE = [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]] as const;
 const STRIP = [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]] as const;
 const MOST_VERTICES = 60000;
+/** A link of chain: from one link to the next, from its middle to its end, to its side, and how thick its iron is. */
+const LINK = { pitch: 15, half: 10, wide: 6, thick: 2.2 } as const;
+const OVAL = [[-LINK.half, 0], [-LINK.half * 0.6, LINK.wide], [LINK.half * 0.6, LINK.wide], [LINK.half, 0], [LINK.half * 0.6, -LINK.wide], [-LINK.half * 0.6, -LINK.wide]] as const;
 
 /** Solid things that aren't glass, and light that is seen for itself. They are drawn in the order they are added. */
 export class Props {
@@ -50,6 +53,19 @@ export class Props {
 
   rope(path: readonly (readonly [number, number])[], r: number, c: Rgb = COLOUR.rope): void {
     for (let i = 1; i < path.length; i++) this.bar(...path[i - 1]!, ...path[i]!, r, c, 'rope');
+  }
+
+  /** Iron links along a straight run, one seen flat and the next edge on. */
+  chain(path: readonly (readonly [number, number])[]): void {
+    for (let i = 1; i < path.length; i++) {
+      const [x0, y0] = path[i - 1]!, [x1, y1] = path[i]!, long = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.round(long / LINK.pitch));
+      const ux = (x1 - x0) / long, uy = (y1 - y0) / long;
+      for (let k = 0; k < n; k++) {
+        const mid = ((k + 0.5) * long) / n, at = (along: number, off: number): [number, number] => [x0 + ux * (mid + along) - uy * off, y0 + uy * (mid + along) + ux * off];
+        if (k % 2) this.bar(...at(-LINK.half, 0), ...at(LINK.half, 0), LINK.thick * 1.3, COLOUR.iron);
+        else OVAL.forEach(([a, b], j) => { const [c, d] = OVAL[(j + 1) % OVAL.length]!; this.bar(...at(a, b), ...at(c, d), LINK.thick, COLOUR.iron); });
+      }
+    }
   }
 
   /** `dished` is 1 for a wheel or a ring, with a dark hole in the middle. */
