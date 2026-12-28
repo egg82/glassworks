@@ -69,7 +69,7 @@ export interface Ball extends Body {
 /** A bar that hangs on ropes and has glass tied under it, reaching `half` to each side. */
 export interface Rack extends Mass { half: number }
 
-export type HitBy = 'floor' | 'wall' | 'peg' | 'glass' | 'wheel' | 'jam' | 'hammer' | 'ball';
+export type HitBy = 'floor' | 'wall' | 'spikes' | 'peg' | 'glass' | 'wheel' | 'jam' | 'hammer' | 'ball';
 /** `speed` is the change of speed it forced on the glass, in units per second. */
 export interface Blow { speed: number; x: number; y: number; by: HitBy }
 
@@ -178,6 +178,9 @@ export type RuleEvent =
 /** A round peg: its middle, its size, and the seconds until it can go off again. */
 export interface Peg { round: true; x: number; y: number; r: number; rests: number }
 
+/** A strip of spikes in the floor: its middle, half its width, how far up it is from 0 to 1, and what glass meets of it. */
+export interface Spikes { x: number; half: number; up: number; placed: Outline[] }
+
 /** One round, from the first press to the count. */
 export interface Run {
   /** The step the clock started on, or null while it waits for the first press. */
@@ -202,6 +205,7 @@ export interface World {
   ropes: Rope[];
   /** Iron pegs in the wall. They never move. */
   pegs: Peg[];
+  spikes: Spikes | null;
   joints: Joint[];
   bolts: Bolt[];
   /** What a press up among the ropes does: fire a bolt, or start a stroke. */
@@ -226,7 +230,7 @@ export interface World {
 export const emptyWorld = (seed: number, kit = KIT): World =>
   ({
     kit,
-    dice: { state: seed >>> 0 }, step: 0, glass: [], knots: [], racks: [], pegs: [], ropes: [], joints: [], bolts: [], fire: 'bolt', stroke: null, balls: [], steel: { left: 0, rest: 0, kept: null }, heat: fullHeat(kit),
+    dice: { state: seed >>> 0 }, step: 0, glass: [], knots: [], racks: [], pegs: [], spikes: null, ropes: [], joints: [], bolts: [], fire: 'bolt', stroke: null, balls: [], steel: { left: 0, rest: 0, kept: null }, heat: fullHeat(kit),
     run: { begun: null, hung: 0, smashed: 0, earned: 0, out: false, quiet: 0, over: null }, hammer: { rest: 0, kept: null, holds: 0 },
     events: [], touching: [], nextId: 0,
   });

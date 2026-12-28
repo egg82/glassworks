@@ -7,6 +7,7 @@ import { easeApart, meet, pushApart, type Contact } from './contacts.ts';
 import { meetFloor, meetWalls } from './floor.ts';
 import { meetPegs, restPegs } from './pegs.ts';
 import { place } from './outline.ts';
+import { meetSpikes, moveSpikes } from './spikes.ts';
 import { SHAPES } from './shape.ts';
 import { touch } from './touch.ts';
 
@@ -42,6 +43,7 @@ export function move(world: World): void {
   const { glass } = world, masses: Mass[] = [...glass, ...world.knots.filter(k => k.im), ...world.racks, ...world.balls], contacts: Contact[] = [];
   world.touching = [];
   restPegs(world);
+  moveSpikes(world);
   for (const m of masses) fall(world, m);
   for (const g of glass) {
     g.onFloor = false;
@@ -50,6 +52,7 @@ export function move(world: World): void {
   glass.forEach((a, i) => {
     for (let j = i + 1; j < glass.length; j++) if (a.group !== glass[j]!.group) meetEachOther(world, contacts, a, glass[j]!);
     if (!a.going) meetFloor(world, contacts, a);
+    if (!a.going) meetSpikes(world, contacts, a);
     if (!a.going) meetWalls(world, contacts, a);
     if (!a.going) meetPegs(world, contacts, a);
   });

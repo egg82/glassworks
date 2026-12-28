@@ -1,0 +1,38 @@
+import { DT } from '../../data/motion.ts';
+import { FLOOR } from '../../data/room.ts';
+import { SPIKES } from '../../data/spikes.ts';
+import type { Glass, Spikes, World } from '../world.ts';
+import { meet, type Contact } from './contacts.ts';
+import { convex, hull, type Outline } from './outline.ts';
+import { SHAPES } from './shape.ts';
+import { touch } from './touch.ts';
+
+/** The points stand too close for any glass to fall between them, so what it meets is one hump, as high as they are. */
+function outlineOf({ x, half, up }: Spikes): Outline[] {
+  const top = FLOOR - SPIKES.tall * up, inside = half - SPIKES.inset;
+  return up > 0 ? [convex(hull([[x - half, FLOOR], [x + half, FLOOR], [x - inside, top], [x + inside, top]]))] : [];
+}
+
+/** They come up when a room is hung, and are down again before the floor is swept. */
+export function moveSpikes({ spikes, run }: World): void {
+  const to = run.over ? 0 : 1;
+  if (!spikes || spikes.up === to) return;
+  const by = DT / SPIKES.comes;
+  spikes.up = to ? Math.min(1, spikes.up + by) : Math.max(0, spikes.up - by);
+  spikes.placed = outlineOf(spikes);
+}
+
+/** How high up something comes to lie at a place. */
+export const groundAt = ({ spikes }: World, x: number): number => (spikes && Math.abs(x - spikes.x) < spikes.half ? FLOOR - SPIKES.tall * spikes.up : FLOOR);
+
+/** Glass meets the points of the spikes. What lives lies on them as it would on the floor. */
+export function meetSpikes(world: World, list: Contact[], g: Glass): void {
+  const { spikes } = world, { reach } = SHAPES[g.kind];
+  if (!spikes || Math.abs(g.x - spikes.x) > spikes.half + reach || g.y + reach < FLOOR - SPIKES.tall) return;
+  for (const s of spikes.placed) for (const o of g.placed) {
+    const t = !g.going && touch(o, s);
+    if (!t) continue;
+    g.onFloor = true;
+    meet(world, list, g, null, t, 'spikes');
+  }
+}
