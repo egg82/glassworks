@@ -23,6 +23,8 @@ export const SETS = {
   rack: { between: 24, y: [150, 260], ropes: [16, 90], weight: 3 },
   /** Where each neighbour hangs from the jar, and the middle of its long rope. */
   swing: { heavyFoot: [325, 342], tiedAside: 46, anchor: 302, neighbours: [162, 264, 366], feet: [425, 500] },
+  /** Four on one slack rope. From hook to piece sideways and from piece to piece, how deep the rope sags, and the thin neighbour under one end: how far in from that hook, and where its foot hangs. No peg stands between the hooks, or nearer to them than `clear`. */
+  garland: { end: 110, step: 170, sag: [500, 530], under: [100, 130], feet: [720, 750], clear: 150 },
   /** Thin glass on both sides of the still: how far off, and how high its middle hangs. */
   still: { off: 30, y: [455, 555] },
 } as const;

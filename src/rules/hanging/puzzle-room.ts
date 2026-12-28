@@ -56,19 +56,21 @@ function deal(dice: Dice, sets: readonly SetName[], kit: Kit, fresh: boolean): S
   return slots;
 }
 
-/** Hangs one choice of set pieces side by side, with the space left over shared out between them. Returns false if they don't fit. */
-function rig(w: World, choices: SetName[][], fresh: boolean): boolean {
+/** Hangs one choice of set pieces side by side, with the space left over shared out between them. Returns where no peg may stand, or null if they don't fit. */
+function rig(w: World, choices: SetName[][], fresh: boolean): [number, number][] | null {
   const sets = shuffled(w.dice, pick(w.dice, choices)), slots = deal(w.dice, sets, w.kit, fresh), laid = sets.map((s, i) => SET_PIECES[s].lay(w.dice, slots[i]!));
   const spare = PLAY.width - laid.reduce((t, l) => t + l.width, 0) - ROOM.apart * (laid.length + 1);
-  if (spare < 0) return false;
+  if (spare < 0) return null;
   const shares = Array.from({ length: laid.length + 1 }, () => 0.3 + roll(w.dice)), all = shares.reduce((a, b) => a + b);
+  const noPegs: [number, number][] = [];
   let x = 0;
   laid.forEach((l, i) => {
     x += ROOM.apart + (spare * shares[i]!) / all;
     l.hang(w, x);
+    if (l.noPegs) noPegs.push([x + l.noPegs[0], x + l.noPegs[1]]);
     x += l.width;
   });
-  return true;
+  return noPegs;
 }
 
 /** Nothing touches, nothing snaps, and nothing hangs in reach of the hammer. */
@@ -85,7 +87,8 @@ export function puzzleRoom(seed: number, kit: Kit, clockRuns = false, fresh = fa
   const w = emptyWorld(seed, kit), choices = choicesFor(kit, fresh);
   for (let i = 0; i < TRIES; i++) {
     Object.assign(w, { glass: [], ropes: [], joints: [], knots: [], racks: [], pegs: [] });
-    if (rig(w, choices, fresh) && hangsWell(w) && placePegs(w)) break;
+    const noPegs = rig(w, choices, fresh);
+    if (noPegs && hangsWell(w) && placePegs(w, noPegs)) break;
   }
   dealColours(w);
   for (const m of [...w.glass, ...w.racks]) m.vx = m.vy = m.w = 0;
