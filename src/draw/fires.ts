@@ -1,4 +1,3 @@
-import { HEAT } from '../data/bolt.ts';
 import { FURNACE, MOST_FLAMES } from '../data/light.ts';
 import { BURNERS } from '../data/room.ts';
 import { aim, headOf, ropesOf } from '../rules/acting/bolt.ts';
@@ -120,7 +119,7 @@ export class Fires {
 
   draw(props: Props, world: World, part: number, pointer: Point | null, calm: boolean): void {
     const flare = this.flare(calm);
-    if (flare > 0) burnerGlow(props, flare);
+    if (flare > 0) burnerGlow(props, flare, world.kit.burners);
     if (pointer && world.fire === 'bolt' && !world.run.over) this.target(props, world, part, pointer);
     this.tails.drawFlames(props);
     this.trail.draw(props);
@@ -137,8 +136,8 @@ export class Fires {
 }
 
 /** Every burner blazes up at once, lit or not. */
-function burnerGlow(props: Props, flare: number): void {
-  for (let i = 0; i < HEAT.burners; i++) {
+function burnerGlow(props: Props, flare: number, burners: number): void {
+  for (let i = 0; i < burners; i++) {
     const y = BURNERS.lowest - i * BURNERS.apart;
     props.glow(BURNERS.x, y - 14, 150, COLOUR.flame, 0.9 * flare);
     props.flame(BURNERS.x, y + 8, 30 + 38 * flare, i * 2.3, Math.min(1, flare * 1.6));

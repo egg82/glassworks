@@ -1,4 +1,5 @@
 import type { KindName } from '../data/glass.ts';
+import { KIT, type Kit } from '../data/kit.ts';
 import { fullHeat } from './paying/heat.ts';
 import type { Outline } from './moving/outline.ts';
 import type { Dice } from './random.ts';
@@ -151,6 +152,8 @@ export interface Run {
 }
 
 export interface World {
+  /** What this run was started with. */
+  kit: Kit;
   dice: Dice;
   step: number;
   glass: Glass[];
@@ -174,9 +177,10 @@ export interface World {
   nextId: number;
 }
 
-export const emptyWorld = (seed: number): World =>
+export const emptyWorld = (seed: number, kit = KIT): World =>
   ({
-    dice: { state: seed >>> 0 }, step: 0, glass: [], knots: [], racks: [], ropes: [], joints: [], bolts: [], fire: 'bolt', stroke: null, heat: fullHeat(),
+    kit,
+    dice: { state: seed >>> 0 }, step: 0, glass: [], knots: [], racks: [], ropes: [], joints: [], bolts: [], fire: 'bolt', stroke: null, heat: fullHeat(kit),
     run: { begun: null, hung: 0, smashed: 0, out: false, quiet: 0, over: null }, hammer: { rest: 0, kept: null },
     events: [], touching: [], nextId: 0,
   });

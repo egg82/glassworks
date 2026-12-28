@@ -1,3 +1,4 @@
+import type { Kit } from '../data/kit.ts';
 import { DT } from '../data/motion.ts';
 import { firstRoom } from '../rules/hanging/first-room.ts';
 import { puzzleRoom } from '../rules/hanging/puzzle-room.ts';
@@ -13,15 +14,18 @@ export class Game {
   world: World;
   private seed: number;
   private fire: World['fire'];
+  /** What the next room is hung with. */
+  private kit: Kit;
   private acts: Act[] = [];
   /** Nothing has been pressed since the page opened. */
   private untouched = true;
 
   /** Without a seed it opens on the room made by hand, and goes on from a seed of its own. */
-  constructor(seed: number | null, fire: World['fire']) {
+  constructor(seed: number | null, fire: World['fire'], kit: Kit) {
     this.fire = fire;
+    this.kit = kit;
     this.seed = seed ?? Math.floor(Math.random() * 2 ** 32);
-    this.world = seed === null ? firstRoom(this.seed) : puzzleRoom(seed);
+    this.world = seed === null ? firstRoom(this.seed, kit) : puzzleRoom(seed, kit);
     this.world.fire = fire;
   }
 
@@ -52,7 +56,7 @@ export class Game {
     }
     this.seed = (this.seed + 1) >>> 0;
     this.acts = [];
-    this.world = puzzleRoom(this.seed, true);
+    this.world = puzzleRoom(this.seed, this.kit, true);
     this.world.fire = this.fire;
     return true;
   }

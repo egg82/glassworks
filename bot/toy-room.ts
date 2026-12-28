@@ -1,4 +1,5 @@
 import { SMALL, THICK } from '../src/data/glass.ts';
+import type { Kit } from '../src/data/kit.ts';
 import { BEAM, HAMMER_LINE, PLAY } from '../src/data/room.ts';
 import { move } from '../src/rules/moving/step.ts';
 import { SHAPES } from '../src/rules/moving/shape.ts';
@@ -98,8 +99,8 @@ function hangsWell(w: World): boolean {
 }
 
 /** `clockRuns` starts the run at once, as every room but the first does. */
-export function toyRoom(seed: number, clockRuns = false): World {
-  const w = emptyWorld(seed);
+export function toyRoom(seed: number, kit: Kit, clockRuns = false): World {
+  const w = emptyWorld(seed, kit);
   for (let i = 0; i < TRIES; i++) {
     w.glass = [];
     w.ropes = [];

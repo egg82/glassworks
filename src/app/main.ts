@@ -1,3 +1,4 @@
+import { KIT } from '../data/kit.ts';
 import { Broken } from '../draw/broken.ts';
 import { Fires } from '../draw/fires.ts';
 import { Flash } from '../draw/flash.ts';
@@ -15,7 +16,7 @@ import { Hand } from './hand.ts';
 import { openScreen } from './screen.ts';
 
 const asked = new URLSearchParams(location.search), seed = asked.get('seed'), streak = asked.has('streak');
-const game = new Game(seed === null ? null : Number(seed), streak ? 'streak' : 'bolt');
+const game = new Game(seed === null ? null : Number(seed), streak ? 'streak' : 'bolt', KIT);
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const clock = new Clock(), broken = new Broken(), tool = new Sledge(), jolt = new Jolt(), flash = new Flash(() => calm.matches), fires = new Fires(new Sparks(() => calm.matches)), sound = new Sound();
 let hand: Hand | null = null;
@@ -59,7 +60,7 @@ const screen = openScreen((stage: Stage, now) => {
   const part = advance(stage, now), { world } = game, flame = hand?.flameAt ?? null;
   const furnace = fireAt(game.clock(part), calm.matches), blaze = 1 + 0.5 * fires.flare(calm.matches), light = Math.max(0.03, furnace.light * blaze);
   stage.begin({ seconds: now / 1000, furnace: light, thrown: furnace.thrown, flames: fires.lights(world, part, flame, clock.passed) }, () => {});
-  fittings(stage.props, furnace.height * blaze, world.heat.lit);
+  fittings(stage.props, furnace.height * blaze, world.heat.lit, world.kit.burners);
   drawWorld(stage, world, part, broken, fires, flash);
   tool.draw(stage.props, hand?.hammerAt ?? null);
   flash.draw(stage.props);

@@ -1,9 +1,9 @@
 /** How rooms are hung. Lengths are play units, and feet are measured down from the top of the play area. */
 export const ROOM = {
-  /** Set pieces in a room, and the most of one kind. */
-  sets: [4, 5], alike: 2,
-  /** Pieces in a room, besides the big one, and how many of them are middle and thick. The rest are thin. */
-  pieces: [16, 20], middle: 0.25, thick: 0.25,
+  /** The most set pieces of one kind. */
+  alike: 2,
+  /** How many of the pieces are middle and thick. The rest are thin. */
+  middle: 0.25, thick: 0.25,
   /** Space between one set piece and the next, and beside a pier. */
   apart: 30,
   /** Pieces nearer than this from side to side hang beside each other, and never have the same colour. */

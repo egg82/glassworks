@@ -1,6 +1,7 @@
 // What the rooms are worth as puzzles, beside the toy's kind of room: node bot/rooms.ts [rooms] [processes]
 import { availableParallelism } from 'node:os';
 import { isMainThread, parentPort } from 'node:worker_threads';
+import { KIT } from '../src/data/kit.ts';
 import { puzzleRoom } from '../src/rules/hanging/puzzle-room.ts';
 import { shareOut } from './pool.ts';
 import { solve, type Solved } from './solver.ts';
@@ -33,4 +34,4 @@ async function report(rooms: number, processes: number): Promise<void> {
 }
 
 if (isMainThread) await report(Number(process.argv[2] ?? 200), Number(process.argv[3] ?? Math.max(1, availableParallelism() / 2)));
-else parentPort!.on('message', ({ kind, seed }: Job) => parentPort!.postMessage(solve(ROOMS[kind](seed))));
+else parentPort!.on('message', ({ kind, seed }: Job) => parentPort!.postMessage(solve(ROOMS[kind](seed, KIT))));
