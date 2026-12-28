@@ -63,7 +63,7 @@ function plain(outline: Point[]): Point[] {
 }
 
 /** Which way the longest part of an outline runs. */
-function longWay(outline: Point[]): number {
+export function longWay(outline: Point[]): number {
   let xx = 0, yy = 0, xy = 0;
   for (const [x, y] of outline) { xx += x * x; yy += y * y; xy += x * y; }
   return Math.atan2(2 * xy, xx - yy) / 2;

@@ -19,6 +19,9 @@ export class Bed {
     return this.all[i]! + (this.all[i + 1]! - this.all[i]!) * (f - i);
   }
 
+  /** Makes it this full all along, from 0 to 1 for as deep as it gets. */
+  fill(share: number): void { MOST.forEach((most, i) => { this.all[i] = most * share; }); }
+
   /** Glass of this area comes to lie around `x`. The nearer the pile is to its deepest, the less it grows. */
   add(x: number, area: number): void {
     const { all: depths } = this, middle = Math.round(indexOf(x)), reach = Math.ceil(Math.sqrt(area) / PILE.column) + 1;

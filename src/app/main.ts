@@ -4,6 +4,7 @@ import { Fires } from '../draw/fires.ts';
 import { Flash } from '../draw/flash.ts';
 import { Heap } from '../draw/heap.ts';
 import { Jolt } from '../draw/jolt.ts';
+import { refill } from '../draw/refill.ts';
 import { drawWorld, fittings } from '../draw/scene.ts';
 import { Sledge } from '../draw/sledge.ts';
 import { Sparks } from '../draw/sparks.ts';
@@ -106,7 +107,9 @@ const screen = openScreen((stage: Stage, now) => {
   stage.finish(visit?.jolt(thrown) ?? thrown);
 });
 if (screen) {
-  const { bed } = broken.shards, sweeps = broom = new Broom(game, bed, new Heap(bed, screen.pile, screen.vessels.profiles, fires.sparks), save);
+  const { bed } = broken.shards;
+  refill(game.floor, bed, screen.pile, screen.vessels.profiles);
+  const sweeps = broom = new Broom(game, bed, new Heap(bed, screen.pile, screen.vessels.profiles, fires.sparks), save);
   const press = (at: Point) => { sweeps.end(); game.press(at); };
   visit = new Visit(screen, room.getContext('webgl2')!, game, sound.panes, () => calm.matches);
   hand = new Hand(screen, press, streak ? at => game.draw(at) : null, () => visit!.here, sweeps);

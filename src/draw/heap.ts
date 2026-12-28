@@ -132,6 +132,7 @@ export class Heap {
   /** What hasn't gone into the fire runs out flat, down to the pile ahead of it. */
   private settle(push: Push): void {
     const { bed: { all }, was: { at, front } } = this, { tall, long } = this.size(push), left = push.glass * stays(push) + this.beside;
+    if (push.at >= width) this.rollers = [];
     this.pile.lay(this.rollers.map(r => r.shard), this.bed, this.profiles);
     this.dimming.push(...this.rollers.map(r => r.shard));
     this.rollers = [];
