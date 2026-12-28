@@ -16,8 +16,8 @@ const RAGGED = 50;
 /** Shards painted with one call. */
 const AT_ONCE = 30;
 const JUMP_SECONDS = 0.32;
-/** This many of the shards last laid are remembered, if they are no smaller than `least`. */
-const REMEMBERS = { most: 300, least: 80 } as const;
+/** This many shards are remembered, if they are no smaller than `least`. Once there are so many, a new one takes an old one's place this often, so that they come from the last few runs. */
+const REMEMBERS = { most: 300, least: 80, often: 0.2 } as const;
 
 /** Where a push has got to. Glass from `at` to `moved` has gone `by` to the right, and the floor from `bare` to `at` is swept. The pile is cut to its depth up to `end`. */
 export interface Swath { bare: number; at: number; moved: number; by: number; end: number }
@@ -69,7 +69,7 @@ export class Pile {
       this.put(s, s.outline.map(([x, y]): Point => [x * 1.1, y * 1.1]), s.middle, s.x, s.y + 5, size, 1);
       this.put(s, s.outline, s.middle, s.x, s.y, size, 0);
       for (let n = Math.random() * 2; n > 1; n--) this.put(s, crumb(3 + Math.random() ** 2 * 9), [0, 0], s.x + (Math.random() - 0.5) * 40, s.y + Math.random() * 8, 1, 0);
-      if (areaOf(s.outline) * size * size >= REMEMBERS.least) this.seen[this.seen.length < REMEMBERS.most ? this.seen.length : Math.floor(Math.random() * REMEMBERS.most)] = s;
+      if (areaOf(s.outline) * size * size >= REMEMBERS.least && (this.seen.length < REMEMBERS.most || Math.random() < REMEMBERS.often)) this.seen[this.seen.length < REMEMBERS.most ? this.seen.length : Math.floor(Math.random() * REMEMBERS.most)] = s;
       this.top = Math.min(this.top, s.y - RAGGED);
       if (i % AT_ONCE === AT_ONCE - 1 || i === shards.length - 1) this.batch.flush(this.programs.lay, { F: profiles });
     });

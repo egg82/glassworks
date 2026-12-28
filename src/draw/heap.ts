@@ -5,7 +5,7 @@ import { heapAt, heapOf, slumpAt, stays, type Push } from '../rules/paying/sweep
 import { indexOf, placeOf, type Bed } from './bed.ts';
 import type { Pile } from './pile.ts';
 import { onSide } from './shaders/sides.ts';
-import type { Shard } from './shards.ts';
+import { faded, type Shard } from './shards.ts';
 import type { Sparks } from './sparks.ts';
 import type { Vessels } from './vessels.ts';
 
@@ -65,6 +65,8 @@ export class Heap {
   private poured = 0;
   private slump: { from: Float32Array; to: Float32Array; lo: number; hi: number; part: number } | null = null;
   private rollers: Roller[] = [];
+  /** Shards that lie in the pile by now, and fade over their likeness there. */
+  private dimming: Shard[] = [];
   private fallers: Faller[] = [];
 
   constructor(bed: Bed, pile: Pile, profiles: WebGLTexture, sparks: Sparks) {
@@ -128,6 +130,7 @@ export class Heap {
   private settle(push: Push): void {
     const { bed: { all }, was: { at, front } } = this, { tall, long } = this.size(push), left = push.glass * stays(push) + this.beside;
     this.pile.lay(this.rollers.map(r => r.shard), this.bed, this.profiles);
+    this.dimming.push(...this.rollers.map(r => r.shard));
     this.rollers = [];
     if (push.at >= width || !left) return;
     const lo = Math.max(LEFT, at - HEAP.back), hi = Math.min(RIGHT, at + long * HEAP.runs), ahead = all[Math.min(all.length - 1, Math.ceil(indexOf(front)) + 1)]!;
@@ -218,6 +221,8 @@ export class Heap {
     if (this.push) this.chase(this.push, seconds);
     if (this.slump) this.sink(seconds / SWEEP.slumps);
     this.flare *= Math.exp(-seconds * DIES);
+    for (const s of this.dimming) s.resting += seconds;
+    this.dimming = this.dimming.filter(s => faded(s) < 1);
     this.fallers = this.fallers.filter(f => {
       const { shard: s, from, to } = f, u = Math.max(0, Math.min(1, (f.gone += seconds) / f.lasts));
       s.x = from[0] + (to[0] - from[0]) * u;
@@ -235,6 +240,7 @@ export class Heap {
 
   draw(vessels: Vessels): void {
     for (const { shard } of this.rollers) vessels.shard(shard);
+    for (const shard of this.dimming) vessels.shard(shard);
     for (const { shard, gone } of this.fallers) if (gone > 0) vessels.shard(shard);
   }
 }
