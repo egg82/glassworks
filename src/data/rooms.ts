@@ -25,6 +25,8 @@ export const SETS = {
   swing: { heavyFoot: [325, 342], tiedAside: 46, anchor: 302, neighbours: [162, 264, 366], feet: [425, 500] },
   /** Four on one slack rope. From hook to piece sideways and from piece to piece, how deep the rope sags, and the thin neighbour under one end: how far in from that hook, and where its foot hangs. No peg stands between the hooks, or nearer to them than `clear`. */
   garland: { end: 110, step: 170, sag: [500, 530], under: [100, 130], feet: [720, 750], clear: 150 },
+  /** A bar on a chain: from the chain out to the nearest small piece, from small piece to small piece, their ropes, where the thick one's foot hangs, how far under the beam the far end of the bar stays when it stands on end, what the bar weighs (a light one hardly lowers the thick piece when it tips), and how far above its middle it is hung from. */
+  mobile: { first: [120, 150], between: 24, ropes: [[20, 30], [60, 80], [100, 125]], heavyFoot: [744, 756], clear: 56, weight: 4, eye: 12 },
   /** Thin glass on both sides of the still: how far off, and how high its middle hangs. */
   still: { off: 30, y: [455, 555] },
   /** Two racks: the upper one's height, the ropes under each, the gap between its glass, how far below that glass the lower rack is, how far a rack runs past its glass, how far the lower one's ropes stand off the upper one's glass, and the least there is between the upper one's two ropes: more than a fireball is wide. */

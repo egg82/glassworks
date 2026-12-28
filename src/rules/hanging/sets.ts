@@ -12,7 +12,7 @@ import { hangStill } from './still.ts';
 /** One piece that a set piece needs: what glass may go there, and whether it can hang low. The room fills in the rest. */
 export interface Slot { takes: 'thick' | 'small' | 'thin' | 'any'; mayHangLow: boolean; kind: KindName; low: boolean }
 
-export type SetName = 'chain' | 'knot' | 'counterweight' | 'rack' | 'swing' | 'still' | 'garland' | 'racks' | 'clash';
+export type SetName = 'chain' | 'knot' | 'counterweight' | 'rack' | 'swing' | 'still' | 'garland' | 'racks' | 'clash' | 'mobile';
 /** `noPegs` is a stretch, counted from its left, that it swings through. */
 interface Hung { width: number; noPegs?: readonly [number, number]; hang(w: World, left: number): void }
 interface SetPiece {
@@ -184,6 +184,30 @@ export const SET_PIECES: Record<SetName, SetPiece> = {
           toBeam(w, g, side * s.tiedAside);
         }
         small.forEach((o, i) => toBeam(w, put(w, o, left + mid + (i ? 1 : -1) * s.between, feet[i]!)));
+      } };
+    },
+  },
+  /** A bar on an iron chain, one thick piece on its short arm and three small ones along its long one. Level until it loses something. */
+  mobile: {
+    after: 2, slots: [['thick', false], ['small', false], ['small', false], ['small', false]], bolts: 1,
+    lay(dice, slots) {
+      const s = SETS.mobile, facing = roll(dice) < 0.5 ? -1 : 1, [heavy, ...small] = slots as [Slot, ...Slot[]];
+      // how far out from the chain each small one hangs, and how far the other way the thick one has to for the bar to lie level
+      let out = between(dice, ...s.first);
+      const at = small.map((p, i) => (out += i ? half(small[i - 1]!) + half(p) + s.between : 0));
+      const moment = small.reduce((t, p, i) => t + weight(p) * at[i]!, s.weight * out / 2), short = moment / (weight(heavy) + s.weight / 2);
+      // the chain is long enough that the bar, stood on end, stays under the beam
+      const y = BEAM + out + s.clear, foot = between(dice, ...s.heavyFoot), bands = shuffled<readonly [number, number]>(dice, s.ropes);
+      const feet = small.map((p, i) => highest(p, y + between(dice, ...bands[i]!)));
+      const near = short + half(heavy), far = out + half(small.at(-1)!);
+      return { width: near + far, hang(w, left) {
+        const x = facing > 0 ? left + near : left + far, middle = facing * (out - short) / 2;
+        const bar = addRack(w, x + middle, y, (out + short) / 2 + 8, s.weight);
+        tie(w, { on: null, x, y: BEAM }, { on: bar, x: -middle, y: -s.eye }).iron = true;
+        [heavy, ...small].forEach((p, i) => {
+          const g = put(w, p, x + facing * (i ? at[i - 1]! : -short), i ? feet[i - 1]! : foot);
+          tie(w, { on: bar, x: g.x - bar.x, y: 0 }, neckOf(g));
+        });
       } };
     },
   },

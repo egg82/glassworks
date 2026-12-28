@@ -48,8 +48,8 @@ function addKnot(world: World, x: number, y: number, im: number): Mass {
   return k;
 }
 
-export function addRack(world: World, x: number, y: number, half: number): Rack {
-  const { weight } = SETS.rack, rack: Rack = { id: world.nextId++, x, y, a: 0, vx: 0, vy: 0, w: 0, ox: x, oy: y, oa: 0, im: 1 / weight, ii: 3 / (weight * half * half), free: false, half };
+export function addRack(world: World, x: number, y: number, half: number, weight: number = SETS.rack.weight): Rack {
+  const rack: Rack = { id: world.nextId++, x, y, a: 0, vx: 0, vy: 0, w: 0, ox: x, oy: y, oa: 0, im: 1 / weight, ii: 3 / (weight * half * half), free: false, half };
   world.racks.push(rack);
   return rack;
 }
