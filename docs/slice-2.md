@@ -161,7 +161,6 @@ a game, and no full list of first upgrades for any of them. So it gives hints, a
 - **The burners show the time left.** The balls fly from the jar into the burners' places, one to a burner, and sink into the cups one by
   one, the topmost first. The pace is the same however many are thrown, because the row counts time. The last is gone as the bolt comes back.
 
-
 ## Spikes
 
 - **A strip of floor about a fifth of the room wide.** It lies under a jar, a demijohn or a brick, a different place in each room, and never
