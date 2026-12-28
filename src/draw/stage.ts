@@ -10,6 +10,8 @@ import type { Shards } from './shards.ts';
 import { Vessels } from './vessels.ts';
 import { viewFor, type View } from './view.ts';
 
+const NO_WAVES = new Array<number>(16).fill(0);
+
 interface Targets { painted: Target; room: Target; main: Target; near: [Target, Target]; wide: [Target, Target] }
 
 /** The picture: the painted room lit afresh every frame, with props and glass over it. */
@@ -90,8 +92,8 @@ export class Stage {
     this.vessels.flush(this.targets!.room.textures[0]!);
   }
 
-  /** Puts the picture on the screen. `jolt` moves it, in play units. */
-  finish(jolt: { zoom: number; shake: [number, number] } = { zoom: 1, shake: [0, 0] }): void {
+  /** Puts the picture on the screen. `jolt` moves it and ripples it, in play units. */
+  finish(jolt: { zoom: number; shake: [number, number]; waves?: number[] } = { zoom: 1, shake: [0, 0] }): void {
     const { gl, programs: p } = this, t = this.targets!, picture = t.main.textures[0]!, { scale: u, width, height } = this.view;
     const blur = (from: Target, [a, b]: [Target, Target], cut: number) => {
       pass(gl, p.blur, a, { s: from.textures[0]!, d: [1 / a.width, 0], cut });
@@ -99,6 +101,6 @@ export class Stage {
     };
     blur(t.main, t.near, 0.8);
     blur(t.near[1], t.wide, 0);
-    pass(gl, p.grade, null, { s: picture, near: t.near[1].textures[0]!, wide: t.wide[1].textures[0]!, zoom: jolt.zoom, shake: [jolt.shake[0] * u / width, jolt.shake[1] * u / height] });
+    pass(gl, p.grade, null, { s: picture, near: t.near[1].textures[0]!, wide: t.wide[1].textures[0]!, zoom: jolt.zoom, shake: [jolt.shake[0] * u / width, jolt.shake[1] * u / height], wave: jolt.waves ?? NO_WAVES });
   }
 }
