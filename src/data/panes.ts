@@ -34,7 +34,7 @@ const TABLE: readonly Omit<Pane, 'price'>[] = [
   { name: 'Fourth burner', line: 'One more bolt before you wait', runs: 3, ring: 1, part: 4, hue: 2, changes: { burners: 4 }, waits: true },
   { name: 'Spikes', line: 'A strip of floor that shatters what lands on it', runs: 3, ring: 1, part: 10, hue: 6, trap: true, changes: { spikes: 500 } },
   { name: 'Hotter fire', line: 'A burner comes back every 1.5 seconds', runs: 3.5, ring: 2, part: 2, hue: 7, changes: { relight: KIT.relight }, waits: true },
-  { name: 'Piercing bolt', line: 'A bolt that goes on through a row of ropes. Wear this or the fireball', runs: 4, ring: 2, part: 6, hue: 3, worn: 'fire', changes: { pierces: 350, fireball: 0 }, waits: true },
+  { name: 'Piercing bolt', line: 'A bolt that goes on through a row of ropes. Wear this or the fireball', runs: 4, ring: 2, part: 6, hue: 3, worn: 'fire', changes: { pierces: 350, fireball: 0 } },
   { name: 'Lamp oil', line: 'Some bottles hold oil. Break one and it bursts into flame', runs: 4, ring: 2, part: 10, hue: 1, waits: true },
 ];
 
