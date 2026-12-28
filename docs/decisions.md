@@ -80,9 +80,9 @@ in the air, as in `toys/ropes`. More time comes from height, never from slowing 
 Pieces explode when they break. Hammering cracked glass that lies on the floor is as satisfying as the drop, so traps must
 leave some for the player.
 
-## One rule for breaking, and glass breaks glass
+## One rule for breaking, and glass breaks glass too
 
-Every piece has a toughness. A hit above it shatters the piece; a weaker one cracks it and throws it the way it was hit, into
+Anything can break glass if it hits hard enough: a fall, the hammer, a trap, a blast, other glass. Every piece has a toughness. A hit above it shatters the piece; a weaker one cracks it and throws it the way it was hit, into
 whatever still hangs. Glass that hits glass does this to both. Tough glass is the same rule with a bigger number, so it smashes
 through more. It is chaos to enjoy, not a feature to teach. Numbers: `docs/slice-1.md`.
 
