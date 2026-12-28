@@ -7,7 +7,7 @@ import type { Sparks } from './sparks.ts';
 /** Seconds the ring of a bang is seen, and longer when it can't be seen to move. */
 const LASTS = 0.3, LASTS_STILL = 0.6;
 const SIDES = 40;
-const HOT: Rgb = [1, 0.36, 0.07], CAP: Rgb = [0.7, 0.17, 0.03], STEEL: Rgb = [0.24, 0.23, 0.23];
+const HOT: Rgb = [1, 0.36, 0.07], CAP: Rgb = [0.7, 0.17, 0.03], RIM: Rgb = [0.085, 0.08, 0.078];
 
 interface Ring { x: number; y: number; age: number }
 
@@ -15,7 +15,7 @@ interface Ring { x: number; y: number; age: number }
 export function drawPegs(props: Props, pegs: readonly Peg[]): void {
   for (const { x, y, r, rests } of pegs) {
     const ready = 1 - Math.min(1, Math.max(0, rests / BANG.rests));
-    props.disc(x, y, r, STEEL);
+    props.disc(x, y, r, RIM);
     props.disc(x, y, r * 0.5, COLOUR.iron);
     props.disc(x, y, r * 0.38, ready > 0 ? CAP : COLOUR.char);
     props.glow(x, y, r * 0.8, HOT, 1.1 * ready ** 3);
