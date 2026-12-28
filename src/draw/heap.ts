@@ -12,6 +12,8 @@ import type { Vessels } from './vessels.ts';
 const { column } = PILE, { width } = PLAY;
 /** Where the pile ends on the left and on the right, past the sides of the play area. */
 const LEFT = BED.left, RIGHT = BED.left + BED.width;
+/** The hand is drawn to stop here, before the sill, and the heap sinks as it gets there. */
+const STOPS = width + 140;
 /** A push from the left end has caught up with the hand after this far. */
 const CATCHES_UP = 400;
 /** How fast the heap that is drawn can get to where the hand is, in play units a second. */
@@ -29,7 +31,7 @@ const FEWEST = 8;
 /** A hand at the edge clears this far past it, so that no ragged glass is left there. */
 const PAST = 40;
 /** What one shard adds to the furnace's flare, and how fast that dies down. */
-const FLARES = 0.03, DIES = 2.6;
+const FLARES = 0.045, DIES = 2.6;
 
 /** The heap's back, at the hand: how high it stands there, and how steeply it rises. */
 const BACK = { foot: 25, steep: 2.2 } as const;
@@ -89,16 +91,16 @@ export class Heap {
 
   /** Draws the heap where the hand is, save that it catches up from the wall on the left, and takes its time to go into the fire. */
   private chase(push: Push, seconds: number): void {
-    const { was, left } = this, edge = width - this.size(push).long, last = push.at < width ? push.at : RIGHT;
+    const { was, left } = this, edge = width - this.size(push).long, last = push.at < width ? push.at : STOPS;
     const to = left || push.from ? last : last + LEFT * Math.max(0, 1 - push.at / CATCHES_UP), pours = was.at >= edge;
-    const at = Math.min(to, was.at + (pours ? (RIGHT - edge) / POURS : CATCHING) * seconds, pours ? RIGHT : edge);
+    const at = Math.min(to, was.at + (pours ? (STOPS - edge) / POURS : CATCHING) * seconds, pours ? RIGHT : edge);
     this.follow(push, at);
-    this.pour(push, (at - edge) / (RIGHT - edge), seconds);
+    this.pour(push, (at - edge) / (STOPS - edge), seconds);
     if (left && at === to) this.arrive(push);
   }
 
   private arrive(push: Push): void {
-    this.follow(push, push.at < width ? push.at : RIGHT);
+    this.follow(push, push.at < width ? push.at : STOPS);
     this.push = null;
     this.settle(push);
   }
@@ -106,16 +108,17 @@ export class Heap {
   private size(push: Push): { tall: number; long: number } { return heapOf(push.glass + this.beside); }
 
   private follow(push: Push, at: number): void {
-    const { bed: { all }, filled, was } = this, { tall, long: whole } = this.size(push), read = push.next < COLUMNS ? (push.next - 1) * column : RIGHT;
+    const { bed: { all }, filled, was } = this, { tall: full, long: whole } = this.size(push), read = push.next < COLUMNS ? (push.next - 1) * column : RIGHT;
     const from = push.from || LEFT, front = Math.max(at, Math.min(read, at + whole)), long = front < RIGHT ? front - at : whole;
+    const edge = width - whole, tall = full * Math.sqrt(1 - Math.max(0, at - edge) / (STOPS - edge));
     const by = Math.round(at) - Math.round(was.at), moved = was.front + by, before = filled.slice(), ahead = all[Math.min(all.length - 1, Math.ceil(indexOf(front)) + 1)]!;
-    if (!by && front === was.front) return;
+    if (at === was.at && front === was.front) return;
     for (let i = Math.ceil(indexOf(from)); i < all.length && placeOf(i) <= front; i++) {
       const x = placeOf(i), u = (x - at) / (long || 1);
-      all[i] = x < at || at >= RIGHT ? 0 : Math.min(underWall(x), Math.max(Math.min(tall * heapAt(u), BACK.foot + (x - at) * BACK.steep), ahead * u * u));
+      all[i] = x < at || at >= STOPS ? 0 : Math.min(underWall(x), Math.max(Math.min(tall * heapAt(u), BACK.foot + (x - at) * BACK.steep), ahead * u * u));
       filled[i] = Math.min(all[i]!, x < moved ? before[Math.max(0, Math.round(indexOf(x - by)))]! : before[i]!);
     }
-    this.pile.plough(this.bed, { bare: push.from || LEFT - PAST, at: at < RIGHT ? at : RIGHT + PAST, moved, by, end: front });
+    this.pile.plough(this.bed, { bare: push.from || LEFT - PAST, at: at < STOPS ? at : RIGHT + PAST, moved, by, end: front });
     this.fill(at, front, by * 0.12);
     this.roll(at, front - at, by);
     this.was = { at, front };
@@ -205,7 +208,7 @@ export class Heap {
     for (; this.poured < Math.floor(all * Math.min(1, part)); this.poured++) {
       const shard = this.loose();
       if (!shard) return;
-      const x = between(Math.max(at, front - 260), front), from = [x, FLOOR - this.bed.at(x) * between(0.35, 1) - 10] as const;
+      const x = between(Math.max(at, STOPS - 260), Math.min(front, STOPS + 40)), from = [x, FLOOR - this.bed.at(x) * between(0.35, 1) - 10] as const;
       const to = onSide(1, FURNACE.far + between(-60, 60), FURNACE.foot - between(5, 110));
       this.fallers.push({ shard, from, to, high: between(5, 80), gone: -between(0, seconds), lasts: between(0.28, 0.5) });
     }
