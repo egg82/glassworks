@@ -34,7 +34,7 @@ Start with `ropes`, which the game grew out of. The others are earlier ideas.
 | `verdigris` | Strike a corroded bronze disc until it shines |
 | `ice` | Score river ice and watch the crack run |
 | `ballast` | Throw junk off a floating island |
-| `window` | Set coloured panes in the round window. Three ways for a petal to go home, and three snaps |
+| `window` | Set coloured panes in the round window. A long petal catches, is wiggled free and snaps home |
 | `breaking` | Break four pieces of glass our way and the way real glass does, side by side. The lamp chimney's long staves are a guess |
 
 They need a browser with WebGL 2 and nothing else, except `window` and `breaking`, which borrow the game's code: open
