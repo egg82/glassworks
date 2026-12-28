@@ -1,4 +1,4 @@
-import { GLASS, KIND_NAMES } from '../data/glass.ts';
+import { COLOUR_INSIDE, GLASS, KIND_NAMES } from '../data/glass.ts';
 import { STEPS_PER_SECOND } from '../data/motion.ts';
 import { PROFILES } from '../rules/moving/profile.ts';
 import { SHAPES } from '../rules/moving/shape.ts';
@@ -11,7 +11,7 @@ import {
 } from './shaders/glass.ts';
 import { LIBRARY } from './shaders/library.ts';
 import type { Cracks } from '../rules/breaking/sheet.ts';
-import type { Pose } from './pose.ts';
+import { placeOn, type Pose } from './pose.ts';
 import { faded, type Look, type Shard } from './shards.ts';
 import { solid } from './solid.ts';
 
@@ -32,6 +32,7 @@ const MAKE: Record<(typeof KIND_NAMES)[number], readonly [wall: number, foot: nu
   coil: [9, 0, 0], coilFourth: [9, 0, 0], coilThird: [9, 0, 0], coilSecond: [9, 0, 0], coilTop: [9, 0, 0],
   tube: [3, -20, 0], tubeSecond: [3, -20, 0], tubeThird: [3, -20, 0], tubeLast: [3, -20, 0],
   hourglass: [4, 8, 0], hourglassTop: [4, 0, 0], hourglassFoot: [4, 8, 0],
+  nest: [3, 6, 0], nestSecond: [3, 5, 0], nestLast: [2.6, 4, 0],
   bottleNeck: [4, -20, 0], bottleBody: [4, 9, 0], stopper: [60, 0, 5], decanterBody: [6, 14, 5],
   belly: BELLY, crown: BELLY, brow: BELLY, hip: BELLY, keel: BELLY, cheek: BELLY, neck: [3, 0, 0], beak: [3, 0, 0], arm: [3, 4, 0], ring: [9, 0, 0],
 };
@@ -104,16 +105,20 @@ export class Vessels {
     this.profiles = profiles(gl);
   }
 
-  /** `ends` is where it is broken off. `warm` is 1 as a bolt passes it, and fades to 0. `lit` is how brightly it is lit up from inside. */
-  whole(g: Glass, at: Pose, ends = BREAKS[g.kind], warm = 0, lit = 0): void {
+  /** `ends` is where it is broken off. `warm` is 1 as a bolt passes it, and fades to 0. `lit` is how brightly it is lit up from inside, and `behind` how many walls of glass it stands behind. */
+  whole(g: Glass, at: Pose, ends = BREAKS[g.kind], warm = 0, lit = 0, behind = 0): void {
     if (GLASS[g.kind].cut) return this.chunk(g, at);
     const p = PROFILES[g.kind], r = p.widest + 1, row = KIND_NAMES.indexOf(g.kind), { middle } = SHAPES[g.kind];
     // where it is still joined it runs a hair into the next piece, so that nothing shows between them
     const [top, foot] = BREAKS[g.kind], from = ends[0] === top ? p.top - 1 : p.top - LAP, to = ends[1] === foot ? p.foot + 1 : p.foot + LAP;
     for (const [i, j] of CORNERS) {
       const x = i ? r : -r, y = (j ? to : from) - middle[1];
-      this.bodies.add(at.x, at.y, x, y, ...middle, at.a, GLASS[g.kind].scale * (at.size ?? 1), lit, g.hue, row, warm, seedOf(g), ...ends);
+      this.bodies.add(at.x, at.y, x, y, ...middle, at.a, GLASS[g.kind].scale * (at.size ?? 1), lit, behind, g.hue, row, warm, seedOf(g), ...ends);
     }
+    const { holds, scale } = GLASS[g.kind];
+    if (!holds) return;
+    const [x, y] = placeOn(at, 0, holds.at * scale);
+    this.whole({ ...g, kind: holds.kind, hue: COLOUR_INSIDE[g.hue]! }, { ...at, x, y }, undefined, warm, lit, behind + 1);
   }
 
   /** A part cut from something bigger, drawn as a thick piece of its wall. */

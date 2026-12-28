@@ -1,17 +1,20 @@
 import { APART, CRACKED_KEEPS, SPARED } from '../../data/breaking.ts';
-import { GLASS, type KindName } from '../../data/glass.ts';
+import { COLOUR_INSIDE, GLASS, type KindName } from '../../data/glass.ts';
 import { addGlass } from '../hanging/hang.ts';
 import { snap } from '../hanging/joints.ts';
 import { letGo, untie } from '../hanging/ropes.ts';
 import { copyOutline } from '../moving/outline.ts';
 import { SHAPES } from '../moving/shape.ts';
 import { between } from '../random.ts';
-import type { Blow, Glass, World } from '../world.ts';
+import type { Blow, Glass, Point, World } from '../world.ts';
 import { hit } from './hit.ts';
 
+/** How far a part's middle is from the middle of what it was cut from. */
+const offMiddle = (whole: KindName, part: KindName): Point => [SHAPES[part].middle[0] - SHAPES[whole].middle[0], SHAPES[part].middle[1] - SHAPES[whole].middle[1]];
+
 /** A part of a piece as glass of its own, where it was on the piece, and pushed away from the piece's middle. */
-function takeOff(world: World, g: Glass, kind: KindName, push: readonly [number, number]): Glass {
-  const c = Math.cos(g.a), s = Math.sin(g.a), { scale } = GLASS[g.kind], [ox, oy] = SHAPES[g.kind].middle, [px, py] = SHAPES[kind].middle, mx = px - ox, my = py - oy;
+function takeOff(world: World, g: Glass, kind: KindName, push: readonly [number, number], [mx, my] = offMiddle(g.kind, kind)): Glass {
+  const c = Math.cos(g.a), s = Math.sin(g.a), { scale } = GLASS[g.kind];
   const dx = (mx * c - my * s) * scale, dy = (mx * s + my * c) * scale, far = Math.hypot(dx, dy) || 1;
   const part = addGlass(world, kind, g.x + dx, g.y + dy), out = between(world.dice, ...push);
   part.a = part.oa = g.a;
@@ -38,6 +41,17 @@ export function comeApart(world: World, g: Glass, blow: Blow): Glass[] {
     part.marks.push({ step: world.step, x: bx * c + by * s, y: by * c - bx * s, force: APART.force, shatters: false });
     return part;
   });
+}
+
+/** Lets out what stood inside a broken piece, whole and moving as the piece did. For a moment nothing but a swing hurts it, so what broke the piece never takes it too. */
+export function letOut(world: World, g: Glass): void {
+  const { holds } = GLASS[g.kind];
+  if (!holds) return;
+  const one = takeOff(world, g, holds.kind, [0, 0], [0, holds.at]);
+  one.w = g.w;
+  one.hue = COLOUR_INSIDE[g.hue]!;
+  one.piece = g.piece;
+  one.struck = Infinity;
 }
 
 /** Makes a piece into the kind that is left of it. Nothing of it moves, but its middle is somewhere else now. */
