@@ -131,7 +131,7 @@ A way to hang and a kind of glass can come with the same pane, and share its fir
 | **Long tube** | Breaks into lengths, one after another |
 | **Lantern** | Its handle comes off first and stays on the rope |
 | **Oil lamp** without oil | The thin chimney pops, and the heavy foot falls on |
-| **Paperweight** | A small solid ball, the heaviest for its size: made to be dropped through other glass |
+| **Paperweight** | A small solid ball, the heaviest for its size. The hammer drives it across the floor through other glass. It stands two blows, cracking further with each, and the third finishes it. It never hangs in a clash |
 
 They are data on Hanging and Breaking, like those there now. One that needs a rule of its own is the wrong one.
 
