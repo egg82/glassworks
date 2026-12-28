@@ -94,6 +94,16 @@ They run outward, fork, and splinter off in places, as in `toys/ice`, and the gl
 
 - **Rejected:** the even cells of `toys/ropes`. They look like a game effect.
 
+## Glass cracks like real glass, then bursts
+
+Thin and middle glass goes in two beats, as in `toys/breaking`. First long cracks run away from the hit and it parts along them, with a
+bottle's foot left whole. A blink later the long pieces burst into small bits, and a few splinters survive. It does so after a hard blow and
+when it shatters on the floor. Thick glass still goes in big chunks.
+
+Every flying piece keeps the curve and the thickness of the glass it came from.
+
+- **Rejected:** only the real way. The cracks looked better, but the end was tamer than an explosion of small pieces.
+
 ## Height decides whether glass survives the fall
 
 Thin glass always shatters on landing, whole thick glass never does, and the glass between them shatters from high up and only cracks
