@@ -16,17 +16,28 @@ const TRIES = 60;
 /** A room hangs this many steps before anybody sees it, to be sure that nothing in it touches. */
 const SETTLE_STEPS = 225;
 
+/** Whether a set piece or a kind of glass has turned up, and whether it is the one that the last pane brought. */
+const isIn = ({ after = 0 }: { after?: number }, kit: Kit) => after <= kit.panes;
+const isNew = ({ after }: { after?: number }, kit: Kit) => after === kit.panes;
+
 const count = (sets: readonly SetName[]) => sets.reduce((n, s) => n + SET_PIECES[s].slots.length, 0);
 
-/** Every choice of set pieces with the right number of pieces. The big one and the two beside it are always there. */
-function mixes(kit: Kit, from = 0, so: SetName[] = []): SetName[][] {
+/** Every choice of these set pieces with the right number of pieces. The big one and the two beside it are always there. */
+function mixes(kit: Kit, puzzles: SetName[], from = 0, so: SetName[] = []): SetName[][] {
   const { sets, pieces } = kit, all = [...so, 'still' as const], n = count(all), here = so.length >= sets[0] && n >= pieces[0] && n <= pieces[1] ? [all] : [];
   if (so.length === sets[1]) return here;
-  return [...here, ...PUZZLES.flatMap((s, i) => (i < from || so.filter(q => q === s).length >= ROOM.alike ? [] : mixes(kit, i, [...so, s])))];
+  return [...here, ...puzzles.flatMap((s, i) => (i < from || so.filter(q => q === s).length >= ROOM.alike ? [] : mixes(kit, puzzles, i, [...so, s])))];
+}
+
+/** What a room is chosen from. A `fresh` room has in it what the last pane brought. */
+function choicesFor(kit: Kit, fresh: boolean): SetName[][] {
+  const all = mixes(kit, PUZZLES.filter(s => isIn(SET_PIECES[s], kit)));
+  const brought = fresh ? all.filter(m => PUZZLES.every(s => !isNew(SET_PIECES[s], kit) || m.includes(s))) : [];
+  return brought.length ? brought : all;
 }
 
 /** Deals glass to every place in the room: thick and middle in their shares, thin for the rest, and two middle pieces low down. */
-function deal(dice: Dice, sets: readonly SetName[]): Slot[][] {
+function deal(dice: Dice, sets: readonly SetName[], kit: Kit, fresh: boolean): Slot[][] {
   const slots = sets.map(s => SET_PIECES[s].slots.map(([takes, mayHangLow]) => ({ takes, mayHangLow, low: false, kind: 'bulb' as Slot['kind'] }))), all = shuffled(dice, slots.flat());
   const classes = new Map<Slot, GlassClass>(all.filter(s => s.takes === 'thick').map(s => [s, 'thick']));
   const give = (c: GlassClass, share: number, may: (s: Slot) => boolean) => {
@@ -36,13 +47,18 @@ function deal(dice: Dice, sets: readonly SetName[]): Slot[][] {
   for (const s of all.filter(s => s.mayHangLow).slice(0, ROOM.lowPieces)) { classes.set(s, 'middle'); s.low = true; }
   give('thick', ROOM.thick, s => s.takes === 'any');
   give('middle', ROOM.middle, s => s.takes !== 'thin');
-  for (const s of all) s.kind = pick(dice, WHOLE.filter(k => GLASS[k].class === (classes.get(s) ?? 'thin')));
+  const classOf = (s: Slot) => classes.get(s) ?? 'thin', kinds = WHOLE.filter(k => isIn(GLASS[k], kit));
+  for (const s of all) s.kind = pick(dice, kinds.filter(k => GLASS[k].class === classOf(s)));
+  for (const k of fresh ? kinds.filter(k => isNew(GLASS[k], kit)) : []) {
+    const place = all.find(s => classOf(s) === GLASS[k].class);
+    if (place) place.kind = k;
+  }
   return slots;
 }
 
 /** Hangs one choice of set pieces side by side, with the space left over shared out between them. Returns false if they don't fit. */
-function rig(w: World, choices: SetName[][]): boolean {
-  const sets = shuffled(w.dice, pick(w.dice, choices)), slots = deal(w.dice, sets), laid = sets.map((s, i) => SET_PIECES[s].lay(w.dice, slots[i]!));
+function rig(w: World, choices: SetName[][], fresh: boolean): boolean {
+  const sets = shuffled(w.dice, pick(w.dice, choices)), slots = deal(w.dice, sets, w.kit, fresh), laid = sets.map((s, i) => SET_PIECES[s].lay(w.dice, slots[i]!));
   const spare = PLAY.width - laid.reduce((t, l) => t + l.width, 0) - ROOM.apart * (laid.length + 1);
   if (spare < 0) return false;
   const shares = Array.from({ length: laid.length + 1 }, () => 0.3 + roll(w.dice)), all = shares.reduce((a, b) => a + b);
@@ -64,12 +80,12 @@ function hangsWell(w: World): boolean {
   return true;
 }
 
-/** A room of puzzles from a seed. `clockRuns` starts the run at once, as every room but the first does. */
-export function puzzleRoom(seed: number, kit: Kit, clockRuns = false): World {
-  const w = emptyWorld(seed, kit), choices = mixes(kit);
+/** A room of puzzles from a seed. `clockRuns` starts the run at once, as every room but the first does. `fresh` is for the first room after a pane. */
+export function puzzleRoom(seed: number, kit: Kit, clockRuns = false, fresh = false): World {
+  const w = emptyWorld(seed, kit), choices = choicesFor(kit, fresh);
   for (let i = 0; i < TRIES; i++) {
     Object.assign(w, { glass: [], ropes: [], joints: [], knots: [], racks: [], pegs: [] });
-    if (rig(w, choices) && hangsWell(w) && placePegs(w)) break;
+    if (rig(w, choices, fresh) && hangsWell(w) && placePegs(w)) break;
   }
   dealColours(w);
   for (const m of [...w.glass, ...w.racks]) m.vx = m.vy = m.w = 0;

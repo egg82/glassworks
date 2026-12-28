@@ -1,5 +1,7 @@
-/** What a run is started with: every number that a pane can change. The rules and the drawing read it from the world. */
+/** What a run is started with: every number that a pane changes. The rules and the drawing read it from the world. */
 export interface Kit {
+  /** How many panes are set. It decides what has turned up in the rooms. */
+  readonly panes: number;
   readonly burners: number;
   /** Seconds for one burner to relight. */
   readonly relight: number;
@@ -18,6 +20,6 @@ export interface Kit {
 }
 
 /** What a new game starts with. The panes climb from here back up to about the other one. */
-export const START: Kit = { burners: 3, relight: 2.5, sets: [3, 3], pieces: [9, 14], pegs: 0, blast: 260, steady: 0, fireball: 0 };
+export const START: Kit = { panes: 0, burners: 3, relight: 2.5, sets: [3, 3], pieces: [9, 14], pegs: 0, blast: 260, steady: 0, fireball: 0 };
 
-export const KIT: Kit = { burners: 5, relight: 1.5, sets: [4, 5], pieces: [16, 20], pegs: 0, blast: 260, steady: 0, fireball: 0 };
+export const KIT: Kit = { panes: 0, burners: 5, relight: 1.5, sets: [4, 5], pieces: [16, 20], pegs: 0, blast: 260, steady: 0, fireball: 0 };

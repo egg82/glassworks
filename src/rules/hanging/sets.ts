@@ -14,7 +14,7 @@ export interface Slot { takes: 'thick' | 'small' | 'thin' | 'any'; mayHangLow: b
 
 export type SetName = 'chain' | 'knot' | 'counterweight' | 'rack' | 'swing' | 'still';
 interface Hung { width: number; hang(w: World, left: number): void }
-interface SetPiece { slots: readonly (readonly [takes: Slot['takes'], mayHangLow: boolean])[]; bolts: number; lay(dice: Dice, slots: Slot[]): Hung }
+interface SetPiece { /** How many panes must be set before it turns up in a room. */ after?: number; slots: readonly (readonly [takes: Slot['takes'], mayHangLow: boolean])[]; bolts: number; lay(dice: Dice, slots: Slot[]): Hung }
 
 /** Half the width a piece needs, with its arm if it has one. */
 const half = ({ kind }: Slot) => {
