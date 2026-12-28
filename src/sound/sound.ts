@@ -1,13 +1,15 @@
 /** Hears what the rules report and plays it. */
 
 import { GLASS } from '../data/glass.ts';
-import type { RuleEvent } from '../rules/world.ts';
+import { BURNERS } from '../data/room.ts';
+import type { RuleEvent, World } from '../rules/world.ts';
 import { bang, crack, hit, knock, snap, snapGlass, swish, thump } from './blows.ts';
 import { breath, cough, lastBreath, splash, whoomp } from './flame.ts';
 import { PaneSounds } from './panes.ts';
 import { Pile } from './pile.ts';
 import { panAt } from './place.ts';
 import { Smashes } from './smashes.ts';
+import { cup, hurl, onGlass, onStone, relit, spill } from './steel.ts';
 import { Voices } from './voices.ts';
 
 /** Ropes that part within this many seconds of the one before climb together. */
@@ -23,6 +25,8 @@ export class Sound {
   /** How far a stroke went since the last frame, and how fast it goes. */
   private drawn = 0;
   private speed = 0;
+  /** There were steel balls to throw when the last frame was drawn. */
+  private steel = false;
 
   /** Call on a press: a browser lets no sound start before one. */
   wake(): void { this.voices.wake(); }
@@ -60,6 +64,14 @@ export class Sound {
     for (let i = 0; i < count; i++) this.pile.land(panAt(x));
   }
 
+  /** `cupped` steel balls dropped into the burners' places this frame. The burners are heard when they come back, if the fire still burns. */
+  balls({ steel, run }: World, cupped: number): void {
+    const pan = panAt(BURNERS.x);
+    for (let i = 0; i < cupped; i++) cup(this.voices, pan);
+    if (this.steel && !steel.left && !run.out && !run.over) relit(this.voices, pan);
+    this.steel = steel.left > 0;
+  }
+
   private one(event: RuleEvent): void {
     const voices = this.voices;
     switch (event.type) {
@@ -76,12 +88,20 @@ export class Sound {
         break;
       case 'shattered':
         this.smashes.play(GLASS[event.glass.kind].weight, event.chain, panAt(event.glass.x), event.blow.speed);
+        if (event.glass.balls) spill(voices, panAt(event.glass.x));
         break;
       case 'land':
         thump(voices, Math.min(1, event.speed / 1900), panAt(event.x));
         break;
       case 'knock':
-        knock(voices, event.speed, panAt(event.x), event.b !== null);
+        if (event.b?.steel) onGlass(voices, event.speed, panAt(event.x));
+        else knock(voices, event.speed, panAt(event.x), event.b !== null);
+        break;
+      case 'thrown':
+        hurl(voices, panAt(event.ball.x));
+        break;
+      case 'bounced':
+        onStone(voices, event.speed, panAt(event.x), event.on === 'floor');
         break;
       case 'bang':
         bang(voices, panAt(event.x));

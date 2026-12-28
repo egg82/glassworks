@@ -156,6 +156,8 @@ a game, and no full list of first upgrades for any of them. So it gives hints, a
 - **A small, fast, heavy thing breaks glass its own way.** It punches through thin and middle glass and flies on, leaves a hole with
   cracks running out from it in a big sheet, and only cracks thick glass.
 - It follows the one breaking rule: a ball is a small heavy body moving fast.
+- **The burners show the time left.** The balls fly from the jar into the burners' places, one to a burner, and sink into the cups one by
+  one, the topmost first. The pace is the same however many are thrown, because the row counts time. The last is gone as the bolt comes back.
 
 ## The giant sheet
 
