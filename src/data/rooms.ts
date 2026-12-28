@@ -33,6 +33,8 @@ export const SETS = {
   mobile: { first: [120, 150], between: 24, ropes: [[20, 30], [60, 80], [100, 125]], heavyFoot: [744, 756], clear: 56, weight: 4, eye: 12 },
   /** A long tube on two ropes: how high it hangs, how far in from each end it is tied, and the glass at both ends of it: how far off, and how far below it a foot hangs. */
   level: { y: [330, 440], tiedIn: 18, off: 44, below: [215, 265] },
+  /** Three rungs, one under the other: where the lowest hangs, how far apart they are, which is more than they are long, so that they don't meet when it swings over, and how far in from its ends each is tied. */
+  ladder: { low: [680, 745], apart: [158, 172], tiedIn: 12 },
   /** Thin glass on both sides of the still: how far off, and how high its middle hangs. */
   still: { off: 30, y: [455, 555] },
   /** Two racks: the upper one's height, the ropes under each, the gap between its glass, how far below that glass the lower rack is, how far a rack runs past its glass, how far the lower one's ropes stand off the upper one's glass, and the least there is between the upper one's two ropes: more than a fireball is wide. */

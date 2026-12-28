@@ -115,6 +115,7 @@ A way to hang and a kind of glass can come with the same pane, and share its fir
 | 4 | Two racks | Lantern |
 | 5 | | Coil |
 | 6 | Level | Long tube |
+| 7 | Ladder | |
 | 8 | | Nest |
 | 10 | | Oil lamp |
 
@@ -125,6 +126,7 @@ A way to hang and a kind of glass can come with the same pane, and share its fir
 | **Clash:** two thick pieces held apart, with small glass between them, on ropes that meet at a ring | Part both at once, and they meet in the middle and crack. Then the ring drops them |
 | **Two racks,** one under the other | The glass of the upper one falls onto the glass of the lower, and both break. Part a lower rope first, and more goes |
 | **Level:** a long tube on two ropes, with a small piece at each end. It never shares a room with a garland or a clash, so that the pegs keep their places | Part one, and the tube swings down on the other into the piece on that side. Part both, and it bursts on the floor, often all but a length or two |
+| **Ladder:** three glass rods as rungs between two ropes | Take both ropes with one shot, and that rung and all below it fall and burst on the floor. Take one, and it only tips and hangs on |
 
 | Glass | How it goes |
 |---|---|

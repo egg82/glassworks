@@ -96,7 +96,7 @@ function yoke(props: Props, g: Glass, at: Pose): void {
 }
 
 /** Kinds that hang by their own neck, and those that a rope is tied round: a handle, and glass that snaps, which has no neck. */
-const NECKED = new Set(KIND_NAMES.filter(k => !GLASS[k].part && GLASS[k].arm?.tie === undefined)), HANDLES = new Set(KIND_NAMES.flatMap(k => (GLASS[k].snaps ? [k] : GLASS[k].arm?.tie === undefined ? [] : [GLASS[k].arm!.kind])));
+const NECKED = new Set(KIND_NAMES.filter(k => !GLASS[k].part && GLASS[k].arm?.tie === undefined)), HANDLES = new Set(KIND_NAMES.flatMap(k => (GLASS[k].snaps || GLASS[k].lies ? [k] : GLASS[k].arm?.tie === undefined ? [] : [GLASS[k].arm!.kind])));
 
 /** Kinds that stood inside another. The pieces of that one fly off behind them, so that they are seen whole from the first. */
 const LET_OUT = new Set(KIND_NAMES.flatMap(k => GLASS[k].holds?.kind ?? []));

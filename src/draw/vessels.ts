@@ -30,6 +30,7 @@ const MAKE: Record<(typeof KIND_NAMES)[number], readonly [wall: number, foot: nu
   oilLamp: [4, 10, 0], lampChimney: [3, -20, 0], lampFoot: [4, 10, 0],
   lantern: [5, 10, 0], lanternGrip: [60, 0, 0], lanternLeft: [60, 0, 0], lanternRight: [60, 0, 0],
   coil: [9, 0, 0], coilFourth: [9, 0, 0], coilThird: [9, 0, 0], coilSecond: [9, 0, 0], coilTop: [9, 0, 0],
+  rung: [60, 0, 0],
   tube: [3, -20, 0], tubeSecond: [3, -20, 0], tubeThird: [3, -20, 0], tubeLast: [3, -20, 0],
   hourglass: [4, 8, 0], hourglassTop: [4, 0, 0], hourglassFoot: [4, 8, 0],
   nest: [3, 6, 0], nestSecond: [3, 5, 0], nestLast: [2.6, 4, 0],
