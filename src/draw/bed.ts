@@ -1,7 +1,6 @@
-import { deepest, PILE } from '../data/pile.ts';
+import { COLUMNS, deepest, PILE } from '../data/pile.ts';
 import { PLAY } from '../data/room.ts';
 
-const COLUMNS = Math.ceil(PLAY.width / PILE.column) + 1;
 const MOST = Float32Array.from({ length: COLUMNS }, (_, i) => deepest(Math.min(PLAY.width, i * PILE.column)));
 
 /** How deep the pile is, column by column. */

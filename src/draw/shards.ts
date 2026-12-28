@@ -8,9 +8,12 @@ import { areaOf, type Piece } from '../rules/breaking/sheet.ts';
 import type { Blow, Glass, Point } from '../rules/world.ts';
 import { Bed } from './bed.ts';
 
+/** All that a piece of broken glass still shows of what it came from. */
+export type Look = Pick<Glass, 'id' | 'kind' | 'hue'>;
+
 /** One piece of broken glass in the air. Only for looks: it harms nothing. */
 export interface Shard {
-  glass: Glass; outline: Point[]; middle: Point;
+  glass: Look; outline: Point[]; middle: Point;
   x: number; y: number; vx: number; vy: number;
   turn: number; spin: number; axis: number; tilt: number; tumble: number;
   /** Seconds before the break reaches it, and seconds since it came to rest. */

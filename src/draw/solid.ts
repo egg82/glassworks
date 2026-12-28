@@ -1,8 +1,8 @@
 import { GLASS, KIND_NAMES, type KindName } from '../data/glass.ts';
 import { areaOf } from '../rules/breaking/sheet.ts';
 import { PROFILES } from '../rules/moving/profile.ts';
-import type { Glass, Point } from '../rules/world.ts';
-import { fan } from './shards.ts';
+import type { Point } from '../rules/world.ts';
+import { fan, type Look } from './shards.ts';
 
 /** How thick a broken edge is, in the vessel's units, but never more than this share of the piece's narrow width. */
 const EDGE = { thin: 1.7, middle: 2.4, thick: 7 } as const, OF_WIDTH = 0.25, LEAST = 0.9;
@@ -60,7 +60,7 @@ function ringed(triangles: ReturnType<typeof fan>): ReturnType<typeof fan> {
  * The vertices of a flying piece, as rows for the shard shader: its face, where every corner lies on the round wall it came from, and
  * a broken edge all round it. `flat` glass was pressed, not spun. What moves is left at 0.
  */
-export function solid(g: Glass, seen: Point[], middle: Point, axis: number, seed: number, flat: boolean): Float32Array {
+export function solid(g: Look, seen: Point[], middle: Point, axis: number, seed: number, flat: boolean): Float32Array {
   const { class: weight, scale } = GLASS[g.kind], near = within(g.kind, seen, middle), size = Math.sqrt(areaOf(near)), big = !flat && size * scale >= BIG;
   const outline = big ? within(g.kind, closer(near), middle) : near, row = KIND_NAMES.indexOf(g.kind), out: number[] = [], next = (i: number) => outline[(i + 1) % outline.length]!;
   let twice = 0, deep = 0;

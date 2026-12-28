@@ -14,6 +14,9 @@ export const PILE = {
   ankles: 18,
 } as const;
 
+/** How many of those columns there are. */
+export const COLUMNS = Math.ceil(PLAY.width / PILE.column) + 1;
+
 /** What the pile is painted on, in play units: the bottom of the play area, with room for shards that stick up out of the top. */
 export const BED = { width: PLAY.width, top: PLAY.height - 230, height: 230 } as const;
 

@@ -12,7 +12,7 @@ import {
 import { LIBRARY } from './shaders/library.ts';
 import type { CrackSheet } from '../rules/breaking/sheet.ts';
 import type { Pose } from './pose.ts';
-import { faded, type Shard } from './shards.ts';
+import { faded, type Look, type Shard } from './shards.ts';
 import { solid } from './solid.ts';
 
 const SAMPLES = 880;
@@ -60,7 +60,7 @@ const BREAKS = Object.fromEntries(KIND_NAMES.map(k => {
   return [k, !keeps ? [0, 0] : keeps[0] > profile[0]![0] ? [keeps[0], 1] : [keeps[1], -1]];
 })) as unknown as Record<(typeof KIND_NAMES)[number], readonly [number, number]>;
 
-export const seedOf = (g: Glass) => (g.id * 7.31) % 97;
+export const seedOf = (g: Look) => (g.id * 7.31) % 97;
 
 /** Everything made of glass: whole pieces, the cracks in them, and shards. */
 export class Vessels {
