@@ -70,6 +70,8 @@ export class Props {
 
   /** `dished` is 1 for a wheel or a ring, with a dark hole in the middle. */
   disc(x: number, y: number, r: number, c: Rgb, dished = 0): void { this.square(x, y, r, r, c, 1, KIND.disc, dished); }
+  /** A polished ball. */
+  ball(x: number, y: number, r: number, c: Rgb): void { this.square(x, y, r, r, c, 1, KIND.ball, r); }
   glow(x: number, y: number, r: number, c: Rgb, strength: number): void { this.square(x, y, r, r, c, strength, KIND.glow); }
   smoke(x: number, y: number, r: number, c: Rgb, thick: number): void { this.square(x, y, r, r, c, thick, KIND.smoke); }
   /** A flame `size` tall whose foot is at the given place. */

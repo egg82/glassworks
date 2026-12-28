@@ -3,7 +3,7 @@ import { SIDES } from './sides.ts';
 /** Everything drawn as a lit solid or as light itself. One vertex: place, place within the shape, colour, and kind with two numbers. */
 export const PROP_SIZES = [2, 2, 4, 3];
 export const PROP_NAMES = ['p', 'l', 'c', 'k'];
-export const KIND = { bar: 0, rope: 1, wood: 2, head: 3, disc: 4, glow: 5, flame: 6, sky: 7, fire: 8, bead: 9, streak: 10, smoke: 11, ember: 12 } as const;
+export const KIND = { bar: 0, rope: 1, wood: 2, head: 3, disc: 4, glow: 5, flame: 6, sky: 7, fire: 8, bead: 9, streak: 10, smoke: 11, ember: 12, ball: 13 } as const;
 
 export const PROP_VERTEX = `
 in vec2 p,l;in vec4 c;in vec3 k;out vec2 L,P;out vec4 C;flat out vec3 K;
@@ -28,6 +28,9 @@ vec4 head(){ // a sledge head. C.xy: half its size, C.z: how it is turned
 vec4 disc(){ // a round of iron or brass, domed
   float d=length(L);if(d>1.)discard;float a=smoothstep(1.,1.-fwidth(d)*1.5,d);vec2 n=L/max(d,.01);vec3 N=normalize(vec3(n*(smoothstep(.55,1.,d)*1.3-smoothstep(.45,.2,d)*K.y*1.2)+(vec2(ns(L*7.),ns(L*7.+4.))-.5)*.3,1.));
   vec3 al=C.rgb*(.6+.7*fbm(L*4.+P*.01));al*=mix(1.,.05,K.y*smoothstep(.46,.40,d));return vec4(solid(N,8.,al,24.,.3)*a,a);}
+vec4 ball(){ // polished steel, which shows the room's light from wherever it mirrors it. K.y: how big
+  float d=length(L);if(d>1.)discard;float a=smoothstep(1.,1.-fwidth(d)*1.5,d)*C.a;vec3 N=vec3(L,sqrt(1.-d*d)),at=vec3(P,K.y),R=vec3(2.*N.z*N.xy,2.*N.z*N.z-1.);
+  return vec4((C.rgb*(lightOn(at,N,.8)*.25+lightOn(at,R,.8)*.9)*mix(.25,1.,smoothstep(.45,-.35,L.y))+shineOn(at,N,60.,.8)*.8)*a,a);}
 vec4 flame(){
   vec2 q=L;float t=uPicture.w;q.x+=sin(t*7.+K.y*9.)*.10*(1.-q.y)+(ns(vec2(t*5.,K.y*9.))-.5)*.25*(1.-q.y);float y=(1.-q.y)*.5,w=.52*sqrt(max(0.,y))*(1.-y)*1.9,g=smoothstep(1.,.2,abs(q.x)/max(w,.01))*step(y,1.);
   return vec4(mix(vec3(1.,.42,.08),vec3(1.,.86,.55),g*(1.-y*.4))*g*2.6*C.a,g*.3*C.a);}
@@ -56,5 +59,5 @@ void main(){int m=int(K.x+.5);
   else if(m==6)o=flame();else if(m==7)o=sky();else if(m==8)o=fire();
   else if(m==10){float g=max(0.,1.-L.x*L.x);o=vec4(C.rgb*C.a*g*g*g,0);}
   else if(m==11){float g=max(0.,1.-length(L));g*=g*C.a;o=vec4(C.rgb*(lightOn(vec3(P,0.),vec3(0,0,1),1.)*.5+.35)*g,g);}
-  else if(m==12)o=ember();
+  else if(m==12)o=ember();else if(m==13)o=ball();
   else{float d=abs(L.x)*.9+abs(L.y),a=smoothstep(1.,.5,d);o=vec4(C.rgb*C.a*a,a*.5*min(1.,C.a));}}`;

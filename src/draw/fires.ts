@@ -3,7 +3,7 @@ import { BURNERS } from '../data/room.ts';
 import { catches, headOf, ropesOf } from '../rules/acting/bolt.ts';
 import { ready } from '../rules/paying/heat.ts';
 import type { Mass, Point, RuleEvent, World } from '../rules/world.ts';
-import { drawBall } from './balls.ts';
+import { drawAimed } from './balls.ts';
 import { Planks } from './planks.ts';
 import { drawPointer, lightAbove } from './pointer.ts';
 import { poseOf, ropePath } from './pose.ts';
@@ -141,7 +141,7 @@ export class Fires {
     }
     this.sparks.draw(props);
     if (!pointer) return;
-    if (world.steel.left) return drawBall(props, ...pointer, 0.7);
+    if (world.steel.left) return drawAimed(props, world, ...pointer);
     drawPointer(props, world.fire, ...pointer, this.burns(world), flare);
   }
 }

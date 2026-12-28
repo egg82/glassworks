@@ -6,7 +6,7 @@ import { PROFILES } from '../rules/moving/profile.ts';
 import { SHAPES } from '../rules/moving/shape.ts';
 import { endAt } from '../rules/hanging/ropes.ts';
 import type { Glass, Mass, World } from '../rules/world.ts';
-import { drawBalls, drawHeap } from './balls.ts';
+import { drawBalls, drawHeaps } from './balls.ts';
 import { placeOn, poseOf, ropePath, type Pose } from './pose.ts';
 import { drawPegs } from './pegs.ts';
 import { COLOUR, type Props } from './props.ts';
@@ -129,6 +129,15 @@ function lugs(props: Props, world: World): void {
 /** Glass that the rules no longer know of, and how it is held. */
 type Loose = readonly (readonly [Glass, Pose])[];
 
+/** Every piece that is still whole, and where it is. */
+const wholeOf = (world: World, part: number, broken: Broken): (readonly [Glass, Pose])[] =>
+  [...world.glass.map(g => [g, poseOf(g, part)] as const), ...broken.waiting().map(g => [g, poseOf(g, 1)] as const)];
+
+/** What the glass has in it. What still hangs is drawn `lift` play units up from its place. */
+export function drawInside(props: Props, world: World, part: number, broken: Broken, lift = 0): void {
+  drawHeaps(props, wholeOf(world, part, broken).map(([g, at]) => [g, g.free ? at : { ...at, y: at.y - lift }]));
+}
+
 /** Everything that hangs or lies in the room, `part` of the way to the next step. What still hangs is drawn `lift` play units up from its place. */
 export function drawWorld(stage: Stage, world: World, part: number, broken: Broken, fires?: Fires, flash?: Flash, lift = 0, carried: Loose = []): void {
   if (!lift) return drawThings(stage, world, part, broken, fires, flash, true, true, carried);
@@ -155,7 +164,6 @@ function drawThings(stage: Stage, world: World, part: number, broken: Broken, fi
   }
   stage.layer();
   for (const [g, at] of poses) if (NECKED.has(g.kind)) collar(props, g, at);
-  for (const [g, at] of poses) if (g.balls) drawHeap(props, at);
   wound(props, world, part);
   joints(props, world, part);
   lugs(props, world);
