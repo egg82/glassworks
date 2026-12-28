@@ -1,5 +1,6 @@
 import { HAMMER_LINE } from '../data/room.ts';
 import { fire, fly } from './acting/bolt.ts';
+import { begin, draw } from './acting/streak.ts';
 import { swingAt, swingOn } from './acting/hammer.ts';
 import { aftermath } from './breaking/aftermath.ts';
 import { move } from './moving/step.ts';
@@ -7,12 +8,16 @@ import { relight } from './paying/heat.ts';
 import { fireLit, takePress, tend } from './run.ts';
 import type { Point, World } from './world.ts';
 
-/** One step of the whole room. `press` is where the player has pressed since the step before, if anywhere. */
-export function step(world: World, press?: Point | null): void {
+/**
+ * One step of the whole room. `press` is where the player has pressed since the step before, if anywhere, and `drawn` is where
+ * the pointer has been since then while held down, for a stroke.
+ */
+export function step(world: World, press?: Point | null, drawn: readonly Point[] = []): void {
   if (fireLit(world)) relight(world.heat);
   swingOn(world);
   const at = takePress(world, press);
-  if (at) (at[1] < HAMMER_LINE ? fire : swingAt)(world, ...at);
+  if (at) (at[1] >= HAMMER_LINE ? swingAt : world.fire === 'bolt' ? fire : begin)(world, ...at);
+  for (const to of drawn) draw(world, to);
   move(world);
   aftermath(world);
   fly(world);

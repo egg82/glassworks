@@ -13,8 +13,8 @@ import { Game } from './game.ts';
 import { Hand } from './hand.ts';
 import { openScreen } from './screen.ts';
 
-const asked = new URLSearchParams(location.search).get('seed');
-const game = new Game(asked === null ? null : Number(asked));
+const asked = new URLSearchParams(location.search), seed = asked.get('seed'), streak = asked.has('streak');
+const game = new Game(seed === null ? null : Number(seed), streak ? 'streak' : 'bolt');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const clock = new Clock(), broken = new Broken(), tool = new Sledge(), jolt = new Jolt(), fires = new Fires(new Sparks(() => calm.matches)), sound = new Sound();
 let hand: Hand | null = null;
@@ -64,5 +64,5 @@ const screen = openScreen((stage: Stage, now) => {
   stage.layer();
   stage.finish(jolt.view(calm.matches));
 });
-if (screen) hand = new Hand(screen, at => game.press(at));
+if (screen) hand = new Hand(screen, at => game.press(at), streak ? at => game.draw(at) : null);
 document.querySelector<HTMLElement>('#room')!.style.cursor = 'none';

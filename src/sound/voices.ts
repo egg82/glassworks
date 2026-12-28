@@ -8,7 +8,7 @@ type BankName = 'small' | 'big' | 'crack' | 'tick' | 'thud' | 'pour';
 type Bank<T> = Record<BankName, T[]>;
 
 interface Live { source: AudioBufferSourceNode; gain: GainNode }
-interface Awake extends Chain { context: AudioContext; bank: Bank<AudioBuffer>; pour: GainNode; fire: Fire }
+interface Awake extends Chain { context: AudioContext; bank: Bank<AudioBuffer>; pour: GainNode; fire: Fire; stroke: Fire }
 interface Fire { gain: GainNode; filter: BiquadFilterNode }
 
 const many = (count: number, make: () => Samples): Samples[] => Array.from({ length: count }, make);
@@ -46,7 +46,7 @@ function startPour(context: AudioContext, buffer: AudioBuffer, into: AudioNode):
   return gain;
 }
 
-/** The furnace's breath: filtered noise that runs all the time, silent until its level is raised. */
+/** A breath of fire, for the furnace and for a drawn stroke: filtered noise that runs all the time, silent until its level is raised. */
 function startFire(context: AudioContext, noise: AudioBuffer, into: AudioNode): Fire {
   const loop = context.createBufferSource();
   const filter = context.createBiquadFilter();
@@ -80,7 +80,7 @@ export class Voices {
     const context = new AudioContext({ latencyHint: 'interactive' });
     const chain = buildChain(context, this.muted);
     const bank = load(context, this.samples);
-    this.awake = { ...chain, context, bank, pour: startPour(context, bank.pour[0]!, chain.input), fire: startFire(context, chain.noise, chain.input) };
+    this.awake = { ...chain, context, bank, pour: startPour(context, bank.pour[0]!, chain.input), fire: startFire(context, chain.noise, chain.input), stroke: startFire(context, chain.noise, chain.input) };
   }
 
   mute(on: boolean): void {
@@ -98,6 +98,13 @@ export class Voices {
     const { context, fire } = this.awake;
     fire.gain.gain.setTargetAtTime(level, context.currentTime, .04);
     fire.filter.frequency.setTargetAtTime(frequency, context.currentTime, .04);
+  }
+
+  strokeAt(level: number, frequency: number): void {
+    if (!this.awake) return;
+    const { context, stroke } = this.awake;
+    stroke.gain.gain.setTargetAtTime(level, context.currentTime, level ? .03 : .09);
+    stroke.filter.frequency.setTargetAtTime(frequency, context.currentTime, .04);
   }
 
   /** Stops the audio clock while the page is hidden. */

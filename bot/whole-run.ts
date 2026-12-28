@@ -9,19 +9,21 @@ import type { Point, World } from '../src/rules/world.ts';
 
 export interface RunReport { seconds: number; hung: number; smashed: number; stillUp: number; lost: number; world: World }
 
-/** A player: given the room before a step, where it presses, if anywhere. */
-export type Hand = (world: World) => Point | null;
+/** A player: given the room before a step, where it presses, if anywhere, and then where it draws to. */
+export type Hand = (world: World) => Point[] | null;
 
 const SECONDS_BETWEEN_CUTS = 1;
 const LONGEST = 60;
 
 /** Lets a hand play a room for `acts` seconds, or until no rope is left, then gives it `settles` at most to lie still. */
-export function play(seed: number, hand: Hand, acts: number, settles: number): RunReport {
+export function play(seed: number, hand: Hand, acts: number, settles: number, fire: World['fire'] = 'bolt'): RunReport {
   const world = toyRoom(seed), hung = world.glass.length;
+  world.fire = fire;
   let smashed = 0;
   const acting = () => world.ropes.length > 0 && world.step < acts * STEPS_PER_SECOND;
   while (world.step < (acts + settles) * STEPS_PER_SECOND && (acting() || moving(world))) {
-    step(world, acting() ? hand(world) : null);
+    const [press, ...drawn] = (acting() && hand(world)) || [];
+    step(world, press, drawn);
     smashed += world.events.filter(e => e.type === 'shattered').length;
     world.events = [];
   }

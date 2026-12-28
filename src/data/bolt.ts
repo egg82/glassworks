@@ -10,7 +10,13 @@ export const BOLT = {
   from: [FURNACE.x, FURNACE.foot - FURNACE.height / 2],
 } as const;
 
-/** Heat is counted in burners, and a bolt costs one. */
+/** The drawn stroke that `?streak` puts in place of the bolt. It parts a knot as near as a bolt would take one. */
+export const STREAK = {
+  /** How much further it goes from the first thing it burns. */
+  carries: 250,
+} as const;
+
+/** Heat is counted in burners, and a bolt or a stroke costs one. */
 export const HEAT = {
   burners: 5,
   /** Seconds for one burner to relight. */

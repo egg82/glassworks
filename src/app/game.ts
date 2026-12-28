@@ -5,28 +5,41 @@ import { clockOf, stop } from '../rules/run.ts';
 import { step } from '../rules/step.ts';
 import type { Point, World } from '../rules/world.ts';
 
+/** A press, and where the pointer was drawn after it. */
+interface Act { press: Point | null; drawn: Point[] }
+
 /** One run after another. It holds the room being played and the presses waiting for a step, one to each. */
 export class Game {
   world: World;
   private seed: number;
-  private presses: Point[] = [];
+  private fire: World['fire'];
+  private acts: Act[] = [];
   /** Nothing has been pressed since the page opened. */
   private untouched = true;
 
   /** Without a seed it opens on the room made by hand, and goes on from a seed of its own. */
-  constructor(seed: number | null) {
+  constructor(seed: number | null, fire: World['fire']) {
+    this.fire = fire;
     this.seed = seed ?? Math.floor(Math.random() * 2 ** 32);
     this.world = seed === null ? firstRoom(this.seed) : toyRoom(seed);
+    this.world.fire = fire;
   }
 
-  press(at: Point): void { this.presses.push(at); }
+  press(at: Point): void { this.acts.push({ press: at, drawn: [] }); }
+
+  /** The pointer moved here while held down. */
+  draw(at: Point): void {
+    const last = this.acts.at(-1);
+    if (last) last.drawn.push(at);
+    else this.acts.push({ press: null, drawn: [at] });
+  }
 
   /** One step of the rules. `still` leaves the very first room hanging still until somebody presses. */
   step(still: boolean): void {
-    const at = this.presses.shift();
-    if (at) this.untouched = false;
+    const act = this.acts.shift();
+    if (act?.press) this.untouched = false;
     if (still && this.untouched) return;
-    step(this.world, at);
+    step(this.world, act?.press, act?.drawn);
   }
 
   get begun(): boolean { return this.world.run.begun !== null; }
@@ -38,8 +51,9 @@ export class Game {
       return false;
     }
     this.seed = (this.seed + 1) >>> 0;
-    this.presses = [];
+    this.acts = [];
     this.world = toyRoom(this.seed, true);
+    this.world.fire = this.fire;
     return true;
   }
 
