@@ -149,6 +149,8 @@ export type RuleEvent =
   | { type: 'parted'; rope: Rope; path: Point[]; segment: number; x: number; y: number; burnt: boolean }
   | { type: 'knock'; speed: number; x: number; y: number; a: Glass; b: Glass | Ball | null }
   | { type: 'thrown'; ball: Ball }
+  /** A ball has come back off the floor, a wall or the beam. */
+  | { type: 'bounced'; ball: Ball; speed: number; x: number; y: number; on: 'floor' | 'wall' }
   | { type: 'cracked'; glass: Glass; blow: Blow }
   /** The blow has landed; the glass flies apart a moment later. */
   | { type: 'going'; glass: Glass; blow: Blow }
