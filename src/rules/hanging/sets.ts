@@ -12,7 +12,7 @@ import { hangStill } from './still.ts';
 /** One piece that a set piece needs: what glass may go there, and whether it can hang low. The room fills in the rest. */
 export interface Slot { takes: 'thick' | 'small' | 'thin' | 'any'; mayHangLow: boolean; kind: KindName; low: boolean }
 
-export type SetName = 'chain' | 'knot' | 'counterweight' | 'rack' | 'swing' | 'still' | 'garland';
+export type SetName = 'chain' | 'knot' | 'counterweight' | 'rack' | 'swing' | 'still' | 'garland' | 'racks';
 /** `noPegs` is a stretch, counted from its left, that it swings through. */
 interface Hung { width: number; noPegs?: readonly [number, number]; hang(w: World, left: number): void }
 interface SetPiece {
@@ -149,6 +149,24 @@ export const SET_PIECES: Record<SetName, SetPiece> = {
         glass.slice(1).forEach((g, i) => tie(w, neckOf(glass[i]!), neckOf(g)));
         toBeam(w, glass.at(-1)!, s.end);
         toBeam(w, put(w, under, left + (facing > 0 ? span - inward : inward), foot));
+      } };
+    },
+  },
+  /** Two racks, one under the other: thin glass under the lower one, straight below the upper one's, for that to come down on. */
+  racks: {
+    after: 2, most: 1, slots: [['small', false], ['small', false], ['small', false], ['thin', false], ['thin', false], ['thin', false]], bolts: 2,
+    lay(dice, slots) {
+      const s = SETS.racks, widest = Math.max(...slots.map(half)), step = 2 * widest + s.between;
+      // No fireball takes both upper ropes, and one aimed at an upper rope misses the lower rack's, which pass outside the upper rack and its glass.
+      const rope = Math.max(step, s.apart) / 2, inner = Math.max(step, rope) + s.lip, outer = Math.max(step + Math.max(widest, s.lip) + s.clear, rope + s.apart / 2);
+      const y = between(dice, ...s.y), feet = slots.slice(0, 3).map(u => highest(u, y + between(dice, ...s.ropes))), lowerY = Math.max(...feet) + between(dice, ...s.under);
+      feet.push(...slots.slice(3).map(g => highest(g, lowerY + between(dice, ...s.ropes))));
+      const wide = outer + s.lip / 2;
+      return { width: 2 * wide, hang(w, left) {
+        const x = left + wide, top = addRack(w, x, y, inner), bottom = addRack(w, x, lowerY, wide);
+        for (const side of [-1, 1]) tie(w, { on: null, x: x + side * rope, y: BEAM }, { on: top, x: side * rope, y: 0 });
+        for (const side of [-1, 1]) tie(w, { on: null, x: x + side * outer, y: BEAM }, { on: bottom, x: side * outer, y: 0 });
+        slots.forEach((u, i) => { const g = put(w, u, x + ((i % 3) - 1) * step, feet[i]!); tie(w, { on: i < 3 ? top : bottom, x: g.x - x, y: 0 }, neckOf(g)); });
       } };
     },
   },

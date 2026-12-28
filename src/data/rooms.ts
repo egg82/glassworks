@@ -27,4 +27,6 @@ export const SETS = {
   garland: { end: 110, step: 170, sag: [500, 530], under: [100, 130], feet: [720, 750], clear: 150 },
   /** Thin glass on both sides of the still: how far off, and how high its middle hangs. */
   still: { off: 30, y: [455, 555] },
+  /** Two racks: the upper one's height, the ropes under each, the gap between its glass, how far below that glass the lower rack is, how far a rack runs past its glass, how far the lower one's ropes stand off the upper one's glass, and the least there is between the upper one's two ropes: more than a fireball is wide. */
+  racks: { y: [105, 135], ropes: [16, 40], between: 12, under: [70, 100], lip: 24, clear: 32, apart: 200 },
 } as const;
