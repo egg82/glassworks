@@ -56,7 +56,7 @@ const BRICK = [[-47, 0], [-46, 54], [-42, 60], [-36, 62], [36, 62], [42, 60], [4
 const CHIMNEY = [[-76, 14], [-73, 16], [-66, 13.5], [-36, 13], [-12, 16], [6, 28], [22, 34], [36, 31], [52, 21], [62, 19], [70, 22], [74, 22]] as const;
 const HOURGLASS = [[-68, 0], [-67, 27], [-60, 29], [-56, 22], [-49, 26], [-35, 33], [-21, 27], [-8, 9], [0, 5], [8, 9], [21, 27], [35, 33], [49, 26], [56, 22], [60, 29], [67, 27], [68, 0]] as const;
 const JUG = [[-46, 25], [-43, 28], [-38, 25], [-26, 18], [-14, 22], [2, 38], [20, 46], [38, 43], [52, 33], [56, 31], [60, 32], [62, 0]] as const;
-/** A handle is a hoop of three rods. The two sides weigh next to nothing, because what balances a room's glass counts a piece and its own arm, and not an arm's arm. */
+/** A handle is a hoop of three rods. */
 const rod = (long: number, weight: number) => ({ class: 'thin', weight, toughness: 340, scale: 1, part: true, profile: [[-long, 0], [1 - long, 4], [4 - long, 5.5], [long - 4, 5.5], [long - 1, 4], [long, 0]] }) as const;
 const half = (keeps: GlassKind['keeps']) => ({ class: 'thick', weight: 3, toughness: 900, scale: 0.92, profile: BRICK, part: true, keeps }) as const;
 const bulbOf = (keeps: GlassKind['keeps']) => ({ class: 'middle', weight: 0.6, toughness: 480, scale: 1, profile: HOURGLASS, part: true, alike: true, keeps }) as const;
@@ -126,9 +126,9 @@ const kinds = {
   chimneyRing: { class: 'thin', weight: 0.2, toughness: 200, scale: 1, profile: CHIMNEY, part: true, keeps: [-76, -44] },
   chimneyBody: { class: 'middle', weight: 1, toughness: 550, scale: 1, profile: CHIMNEY, part: true, keeps: [-44, 74] },
   spout: { class: 'thin', weight: 0.2, toughness: 200, scale: 1, part: true, profile: [[-75, 26], [-60, 27], [-42, 24], [-22, 17], [12, 9.5], [70, 5], [75, 6]] },
-  jugGrip: { ...rod(25, 0.3), arm: { kind: 'jugLeft', at: [-28, 43], turn: 0.2, joint: [-20, 0] } },
-  jugLeft: { ...rod(44, 0.005), arm: { kind: 'jugRight', at: [56, 0], turn: -0.2, joint: [48, -43] } },
-  jugRight: rod(44, 0.005),
+  jugGrip: { ...rod(25, 0.1), arm: { kind: 'jugLeft', at: [-28, 43], turn: 0.2, joint: [-20, 0] } },
+  jugLeft: { ...rod(44, 0.1), arm: { kind: 'jugRight', at: [56, 0], turn: -0.2, joint: [48, -43] } },
+  jugRight: rod(44, 0.1),
   stopper: { class: 'thin', weight: 0.2, toughness: 200, scale: 1, profile: DECANTER, part: true, keeps: [-70, -46] },
   decanterBody: { class: 'middle', weight: 1, toughness: 550, scale: 1, profile: DECANTER, part: true, keeps: [-45, 60] },
   belly: { class: 'thick', weight: 40, worth: 40, toughness: 420, scale: 1.9, profile: BELLY, part: true, into: ['crown', 'brow', 'hip', 'keel', 'cheek'] },
