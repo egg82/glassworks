@@ -1,11 +1,10 @@
-import { SETTLES } from '../../data/run.ts';
 import { takeAway } from '../hanging/ropes.ts';
 import type { Glass, World } from '../world.ts';
 import { grounded } from './aftermath.ts';
 
-/** Takes unbroken glass that lies still on the floor out of the room, where `reached` says so. What is joined or leans together goes together. Nothing is paid or counted for it. */
+/** Takes unbroken glass that is down on the floor out of the room, where `reached` says so, still rolling or not. What is joined or leans together goes together. Nothing is paid or counted for it. */
 export function takeLying(world: World, reached: (g: Glass) => boolean): Glass[][] {
-  const down = grounded(world), lies = (g: Glass) => g.free && !g.going && down.has(g) && Math.hypot(g.vx, g.vy) < SETTLES.below, out: Glass[][] = [];
+  const down = grounded(world), lies = (g: Glass) => g.free && !g.going && down.has(g), out: Glass[][] = [];
   const pairs = [...world.touching, ...world.joints.map(j => [j.a.on as Glass, j.b.on as Glass] as const)].filter(([a, b]) => a.free && b.free);
   for (const g of world.glass) {
     if (out.some(all => all.includes(g)) || !lies(g) || !reached(g)) continue;
