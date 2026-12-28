@@ -5,21 +5,21 @@ import { GLASS, type KindName } from '../../data/glass.ts';
 import { SHAPES } from '../moving/shape.ts';
 import { between, roll, shuffled, type Dice } from '../random.ts';
 import type { World } from '../world.ts';
-import { addGlass, addRack, fromRing, neckOf, ring, toBeam, under } from './hang.ts';
+import { addGlass, addRack, fromRing, level, neckOf, ring, toBeam, under } from './hang.ts';
 import { tie } from './ropes.ts';
 import { hangStill } from './still.ts';
 
 /** One piece that a set piece needs: what glass may go there and what never does, and whether it can hang low. The room fills in the rest. */
 export interface Slot { takes: 'thick' | 'small' | 'thin' | 'any'; mayHangLow: boolean; without: readonly KindName[]; kind: KindName; low: boolean }
 
-export type SetName = 'chain' | 'knot' | 'counterweight' | 'rack' | 'swing' | 'still' | 'garland' | 'racks' | 'clash' | 'mobile';
+export type SetName = 'chain' | 'knot' | 'counterweight' | 'rack' | 'swing' | 'still' | 'garland' | 'racks' | 'clash' | 'mobile' | 'level';
 /** `noPegs` is a stretch, counted from its left, that it swings through. */
 interface Hung { width: number; noPegs?: readonly [number, number]; hang(w: World, left: number): void }
 interface SetPiece {
   /** How many panes must be set before it turns up in a room. */ after?: number;
   /** The most of it in one room, where that is fewer than of other kinds. */ most?: number;
   /** Glass that never hangs in it. */ without?: readonly KindName[];
-  /** It keeps pegs off so long a stretch that, where there are any, it hangs at an end of the row. */ pegsBesideIt?: true;
+  /** It keeps pegs off so long a stretch that, where there are any, it hangs at an end of the row. `only` never shares a room with another like that. */ pegsBesideIt?: true | 'only';
   slots: readonly (readonly [takes: Slot['takes'], mayHangLow: boolean])[]; bolts: number; lay(dice: Dice, slots: Slot[]): Hung
 }
 
@@ -52,6 +52,8 @@ function sags(at: number[], weights: number[], span: number): number[] {
   const bend = at.map(x => lift * x - at.reduce((t, q, j) => t + weights[j]! * Math.max(0, x - q), 0)), most = Math.max(...bend);
   return bend.map(b => b / most);
 }
+/** How long a kind is that lies on its side, with the row of arms it has. */
+const long = (kind: KindName): number => (GLASS[kind].arm ? GLASS[kind].arm.at[0] + long(GLASS[kind].arm.kind) : 2 * SHAPES[kind].foot);
 /** What a kind weighs with its arm, and with whatever arm that has. */
 const weighs = (kind: KindName): number => GLASS[kind].weight + (GLASS[kind].arm ? weighs(GLASS[kind].arm.kind) : 0);
 const weight = ({ kind }: Slot) => weighs(kind);
@@ -187,6 +189,19 @@ export const SET_PIECES: Record<SetName, SetPiece> = {
           toBeam(w, g, side * s.tiedAside);
         }
         small.forEach((o, i) => toBeam(w, put(w, o, left + mid + (i ? 1 : -1) * s.between, feet[i]!)));
+      } };
+    },
+  },
+  /** A long tube, level on two ropes, with a small piece at each end for it to swing down into. */
+  level: {
+    after: 6, most: 1, pegsBesideIt: 'only', slots: [['small', false], ['small', false]], bolts: 2,
+    lay(dice, slots) {
+      const s = SETS.level, [a, b] = slots as [Slot, Slot], y = between(dice, ...s.y), tube = long('tube'), before = 2 * half(a) + s.off, width = before + tube + s.off + 2 * half(b);
+      const feet = slots.map(p => footOf(dice, p, [y + s.below[0], y + s.below[1]]));
+      return { width, noPegs: [0, width], hang(w, left) {
+        level(w, 'tube', left + before, y, s.tiedIn);
+        toBeam(w, put(w, a, left + half(a), feet[0]!));
+        toBeam(w, put(w, b, left + width - half(b), feet[1]!));
       } };
     },
   },

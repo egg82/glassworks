@@ -68,6 +68,10 @@ const rod = (long: number, weight: number) => ({ class: 'thin', weight, toughnes
 /** A coil is rings, each the arm of the one under it. The lowest is the piece, and the rope is on the highest. */
 const coil = { class: 'middle', weight: 0.24, toughness: 550, scale: 1, runsOn: true, profile: [[-13, 12], [-10, 18], [-6, 27], [0, 31], [6, 27], [10, 18], [13, 12]] } as const;
 const nextUp = (kind: string, rings: number) => ({ kind, at: [0, -24], turn: 0, joint: [0, -12], tie: -24 * rings - 11 }) as const;
+/** A long tube is four lengths of one profile, each the arm of the one before. It hangs level, so each lies on its side, foot to the left. */
+const TUBE = [[-100, 8], [-98.6, 9.8], [-96, 9.8], [-93.4, 8.6], [93.4, 8.6], [96, 9.8], [98.6, 9.8], [100, 8]] as const;
+const length = (keeps: GlassKind['keeps']) => ({ class: 'middle', weight: 0.4, toughness: 550, scale: 1.52, profile: TUBE, part: true, alike: true, snaps: true, keeps }) as const;
+const nextAlong = (kind: string) => ({ kind, at: [76, 0], turn: Math.PI / 2, joint: [38, 0] }) as const;
 const half = (keeps: GlassKind['keeps']) => ({ class: 'thick', weight: 3, toughness: 900, scale: 0.92, profile: BRICK, part: true, keeps }) as const;
 const bulbOf = (keeps: GlassKind['keeps']) => ({ class: 'middle', weight: 0.6, toughness: 480, scale: 1, profile: HOURGLASS, part: true, alike: true, keeps }) as const;
 const chunk = (cut: GlassKind['cut']) => ({ class: 'thick', weight: 8, toughness: 900, scale: 1.9, profile: BELLY, part: true, cut }) as const;
@@ -148,6 +152,10 @@ const kinds = {
   coilThird: { ...coil, part: true, arm: nextUp('coilSecond', 2) },
   coilSecond: { ...coil, part: true, arm: nextUp('coilTop', 1) },
   coilTop: { ...coil, part: true },
+  tube: { ...length([50, 100]), arm: nextAlong('tubeSecond') },
+  tubeSecond: { ...length([0, 50]), arm: nextAlong('tubeThird') },
+  tubeThird: { ...length([-50, 0]), arm: nextAlong('tubeLast') },
+  tubeLast: length([-100, -50]),
   stopper: { class: 'thin', weight: 0.2, toughness: 200, scale: 1, profile: DECANTER, part: true, keeps: [-70, -46] },
   decanterBody: { class: 'middle', weight: 1, toughness: 550, scale: 1, profile: DECANTER, part: true, keeps: [-45, 60] },
   belly: { class: 'thick', weight: 40, worth: 40, toughness: 420, scale: 1.9, profile: BELLY, part: true, into: ['crown', 'brow', 'hip', 'keel', 'cheek'] },

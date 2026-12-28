@@ -34,11 +34,13 @@ export interface Strips { cells: number; crushed: number; rays: number; between:
 const THIN: Strips = { cells: 19, crushed: 1.9, rays: 15, between: true, snaps: [1, 2.6], foot: 0, rings: [], staves: 0, bits: 66 };
 const FOOTED: Strips = { cells: 16, crushed: 1.7, rays: 10, between: false, snaps: [0.6, 1.8], foot: 0.2, rings: [], staves: 0, bits: 30 };
 const TUBE: Strips = { cells: 17, crushed: 1.5, rays: 5, between: false, snaps: [0.3, 1.2], foot: 0, rings: [], staves: 7, bits: 16 };
+const LENGTH: Strips = { ...TUBE, rays: 4, staves: 4, bits: 12 };
 export const STRIPS: Partial<Record<KindName, Strips>> = {
   flask: THIN, float: THIN, bottleNeck: THIN, chimneyRing: THIN, bottle: FOOTED, bottleBody: FOOTED, chimney: TUBE, chimneyBody: TUBE,
   bulb: { ...THIN, bits: 50 }, wine: { ...THIN, rays: 13, bits: 60 }, vials: { ...THIN, rings: [-27.5, 21.5], staves: 3, bits: 60 },
   retort: { ...THIN, cells: 17, crushed: 1.7, rays: 12, snaps: [0.8, 2], bits: 34 }, spout: { ...TUBE, rays: 4, rings: [-28, 22], staves: 3, bits: 20 },
   lantern: { ...FOOTED, foot: 0.15 }, lanternGrip: { ...TUBE, rays: 3, staves: 2, bits: 8 }, lanternLeft: { ...TUBE, rays: 3, staves: 2, bits: 10 }, lanternRight: { ...TUBE, rays: 3, staves: 2, bits: 10 },
+  tube: LENGTH, tubeSecond: LENGTH, tubeThird: LENGTH, tubeLast: LENGTH,
   hourglass: { ...FOOTED, foot: 0.12 }, hourglassTop: { ...FOOTED, foot: 0, bits: 24 }, hourglassFoot: { ...FOOTED, bits: 24 },
   decanter: { ...FOOTED, rays: 9, bits: 26 }, decanterBody: { ...FOOTED, rays: 9, bits: 26 }, stopper: { ...FOOTED, cells: 9, rays: 5, snaps: [0, 1], foot: 0, bits: 10 },
 };

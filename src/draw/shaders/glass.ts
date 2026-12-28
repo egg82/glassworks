@@ -3,7 +3,7 @@ import { MOST_FLAMES } from '../../data/light.ts';
 
 /**
  * One vertex: the piece's middle, this corner from it, where the middle lay in the whole vessel, then turn, size and how brightly it
- * is lit up, its look, and where it was snapped off: the height, and which side of that the glass is on, or 0.
+ * is lit up, its look, and the heights between which it is left: where it was snapped off above, and below.
  */
 export const GLASS_SIZES = [2, 2, 2, 3, 4, 2];
 export const GLASS_NAMES = ['c', 'q', 'm', 't', 'k', 'x'];
@@ -48,7 +48,8 @@ in vec2 l,P;flat in vec4 K;in vec2 X;flat in vec2 turn;flat in float sc;uniform 
 vec4 prof(float y){return texture(F,vec2((y+110.)/220.,(K.y+.5)/${KIND_NAMES.length}.));}
 ${TINT}
 // How far inside its broken edge a snapped piece is here. The edge has teeth, and they are small where the glass was narrow.
-float fromBreak(){if(X.y==0.)return 99.;float a=min(9.,prof(X.x+X.y).x*.35),t=l.x/max(a*.9,1.)+K.w;return (l.y-X.x)*X.y-a*mix(h1(vec2(floor(t),7.)),h1(vec2(floor(t)+1.,7.)),fract(t));}
+float fromEnd(float end,float side){if(abs(end)>500.)return 99.;float a=min(9.,prof(end+side).x*.35),t=l.x/max(a*.9,1.)+K.w;return (l.y-end)*side-a*mix(h1(vec2(floor(t),7.)),h1(vec2(floor(t)+1.,7.)),fract(t));}
+float fromBreak(){return min(fromEnd(X.x,1.),fromEnd(X.y,-1.));}
 vec3 soaks(){vec3 c=tintOf(K.x);c=mix(c,c.gbr,.07*(h1(vec2(K.w,3.))-.3));return -log(clamp(c,.02,.97));}
 vec3 behind(vec2 d,float split,float blur){vec2 u=gl_FragCoord.xy/uPicture.xy,k=vec2(d.x,-d.y)*uPicture.z/uPicture.xy;return vec3(textureLod(S,u+k*(1.-split),blur).r,textureLod(S,u+k,blur).g,textureLod(S,u+k*(1.+split),blur).b);}
 // Light carried inside the glass, coloured by it. It goes in on the side that faces a light and pools on the far side, and some
@@ -116,7 +117,7 @@ void main(){
   c+=(mirror(at,N,0.)*(.04+.5*pow(1.-clamp(N.z,0.,1.),4.))+shineOn(at,N,26.,1.)*.34)*mix(tint,vec3(1),.45);
   float w=max(fwidth(across),1e-4),al=clamp(min(across,1.-across)/w+.5,0.,1.)*K.z;al*=X.y>0.?1.-.5*X.y:1.+X.y;o=vec4(c*al,al);}`;
 
-/** A crack: place, place in the vessel, then across it from -1 to 1 with which way across is, how wide, look with how new it is, and where the piece was snapped off. */
+/** A crack: place, place in the vessel, then across it from -1 to 1 with which way across is, how wide, look with how new it is, and the heights between which the piece is left. */
 export const CRACK_SIZES = [2, 2, 4, 4, 2];
 export const CRACK_NAMES = ['p', 'l_', 'a', 'k', 'x'];
 export const CRACK_VERTEX = `

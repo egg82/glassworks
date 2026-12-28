@@ -30,7 +30,13 @@ const count = (sets: readonly SetName[]) => sets.reduce((n, s) => n + SET_PIECES
 function mixes(kit: Kit, puzzles: SetName[], from = 0, so: SetName[] = []): SetName[][] {
   const { sets, pieces } = kit, all = [...so, 'still' as const], n = count(all), here = so.length >= sets[0] && n >= pieces[0] && n <= pieces[1] ? [all] : [];
   if (so.length === sets[1]) return here;
-  return [...here, ...puzzles.flatMap((s, i) => (i < from || so.filter(q => q === s).length >= (SET_PIECES[s].most ?? ROOM.alike) ? [] : mixes(kit, puzzles, i, [...so, s])))];
+  return [...here, ...puzzles.flatMap((s, i) => (i < from || !hasPlaceFor(so, s) ? [] : mixes(kit, puzzles, i, [...so, s])))];
+}
+
+/** Not too many of one, and none that keeps pegs off beside one that must be the only such. */
+function hasPlaceFor(sets: readonly SetName[], one: SetName): boolean {
+  const beside = [...sets, one].map(s => SET_PIECES[s]).filter(s => s.pegsBesideIt);
+  return sets.filter(s => s === one).length < (SET_PIECES[one].most ?? ROOM.alike) && (beside.length < 2 || !beside.some(s => s.pegsBesideIt === 'only'));
 }
 
 /** What a room is chosen from. A `fresh` room has in it what the last pane brought. In any other, whether something that a pane brought hangs there is rolled first. */
