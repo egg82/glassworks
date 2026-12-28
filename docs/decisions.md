@@ -117,7 +117,7 @@ Broken glass is worth nothing until the player pushes it into the furnace, and t
 
 ## Automation takes over what the hand was doing
 
-Upgrades hand the player's work to the room: spikes on the floor, arrows across the screen, pegs that bounce glass. A trap
+Upgrades hand the player's work to the room: spikes on the floor, arrows across the screen, pegs that go off when glass touches them. A trap
 works by itself, run after run; the player never loads, aims or triggers it. Some upgrades hit several targets at once, for
 combos.
 

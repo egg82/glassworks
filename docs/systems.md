@@ -49,7 +49,8 @@ The values a pane can alter are the kit, in `src/data/kit.ts`. A run is started 
 | Crossbow | Acting | glass crosses its line; line; hits |
 | Saw, pendulum blade, tesla coil | Acting | always or on a clock; circle, sweep, hop; hits |
 | Fan, spring fist | Acting | always, or glass crosses; cone, line; pushes |
-| Pegs, anvil, spikes, trampoline, rolling press | Moving | surfaces: bouncy, hard, very hard, springy, moving |
+| Pegs | Moving, Acting | a hard surface; glass touches it; circle; hits |
+| Anvil, spikes, trampoline, rolling press | Moving | surfaces: hard, very hard, springy, moving |
 | Swinging hammer | Moving | a heavy hard surface on a support |
 | Lamp oil, a bell, lightning, fireflies | Acting | it breaks; circle, everywhere, hop, a few points; hits, or frees rope |
 | Hourglass, quicksilver, steel marbles | a change | time slows; the hammer hits twice; fire hits glass instead of rope |
