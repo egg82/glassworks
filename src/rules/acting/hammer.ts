@@ -38,7 +38,7 @@ function aimed(world: World, x: number, y: number): Aimed[] {
   return found.sort((a, b) => a.off - b.off).filter((a, i) => i === 0 || a.off <= ALSO_WITHIN);
 }
 
-/** Hits one piece, and throws it up and away from the pointer if it survives. Returns where the hammer met it. */
+/** Hits one piece, and throws it up and away from the pointer if it survives, or along the floor if its kind is driven. Returns where the hammer met it. */
 function strike(world: World, { glass: g, inside, x, y }: Aimed): Point {
   const { top, foot, halfWidth } = SHAPES[g.kind], kind = GLASS[g.kind];
   const side = within((g.x - x) / halfWidth, -1, 1) * 0.8, long = Math.hypot(side, 1.3), ux = side / long, uy = -1.3 / long;
@@ -49,9 +49,9 @@ function strike(world: World, { glass: g, inside, x, y }: Aimed): Point {
   // The pause after a crack is there so one touch isn't counted twice. A swing is never that.
   g.spared = 0;
   if (hit(world, g, { speed: inside ? BLOW.full : BLOW.clip, ...at, by: 'hammer' })) return [at.x, at.y];
-  const thrown = THROWN[kind.class];
-  g.vx = g.vx * 0.2 + ux * thrown;
-  g.vy = Math.min(0, g.vy) * 0.2 + uy * thrown;
+  const thrown = THROWN[kind.class], { along, up } = kind.driven ? { along: Math.sign(side || 1) * kind.driven.along, up: -kind.driven.up } : { along: ux * thrown, up: uy * thrown };
+  g.vx = g.vx * 0.2 + along;
+  g.vy = Math.min(0, g.vy) * 0.2 + up;
   g.w = ux * 5 + between(world.dice, -2.5, 2.5);
   g.hops = Math.min(g.hops, 1);
   return [at.x, at.y];
