@@ -1,4 +1,5 @@
 import { COLOURS } from '../../data/glass.ts';
+import type { Kit } from '../../data/kit.ts';
 import { BEAM, PLAY } from '../../data/room.ts';
 import { hang } from '../run.ts';
 import { emptyWorld, type World } from '../world.ts';
@@ -9,8 +10,8 @@ import { hangStill } from './still.ts';
 const MIDDLE = PLAY.width / 2;
 
 /** The room the page opens on, hung by hand: a knot of four in the middle, the still beside it, and one of most other puzzles. */
-export function firstRoom(seed: number): World {
-  const w = emptyWorld(seed);
+export function firstRoom(seed: number, kit: Kit): World {
+  const w = emptyWorld(seed, kit);
   // Four on one knot: the first thing anybody will aim at.
   const knot = ring(w, MIDDLE, 128);
   (['bulb', 'bottle', 'wine', 'flask'] as const).forEach((kind, i) => fromRing(w, knot, addGlass(w, kind, MIDDLE + (i - 1.5) * 96, i % 2 ? 480 : 400)));

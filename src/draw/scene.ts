@@ -1,4 +1,4 @@
-import { HEAT } from '../data/bolt.ts';
+import { KIT } from '../data/kit.ts';
 import { GLASS } from '../data/glass.ts';
 import { FURNACE, WINDOW } from '../data/light.ts';
 import { PILE } from '../data/pile.ts';
@@ -15,8 +15,8 @@ import type { Flash } from './flash.ts';
 import type { Stage } from './stage.ts';
 
 /** What is built into the room: the window's sky, the furnace's fire, and the brackets at the hammer's reach. */
-export function fittings(props: Props, furnace: number, bolts: number = HEAT.burners): void {
-  burners(props, bolts);
+export function fittings(props: Props, furnace: number, lit = KIT.burners, burners = KIT.burners): void {
+  drawBurners(props, lit, burners);
   props.sky(WINDOW.x, (WINDOW.top + WINDOW.bottom) / 2, WINDOW.halfWidth, (WINDOW.bottom - WINDOW.top) / 2);
   props.fire(FURNACE.x, FURNACE.foot - FURNACE.height / 2, FURNACE.halfWidth, FURNACE.height / 2, furnace);
   for (const [wall, out] of [[0, -1], [PLAY.width, 1]] as const) {
@@ -26,11 +26,11 @@ export function fittings(props: Props, furnace: number, bolts: number = HEAT.bur
   }
 }
 
-/** Five small burners up the pier, on a pipe from the furnace. They light from the bottom, and the next one glows as it comes back. */
-function burners(props: Props, lit: number): void {
+/** Small burners up the pier, on a pipe from the furnace. They light from the bottom, and the next one glows as it comes back. */
+function drawBurners(props: Props, lit: number, burners: number): void {
   const { x, lowest, apart } = BURNERS, at = (i: number) => lowest - i * apart;
-  props.bar(x + 26, lowest + 90, x + 26, at(HEAT.burners - 1) + 14, 5, COLOUR.iron);
-  for (let i = 0; i < HEAT.burners; i++) {
+  props.bar(x + 26, lowest + 90, x + 26, at(burners - 1) + 14, 5, COLOUR.iron);
+  for (let i = 0; i < burners; i++) {
     const y = at(i), share = Math.max(0, Math.min(1, lit - i + 1e-6));
     props.bar(x + 26, y + 14, x, y + 14, 4, COLOUR.iron);
     props.disc(x, y + 11, 12, COLOUR.brass, 1);

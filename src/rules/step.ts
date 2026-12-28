@@ -13,7 +13,7 @@ import type { Point, World } from './world.ts';
  * the pointer has been since then while held down, for a stroke.
  */
 export function step(world: World, press?: Point | null, drawn: readonly Point[] = []): void {
-  if (fireLit(world)) relight(world.heat);
+  if (fireLit(world)) relight(world);
   swingOn(world);
   const at = takePress(world, press);
   if (at) (at[1] >= HAMMER_LINE ? swingAt : world.fire === 'bolt' ? fire : begin)(world, ...at);

@@ -18,9 +18,6 @@ export const STREAK = {
 
 /** Heat is counted in burners, and a bolt or a stroke costs one. */
 export const HEAT = {
-  burners: 5,
-  /** Seconds for one burner to relight. */
-  relight: 1.5,
   /** What broken glass gives back, by its class. */
   back: { thin: 0.25, middle: 0.25, thick: 0.75 },
   /** A break this many seconds or fewer after the last one carries on its chain. */
