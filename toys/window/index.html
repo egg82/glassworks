@@ -10,7 +10,6 @@ canvas { cursor: none; }
 .keys { position: fixed; right: 16px; top: 14px; display: grid; gap: 8px; }
 .keys button { font: inherit; font-size: 17px; text-align: left; color: inherit; cursor: pointer; background: #120d0bdd; border: 1px solid #efe4d244; border-radius: 6px; min-height: 42px; padding: 4px 14px; }
 .keys button:hover { background: #2a1d16; }
-.keys button[aria-pressed=true] { border-color: #e9b45f; color: #ffdca3; }
 .keys button:focus-visible { outline: 2px solid #ffb45c; outline-offset: 2px; }
 #plate {
   position: fixed; left: 50%; bottom: 2.6vh; transform: translateX(-50%); display: grid; grid-template-columns: 1fr auto; column-gap: 22px; align-items: baseline;
@@ -29,10 +28,6 @@ canvas { cursor: none; }
 <body>
 <canvas id="room" aria-label="A dark workshop with a round window to fill with coloured panes"></canvas>
 <div class="keys">
-<button data-way="0" aria-pressed="true"></button>
-<button data-way="1" aria-pressed="false"></button>
-<button data-way="2" aria-pressed="false"></button>
-<button id="snap"></button>
 <button id="fresh">R &nbsp;Empty the window</button>
 </div>
 <nav><button id="mute" aria-pressed="false">Mute</button><button id="turn">Look closer</button></nav>

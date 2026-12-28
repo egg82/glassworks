@@ -5,16 +5,16 @@ import { openScreen } from '../../src/app/screen.ts';
 import { Voices } from '../../src/sound/voices.ts';
 import { Panes } from './glass.ts';
 import { middleOf, paneAt, PANES, ROSE, touches } from './panes.ts';
-import { CHOICES, play, SNAPS, WAY } from './ways.ts';
+import { ENDS, fitting, homeAt, jolt, play, poseAt, type Fitting } from './ways.ts';
 
-/** Does choosing a pane and setting it feel good? The round window from the game, ten panes, and how each clicks home. */
+/** Does choosing a pane and setting it feel good? The round window from the game, ten panes, and how each goes home. */
 const MOVES_FOR = 0.38;
 const CLOSE = { top: 58, bottom: 1318 };
 const find = <T extends HTMLElement>(q: string) => document.querySelector<T>(q)!;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const voices = new Voices(), state = new Float32Array(PANES.length * 4);
-const set: { at: number; way: number; calm: boolean }[] = [];
-let now = 0, chosen = 0, snap = 0, glass: Panes | null = null, mouse: { x: number; y: number } | null = null, shown = -1, aimed = -1;
+const voices = new Voices(), state = new Float32Array(PANES.length * 4), pose = new Float32Array(PANES.length * 4);
+const set: { at: number; fit: Fitting }[] = [];
+let now = 0, glass: Panes | null = null, mouse: { x: number; y: number } | null = null, shown = -1, aimed = -1;
 /** Close up or not, and when the view last began to move. */
 let close = false, moved = -9, painted = false;
 
@@ -76,21 +76,33 @@ function press(e: PointerEvent): void {
   look(i);
   if (!read) return;
   if (!open(i)) { if (!set[i]) voices.play('thud', 0.2, 1.6, 0); return; }
-  const way = PANES[i]!.ring === 1 ? CHOICES[chosen]!.way : WAY.key;
-  set[i] = { at: now, way, calm: calm.matches };
-  play(voices, way, i, middleOf(PANES[i]!)[0] * 0.4, snap);
+  const [u, v] = middleOf(PANES[i]!), fit = fitting(i, PANES[i]!.ring === 1, Math.hypot(u, v), calm.matches);
+  set[i] = { at: now, fit };
+  play(voices, fit, i, u * 0.4);
   look(i);
 }
 
-function choose(to: number): void {
-  chosen = to;
-  document.querySelectorAll<HTMLElement>('[data-way]').forEach((b, i) => b.setAttribute('aria-pressed', String(i === chosen)));
-}
-function nextSnap(to: number): void {
-  snap = to % SNAPS.length;
-  find('#snap').textContent = `S  Snap: ${SNAPS[snap]}`;
-}
 function empty(): void { set.length = 0; shown = -1; look(aimed); }
+
+/** Which way the panes just gone home knock what is at a place, and how hard, from 1. Only what is within `reach` of them feels it. */
+function knock(x: number, y: number, reach: number): [number, number] {
+  let kx = 0, ky = 0;
+  if (!calm.matches) set.forEach((s, i) => {
+    const [u, v] = middleOf(PANES[i]!), far = Math.hypot(x - u, y - v), hard = jolt(now - s.at - homeAt(s.fit));
+    if (far > 0 && far < reach) { kx += (hard * (x - u)) / far; ky += (hard * (y - v)) / far; }
+  });
+  return [kx, ky];
+}
+
+/** Writes down how a pane is held just now, for the shader. */
+function hold(i: number, glow: number): void {
+  const s = set[i], p = PANES[i]!;
+  if (!s) return state.set([-9, glow, 0, 0], i * 4);
+  const age = Math.max(0, now - s.at), { pivot } = s.fit, { turn, side, out, near, far, show } = poseAt(s.fit, age), [x, y] = middleOf(p), [kx, ky] = knock(x, y, 0.5);
+  const r = Math.hypot(x, y), dx = r ? x / r : 0, dy = r ? y / r : -1;
+  state.set([age - homeAt(s.fit), show, ...(pivot === ENDS[1] ? [far, near] : [near, far])], i * 4);
+  pose.set([turn, side + 0.007 * (ky * dx - kx * dy), out + 0.007 * (kx * dx + ky * dy), pivot], i * 4);
+}
 
 const screen = openScreen((stage, ms) => {
   now = ms / 1000;
@@ -104,24 +116,21 @@ const screen = openScreen((stage, ms) => {
   const hover = mouse && close ? paneAt(...place(mouse)) : -1;
   if (hover !== aimed && !(hover < 0 && shown >= 0 && !mouse)) look(hover);
   PANES.forEach((_, i) => {
-    const s = set[i], breath = calm.matches ? 1 : 0.85 + 0.15 * Math.sin(now * 2.1 + i);
-    state.set(s ? [Math.max(0, now - s.at), s.way, 0, s.calm ? 1 : 0] : [-1, 0, open(i) ? (0.24 - 0.09 * k) * breath + (i === hover ? 0.20 : 0) : 0, 0], i * 4);
+    const breath = calm.matches ? 1 : 0.85 + 0.15 * Math.sin(now * 2.1 + i);
+    hold(i, open(i) ? (0.24 - 0.09 * k) * breath + (i === hover ? 0.20 : 0) : 0);
   });
   stage.begin({ seconds: now, furnace: 0.8, flames: mouse ? [{ x: place(mouse)[0], y: place(mouse)[1], strength: 0.5 }] : [] }, () => {});
   glass ??= new Panes(find<HTMLCanvasElement>('#room').getContext('webgl2')!);
-  glass.draw(state, k);
+  glass.draw(state, pose, k, calm.matches ? 0 : 1);
   fittings(stage.props, 0.7);
   if (mouse) drawPointer(stage.props, 'bolt', ...place(mouse), true, 0);
   stage.layer();
-  const base = stage.view, v = viewNow(base.width, base.height), [cx, cy] = middle(v);
-  stage.finish({ zoom: base.scale / v.scale, shake: [cx - middle(base)[0], middle(base)[1] - cy] });
+  const base = stage.view, v = viewNow(base.width, base.height), [cx, cy] = middle(v), [kx, ky] = knock(0, 0.01, 9);
+  stage.finish({ zoom: base.scale / v.scale, shake: [cx - middle(base)[0] + kx * 2.5, middle(base)[1] - cy - ky * 2.5] });
 });
 
 if (screen) {
   const room = find('#room');
-  nextSnap(0);
-  find('#snap').onclick = () => nextSnap(snap + 1);
-  CHOICES.forEach(({ name }, i) => { const b = find<HTMLButtonElement>(`[data-way="${i}"]`); b.textContent = `${i + 1}  ${name}`; b.onclick = () => choose(i); });
   find('#fresh').onclick = empty;
   find('#turn').onclick = () => turn(!close);
   find('#mute').onclick = () => { voices.mute(!voices.muted); find('#mute').setAttribute('aria-pressed', String(voices.muted)); };
@@ -133,9 +142,7 @@ if (screen) {
   room.addEventListener('pointerdown', press);
   addEventListener('keydown', e => {
     if (e.repeat) return;
-    if (/^[123]$/.test(e.key)) choose(Number(e.key) - 1);
-    else if (e.key.toLowerCase() === 's') nextSnap(snap + 1);
-    else if (e.key.toLowerCase() === 'r') empty();
+    if (e.key.toLowerCase() === 'r') empty();
     else if (e.key === 'Escape') turn(false);
   });
   Object.assign(window, { toy: { set, state } });
