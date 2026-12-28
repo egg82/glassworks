@@ -82,6 +82,8 @@ export class Hand {
     });
     room.addEventListener('pointerleave', e => this.leave(e));
     room.addEventListener('contextmenu', e => e.preventDefault());
+    // or the browser takes the end of a push for a fling, and swallows a tap on a button just after it
+    room.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
   }
 
   private sweep(e: PointerEvent, follow: (e: PointerEvent) => Point, broom: Broom): void {
