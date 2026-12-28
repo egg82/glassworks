@@ -46,6 +46,7 @@ held up by heat, so more shots on top of that would be worth nothing.
 
 - **One drag along the floor pushes the pile into the furnace,** as far as the hand goes. The glass slides, piles up ahead of the hand
   and tips into the fire, which roars for a moment.
+- **It is over in about a second,** and the next run can start while the last of it falls in.
 - It can be done between any two runs, or never. Nothing on the floor is lost, and starting the next run is always one press.
 - The amount melted is shown once, as it goes in.
 - With reduced motion the pile fades into the fire while the hand moves.
@@ -70,22 +71,39 @@ A brisk player's path. Seven change what you do, and three are smaller. Runs are
 
 | | Pane | What it does | Base it uses | Runs |
 |---|---|---|---|---|
-| 1 | **Steady arm** | Hold to keep swinging the hammer | Acting | 1 |
-| 2 | Fourth burner | One more bolt before you wait | a change | 1.5 |
-| 3 | **Pegs** | Iron pegs in the wall. Falling glass bounces off them into other glass | Moving | 2 |
-| 4 | More hooks | One or two more set pieces hang in each room | a change | 2.5 |
-| 5 | **Fireball** | A bolt that parts every rope in a small circle | Acting | 2.5 |
-| 6 | Hotter fire | A burner comes back every 1.5 seconds | a change | 3 |
-| 7 | **Piercing bolt** | A bolt that goes on through a row of ropes. Wear this or the fireball | Acting | 3 |
-| 8 | **Spikes** | A strip of floor that shatters what lands on it | Moving | 3.5 |
-| 9 | **Steel balls** | Some jars hold them. Break one and for five seconds you throw steel balls at anything, hanging glass too | Acting | 4 |
+| 1 | **Pegs** | Iron pegs in the wall. Falling glass bounces off them into other glass | Moving | 1 |
+| 2 | **Steady arm** | Hold to keep swinging the hammer | Acting | 1.5 |
+| 3 | **Fireball** | A bolt that parts every rope in a small circle | Acting | 2 |
+| 4 | Fourth burner | One more bolt before you wait | a change | 2.5 |
+| 5 | **Steel balls** | Some jars hold them. Break one and for five seconds you throw steel balls at anything, hanging glass too | Acting | 2.5 |
+| 6 | More hooks | One or two more set pieces hang in each room | a change | 3 |
+| 7 | **Spikes** | A strip of floor that shatters what lands on it | Moving | 3 |
+| 8 | Hotter fire | A burner comes back every 1.5 seconds | a change | 3.5 |
+| 9 | **Piercing bolt** | A bolt that goes on through a row of ropes. Wear this or the fireball | Acting | 4 |
 | 10 | **Lamp oil** | Some bottles hold oil. Break one and it bursts into flame, which frees the ropes near it | Acting | 4 |
 
+- **The first pane comes after the first run, however it went.** It costs about what four small pieces are worth.
+- **It changes the very next run in plain sight,** with nothing to learn. After it, something new to do comes at least every second pane.
+- **A smaller pane must be felt in the next run.** If a player can't tell it is there, it is made bigger or dropped.
+- **Any trap can be taken down again,** so nobody has to watch the room play for them.
+- Steady arm can be held or switched on and off, for tired hands.
 - That is about 27 runs, or 20 minutes.
 - **Thick jars are not a pane.** `docs/design.md` brings them in at nine minutes, but slice 1 has them from the start and they are a
   large part of what is fun.
 - Traps place themselves, in a spot that always leaves work for the hammer. Moving them comes later.
 - Everything is data on the six bases in `docs/systems.md`. A pane that needs a rule of its own is the wrong pane.
+
+### Where this order comes from
+
+Reviews, guides and developer posts for about a dozen short upgrade games and smashing games. **It is thin:** a few top-rated reviews
+a game, and no full list of first upgrades for any of them. So it gives hints, and the owner's play decides.
+
+- Upgrades too small to notice are what players call filler (Peggle, Smashing Bottles, Tower Wizard, Astro Prospector). So the small
+  panes are big steps, and few.
+- Players like the start and tire later, once their own power or the automation leaves them watching (Nodebuster, Digseum, Keep on
+  Mining, To The Core). So traps earn under half and can be taken down.
+- One player of Keep on Mining asked for new abilities to be spread out more. So the two things found inside glass are five panes apart.
+- Nothing found supports dropping any of the ten.
 
 ## Steel balls
 
