@@ -67,7 +67,7 @@ export class Broom {
   get amount(): number { return this.burnt.left > 0 ? Math.round(this.burnt.shown) : 0; }
 
   hear(events: RuleEvent[]): void {
-    for (const e of events) if (e.type === 'shattered') dropped(this.spread, e.glass.x, worthOf(e.glass));
+    for (const e of events) if (e.type === 'shattered') dropped(this.spread, e.glass.x, worthOf(e.glass, e.counts));
   }
 
   begin(x: number): void {

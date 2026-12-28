@@ -40,6 +40,8 @@ export interface GlassKind {
   arm?: { kind: string; at: readonly [number, number]; turn: number; joint: readonly [number, number] };
   /** Snapped off something longer: the stretch of its profile that is left, from lip to foot. */
   keeps?: readonly [number, number];
+  /** One of the like parts that a piece snaps into. Each counts towards it, and the piece pays when the last of them breaks. */
+  alike?: true;
   /** When it goes, whatever of its own kind is joined to it goes next. */
   runsOn?: true;
 }
@@ -51,7 +53,7 @@ const BRICK = [[-47, 0], [-46, 54], [-42, 60], [-36, 62], [36, 62], [42, 60], [4
 const CHIMNEY = [[-76, 14], [-73, 16], [-66, 13.5], [-36, 13], [-12, 16], [6, 28], [22, 34], [36, 31], [52, 21], [62, 19], [70, 22], [74, 22]] as const;
 const HOURGLASS = [[-68, 0], [-67, 27], [-60, 29], [-56, 22], [-49, 26], [-35, 33], [-21, 27], [-8, 9], [0, 5], [8, 9], [21, 27], [35, 33], [49, 26], [56, 22], [60, 29], [67, 27], [68, 0]] as const;
 const half = (keeps: GlassKind['keeps']) => ({ class: 'thick', weight: 3, toughness: 900, scale: 0.92, profile: BRICK, part: true, keeps }) as const;
-const bulbOf = (keeps: GlassKind['keeps']) => ({ class: 'middle', weight: 0.6, toughness: 480, scale: 1, profile: HOURGLASS, part: true, keeps }) as const;
+const bulbOf = (keeps: GlassKind['keeps']) => ({ class: 'middle', weight: 0.6, toughness: 480, scale: 1, profile: HOURGLASS, part: true, alike: true, keeps }) as const;
 const chunk = (cut: GlassKind['cut']) => ({ class: 'thick', weight: 8, toughness: 900, scale: 1.9, profile: BELLY, part: true, cut }) as const;
 
 const kinds = {
