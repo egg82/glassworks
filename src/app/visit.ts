@@ -5,7 +5,7 @@ import { Approach } from '../draw/window/approach.ts';
 import { piecesOf } from '../draw/window/cut.ts';
 import { FRAME } from '../draw/window/flights.ts';
 import { RoseWindow, type PaneLook } from '../draw/window/rose.ts';
-import { canSet, isNext, isOff, isSet } from '../rules/unlocking/panes.ts';
+import { canSet, isNext, isOff, isSet, sweepPays } from '../rules/unlocking/panes.ts';
 import { middleOf, outOf, paneAt } from '../rules/unlocking/places.ts';
 import type { PaneSounds } from '../sound/panes.ts';
 import type { Game } from './game.ts';
@@ -15,6 +15,11 @@ import { Plate } from './plate.ts';
 const EDGE = 1.12;
 /** Seconds after a run in which a press on the window is taken for one more blow at the glass. */
 const LATE = 0.8;
+/** How bright the set panes are during a run, so that they aren't taken for glass that hangs, and about how many seconds the change takes. */
+const IN_RUN = 0.62, CHANGES_IN = 0.4;
+
+/** A finger can't point at anything without pressing it. */
+const hovering = (e: PointerEvent): PointerEvent | null => (e.pointerType === 'touch' ? null : e);
 
 /** The player's visits to the round window between runs: going there, choosing a pane, and setting it. */
 export class Visit {
@@ -36,6 +41,8 @@ export class Visit {
   private hoisted = 0;
   /** How many panes have been cut into pieces ahead of a press, one a frame. */
   private cut = 0;
+  /** How bright the set panes are now. */
+  private bright = 1;
 
   constructor(stage: Stage, gl: WebGL2RenderingContext, game: Game, sounds: PaneSounds, calm: () => boolean) {
     this.stage = stage;
@@ -44,7 +51,7 @@ export class Visit {
     this.calm = calm;
     this.rose = new RoseWindow(gl);
     const room = document.querySelector<HTMLElement>('#room')!;
-    room.addEventListener('pointermove', e => { this.mouse = e; });
+    room.addEventListener('pointermove', e => { this.mouse = hovering(e); });
     room.addEventListener('pointerleave', () => { this.mouse = null; });
     room.addEventListener('pointerdown', e => { if (e.button === 0) this.press(e); });
     addEventListener('keydown', e => { if (e.key === 'Escape') this.turn(false); });
@@ -80,15 +87,15 @@ export class Visit {
   }
 
   private press(e: PointerEvent): void {
-    this.mouse = e;
+    this.mouse = hovering(e);
     const at = this.place(e), inside = outOf(...at) < EDGE;
     if (!this.here) {
       if (inside && this.over !== null && this.now - this.over > LATE) this.turn(true);
       return;
     }
     if (!inside) return this.turn(false);
-    const i = this.paneAt(at), read = e.pointerType !== 'touch' || this.tapped === i;
-    this.tapped = i;
+    const i = this.paneAt(at), read = this.mouse !== null || this.tapped === i;
+    this.tapped = this.mouse ? -1 : i;
     if (i >= 0 && read) this.choose(i);
   }
 
@@ -110,22 +117,23 @@ export class Visit {
     const { kept } = this.game, { near } = this.approach, still = this.calm();
     return PANES.map((pane, i) => {
       const pointed = i === this.hover ? 0.2 : 0;
-      if (isSet(kept, pane)) return { set: true, light: isOff(kept, pane) ? 0.25 : 1 };
+      if (isSet(kept, pane)) return { set: true, light: this.bright * (isOff(kept, pane) ? 0.25 : 1) };
       if (!isNext(kept, pane)) return { set: false, light: 0 };
-      if (!canSet(kept, pane)) return { set: false, light: (0.04 + pointed * 0.4) * near };
+      // a fainter light that keeps still: the glass on the floor would pay for it
+      if (!canSet(kept, pane)) return { set: false, light: sweepPays(kept, pane) ? 0.1 + pointed * 0.4 : (0.04 + pointed * 0.4) * near };
       return { set: false, light: (0.24 + 0.1 * near) * (still ? 1 : 0.85 + 0.15 * Math.sin(this.now * 2.1 + i)) + pointed };
     });
   }
 
   advance(now: number): void {
-    const { approach, game, rose } = this;
+    const { approach, game, rose } = this, to = this.allowed ? 1 : IN_RUN;
+    this.bright += (to - this.bright) * (this.calm() ? 1 : 1 - Math.exp((this.now - now) / CHANGES_IN));
     this.now = now;
     this.over = game.world.run.over ? this.over ?? now : null;
     approach.advance(this.stage, now, this.calm());
     this.hoisted = game.world.run.over ? Math.max(this.hoisted, approach.near) : approach.near;
     if (this.here && this.cut < PANES.length) piecesOf(this.cut++);
-    const finger = this.mouse?.pointerType === 'touch';
-    this.hover = !this.here ? -1 : finger ? this.tapped : this.mouse ? this.paneAt(this.place(this.mouse)) : -1;
+    this.hover = !this.here ? -1 : this.mouse ? this.paneAt(this.place(this.mouse)) : this.tapped;
     this.plate.show(this.here, game.kept, this.hover < 0 ? null : PANES[this.hover]!);
     rose.advance(now, this.looks());
     for (const { pane, at, filling } of rose.fresh)
@@ -145,7 +153,7 @@ export class Visit {
   }
 
   drawHand(): void {
-    if (this.here && this.mouse && this.mouse.pointerType !== 'touch') drawPointer(this.stage.props, 'bolt', ...this.place(this.mouse), true, 0);
+    if (this.here && this.mouse) drawPointer(this.stage.props, 'bolt', ...this.place(this.mouse), true, 0);
   }
 
   /** The room's own jolt, with the approach and what a snap adds to it. */

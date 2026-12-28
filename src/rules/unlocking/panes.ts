@@ -11,6 +11,9 @@ export const isNext = (kept: Saved, pane: Pane): boolean =>
 
 export const canSet = (kept: Saved, pane: Pane): boolean => isNext(kept, pane) && kept.melted >= pane.price;
 
+/** It could be paid for if the glass on the floor were melted too. */
+export const sweepPays = (kept: Saved, pane: Pane): boolean => isNext(kept, pane) && kept.melted + kept.floor >= pane.price;
+
 /** Pays for a pane and sets it. What can't be set changes nothing. */
 export const setPane = (kept: Saved, pane: Pane): Saved =>
   canSet(kept, pane) ? { ...kept, melted: kept.melted - pane.price, panes: [...kept.panes, pane.name] } : kept;
