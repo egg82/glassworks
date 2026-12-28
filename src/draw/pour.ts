@@ -14,6 +14,8 @@ export const STOPS = PLAY.width + 140;
 const POURED = 170, FULL = 72000, FEWEST = 8;
 /** The furnace flares by how many shards go in a second, up to `most`, evened out over about twice `over` seconds. One counts `from` this far on its way, to make up for that. */
 const FLARES = { most: 400, over: 0.09, from: 0.55 } as const;
+/** With reduced motion it is evened out over this instead, so that the fire swells slowly. */
+const SWELLS = 0.45;
 /** How many shards unbroken glass counts as when it goes in. */
 const WHOLE = 14;
 
@@ -47,10 +49,14 @@ export class Pour {
 
   begin(): void { this.poured = 0; }
 
-  /** Glass tumbles off the heap into the furnace, until `part` of it has gone. */
+  /** Glass tumbles off the heap into the furnace, until `part` of it has gone. With reduced motion only the fire shows that it went in. */
   from(push: Push, { at, front }: { at: number; front: number }, part: number, bed: Bed, seconds: number): void {
     const all = Math.max(FEWEST, POURED * Math.min(1, push.glass / FULL));
     for (; this.poured < Math.floor(all * Math.min(1, part)); this.poured++) {
+      if (this.sparks.calm()) {
+        this.fed++;
+        continue;
+      }
       const shard = loose(this.pile);
       if (!shard) return;
       const x = between(Math.max(at, STOPS - 260), Math.min(front, STOPS + 40)), from = [x, FLOOR - bed.at(x) * between(0.35, 1) - 10] as const;
@@ -82,7 +88,7 @@ export class Pour {
   /** The fire swells and sinks with what goes in, once and smoothly. */
   private burn(seconds: number): void {
     if (!seconds) return;
-    const { rate } = this, share = 1 - Math.exp(-seconds / FLARES.over);
+    const { rate } = this, share = 1 - Math.exp(-seconds / (this.sparks.calm() ? SWELLS : FLARES.over));
     rate[0] += (this.fed / seconds - rate[0]) * share;
     rate[1] += (rate[0] - rate[1]) * share;
     this.fed = 0;

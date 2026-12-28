@@ -40,11 +40,12 @@ const sum = (all: Iterable<number>): number => { let t = 0; for (const v of all)
 
 /** The heap of glass in front of the hand, and what falls from it into the furnace. It shapes the pile, and tells nobody what it is worth. */
 export class Heap {
-  readonly carried = new Carried();
+  readonly carried: Carried;
   private pour: Pour;
   private bed: Bed;
   private pile: Pile;
   private profiles: WebGLTexture;
+  private calm: () => boolean;
   /** How high the painted glass reaches in each column. */
   private filled = new Float32Array(COLUMNS + 2 * EDGE);
   /** Where the hand and the heap's front were when it was last drawn. */
@@ -64,6 +65,8 @@ export class Heap {
     this.pile = pile;
     this.profiles = profiles;
     this.pour = new Pour(pile, sparks);
+    this.calm = sparks.calm;
+    this.carried = new Carried(sparks.calm);
   }
 
   /** How much brighter the furnace burns for the glass that has just gone in, from 0 to 1. */
@@ -121,7 +124,7 @@ export class Heap {
       filled[i] = Math.min(all[i]!, x < moved ? before[Math.max(0, Math.round(indexOf(x - by)))]! : before[i]!);
     }
     this.pile.plough(this.bed, { bare: push.from || LEFT - PAST, at: at < STOPS ? at : RIGHT + PAST, moved, by, end: front });
-    this.fill(at, front, by * 0.12);
+    this.fill(at, front, this.calm() ? 0 : by * 0.12);
     this.roll(at, front - at, by);
     this.was = { at, front };
   }
@@ -177,9 +180,9 @@ export class Heap {
     if (like && x > LEFT && x < RIGHT) out.push({ ...like, x, y: FLOOR - height + like.sunk * 0.8, turn: between(0, 6.3), tilt: between(-0.85, 0.85), axis: between(0, 6.3) });
   }
 
-  /** Glass rolls over the top of the heap and down its front, as far as the heap moves. */
+  /** Glass rolls over the top of the heap and down its front, as far as the heap moves. With reduced motion none does. */
   private roll(at: number, long: number, by: number): void {
-    const many = Math.round((ROLLING * long) / HEAP.longest);
+    const many = this.calm() ? 0 : Math.round((ROLLING * long) / HEAP.longest);
     while (this.rollers.length < many) {
       const shard = loose(this.pile);
       if (!shard) break;
