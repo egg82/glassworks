@@ -9,6 +9,7 @@ import type { Glass, Mass, World } from '../rules/world.ts';
 import { drawBalls, drawHeaps, IN_ROW } from './balls.ts';
 import { placeOn, poseOf, ropePath, type Pose } from './pose.ts';
 import { drawPegs } from './pegs.ts';
+import { drawSpikes } from './spikes.ts';
 import { COLOUR, type Props } from './props.ts';
 import type { Broken } from './broken.ts';
 import type { Fires } from './fires.ts';
@@ -158,6 +159,7 @@ function drawThings(stage: Stage, world: World, part: number, broken: Broken, fi
   if (loose) fires?.planks.draw(props, fires.sparks.calm());
   if (hung) fires?.tails.draw(props);
   if (hung) drawPegs(props, world.pegs);
+  if (loose && world.spikes) drawSpikes(props, world.spikes);
   if (loose) for (const r of fires?.rings ?? []) ring(props, r, part, false);
   const poses = [...world.glass.map(g => [g, poseOf(g, part)] as const), ...(loose ? broken.waiting() : []).map(g => [g, poseOf(g, 1)] as const), ...carried];
   for (const [g, at] of poses) if (NECKED.has(g.kind)) yoke(props, g, at);
@@ -175,6 +177,7 @@ function drawThings(stage: Stage, world: World, part: number, broken: Broken, fi
   if (!loose) return;
   stage.settle(broken.shards);
   for (const [g, at] of poses) if (at.y + SHAPES[g.kind].reach > FLOOR - PILE.ankles) stage.pile.drawFront(at.x, SHAPES[g.kind].reach);
+  if (world.spikes?.up) stage.pile.drawFront(world.spikes.x, world.spikes.half);
   for (const s of broken.shards.all) vessels.shard(s);
   stage.layer();
   drawBalls(props, world, part);

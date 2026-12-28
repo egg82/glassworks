@@ -11,6 +11,8 @@ export const COLOUR = {
 
 const SQUARE = [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]] as const;
 const STRIP = [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]] as const;
+/** How many lengths a spike is drawn in, and half the width of its point. */
+const SPIKE_RINGS = 6, SPIKE_TIP = 0.7;
 const MOST_VERTICES = 60000;
 /** A link of chain: from one link to the next, from its middle to its end, to its side, and how thick its iron is. */
 const LINK = { pitch: 15, half: 10, wide: 6, thick: 2.2 } as const;
@@ -38,15 +40,21 @@ export class Props {
     this.strip(x0, y0, x1, y1, r, c, cover, KIND[kind]);
   }
 
+  /** A round spike standing on a place, `r` thick on each side at its foot. It is short bars, each narrower than the one below. */
+  spike(x: number, foot: number, tall: number, r: number, c: Rgb): void {
+    const at = (k: number) => [foot - (tall * k) / SPIKE_RINGS, r * (1 - k / SPIKE_RINGS) + SPIKE_TIP] as const;
+    for (let k = 0; k < SPIKE_RINGS; k++) this.strip(x, at(k)[0], x, at(k + 1)[0], at(k)[1], c, 1, KIND.bar, at(k + 1)[1]);
+  }
+
   /** A line of light, soft at its sides. */
   streak(x0: number, y0: number, x1: number, y1: number, r: number, c: Rgb, strength: number): void {
     this.strip(x0, y0, x1, y1, r, c, strength, KIND.streak);
   }
 
-  private strip(x0: number, y0: number, x1: number, y1: number, r: number, c: Rgb, alpha: number, kind: number): void {
+  private strip(x0: number, y0: number, x1: number, y1: number, r: number, c: Rgb, alpha: number, kind: number, end = r): void {
     const l = Math.hypot(x1 - x0, y1 - y0) || 1, nx = -(y1 - y0) / l, ny = (x1 - x0) / l, turn = Math.atan2(ny, nx), wide = 1 + 1 / r;
     for (const [i, j] of STRIP) {
-      const reach = r * i * wide;
+      const reach = (j ? end : r) * i * wide;
       this.batch.add(x0 + (x1 - x0) * j + nx * reach, y0 + (y1 - y0) * j + ny * reach, i * wide, j * l, ...c, alpha, kind, turn, r);
     }
   }
