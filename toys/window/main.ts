@@ -8,6 +8,7 @@ import { fillingOf, flare, glowLeft, hear, isFilling, roar, type Filled } from '
 import { Panes } from './glass.ts';
 import { middleOf, paneAt, PANES, ROSE, touches } from './panes.ts';
 import { GONE, Pieces } from './pieces.ts';
+import { RINGS } from './rings.ts';
 import { ENDS, fitting, homeAt, jolt, play, poseAt, type Fitting } from './ways.ts';
 
 /** Does choosing a pane and setting it feel good? The round window from the game, ten panes, and how each goes home. */
@@ -21,6 +22,10 @@ const set: { at: number; fit: Fitting | Filled; heard: number }[] = [];
 let whole = false, now = 0, glass: Panes | null = null, pieces: Pieces | null = null, mouse: { x: number; y: number } | null = null, shown = -1, aimed = -1;
 /** Close up or not, and when the view last began to move. */
 let close = false, moved = -9, painted = false;
+/** Which of the rings a set pane gives. */
+let chosen = 0;
+/** The note and the panes already set that a ring is tried out on. */
+const TRY = { pane: 5, others: [0, 2, 4] };
 
 const open = (i: number) => !set[i] && (PANES[i]!.ring === 0 || PANES.some((p, k) => set[k] && touches(p, PANES[i]!)));
 
@@ -82,7 +87,7 @@ function press(e: PointerEvent): void {
   if (!open(i)) { if (!set[i]) voices.play('thud', 0.2, 1.6, 0); return; }
   const [u, v] = middleOf(PANES[i]!), out = Math.hypot(u, v), fit = whole ? fitting(i, PANES[i]!.ring === 1, out, calm.matches) : fillingOf(i, PIECES[i]!, out, calm.matches);
   set[i] = { at: now, fit, heard: 0 };
-  if (whole) play(voices, fit, i, u * 0.4); else roar(voices);
+  if (whole) play(voices, fit, u * 0.4, ringOf(i)); else roar(voices);
   look(i);
 }
 
@@ -90,6 +95,22 @@ function press(e: PointerEvent): void {
 function change(): void {
   whole = !whole;
   find('#way').innerHTML = `W &nbsp;${whole ? 'Fill it with pieces' : 'Set it whole'}`;
+}
+
+/** What rings pane `i` when it gets home, over the panes set before it, in the order they were set. */
+function ringOf(i: number): (home: number) => void {
+  return home => {
+    const before = set.flatMap((s, k) => s && s.at < set[i]!.at ? [{ k, at: s.at }] : []).sort((a, b) => a.at - b.at);
+    RINGS[chosen]!.sound(voices, i, home, before.map(s => s.k));
+  };
+}
+
+/** Steps to the next ring and tries it out. */
+function nextRing(): void {
+  chosen = (chosen + 1) % RINGS.length;
+  find('#ring').innerHTML = `E &nbsp;Ring: ${RINGS[chosen]!.name}`;
+  voices.wake();
+  RINGS[chosen]!.sound(voices, TRY.pane, 0, TRY.others);
 }
 
 function empty(): void { set.length = 0; shown = -1; look(aimed); }
@@ -122,7 +143,7 @@ function fill(i: number): void {
   const s = set[i], [x, y] = middleOf(PANES[i]!);
   if (!s || !isFilling(s.fit)) return;
   const age = Math.max(0, now - s.at), since = age - homeAt(s.fit), [kx, ky] = knock(x, y, 0.5);
-  s.heard = hear(voices, s.fit, i, x * 0.4, age, s.heard);
+  s.heard = hear(voices, s.fit, i, x * 0.4, age, s.heard, ringOf(i));
   if (since < GONE) pieces!.add(i, s.fit.filling, age, since, [kx * 0.005 * ROSE.r, ky * 0.005 * ROSE.r]);
 }
 
@@ -159,6 +180,7 @@ const screen = openScreen((stage, ms) => {
 if (screen) {
   const room = find('#room');
   find('#way').onclick = change;
+  find('#ring').onclick = nextRing;
   find('#fresh').onclick = empty;
   find('#turn').onclick = () => turn(!close);
   find('#mute').onclick = () => { voices.mute(!voices.muted); find('#mute').setAttribute('aria-pressed', String(voices.muted)); };
@@ -172,6 +194,7 @@ if (screen) {
     if (e.repeat) return;
     if (e.key.toLowerCase() === 'r') empty();
     else if (e.key.toLowerCase() === 'w') change();
+    else if (e.key.toLowerCase() === 'e') nextRing();
     else if (e.key === 'Escape') turn(false);
   });
   Object.assign(window, { toy: { set, state } });

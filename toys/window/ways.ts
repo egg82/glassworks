@@ -106,10 +106,9 @@ export function snap(voices: Voices, pan: number, at: number): void {
 
 const SOUNDS = { tap, clunk, snap };
 /** Everything a pane sounds like on its way home, timed from the press, and then it rings. */
-export function play(voices: Voices, fit: Fitting, pane: number, pan: number): void {
-  const home = homeAt(fit);
+export function play(voices: Voices, fit: Fitting, pan: number, ringAt: (home: number) => void): void {
   fit.moves.forEach((m, k) => { if (m.sound) SOUNDS[m.sound](voices, pan, m.at * FRAME, k); });
-  ring(voices, pane, home);
+  ringAt(homeAt(fit));
 }
 
 /** A pane rings on its own note, just after it snaps. */

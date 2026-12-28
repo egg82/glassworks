@@ -159,10 +159,13 @@ export class Voices {
     oldest.source.stop(now + .06);
   }
 
-  /** An oscillator note that starts `after` seconds from now and dies away, sliding to `slide` Hz if given. */
+  /**
+   * An oscillator note that starts `after` seconds from now, swells over `rise` seconds and dies away, sliding to `slide`
+   * Hz if given. `length` counts the rise, so keep the rise shorter.
+   */
   tone(
     frequency: number, after: number, length: number, level: number,
-    pan = 0, type: OscillatorType = 'sine', slide = 0,
+    pan = 0, type: OscillatorType = 'sine', slide = 0, rise = .003,
   ): void {
     if (!this.awake || this.tones > 44) return;
     const { context, input } = this.awake;
@@ -174,7 +177,7 @@ export class Voices {
     oscillator.frequency.setValueAtTime(frequency, start);
     if (slide) oscillator.frequency.exponentialRampToValueAtTime(slide, start + length);
     gain.gain.setValueAtTime(0, start);
-    gain.gain.linearRampToValueAtTime(level, start + .003);
+    gain.gain.linearRampToValueAtTime(level, start + rise);
     gain.gain.exponentialRampToValueAtTime(.0001, start + length);
     panner.pan.value = pan;
     oscillator.connect(gain);
