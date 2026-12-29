@@ -93,6 +93,7 @@ export class Pile {
     const { gl } = this, lo = Math.max(0, Math.floor(from - BED.left) - 60), wide = Math.min(BED.width, Math.ceil(was - BED.left) + 60) - lo;
     for (let i = Math.max(0, Math.ceil(indexOf(from))); i < bed.all.length; i++) bed.all[i] = 0;
     this.measure(bed);
+    if (wide <= 0) return;
     gl.enable(gl.SCISSOR_TEST);
     gl.scissor(lo, 0, wide, BED.height);
     pass(gl, this.programs.clear, this.spare, { A: this.bed.textures[0]!, B: this.bed.textures[1]!, uFrom: from });
