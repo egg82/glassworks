@@ -36,7 +36,7 @@ function reachAt(x: number, share: number): readonly [up: number, down: number] 
 
 /** A piece of broken glass like any on the heap. */
 export function scrap(dice: Dice, hue: number): Shard {
-  const corners = 4 + Math.floor(roll(dice) * 3), size = 11 + 24 * roll(dice) ** 1.6, flat = between(dice, 0.5, 0.95), first = roll(dice) * 6.3;
+  const corners = 3 + Math.floor(roll(dice) * 3), size = 15 + 30 * roll(dice) ** 1.6, flat = between(dice, 0.3, 0.8), first = roll(dice) * 6.3;
   const outline = Array.from({ length: corners }, (_, i) => first + ((i + between(dice, -0.3, 0.3)) * Math.PI * 2) / corners).map((a): Point => [Math.cos(a) * size, Math.sin(a) * size * flat]);
   return {
     glass: { id: Math.floor(roll(dice) * 9999), kind: 'brick', hue }, outline, middle: [0, 0], x: 0, y: 0, vx: 0, vy: 0, turn: between(dice, 0, 6.3), spin: between(dice, -1, 1), axis: between(dice, 0, 6.3),
