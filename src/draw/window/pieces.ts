@@ -14,15 +14,15 @@ void main(){P=at;l=home;edge=how.x;K=vec4(how.yzw,more.x);M=more.yz;gl_Position=
 const PIECE = `${GLASS}${HOT}
 in vec2 l;in float edge;flat in vec4 K;flat in vec2 M;uniform float lively;out vec4 o;
 void main(){
-  int i=int(K.z+.5);float ring=spot[i].z,px=1.2/(${ROSE.r.toFixed(4)}*uPicture.z),d=shape(ring,l),in_=smoothstep(px,-px,d)*(M.y<-1.5?1.:K.w);if(in_<=0.)discard;
+  int i=int(K.z+.5);float ring=spot[i].z,px=1.2/(${ROSE.r.toFixed(4)}*uPicture.z),d=shape(ring,l),in_=smoothstep(px,-px,d)*(M.y<-1.5?1.:K.w);vec2 dir=spot[i].xy,at=vec2(-dir.y,dir.x)*l.x+dir*l.y;in_*=mix(1.,past(ring,at,dir,px),K.y);if(in_<=0.)discard; // what is set lies behind the ribs
   vec3 pale=mix(tint[i].rgb,vec3(1.,.86,.62),.45);float glass=smoothstep(-.012,-.016,d),line=smoothstep(.0018+px,.0018-px,edge)*glass,halo=exp(-edge*110.)*glass; // no line crosses the lead round the pane
   if(M.y>=0.){ // home: the lines close, and light runs across from the furnace's side
-    vec2 dir=spot[i].xy,at=vec2(-dir.y,dir.x)*l.x+dir*(l.y-spot[i].w);float run=dot(at,vec2(-.8,-.6))+.34-M.y*2.6;
+    float run=dot(at-dir*spot[i].w,vec2(-.8,-.6))+.34-M.y*2.6;
     o=vec4((pale*(line*1.3+halo*.25)*smoothstep(.13,0.,M.y)+(tint[i].rgb+.15)*1.6*exp(-run*run*300.)*lively)*in_,0);return;}
   float came=smoothstep(.0032+px,.0032-px,edge); // lead is laid along every cut
-  if(M.y<-1.5&&K.w<.99){o=vec4(tint[i].rgb*.5+.12,1)*line*K.w*mix(.35,1.,look)*M.x;return;}
-  if(M.y<-1.5){float t;vec3 g=glassAt(i,l,d,mix(.14,.62,look)*M.x,t);g=mix(g,leadOf(ring,l,d,spot[i].xy,vec2(0),px),max(leadAt(d,1.,px),came));o=vec4(g,1)*in_;return;}
-  float thin;vec3 c=glassAt(i,l,d,mix(.14,.62,look)*.6*mix(2.,1.,K.y),thin);
+  if(M.y<-1.5&&K.w<.99){o=vec4(tint[i].rgb*.5+.12,1)*line*in_*K.w*mix(.35,1.,look)*M.x;return;}
+  if(M.y<-1.5){float t;vec3 g=glassAt(i,l,d,mix(.14,.62,look)*M.x,t)*shadeAt(ring,at,dir);g=mix(g,leadOf(ring,l,d,spot[i].xy,vec2(0),px),max(leadAt(d,1.,px),came));o=vec4(g,1)*in_;return;}
+  float thin;vec3 c=glassAt(i,l,d,mix(.14,.62,look)*.6*mix(2.,1.,K.y),thin)*mix(1.,shadeAt(ring,at,dir),K.y);
   c=mix(c,leadOf(ring,l,d,spot[i].xy,vec2(0),px),leadAt(d,thin,px)*K.y);
   float warm=smoothstep(.12,.5,K.x); // its own colour comes only once the red has gone, or a blue pane's pieces turn pink
   c=c*(1.-.92*warm)+hot(K.x)*(.55+.45*exp(-edge*60.))+M.x*mix(tint[i].rgb+.25,vec3(1.,.45,.12),warm)+mix(pale,vec3(1.,.38,.08),warm)*(line*.8+halo*.12);

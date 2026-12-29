@@ -3,6 +3,7 @@ import { WALL_Z } from '../../data/light.ts';
 import { PANES } from '../../data/panes.ts';
 import { PLAY, ROSE } from '../../data/room.ts';
 import { middleOf } from '../../rules/unlocking/places.ts';
+import { BEFORE } from './recess.ts';
 import { SKIRTING } from './room.ts';
 import { f } from './sides.ts';
 
@@ -14,7 +15,7 @@ export const SPOT = new Float32Array(PANES.flatMap(p => { const [x, y] = middleO
 
 /** What a pane is made of, for whatever draws one or a piece of one. `P` is a place in the room. */
 export const GLASS = `
-in vec2 P;uniform vec4 tint[${N}],spot[${N}];uniform float look;
+in vec2 P;uniform vec4 tint[${N}],spot[${N}];uniform float look;${BEFORE}
 const float SA=.2588190,CA=.9659258;
 float quat(vec2 p,float c,float r){p=abs(p);p=p.x>p.y?p:p.yx;return min(length(p-vec2(c,0.))-r,length(p)-c*1.12);}
 // how far a place lies outside a pane. The same shapes as the openings in the room's own shader; y runs outward
@@ -22,6 +23,10 @@ float shape(float ring,vec2 q){float r=length(q);vec2 s=vec2(abs(q.x),q.y);
   if(ring<.5)return min(quat(q,.070,.052),max(r-.176,.013-quat(q,.070,.052)));
   if(ring>1.5)return length(q-vec2(0,.842))-.080;
   return min(max(max(s.x*CA-s.y*SA+.013,.206-r),s.y-.590),min(min(length(q-vec2(0,.655))-.070,length(q-vec2(0,.590))-.092),length(s-vec2(.075,.605))-.062));}
+vec2 across(vec2 q,vec2 dir){return vec2(dot(q,vec2(-dir.y,dir.x)),dot(q,dir));}
+// how much of a pane is seen past the ribs in front of it, and how much light their shadow leaves. q: a place on the glass, from the window's middle
+float past(float ring,vec2 q,vec2 dir,float px){return smoothstep(px,-px,max(shape(ring,across(before(q,RIBS),dir)),shape(ring,across(before(q,RIBS*.5),dir))));}
+float shadeAt(float ring,vec2 q,vec2 dir){return mix(.30,1.,smoothstep(.006,-.026,shape(ring,across(q+TO_FIRE,dir))));}
 // the thin leads inside a pane, and which piece of it this is
 float inner(float ring,vec2 q,out float bit){bit=0.;if(ring<.5){bit=step(0.,-quat(q,.070,.052))*2.;return 1.;}
   if(ring>1.5){float r=length(q-vec2(0,.842));bit=step(.042,r)*2.;vec2 c=abs(q-vec2(0,.842));return min(abs(r-.042),r>.042?min(c.x,c.y):1.);}
@@ -43,21 +48,22 @@ vec3 leadOf(float ring,vec2 l,float d,vec2 dir,vec2 lean,float px){
 /** One square a pane, just big enough for it, or for its dust. `pane`: seconds since it went home, or -9 while its opening is empty; its light; and how far a snap beside it has pushed it, in window units. While it is open the third is how brightly the parts that are filled shine on the floor. */
 export const PANE_VERTEX = `uniform vec4 pane[${N}],spot[${N}];uniform float dust;out vec2 P;flat out int I;
 void main(){I=gl_InstanceID;vec4 s=spot[I];bool shown=dust>.5?pane[I].x>=0.&&pane[I].x<.7:pane[I].x>=0.||pane[I].y>0.;
-  float half_=!shown?0.:dust>.5?.42:s.z<.5?.2:s.z<1.5?.32:.1;
+  float half_=!shown?0.:dust>.5?.42:s.z<.5?.2:s.z<1.5?.32:.12;
   P=vec2(${f(ROSE.x)},${f(ROSE.y)})+(s.xy*s.w+(vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.)*half_)*${f(ROSE.r)};gl_Position=vec4(P*uMap.xy+uMap.zw,0,1);}`;
 
 const PLACE = `uniform vec4 pane[${N}];flat in int I;out vec4 o;
-vec2 across(vec2 q,vec2 dir){return vec2(dot(q,vec2(-dir.y,dir.x)),dot(q,dir));}
 `;
 
 /** A pane that is home, or the light behind one that isn't. */
 export const PANE = `${GLASS}${PLACE}
 void main(){
   float since=pane[I].x,ring=spot[I].z,px=1.2/(${f(ROSE.r)}*uPicture.z);vec2 dir=spot[I].xy,q=(P-vec2(${f(ROSE.x)},${f(ROSE.y)}))/${f(ROSE.r)},l=across(q-(since<0.?vec2(0):pane[I].zw),dir);
-  float d=shape(ring,l);if(d>px)discard;
-  if(since<0.){o=vec4(tint[I].rgb*pane[I].y*(.30+.70*exp(d*26.))*smoothstep(0.,-.010,d),0);return;}
+  float d=shape(ring,l),seen=past(ring,q,dir,px);if(seen<=0.)discard;
+  // light from behind: no rib throws a shadow in it, and it lies on the ribs' sides as well
+  if(since<0.){o=vec4(tint[I].rgb*pane[I].y*(.75+.55*exp(shape(ring,across(before(q,RIBS),dir))*26.))*seen,0);return;}
+  if(d>px)discard;float lit=shadeAt(ring,q,dir);
   float thin;vec3 c=glassAt(I,l,d,(mix(.14,.62,look)+1.5*exp(-since*2.6)*smoothstep(-.03,.08,since))*pane[I].y,thin);
-  c=mix(c,leadOf(ring,l,d,dir,vec2(0),px),leadAt(d,thin,px));o=vec4(c,1)*smoothstep(px,-px,d);}`;
+  c=mix(c,leadOf(ring,l,d,dir,vec2(0),px),leadAt(d,thin,px));o=vec4(c*lit,1)*smoothstep(px,-px,d)*seen;}`;
 
 /** Dust jumps out of the joint all round a pane that has just gone home, and sinks. */
 export const DUST = `${GLASS}${PLACE}
