@@ -28,11 +28,15 @@ export const PILE_VERTEX = `
 uniform float uTop,uLift;uniform vec2 uSpan;out vec2 P;
 void main(){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1);P=vec2(mix(uSpan.x,uSpan.y,q.x),mix(uTop-uLift,${f(BED.top + BED.height)},q.y));gl_Position=vec4(P*uMap.xy+uMap.zw,0,1);}`;
 
-/** The pile under this moment's lights. uFront: 1 for only the strip that glass stands behind. */
+/** How wide a strip of the pile is in the air behind the front of a ring along the floor. */
+const RING_HOP = 130;
+
+/** The pile under this moment's lights. uFront: 1 for only the strip that glass stands behind. uRing: from where a ring runs, how far it has got, and how high it lifts the pile. */
 export const PILE_FRAGMENT = `
-in vec2 P;uniform sampler2D A,B,D;uniform float uLift,uFront;out vec4 o;
+in vec2 P;uniform sampler2D A,B,D;uniform float uLift,uFront;uniform vec3 uRing;out vec4 o;
 void main(){
-  vec2 p=vec2(P.x,P.y+uLift*min(1.,(${f(BED.top + BED.height)}-P.y)/60.)),q=vec2((p.x+${f(-BED.left)})/${f(BED.width)},(p.y-${f(BED.top)})/${f(BED.height)});vec4 a=texture(A,q),b=texture(B,q);if(a.a<.01){o=vec4(0);return;}
+  float hops=uRing.z*max(0.,1.-abs(abs(P.x-uRing.x)-uRing.y+${f(RING_HOP / 2)})/${f(RING_HOP / 2)});
+  vec2 p=vec2(P.x,P.y+(uLift+hops)*min(1.,(${f(BED.top + BED.height)}-P.y)/60.)),q=vec2((p.x+${f(-BED.left)})/${f(BED.width)},(p.y-${f(BED.top)})/${f(BED.height)});vec4 a=texture(A,q),b=texture(B,q);if(a.a<.01){o=vec4(0);return;}
   vec3 al=a.rgb/a.a;b.xyz/=max(b.a,.01);vec2 n=b.xy*2.-1.;vec3 N=normalize(vec3(n,sqrt(max(.02,1.-dot(n,n)))));
   // whole shards stand in front or behind: which way each one faces moves the line for all of it
   float cover=uFront>.5?smoothstep(-1.5,1.5,p.y-${f(FLOOR - PILE.ankles)}-(n.x+n.y)*9.)*smoothstep(.3,.8,b.a):1.;if(cover<=0.){o=vec4(0);return;}

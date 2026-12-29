@@ -13,6 +13,7 @@ import { COLOUR, type Props } from './props.ts';
 import { circle, Rings } from './rings.ts';
 import { onSide } from './shaders/sides.ts';
 import type { Flame } from './shared.ts';
+import { drawShocks } from './shocks.ts';
 import type { Sparks } from './sparks.ts';
 import { Tails } from './tails.ts';
 import { Trail } from './trail.ts';
@@ -146,6 +147,7 @@ export class Fires {
     this.tails.drawFlames(props);
     this.trail.draw(props);
     this.rounds.draw(props, calm);
+    drawShocks(props, world, part, calm);
     this.flares.draw(props, part);
     const big = world.kit.fireball ? 1.6 : 1;
     for (const b of world.bolts) {

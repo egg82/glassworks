@@ -25,6 +25,8 @@ export interface Kit {
   readonly fireball: number;
   /** Seconds that a jar of steel balls lasts, or 0 when no jar holds any. */
   readonly balls: number;
+  /** How far along the floor a blow on it sends a ring to each side, or 0 when it sends none. */
+  readonly shock: number;
 }
 
 /** How full a room hangs, by how many panes are set. The last goes for every number after it. */
@@ -37,6 +39,6 @@ export const HANGS: readonly Pick<Kit, 'sets' | 'pieces'>[] = [
 ];
 
 /** What a new game starts with. The panes climb from here back up to about the other one. */
-export const START: Kit = { ...HANGS[0]!, panes: 0, burners: 3, relight: 2, pegs: 0, blast: 260, spikes: 0, steady: 0, fireball: 0, pierces: 0, flares: 0, balls: 0 };
+export const START: Kit = { ...HANGS[0]!, panes: 0, burners: 3, relight: 2, pegs: 0, blast: 260, spikes: 0, steady: 0, fireball: 0, pierces: 0, flares: 0, balls: 0, shock: 0 };
 
-export const KIT: Kit = { panes: 0, burners: 5, relight: 1.5, sets: [4, 5], pieces: [16, 20], pegs: 0, blast: 260, spikes: 0, steady: 0, fireball: 0, pierces: 0, flares: 0, balls: 0 };
+export const KIT: Kit = { panes: 0, burners: 5, relight: 1.5, sets: [4, 5], pieces: [16, 20], pegs: 0, blast: 260, spikes: 0, steady: 0, fireball: 0, pierces: 0, flares: 0, balls: 0, shock: 0 };

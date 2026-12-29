@@ -57,6 +57,8 @@ export interface Glass extends Body {
   burnt?: true;
   /** A jar with steel balls in it. */
   balls?: true;
+  /** A ring along the floor has thrown it up, and it hasn't landed since. */
+  thrown?: true;
 }
 
 /** A steel ball that has been thrown. */
@@ -71,7 +73,7 @@ export interface Ball extends Body {
 /** A bar that hangs on ropes and has glass tied under it, reaching `half` to each side. */
 export interface Rack extends Mass { half: number }
 
-export type HitBy = 'floor' | 'wall' | 'spikes' | 'peg' | 'glass' | 'wheel' | 'jam' | 'hammer' | 'ball';
+export type HitBy = 'floor' | 'wall' | 'spikes' | 'peg' | 'glass' | 'wheel' | 'jam' | 'hammer' | 'ball' | 'shock';
 /** `speed` is the change of speed it forced on the glass, in units per second. */
 export interface Blow { speed: number; x: number; y: number; by: HitBy }
 
@@ -120,6 +122,9 @@ export interface Bolt {
   /** The ids of the glass it has passed. */
   warmed: number[];
 }
+
+/** A ring on its way along the floor: where the blow was, how far it has got, how far it goes, and the ids of the glass it has met. */
+export interface Shock { x: number; far: number; reach: number; met: number[] }
 
 /** A line of fire being drawn. */
 export interface Stroke {
@@ -227,6 +232,10 @@ export interface World {
   /** Steps until it can swing again, the press waiting for that, and steps until it swings by itself if it is held. */
   hammer: { rest: number; kept: Point | null; holds: number };
   nextId: number;
+  /** Rings running along the floor, once there has been one. */
+  shocks?: Shock[];
+  /** The step from which a blow may send the next ring. */
+  shockAfter?: number;
   /** What the last pane brought found no room here, so the next room still owes it. */
   gaveWay?: true;
 }

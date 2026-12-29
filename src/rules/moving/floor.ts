@@ -1,5 +1,6 @@
 import { HOPS, SURFACE } from '../../data/motion.ts';
 import { GLASS } from '../../data/glass.ts';
+import { SHOCK } from '../../data/hammer.ts';
 import { FLOOR, PLAY } from '../../data/room.ts';
 import { hit } from '../breaking/hit.ts';
 import { between, roll } from '../random.ts';
@@ -44,6 +45,10 @@ export function meetFloor(world: World, list: Contact[], b: Glass): void {
   const spots = below(b), first = spots[0];
   if (!first) return;
   b.onFloor = true;
+  if (b.thrown && b.vy > 0) {
+    delete b.thrown;
+    if (hit(world, b, { speed: b.vy * SHOCK.lands, x: first[0], y: first[1], by: 'floor' })) return;
+  }
   if (hop(world, b, first[0], first[1]) || b.going) return;
   const second = spots.find(q => Math.hypot(q[0] - first[0], q[1] - first[1]) > 14);
   meet(world, list, b, null, { n: [0, 1], at: second ? [first, second] : [first] }, 'floor');

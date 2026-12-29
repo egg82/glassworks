@@ -43,6 +43,8 @@ export class Pile {
   private top: number = BED.top + BED.height;
   private hop = { height: 0, began: -1 };
   private lift = 0;
+  /** A ring along the floor: from where, how far it has got, and how high it lifts what it passes. */
+  ring: [number, number, number] = [0, 0, 0];
   private nothing: WebGLVertexArrayObject;
   private gl: GL;
 
@@ -131,7 +133,7 @@ export class Pile {
   private strip(top: number, across: readonly [number, number], front: number): void {
     const { gl, bed } = this;
     if (this.top >= BED.top + BED.height) return;
-    use(gl, this.programs.light, { A: bed.textures[0]!, B: bed.textures[1]!, D: this.depths, uTop: top, uSpan: across, uLift: this.lift, uFront: front });
+    use(gl, this.programs.light, { A: bed.textures[0]!, B: bed.textures[1]!, D: this.depths, uTop: top - this.ring[2], uSpan: across, uLift: this.lift, uFront: front, uRing: this.ring });
     gl.bindVertexArray(this.nothing);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);

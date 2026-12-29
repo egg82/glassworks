@@ -152,6 +152,8 @@ const screen = openScreen((stage: Stage, now) => {
   const burning = fireAt(game.clock(part), calm.matches), coals = loop.between || loop.phase === 'leaving', furnace = coals ? { light: 0.4 * loop.door, height: 0.3, thrown: 0 } : { ...burning, light: burning.light * loop.door, thrown: burning.thrown * loop.door }, blaze = 1 + 0.5 * fires.flare(calm.matches), fed = broom?.heap.flare ?? 0, light = Math.max(loop.phase === 'over' ? 0.17 : 0.06, stirs, furnace.light * blaze) + fed * 1.3;
   stage.begin({ seconds: now / 1000, furnace: light, thrown: Math.max(furnace.thrown, fed * 0.8), flames: [...lanterns(), ...fires.lights(world, part, flame, clock.passed)].slice(0, 8) }, () => visit?.drawFar(), () => drawInside(stage.props, world, part, broken, visit?.lift));
   visit?.drawNear();
+  const ring = calm.matches ? undefined : world.shocks?.at(-1);
+  stage.pile.ring = ring ? [ring.x, ring.far, 22 * (1 - ring.far / ring.reach)] : [0, 0, 0];
   fittings(stage.props, Math.max(stirs, furnace.height * blaze) + fed * 0.8, Math.min(loop.flames, stirs ? world.heat.lit * (1 - stirs / STIRS) : world.heat.lit), world.kit.burners, steel.inPlace, loop.door);
   drawWorld(stage, world, part, broken, fires, flash, visit?.lift, broom?.heap.carried.poses(), loop.pegs);
   guide.draw(stage.props, loop, broom, part, now / 1000, calm.matches);
