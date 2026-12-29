@@ -1,9 +1,9 @@
-import { COLOURS } from '../../data/glass.ts';
 import { ROOM } from '../../data/rooms.ts';
 import { STILL } from '../../data/still.ts';
 import { SHAPES } from '../moving/shape.ts';
 import { pick } from '../random.ts';
 import type { Glass, World } from '../world.ts';
+import { colourOf, type Newcomer } from './newcomers.ts';
 import { joinedTo } from './ropes.ts';
 
 /** How far a piece reaches to its left and right. The big one reaches as far as its parts do. */
@@ -15,13 +15,22 @@ export function beside(a: Glass, b: Glass): boolean {
   return right.x - reach(right)[0] - left.x - reach(left)[1] < ROOM.beside;
 }
 
-/** Deals colours so that no piece has the colour of one beside it. The big one is dealt first, and parts take the colour of what they are joined to. */
-export function dealColours(world: World): void {
+/** How many pieces have a colour that is new. */
+const NEW_ON = 2;
+
+/** Deals the kit's colours so that no piece has the colour of one beside it, or that of the piece furthest off where they are too few. A colour that is owed goes on some pieces first, then the big one is dealt, and parts take the colour of what they are joined to. */
+export function dealColours(world: World, owes: readonly Newcomer[] = []): void {
+  const { dice, kit: { colours } } = world;
   const pieces = world.glass.filter(g => g.piece !== null).sort((a, b) => Number(b.kind === 'belly') - Number(a.kind === 'belly') || a.x - b.x), done: Glass[] = [];
-  for (const g of pieces) {
-    const taken = new Set(done.filter(d => beside(d, g)).map(d => d.hue)), free = COLOURS.map((_, i) => i).filter(i => !taken.has(i));
-    g.hue = pick(world.dice, free.length ? free : COLOURS.map((_, i) => i));
-    done.push(g);
+  const give = (g: Glass, hue: number) => { g.hue = hue; done.push(g); };
+  for (const hue of colours.filter(c => owes.includes(colourOf(c)))) for (let n = 0; n < NEW_ON; n++) {
+    const may = pieces.filter(g => !done.includes(g) && !done.some(d => d.hue === hue && beside(d, g)));
+    if (may.length) give(pick(dice, may), hue);
+  }
+  for (const g of pieces.filter(p => !done.includes(p))) {
+    const taken = new Set(done.filter(d => beside(d, g)).map(d => d.hue)), free = colours.filter(c => !taken.has(c));
+    const off = (hue: number) => Math.min(...done.filter(d => d.hue === hue).map(d => Math.hypot(d.x - g.x, d.y - g.y)));
+    give(g, free.length ? pick(dice, free) : colours.reduce((a, b) => (off(b) > off(a) ? b : a)));
   }
   for (const g of pieces) for (const part of joinedTo(world, g)) (part as Glass).hue = g.hue;
 }

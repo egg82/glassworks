@@ -163,7 +163,7 @@ export function puzzleRoom(seed: number, kit: Kit, clockRuns = false, { owes, se
     const noPegs = rig(w, choices, hangs, owed, without);
     if (noPegs && (!needsPegs || mayHavePegs(w, noPegs)) && hangsWell(w, noPegs, needsPegs) && (placePegs(w, noPegs) || !needsPegs)) break;
   }
-  dealColours(w);
+  dealColours(w, owes);
   fillJars(w, owes.includes('balls'));
   placeSpikes(w);
   for (const m of [...w.glass, ...w.racks]) m.vx = m.vy = m.w = 0;

@@ -28,7 +28,7 @@ const evenly = (panes: readonly Pane[]) => Array.from({ length: EACH }, () => pa
 const WAYS: Record<string, readonly Pane[]> = { first: [...evenly(FILL), ...evenly(REST)], even: evenly(PANES), last: [FILL[0]!, ...evenly(REST), ...evenly(FILL).slice(1)] };
 
 const countIn = (bought: readonly Pane[], pane: Pane) => bought.filter(p => p === pane).length;
-const kitAfter = (bought: readonly Pane[]): Kit => { const begun = PANES.filter(p => bought.includes(p)); return kitOf(begun, begun.length, p => countIn(bought, p)); };
+const kitAfter = (bought: readonly Pane[]): Kit => { const begun = PANES.filter(p => bought.includes(p)); return kitOf(begun, begun, p => countIn(bought, p)); };
 
 interface Paid { earned: number; seconds: number }
 interface Job { kit: Kit; seed: number }

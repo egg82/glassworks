@@ -54,10 +54,10 @@ export function turnPane(kept: Saved, pane: Pane): Saved {
   return { ...kept, off: isOff(kept, pane) ? kept.off.filter(name => name !== pane.name) : [...kept.off, pane.name] };
 }
 
-/** What a run is started with while these panes work, each with its parts up to `filled`, of `panes` that are begun. Of those that are worn, the last counts. */
-export function kitOf(work: readonly Pane[], panes = work.length, filled: (p: Pane) => number = () => TODAY): Kit {
-  const parts = work.map(p => p.parts.slice(0, filled(p))), more = Math.max(0, panes - 1) + parts.reduce((n, of) => n + (of.at(-1)?.hangsMore ?? 0), 0), [least, most] = START.pieces;
-  return { ...START, panes, ...Object.assign({}, ...parts.flat().map(p => p.changes)), pieces: [least + more, most + more] };
+/** What a run is started with while these panes work, each with its parts up to `filled`, of those that are `begun`. Each that is begun brings its colour. Of those that are worn, the last counts. */
+export function kitOf(work: readonly Pane[], begun = work, filled: (p: Pane) => number = () => TODAY): Kit {
+  const parts = work.map(p => p.parts.slice(0, filled(p))), more = Math.max(0, begun.length - 1) + parts.reduce((n, of) => n + (of.at(-1)?.hangsMore ?? 0), 0), [least, most] = START.pieces;
+  return { ...START, panes: begun.length, colours: [...new Set([...START.colours, ...begun.map(p => p.hue)])], ...Object.assign({}, ...parts.flat().map(p => p.changes)), pieces: [least + more, most + more] };
 }
 
-export const kitFrom = (kept: Saved): Kit => kitOf(PANES.filter(p => isSet(kept, p) && !isOff(kept, p)), kept.panes.length, p => partsOf(kept, p));
+export const kitFrom = (kept: Saved): Kit => kitOf(PANES.filter(p => isSet(kept, p) && !isOff(kept, p)), PANES.filter(p => isSet(kept, p)), p => partsOf(kept, p));
