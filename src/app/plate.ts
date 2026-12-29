@@ -1,6 +1,6 @@
 import { PANES, type Pane } from '../data/panes.ts';
 import type { Saved } from '../rules/paying/saved.ts';
-import { canTurn, isNext, isOff, isSet } from '../rules/unlocking/panes.ts';
+import { canTurn, isNext, isOff, isSet, priceOf } from '../rules/unlocking/panes.ts';
 
 const find = <T extends HTMLElement>(q: string) => document.querySelector<T>(q)!;
 
@@ -18,9 +18,9 @@ export class Plate {
     this.shown = state;
     this.plate.hidden = !pane;
     if (!pane) return;
-    const set = isSet(kept, pane), short = Math.ceil(pane.price - kept.melted);
+    const set = isSet(kept, pane), short = Math.ceil(priceOf(kept, pane) - kept.melted);
     this.name.textContent = pane.name;
-    this.price.textContent = !set ? `${pane.price} glass` : isOff(kept, pane) ? (pane.trap ? 'Taken down' : 'Set, not worn') : isWorn(kept, pane) ? 'Worn' : 'Set';
+    this.price.textContent = !set ? `${priceOf(kept, pane)} glass` : isOff(kept, pane) ? (pane.trap ? 'Taken down' : 'Set, not worn') : isWorn(kept, pane) ? 'Worn' : 'Set';
     this.line.textContent = `${pane.line}. ${set ? turnLine(kept, pane) : !isNext(kept, pane) ? before(pane) : short > 0 ? `${short} more to go.` : ''}`;
   }
 }

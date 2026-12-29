@@ -77,9 +77,8 @@ within 40 units of. A stroke that crosses nothing is free, as in the toy.
 - The player is looking at the ropes, so the pointer says the one thing that matters: with no bolt ready, its
   white-hot ember goes dull red and smokes. The ember is a dot, its middle exactly where the bolt will go.
 - Every run starts full, and a bolt needs one whole burner lit.
-- One comes back every 1.5 seconds, without pause.
-- Broken glass gives some back: 0.25 of a burner for thin and middle glass, 0.75 for thick. Each further break within a second of the
-  last adds 0.1, up to twice the piece's own amount. The rising notes of a chain use the same count.
+- One comes back every 1.5 seconds, without pause. A new game starts with three burners and one back every two seconds (`docs/slice-2.md`).
+- Only time brings one back. Broken glass gives none, so the panes that add a burner or bring one back sooner are worth having.
 - Pressing with none left spits a puff of smoke at once, with a sound. Nothing is ever silently ignored.
 
 The bot checks it. A sprayer fires at random points as fast as heat allows; an aimer tries 16 shots in a copy of the room and takes
