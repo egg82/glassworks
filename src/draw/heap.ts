@@ -16,7 +16,7 @@ const GROWS = 16, SINKS = 8;
 /** How bright it is during a run, so that it isn't taken for glass that can be hit, and about how many seconds the change takes. */
 const IN_RUN = 0.4, CHANGES_IN = 0.3;
 /** A price slides off as so many shards, all of them on their way within so many seconds. One takes this long. */
-const SLIDES = { fewest: 12, most: 70, within: 0.22, lasts: [0.28, 0.46], to: 2450 } as const;
+const SLIDES = { fewest: 24, most: 90, within: 0.14, lasts: [0.2, 0.32], to: 2450 } as const;
 /** Each layer is this much of the heap at its biggest. */
 const LAYER = 0.06;
 /** The colours of so many shards are remembered. */
@@ -143,7 +143,7 @@ export class Heap {
       s.y = HEAP.foot - high - (slope - high) * Math.min(1, u * 2.5) + 26 * u - 14 * Math.abs(Math.sin(u * 9));
       s.turn += s.spin * (x - was) * 0.03;
       s.tilt += s.tumble * (x - was) * 0.03;
-      if (u === 1) this.burns = Math.min(1, this.burns + 0.12);
+      if (u === 1) this.burns = Math.min(0.5, this.burns + 0.03);
       return u < 1;
     });
   }

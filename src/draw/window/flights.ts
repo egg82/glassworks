@@ -14,17 +14,19 @@ export interface Filling { flights: Flight[]; clinks: { at: number; many: number
 export interface Held { x: number; y: number; turn: number; flat: number; size: number; heat: number; set: number; show: number }
 
 /** In frames: when the first piece and the last but one land, when the last stops waiting, and when it is home. */
-const FIRST = 16, REST = 46, GO = 51, SNAP = 54;
+const FIRST = 20, REST = 46, GO = 51, SNAP = 54;
+/** The glass for it goes from the heap into the fire first: the flare comes with it, in seconds from the press, and in frames the first pieces set off this long after it, within so many more. */
+const BURNS_AT = 0.2, SETS_OFF = { after: 9, within: 4 };
 /** With reduced motion: how long a piece takes to show, when the clinks come, and the snap. */
 const FADE = 10, CALM = [12, 20, 28, 36], CALM_SNAP = 44;
 /** Just out of sight below and to the right of the window, on the way from the furnace. */
-const FROM = { x: 2330, y: 1200 };
+const FROM = { x: 2420, y: 1270 };
 
 /** The furnace flares at once where the pieces will come from. Seconds until the flare has died down. */
 const FLARES_FOR = 0.35;
 export function flare(props: Props, age: number): void {
-  const left = Math.max(0, 1 - age / FLARES_FOR) ** 2;
-  if (left > 0) for (const [size, bright] of [[620, 0.9], [240, 1.6]] as const) props.glow(FROM.x, FROM.y, size, COLOUR.flame, bright * left);
+  const since = age - BURNS_AT, left = since < 0 ? 0 : Math.max(0, 1 - since / FLARES_FOR) ** 2;
+  if (left > 0) for (const [size, bright] of [[430, 0.7], [200, 1.6]] as const) props.glow(FROM.x, FROM.y, size, COLOUR.flame, bright * left);
 }
 /** How much of its glow an open pane keeps while it fills: all of it until the first piece lands, so that the press is seen to take. */
 export const glowLeft = ({ clinks }: Filling, age: number): number => Math.exp(-Math.max(0, age - clinks[0]!.at * FRAME) * 9);
@@ -48,7 +50,7 @@ function flightsOf(pieces: Piece[], dice: Dice, calm: boolean, whole: boolean): 
     const dx = piece.x - x, dy = piece.y - y, aside = bend * (0.5 + u) + between(dice, -0.07, 0.07), into = Math.atan2(-dy, -dx) + swing * between(dice, 0.6, 1.3), near = ROSE.r * between(dice, 0.35, 0.65);
     const land = calm ? last ? CALM_SNAP : CALM[Math.floor(u * 3.99)]! : last ? REST : Math.round(FIRST + (REST - FIRST) * Math.min(1, Math.max(0, u + (k && k < n - 1 ? between(dice, -0.07, 0.07) : 0))));
     return {
-      piece, land, last, off: calm ? land - FADE : roll(dice) * 5, turn: between(dice, -3, 3), tumble: between(dice, 0.7, 1.6) * Math.PI * 2, axis: roll(dice) * Math.PI,
+      piece, land, last, off: calm ? land - FADE : SETS_OFF.after + roll(dice) * SETS_OFF.within, turn: between(dice, -3, 3), tumble: between(dice, 0.7, 1.6) * Math.PI * 2, axis: roll(dice) * Math.PI,
       curve: [[x, y], [x + dx * 0.4 - dy * aside, y + dy * 0.4 + dx * aside], [piece.x + Math.cos(into) * near, piece.y + Math.sin(into) * near]],
     };
   }).sort((a, b) => Number(a.last) - Number(b.last) || a.land - b.land);
