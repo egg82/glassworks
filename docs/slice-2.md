@@ -49,12 +49,11 @@ held up by heat, so more shots on top of that would be worth nothing.
 
 - **The run ends in plain sight.** The furnace door falls shut, the light drops, and large words say "All of it!", "The fire is out" or
   "Stopped", with the pieces broken and the glass earned.
-- **One brass plate leads on:** "Next room", low in the middle. It is dull while the glass on the floor would pay for a pane, because then the
+- **There is one button:** "Next room", on a brass plate low in the middle. It is dull while the glass on the floor would pay for a pane, because then the
   sweep is the better next step. It can be pressed all the same.
 - **From the end of a run to the first shot of the next is under 1.5 seconds,** with one press. A press during a move skips it, and never
   costs a shot.
 - What still hangs is drawn up into the dark, and the next room's glass comes down.
-- With nothing to buy, a line over the plate says what is next and how far off: "Fireball: 60 more glass".
 - **During a run the plate is gone.** Stop and sound are two small signs in a corner.
 
 **A few words, each until the player has done it once:**
@@ -64,7 +63,8 @@ held up by heat, so more shots on top of that would be worth nothing.
 | The first room has come down | "Click a rope to burn it", at a rope that glows |
 | The first piece lies unbroken on the floor | "Click down here to swing the hammer" |
 | The first run is over | "Drag the glass into the fire" |
-| The first time at the window | "Choose a pane. It changes how you smash" |
+| A pane can be paid for, for the first time | "Click the window to choose a pane" |
+| The first time at the window | "Choose a pane. It changes how you smash", and no pane is pointed out |
 
 By touch they say "Tap".
 
@@ -87,11 +87,11 @@ By touch they say "Tap".
 they can see it.
 
 - **Between runs one press brings the view in** until the window fills the screen, in under half a second. One press goes back.
-- **After a sweep that pays for a pane the view goes there by itself,** but only once the hand has left the floor.
+- **Going there is the player's choice.** The view never moves by itself, and nothing in the room says which pane to take.
 - **A pane that can be paid for glows faintly from behind,** in the room as well, so the player knows without looking for it. If
   it takes the glass on the floor as well, the glow is much fainter, and the count of glass to spend says how much lies on the floor.
 - **Nothing stands in front of the window there.** What still hangs is gone, and pegs sink into the wall until the next room comes down.
-- Any pane that touches a set one can be set next. The first is the middle.
+- Any pane that touches a set one can be set next. The first is the middle. All that can come next look equal.
 - Pointing at a pane shows its name, one line on what it does, and its price. On a touch screen the first tap does that and the
   second sets it.
 - **It fills with pieces of glass from the furnace** (`docs/decisions.md`). That takes about a second and never blocks a press.
@@ -110,7 +110,7 @@ A brisk player's path. Seven change what you do, and three are smaller. Runs are
 | 5 | **Steel balls** | Some jars hold them. Break one and for five seconds you throw steel balls at anything, hanging glass too | Acting | 2.5 |
 | 6 | Fourth burner | One more bolt before you wait | a change | 3 |
 | 7 | **Spikes** | A strip of floor that shatters what lands on it | Moving | 3 |
-| 8 | Hotter fire | A burner comes back every 1.5 seconds | a change | 3.5 |
+| 8 | Hotter fire | A burner comes back every 1.3 seconds | a change | 3.5 |
 | 9 | **Piercing bolt** | A bolt that goes on through a row of ropes. Wear this or the fireball | Acting | 4 |
 | 10 | **Lamp oil** | Oil lamps hang in the rooms. Light one, and its flare parts the ropes near it | Acting | 4 |
 

@@ -84,6 +84,13 @@ large words say how it ended. One brass plate leads on. A few words, each said o
 - **Rejected:** a row of buttons that look the same, and one room replaced by the next in a single frame. Nobody could tell that a run was
   over, or what came next.
 
+## The player chooses the upgrade
+
+The choice matters, so the game shows that there is one and leaves it there. The player goes to the window when they want to, and all panes
+that can come next look equal.
+
+- **Rejected:** taking the player to the window after a sweep, a second button for it, and naming the next pane. It led them by the nose.
+
 ## A tall room and a long drop
 
 A fall alone breaks thin glass, so the first cut pays with nothing unlocked. The fall stays fast but long: about a second
