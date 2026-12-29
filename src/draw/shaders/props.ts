@@ -1,9 +1,10 @@
+import { FLAKE } from './flake.ts';
 import { SIDES } from './sides.ts';
 
 /** Everything drawn as a lit solid or as light itself. One vertex: place, place within the shape, colour, and kind with two numbers. */
 export const PROP_SIZES = [2, 2, 4, 3];
 export const PROP_NAMES = ['p', 'l', 'c', 'k'];
-export const KIND = { bar: 0, rope: 1, wood: 2, head: 3, disc: 4, glow: 5, flame: 6, sky: 7, fire: 8, bead: 9, streak: 10, smoke: 11, ember: 12, ball: 13 } as const;
+export const KIND = { bar: 0, rope: 1, wood: 2, head: 3, disc: 4, glow: 5, flame: 6, sky: 7, fire: 8, bead: 9, streak: 10, smoke: 11, ember: 12, ball: 13, flake: 14 } as const;
 
 export const PROP_VERTEX = `
 in vec2 p,l;in vec4 c;in vec3 k;out vec2 L,P;out vec4 C;flat out vec3 K;
@@ -11,7 +12,7 @@ void main(){L=l;C=c;K=k;P=p;gl_Position=vec4(p*uMap.xy+uMap.zw,0,1);}`;
 
 export const PROP_FRAGMENT = `${SIDES}
 in vec2 L,P;in vec4 C;flat in vec3 K;out vec4 o;
-float box(vec2 p,vec2 h){vec2 d=abs(p)-h;return max(max(d.x,d.y),(d.x+d.y+9.)*.7071);}
+${FLAKE}float box(vec2 p,vec2 h){vec2 d=abs(p)-h;return max(max(d.x,d.y),(d.x+d.y+9.)*.7071);}
 // al: its colour. tight: how polished it is. shine: how much it mirrors.
 vec3 solid(vec3 N,float z,vec3 al,float tight,float shine){vec3 at=vec3(P,z);return al*lightOn(at,N,.8)+shineOn(at,N,tight,.8)*shine;}
 vec4 bar(int m){ // K.y: which way it runs across, K.z: half its width
@@ -69,5 +70,5 @@ void main(){int m=int(K.x+.5);
   else if(m==6)o=flame();else if(m==7)o=sky();else if(m==8)o=fire();
   else if(m==10){float g=max(0.,1.-L.x*L.x);o=vec4(C.rgb*C.a*g*g*g,0);}
   else if(m==11){float g=max(0.,1.-length(L));g*=g*C.a;o=vec4(C.rgb*(lightOn(vec3(P,0.),vec3(0,0,1),1.)*.5+.35)*g,g);}
-  else if(m==12)o=ember();else if(m==13)o=ball();
+  else if(m==12)o=ember();else if(m==13)o=ball();else if(m==14)o=flake();
   else{float d=abs(L.x)*.9+abs(L.y),a=smoothstep(1.,.5,d);o=vec4(C.rgb*C.a*a,a*.5*min(1.,C.a));}}`;

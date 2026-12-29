@@ -14,6 +14,8 @@ const STRIP = [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]] as const;
 /** How many lengths a spike is drawn in, and half the width of its point. */
 const SPIKE_RINGS = 6, SPIKE_TIP = 0.7;
 const MOST_VERTICES = 60000;
+/** How far past the tip of its arms a flake's light may reach, in arm lengths. */
+const FLAKE_ROOM = 1.3;
 /** A link of chain: from one link to the next, from its middle to its end, to its side, and how thick its iron is. */
 const LINK = { pitch: 15, half: 10, wide: 6, thick: 2.2 } as const;
 const OVAL = [[-LINK.half, 0], [-LINK.half * 0.6, LINK.wide], [LINK.half * 0.6, LINK.wide], [LINK.half, 0], [LINK.half * 0.6, -LINK.wide], [-LINK.half * 0.6, -LINK.wide]] as const;
@@ -94,6 +96,11 @@ export class Props {
   head(x: number, y: number, halfWidth: number, halfHeight: number, turn: number, size = 1): void {
     const w = halfWidth + 2, h = halfHeight + 2;
     this.square(x, y, w * size, h * size, [halfWidth, halfHeight, turn], 1, KIND.head, 0, 0, turn, w, h);
+  }
+  /** A snowflake with arms `r` long, turned `turn` on the wall and showing `wide` of its width. `glint` and `lit` are how much light it adds to what it catches. */
+  flake(x: number, y: number, r: number, turn: number, wide: number, shape: number, glint: number, lit: number): void {
+    const room = r * FLAKE_ROOM;
+    this.square(x, y, room * wide, room, [shape, glint, lit], r, KIND.flake, turn, wide, turn, FLAKE_ROOM, FLAKE_ROOM);
   }
   sky(): void { this.opening(-1, WINDOW.far, WINDOW.top, WINDOW.bottom, WINDOW.halfWidth, KIND.sky, 0); }
   /** The furnace mouth, with the fire `burning` high. */
