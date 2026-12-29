@@ -140,9 +140,9 @@ export const SET_PIECES: Record<SetName, SetPiece> = {
   still: {
     slots: [['thin', false], ['thin', false]], bolts: 5,
     lay(dice, slots) {
-      const [a, b] = slots as [Slot, Slot], { off, y } = SETS.still, ys = slots.map(() => between(dice, ...y)), before = 2 * half(a) + off + STILL.left;
+      const [a, b] = slots as [Slot, Slot], { off, y, clear } = SETS.still, ys = slots.map(() => between(dice, ...y)), before = 2 * half(a) + off + STILL.left;
       const width = before + STILL.right + off + 2 * half(b);
-      return { width, hang(w, left) {
+      return { width, noPegs: [before - STILL.left - clear, before + STILL.right + clear], hang(w, left) {
         hangStill(w, left + before);
         toBeam(w, addGlass(w, a.kind, left + half(a), ys[0]!));
         toBeam(w, addGlass(w, b.kind, left + width - half(b), ys[1]!));
