@@ -99,6 +99,9 @@ export class RoseWindow {
     });
     this.rest.draw(look, 0);
     if (calm || !this.fresh.length) return;
+    // the pieces leave both of these changed, and without blending the dust would be a black square
+    gl.bindVertexArray(null);
+    gl.enable(gl.BLEND);
     use(gl, programs.dust, { ...values, dust: 1 });
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, PANES.length);
   }
