@@ -67,7 +67,7 @@ nav svg .on, nav svg .off { fill: none; stroke: currentColor; stroke-width: 1.8;
 nav svg .off, nav [aria-pressed="true"] svg .on, nav i { display: none; }
 nav [aria-pressed="true"] svg .off { display: inline; }
 nav .asks i { display: inline; font-style: normal; }
-nav #steady[aria-pressed="true"] { background: var(--ink); color: #120d0b; }
+nav #steady[aria-pressed="true"], nav .works[aria-pressed="true"] { background: var(--ink); color: #120d0b; }
 @media (prefers-reduced-motion: reduce) { #end.on { animation: none; } }
 /* no room beside a pane's own plate */
 /* a phone on its side */
@@ -78,7 +78,7 @@ nav #steady[aria-pressed="true"] { background: var(--ink); color: #120d0b; }
   #word { font-size: 17px; padding: 4px 14px 5px; }
 }
 /* on a wide, short screen the signs stand on the left wall, clear of the beam */
-@media (min-aspect-ratio: 181/100) { nav { flex-direction: column; left: 6px; top: 8px; } nav button { min-width: 0; } nav #steady { width: 84px; padding: 0 4px; font-size: 13px; line-height: 1.1; } }
+@media (min-aspect-ratio: 181/100) { nav { flex-direction: column; left: 6px; top: 8px; } nav button { min-width: 0; } nav #steady, nav .works { width: 84px; padding: 0 4px; font-size: 13px; line-height: 1.1; } }
 #plate {
   position: fixed; left: 50%; bottom: 2.6vh; transform: translateX(-50%); display: grid; grid-template-columns: 1fr auto; column-gap: 22px; align-items: baseline;
   width: min(560px, 92vw); padding: 11px 30px 12px; color: #2a1a07; text-shadow: 0 1px 0 #f3d79a88; pointer-events: none; transition: opacity .12s;

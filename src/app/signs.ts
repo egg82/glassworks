@@ -1,5 +1,5 @@
-import { PANES } from '../data/panes.ts';
-import { canSet } from '../rules/unlocking/panes.ts';
+import { PANES, type Pane } from '../data/panes.ts';
+import { canSet, hasSign, isOff } from '../rules/unlocking/panes.ts';
 import type { Saved } from '../rules/paying/saved.ts';
 import type { Loop } from './loop.ts';
 
@@ -24,13 +24,22 @@ export class Signs {
   private next = find<HTMLButtonElement>('next');
   private stop = find<HTMLButtonElement>('stop');
   private steady = find<HTMLButtonElement>('steady');
+  /** One for each pane that can be taken down or worn, shown only at the window. */
+  private works = PANES.filter(p => p.trap || p.worn).map(pane => {
+    const button = document.createElement('button');
+    button.className = 'works';
+    button.textContent = pane.name;
+    button.hidden = true;
+    find('steady').parentElement!.append(button);
+    return { pane, button };
+  });
   private asks = 0;
   /** The numbers as they stand on the page: the glass of this run, and the glass to spend. */
   private counted = { earned: 0, purse: -1 };
   private ticked = 0;
   private tick: (share: number) => void;
 
-  constructor(swings: boolean, on: { next(): void; stop(): void; steady(): boolean; mute(): boolean; fresh(): void; tick(share: number): void }) {
+  constructor(swings: boolean, on: { next(): void; stop(): void; steady(): boolean; turn(pane: Pane): void; mute(): boolean; fresh(): void; tick(share: number): void }) {
     this.tick = on.tick;
     this.next.onclick = () => on.next();
     find('fresh').onclick = () => on.fresh();
@@ -45,6 +54,10 @@ export class Signs {
     for (const [button, turn] of [[find('mute'), on.mute], [this.steady, on.steady]] as const) button.onclick = e => {
       button.setAttribute('aria-pressed', String(turn()));
       if ((e as MouseEvent).detail) button.blur();
+    };
+    for (const { pane, button } of this.works) button.onclick = e => {
+      on.turn(pane);
+      if (e.detail) button.blur();
     };
     addEventListener('keydown', e => {
       if (e.code !== 'Space' || (e.target instanceof HTMLButtonElement && e.target !== this.next)) return;
@@ -62,6 +75,11 @@ export class Signs {
     shows(this.stop, loop.phase === 'run');
     this.stop.classList.toggle('asks', performance.now() < this.asks);
     shows(this.steady, steady);
+    for (const { pane, button } of this.works) {
+      shows(button, atWindow && hasSign(kept, pane));
+      const up = String(!isOff(kept, pane));
+      if (button.getAttribute('aria-pressed') !== up) button.setAttribute('aria-pressed', up);
+    }
     shows(this.next, start || (loop.phase === 'over' && loop.since > READY));
     text(this.next, start ? (isNew ? 'Light the fire' : 'Go on') : 'Next room');
     this.ends(seconds, over && !atWindow && !(pays && loop.since > STEPS_ASIDE), run);

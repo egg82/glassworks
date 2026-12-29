@@ -37,14 +37,20 @@ export const canSet = (kept: Saved, pane: Pane): boolean => isNext(kept, pane) &
 const wear = (kept: Saved, pane: Pane): Saved =>
   ({ ...kept, off: [...kept.off.filter(name => name !== pane.name), ...PANES.filter(p => p !== pane && pane.worn && p.worn === pane.worn && isSet(kept, p) && !isOff(kept, p)).map(p => p.name)] });
 
-/** Pays for the next part of a pane and fills it, and wears the pane if it is worn. What can't be filled changes nothing. */
+/** Pays for the next part of a pane and fills it, puts it back up if it was taken down, and wears it if it is worn. What can't be filled changes nothing. */
 export function setPane(kept: Saved, pane: Pane): Saved {
   if (!canSet(kept, pane)) return kept;
   const price = priceOf(kept, pane), { name } = pane, paid = { ...kept, melted: kept.melted - price, spent: kept.spent + price, parts: { ...kept.parts, [name]: partsOf(kept, pane) + 1 } };
   return wear(isSet(kept, pane) ? paid : { ...paid, panes: [...kept.panes, name], setAfter: { ...kept.setAfter, [name]: kept.runs.length } }, pane);
 }
 
-/** A press on this pane changes what works: it is a trap, or could be worn in place of another. */
+/** Another pane that is set could be worn in this one's place. */
+export const hasRival = (kept: Saved, pane: Pane): boolean => !!pane.worn && PANES.some(p => p !== pane && p.worn === pane.worn && isSet(kept, p));
+
+/** The pane has a sign at the window, which says whether it works. */
+export const hasSign = (kept: Saved, pane: Pane): boolean => isSet(kept, pane) && (!!pane.trap || hasRival(kept, pane));
+
+/** A press on the pane's sign changes what works: it is a trap, or could be worn in place of another. */
 export const canTurn = (kept: Saved, pane: Pane): boolean => isSet(kept, pane) && (!!pane.trap || (!!pane.worn && isOff(kept, pane)));
 
 /** Takes down a trap that is set, or puts it back, or wears a pane. */

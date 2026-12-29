@@ -51,7 +51,7 @@ export class PaneSounds {
     this.voices.hiss(0, 0.30, 0.09, 160, 0.8, 'bandpass', 0.02);
   }
 
-  /** A pane that can't be set yet, or a trap that is taken down or put back. */
+  /** A pane that can't be set yet, a full one that is pressed, or a sign that is turned. */
   knock(): void { this.voices.play('thud', 0.2, 1.6, 0); }
 
   /** Plays what is due soon in a filling pane, `age` seconds after its press. */
