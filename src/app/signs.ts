@@ -30,9 +30,10 @@ export class Signs {
   private ticked = 0;
   private tick: (share: number) => void;
 
-  constructor(swings: boolean, on: { next(): void; stop(): void; steady(): boolean; mute(): boolean; tick(share: number): void }) {
+  constructor(swings: boolean, on: { next(): void; stop(): void; steady(): boolean; mute(): boolean; fresh(): void; tick(share: number): void }) {
     this.tick = on.tick;
     this.next.onclick = () => on.next();
+    find('fresh').onclick = () => on.fresh();
     let touched = false;
     this.stop.onpointerdown = e => { touched = e.pointerType === 'touch'; };
     this.stop.onclick = e => {
@@ -57,6 +58,7 @@ export class Signs {
     const start = loop.phase === 'start', over = loop.phase === 'over' && loop.since > SAYS, pays = PANES.some(p => canSet(kept, p));
     document.body.classList.toggle('window', atWindow);
     shows(find('title'), start && !atWindow);
+    shows(find('fresh'), start && !isNew && !atWindow);
     shows(this.stop, loop.phase === 'run');
     this.stop.classList.toggle('asks', performance.now() < this.asks);
     shows(this.steady, steady);

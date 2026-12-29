@@ -1,4 +1,4 @@
-import { KIT } from '../data/kit.ts';
+import { KIT, START } from '../data/kit.ts';
 import { SIDE } from '../data/light.ts';
 import { Broken } from '../draw/broken.ts';
 import { Fires } from '../draw/fires.ts';
@@ -85,6 +85,10 @@ const signs = new Signs(game.kept.swings, {
     sound.mute(!sound.muted);
     return sound.muted;
   },
+  fresh() {
+    localStorage.removeItem('glassworks-parts');
+    location.reload();
+  },
   tick: share => sound.scene(v => counts(v, share)),
 });
 // Some phones let sound start only when the finger lifts.
@@ -154,7 +158,7 @@ const screen = openScreen((stage: Stage, now) => {
   visit?.drawNear();
   const ring = calm.matches ? undefined : world.shocks?.at(-1);
   stage.pile.ring = ring ? [ring.x, ring.far, 22 * (1 - ring.far / ring.reach)] : [0, 0, 0];
-  fittings(stage.props, Math.max(stirs, furnace.height * blaze) + fed * 0.8, Math.min(loop.flames, stirs ? world.heat.lit * (1 - stirs / STIRS) : world.heat.lit), world.kit.burners, steel.inPlace, loop.door);
+  fittings(stage.props, Math.max(stirs, furnace.height * blaze) + fed * 0.8, Math.min(loop.flames, stirs ? world.heat.lit * (1 - stirs / STIRS) : world.heat.lit), world.kit.burners, steel.inPlace, loop.door, START.relight / world.kit.relight);
   drawWorld(stage, world, part, broken, fires, flash, visit?.lift, broom?.heap.carried.poses(), loop.pegs);
   guide.draw(stage.props, loop, broom, part, now / 1000, calm.matches);
   broom?.heap.draw(stage.vessels);

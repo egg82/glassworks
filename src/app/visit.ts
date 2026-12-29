@@ -6,7 +6,7 @@ import { piecesOf } from '../draw/window/cut.ts';
 import { FRAME } from '../draw/window/flights.ts';
 import { RoseWindow, type PaneLook } from '../draw/window/rose.ts';
 import { SIDE } from '../data/light.ts';
-import { canSet, canTurn, isNext, isOff, isSet, sweepPays } from '../rules/unlocking/panes.ts';
+import { canSet, canTurn, isNext, isOff, isWhole, partsOf, sweepPays } from '../rules/unlocking/panes.ts';
 import { middleOf, outOf, paneAt } from '../rules/unlocking/places.ts';
 import type { PaneSounds } from '../sound/panes.ts';
 import type { Game } from './game.ts';
@@ -119,15 +119,14 @@ export class Visit {
 
   private choose(i: number): void {
     const pane = PANES[i]!, { kept } = this.game;
-    if (isSet(kept, pane)) {
-      if (!canTurn(kept, pane)) return;
+    if (canSet(kept, pane)) {
+      this.game.setPane(pane);
+      this.rose.fill(i, partsOf(kept, pane), this.calm());
+      this.sounds.press(i);
+    } else if (canTurn(kept, pane)) {
       this.game.turnPane(pane);
       this.sounds.knock();
-    } else if (canSet(kept, pane)) {
-      this.game.setPane(pane);
-      this.rose.fill(i, this.calm());
-      this.sounds.press(i);
-    } else this.sounds.knock();
+    } else if (!isWhole(kept, pane)) this.sounds.knock();
   }
 
   /** How each pane looks now. All that can be paid for glow alike, from the room as well, and more under the pointer. At the window all others that can come next show alike. */
@@ -135,11 +134,12 @@ export class Visit {
     const { kept } = this.game, { near } = this.approach, asked = this.asked ? 0.14 : 0, glows = (0.24 + 0.1 * near) * (this.calm() ? 1 : 0.85 + 0.15 * Math.sin(this.now * 2.1)) + asked;
     return PANES.map((pane, i) => {
       const pointed = i === this.hover ? 0.2 : 0;
-      if (isSet(kept, pane)) return { set: true, light: this.bright * (isOff(kept, pane) ? 0.25 : 1) };
-      if (!isNext(kept, pane)) return { set: false, light: 0 };
+      const filled = partsOf(kept, pane), look = { filled, light: this.bright * (isOff(kept, pane) ? 0.25 : 1), open: 0 };
+      if (!isNext(kept, pane)) return look;
       // a fainter light that keeps still: the glass on the floor would pay for it
-      if (!canSet(kept, pane)) return { set: false, light: (sweepPays(kept, pane) ? 0.1 * (1 - near) : 0) + (0.07 + pointed * 0.4) * near };
-      return { set: false, light: glows + pointed };
+      if (!canSet(kept, pane)) return { ...look, open: (sweepPays(kept, pane) ? 0.1 * (1 - near) : 0) + (0.07 + pointed * 0.4) * near };
+      // fainter beside glass that lies there already, which must stand out from it
+      return { ...look, open: (glows + pointed) * (filled ? 0.45 : 1) };
     });
   }
 
@@ -155,7 +155,7 @@ export class Visit {
     this.plate.show(this.here, game.kept, this.hover < 0 ? null : PANES[this.hover]!);
     rose.advance(now, this.looks());
     for (const { pane, at, filling } of rose.fresh)
-      this.sounds.fill(pane, middleOf(PANES[pane]!)[0] * 0.4, now - at, { home: filling.home * FRAME, clinks: filling.clinks.map(c => ({ ...c, at: c.at * FRAME })) });
+      this.sounds.fill(pane, middleOf(PANES[pane]!)[0] * 0.4, now - at, { home: filling.home * FRAME, whole: filling.whole, clinks: filling.clinks.map(c => ({ ...c, at: c.at * FRAME })) });
   }
 
   /** How far up what still hangs is, in play units. */

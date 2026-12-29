@@ -12,8 +12,8 @@ const OLD = [
 ];
 
 test('every save there has been still loads, and a broken one never does', () => {
-  for (const { text, reads } of OLD) expect(readSaved(text)).toEqual({ told: [], runs: [], setAfter: {}, ...reads });
+  for (const { text, reads } of OLD) expect(readSaved(text)).toEqual({ parts: {}, spent: 0, told: [], runs: [], setAfter: {}, ...reads });
   expect(readSaved('{}')).toEqual(NEW_GAME);
   for (const times of ['"runs":[[1]]', '"runs":[[null,null]],"setAfter":{"Pegs":1}', '"runs":[[null,9]],"setAfter":{"Pegs":"1"}', '"runs":null', '"setAfter":[]']) expect(readSaved(`{"melted":40,"panes":["Pegs"],${times}}`)).toEqual({ ...NEW_GAME, melted: 40, panes: ['Pegs'] });
-  for (const text of ['', 'null', '[]', '{"floor":', '{"floor":null}', '{"floor":-1}', '{"melted":"9"}', '{"panes":[1]}', '{"panes":"Pegs"}', '{"off":[1]}', '{"swings":1}', '{"swept":1}', '{"told":"burn"}']) expect(() => readSaved(text)).toThrow();
+  for (const text of ['', 'null', '[]', '{"floor":', '{"floor":null}', '{"floor":-1}', '{"melted":"9"}', '{"panes":[1]}', '{"panes":"Pegs"}', '{"off":[1]}', '{"swings":1}', '{"swept":1}', '{"told":"burn"}', '{"spent":-1}', '{"parts":[]}']) expect(() => readSaved(text)).toThrow();
 });

@@ -52,6 +52,7 @@ canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: non
 }
 /* a sweep would pay for a pane: the plate is dark bronze, and the light is on the floor */
 #low #next.quiet { background: linear-gradient(175deg, #4d3a20, #38290f 60%, #2e210c); color: #ecd6a4; text-shadow: 0 1px 2px #000; box-shadow: 0 0 0 1px #7b5d2c, 0 4px 14px #0009; }
+#low #fresh { padding: 6px 14px; min-height: 40px; background: none; box-shadow: none; color: var(--ink); text-shadow: 0 1px 8px #000; font-size: 17px; text-decoration: underline; }
 #low button:hover { filter: brightness(1.12); }
 #low button:active { transform: translateY(1px); filter: brightness(.95); }
 #low button:focus-visible { outline: 2px solid #ffe9c2; outline-offset: 3px; }
@@ -92,4 +93,4 @@ nav #steady[aria-pressed="true"] { background: var(--ink); color: #120d0b; }
 #plate[hidden] { display: none; }
 #plate b { font-size: 25px; font-weight: 600; line-height: 1.2; }
 #plate i { font-style: normal; font-size: 19px; font-weight: 600; white-space: nowrap; }
-#plate span { grid-column: 1 / -1; font-size: 17px; line-height: 1.3; min-height: 1.3em; }
+#plate span { grid-column: 1 / -1; font-size: 17px; line-height: 1.3; min-height: 1.3em; white-space: pre-line; }

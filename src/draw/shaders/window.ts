@@ -40,7 +40,7 @@ vec3 leadOf(float ring,vec2 l,float d,vec2 dir,vec2 lean,float px){
   return metal(n*(d>-.014-px?clamp((d+.007)/.014*2.4,-1.6,1.6):0.)+vec2(.2,-.3)+lean,vec3(.105,.10,.105)*(.7+.6*fbm(l*40.)));}
 `;
 
-/** One square a pane, just big enough for it, or for its dust. `pane`: seconds since it went home, or -9 while its opening is empty; its light; and how far a snap beside it has pushed it, in window units. */
+/** One square a pane, just big enough for it, or for its dust. `pane`: seconds since it went home, or -9 while its opening is empty; its light; and how far a snap beside it has pushed it, in window units. While it is open the third is how brightly the parts that are filled shine on the floor. */
 export const PANE_VERTEX = `uniform vec4 pane[${N}],spot[${N}];uniform float dust;out vec2 P;flat out int I;
 void main(){I=gl_InstanceID;vec4 s=spot[I];bool shown=dust>.5?pane[I].x>=0.&&pane[I].x<.7:pane[I].x>=0.||pane[I].y>0.;
   float half_=!shown?0.:dust>.5?.42:s.z<.5?.2:s.z<1.5?.32:.1;
@@ -72,7 +72,7 @@ export const FLOOR_VERTEX = `out vec2 P;void main(){P=vec2(gl_VertexID&1,gl_Vert
 export const FLOOR = `
 in vec2 P;uniform vec4 pane[${N}],tint[${N}],spot[${N}];uniform float look;out vec4 o;
 void main(){float z=(P.y-${f(SKIRTING)})/${f(PLAY.height - SKIRTING)};vec3 c=vec3(0);
-  for(int i=0;i<${N};i++){float t=pane[i].x;if(t<0.)continue;float b=pane[i].y;vec2 m=spot[i].xy*spot[i].w;float fall=1.-exp(-t*5.),deep=.09+.13*(1.-m.y);
+  for(int i=0;i<${N};i++){float t=pane[i].x,b=t<0.?pane[i].z:pane[i].y;if(b<=0.)continue;if(t<0.)t=99.;vec2 m=spot[i].xy*spot[i].w;float fall=1.-exp(-t*5.),deep=.09+.13*(1.-m.y);
     vec2 at=vec2(${f(ROSE.x)}+m.x*${f(ROSE.r * 1.75)}*(1.+.35*z),deep*mix(.25,1.,fall)),d=(vec2(P.x,z)-at)/vec2(spot[i].z>1.5?85.:125.,spot[i].z>1.5?.09:.12);
     c+=b*tint[i].rgb*exp(-dot(d,d)*1.3)*fall*(mix(2.5,11.,look)+26.*exp(-t*1.8));}
   o=vec4(c*smoothstep(0.,.05,z)*(.8+.4*fbm(P*.02)),0);}`;

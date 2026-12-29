@@ -8,8 +8,8 @@ export const FRAME = 1 / 60;
 type Spot = readonly [number, number];
 /** One piece's way home, in frames: when it sets off and lands, its curve, how far it turns and tumbles, and whether it waits over its place for the snap. */
 export interface Flight { piece: Piece; off: number; land: number; curve: readonly [Spot, Spot, Spot]; turn: number; tumble: number; axis: number; last: boolean }
-/** A pane coming home in pieces: the pieces in the order they land, the frames that clink, with how many land on each, and the frame it snaps home on. */
-export interface Filling { flights: Flight[]; clinks: { at: number; many: number }[]; home: number; calm: boolean }
+/** A pane coming home in pieces: the pieces in the order they land, the frames that clink, with how many land on each, the frame it snaps home on, which of its parts this is, and whether that makes it `whole`. Any other part lies still from that frame, and nothing snaps. */
+export interface Filling { flights: Flight[]; clinks: { at: number; many: number }[]; home: number; calm: boolean; part: number; whole: boolean }
 /** How a piece is held: where its middle is, its turn, how flat it lies to the eye, its size, how hot it is, how nearly it is set, and how much of it shows. */
 export interface Held { x: number; y: number; turn: number; flat: number; size: number; heat: number; set: number; show: number }
 
@@ -41,10 +41,10 @@ function inOrder(pieces: Piece[], dice: Dice): Piece[] {
 }
 
 /** The curves of one pane bend the same way and come in from about the same side, so together they are a stream. */
-function flightsOf(pieces: Piece[], dice: Dice, calm: boolean): Flight[] {
+function flightsOf(pieces: Piece[], dice: Dice, calm: boolean, whole: boolean): Flight[] {
   const hand = roll(dice) < 0.5 ? -1 : 1, bend = between(dice, 0.10, 0.26) * hand, swing = between(dice, 0.5, 1.1) * hand, n = pieces.length - 1;
   return inOrder(pieces, dice).map((piece, k): Flight => {
-    const last = k === n, u = k / Math.max(1, n - 1), x = FROM.x + between(dice, -70, 70), y = FROM.y + between(dice, -110, 110);
+    const last = whole && k === n, u = Math.min(1, k / Math.max(1, n - 1)), x = FROM.x + between(dice, -70, 70), y = FROM.y + between(dice, -110, 110);
     const dx = piece.x - x, dy = piece.y - y, aside = bend * (0.5 + u) + between(dice, -0.07, 0.07), into = Math.atan2(-dy, -dx) + swing * between(dice, 0.6, 1.3), near = ROSE.r * between(dice, 0.35, 0.65);
     const land = calm ? last ? CALM_SNAP : CALM[Math.floor(u * 3.99)]! : last ? REST : Math.round(FIRST + (REST - FIRST) * Math.min(1, Math.max(0, u + (k && k < n - 1 ? between(dice, -0.07, 0.07) : 0))));
     return {
@@ -54,11 +54,11 @@ function flightsOf(pieces: Piece[], dice: Dice, calm: boolean): Flight[] {
   }).sort((a, b) => Number(a.last) - Number(b.last) || a.land - b.land);
 }
 
-/** Works out how a pane's pieces come home. The same pane always fills the same way. */
-export function fillingOf(pane: number, pieces: Piece[], calm: boolean): Filling {
-  const flights = flightsOf(pieces, { state: pane * 7919 + 3 }, calm), many = new Map<number, number>();
+/** Works out how the pieces of one part of a pane come home. The same part always fills the same way. */
+export function fillingOf(pane: number, all: Piece[], part: number, whole: boolean, calm: boolean): Filling {
+  const flights = flightsOf(all.filter(p => p.part === part), { state: pane * 7919 + part * 131 + 3 }, calm, whole), many = new Map<number, number>();
   for (const { land, last } of flights) if (!last) many.set(land, (many.get(land) ?? 0) + 1);
-  return { flights, calm, home: calm ? CALM_SNAP : SNAP, clinks: [...many].map(([at, many]) => ({ at, many })) };
+  return { flights, calm, part, whole, home: calm ? CALM_SNAP : SNAP, clinks: [...many].map(([at, many]) => ({ at, many })) };
 }
 
 /** How hard a pane that has just snapped home still shakes what is round it, `since` seconds after. */

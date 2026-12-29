@@ -9,7 +9,7 @@ import { firstRoom } from '../src/rules/hanging/first-room.ts';
 import { puzzleRoom } from '../src/rules/hanging/puzzle-room.ts';
 import { clockOf } from '../src/rules/run.ts';
 import { STEPS } from '../src/data/prices.ts';
-import { costOf, kitOf } from '../src/rules/unlocking/panes.ts';
+import { kitOf } from '../src/rules/unlocking/panes.ts';
 import { touches } from '../src/rules/unlocking/places.ts';
 import { BEGINNER, CLUMSY, misser, QUICK, withBalls, withHammer } from './players.ts';
 import { shareOut } from './pool.ts';
@@ -19,13 +19,16 @@ import { playOut } from './whole-run.ts';
 const ROOMS = 100, FIRST_RUNS = 500;
 /** What a run pays at each step is the mean over these orders of buying: the table's own, and three others that differ from it early on. */
 const ORDERS: readonly (readonly Pane[])[] = [PANES, ...[
-  ['Pegs', 'More hooks', 'Spikes', 'Fourth burner', 'Steel balls', 'Fireball', 'Hotter fire', 'Lamp oil', 'Steady arm', 'Piercing bolt'],
-  ['Pegs', 'Spikes', 'Steady arm', 'Lamp oil', 'More hooks', 'Steel balls', 'Fireball', 'Piercing bolt', 'Fourth burner', 'Hotter fire'],
-  ['Pegs', 'Steel balls', 'Fourth burner', 'Fireball', 'Hotter fire', 'Piercing bolt', 'Spikes', 'Steady arm', 'More hooks', 'Lamp oil'],
+  ['Pegs', 'More hooks', 'Spikes', 'Hotter fire', 'Steel balls', 'Fireball', 'Shockwave', 'Lamp oil', 'Steady arm', 'Piercing bolt'],
+  ['Pegs', 'Spikes', 'Steady arm', 'Lamp oil', 'More hooks', 'Steel balls', 'Fireball', 'Piercing bolt', 'Hotter fire', 'Shockwave'],
+  ['Pegs', 'Steel balls', 'Hotter fire', 'Fireball', 'Shockwave', 'Piercing bolt', 'Spikes', 'Steady arm', 'More hooks', 'Lamp oil'],
 ].map(names => names.map(name => PANES.find(p => p.name === name)!))];
 /** The first pane costs what this many small pieces are worth, so anybody who hits a rope can have it. */
 const FIRST_COSTS = 4;
 const PLAYERS = { quick: QUICK, beginner: BEGINNER };
+
+/** What a whole pane costs with this many set. */
+const costOf = (set: number, { share }: Pane, steps: readonly number[]): number => (set ? Math.round((steps[set]! * share) / 5) * 5 : steps[0]!);
 
 interface Paid { earned: number; seconds: number }
 interface Job { who: keyof typeof PLAYERS; kit: Kit; first: boolean; seed: number }
