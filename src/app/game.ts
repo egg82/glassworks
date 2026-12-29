@@ -25,6 +25,8 @@ export class Game {
   private acts: Act[] = [];
   /** What panes brought that has hung in a room that was played. The next rooms owe the rest. */
   private seen: Set<string>;
+  /** What hung in this room before anything broke. */
+  private hangs: readonly string[];
   /** The set pieces that the last room was hung from. */
   private last: readonly string[] = [];
   /** How much of what this run has earned is in `before` already. */
@@ -42,6 +44,7 @@ export class Game {
     this.seen = new Set(newcomersOf(fixed ?? kitFrom({ ...this.before, panes: this.before.panes.slice(0, -1) })));
     this.world = seed === null && !kept ? firstRoom(this.seed, this.kit) : this.hung(false);
     this.world.fire = fire;
+    this.hangs = hangsIn(this.world);
   }
 
   /** What the next room is hung with. */
@@ -108,9 +111,7 @@ export class Game {
     if (to === kept) return;
     this.before = to;
     if (this.world.run.over) this.counted = this.world.run.earned;
-    if (this.begun) return;
-    this.world = this.hung(false);
-    this.world.fire = this.fire;
+    if (!this.begun) this.hang();
   }
 
   get begun(): boolean { return this.world.run.begun !== null; }
@@ -121,10 +122,15 @@ export class Game {
     this.acts = [];
     this.before = this.kept;
     this.counted = 0;
-    for (const name of hangsIn(this.world)) this.seen.add(name);
+    for (const name of this.hangs) this.seen.add(name);
     this.last = this.world.sets;
+    this.hang();
+  }
+
+  private hang(): void {
     this.world = this.hung(false);
     this.world.fire = this.fire;
+    this.hangs = hangsIn(this.world);
   }
 
   /** Seconds on the run's clock, as far as the frame has got. */
