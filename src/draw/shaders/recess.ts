@@ -49,7 +49,7 @@ void roseOnce(vec2 at,inout vec3 N,inout vec3 base,inout float open){
     N=normalize(vec3(-p/r+gr*.5,.35));return;}
   const float e=.0025;vec2 g=vec2(rose(p+vec2(e,0))-d,rose(p+vec2(0,e))-d)/e;float x=clamp(1.-d/${f(HOLE.round)},0.,1.);
   N=normalize(vec3(-g*x+gr*.35,sqrt(1.-x*x)+.12));
-  base=vec3(.21,.19,.175)*(.45+.95*fbm(q*17.))*mix(.25,1.,smoothstep(.2,1.,h/RIBS));}
+  base=vec3(.21,.19,.175)*(.45+.95*fbm(q*17.))*mix(.25,1.,smoothstep(.2,1.,h/RIBS))*mix(1.,.75,smoothstep(0.,.45,N.x));} // darker towards the fire, so that the ribs stay calm behind glass
 // four looks for each pixel, or the ribs' edges are steps
 void roseAt(vec2 at,float px,inout vec3 N,inout vec3 base,inout float open){
   if(length(at-vec2(${f(WHEEL.x)},${f(WHEEL.y)}))>${f(WHEEL.r * 1.5)})return;vec3 n=vec3(0),b=n;float o=0.;
