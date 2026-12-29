@@ -20,7 +20,7 @@ const FIRST_COSTS = 2;
 const EACH = 3, ALL = PANES.length * EACH;
 
 /** The two panes that fill the rooms, part by part in turn. */
-const FILL = PANES.filter(p => p.parts.some(q => q.hangsMore || q.changes?.pieces));
+const FILL = PANES.filter(p => p.parts.some(q => q.hangsMore));
 const REST = PANES.filter(p => !FILL.includes(p));
 /** Begins each of these panes, then fills the second part of each, then the third. */
 const evenly = (panes: readonly Pane[]) => Array.from({ length: EACH }, () => panes).flat();

@@ -57,12 +57,10 @@ export function turnPane(kept: Saved, pane: Pane): Saved {
   return { ...kept, off: isOff(kept, pane) ? kept.off.filter(name => name !== pane.name) : [...kept.off, pane.name] };
 }
 
-const plus = (a: readonly [number, number], b: readonly [number, number]) => [a[0] + b[0], a[1] + b[1]] as const;
-
 /** What a run is started with while these panes work, each with its parts up to `filled`, of `panes` that are begun. Of those that are worn, the last counts. */
-export const kitOf = (work: readonly Pane[], panes = work.length, filled: (p: Pane) => number = () => TODAY): Kit => work.reduce<Kit>((kit, pane) => {
-  const parts = pane.parts.slice(0, filled(pane)), more = parts.at(-1)?.hangsMore;
-  return { ...kit, ...Object.assign({}, ...parts.map(p => p.changes)), ...(more && { sets: plus(kit.sets, more.sets), pieces: plus(kit.pieces, more.pieces) }) };
-}, { ...START, panes });
+export function kitOf(work: readonly Pane[], panes = work.length, filled: (p: Pane) => number = () => TODAY): Kit {
+  const parts = work.map(p => p.parts.slice(0, filled(p))), more = Math.max(0, panes - 1) + parts.reduce((n, of) => n + (of.at(-1)?.hangsMore ?? 0), 0), [least, most] = START.pieces;
+  return { ...START, panes, ...Object.assign({}, ...parts.flat().map(p => p.changes)), pieces: [least + more, most + more] };
+}
 
 export const kitFrom = (kept: Saved): Kit => kitOf(PANES.filter(p => isSet(kept, p) && !isOff(kept, p)), kept.panes.length, p => partsOf(kept, p));

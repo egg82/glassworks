@@ -5,8 +5,8 @@ export interface Part {
   readonly gives: string;
   readonly now: string;
   readonly changes?: Partial<Kit>;
-  /** What it adds to how full the rooms hang, on top of what More hooks gives. */
-  readonly hangsMore?: Pick<Kit, 'sets' | 'pieces'>;
+  /** How many more pieces it hangs in each room, on top of the one that every pane after the first brings. */
+  readonly hangsMore?: number;
 }
 
 /**
@@ -16,7 +16,7 @@ export interface Part {
 export interface Pane {
   readonly name: string;
   readonly line: string;
-  /** What it costs beside the others that could be set then, as a share. Most cost about the same. The two that fill the rooms cost more, because everything earns more in a full room. */
+  /** What it costs beside the others that could be set then, as a share. They cost about the same, and the two that fill the rooms most a little more. */
   readonly share: number;
   readonly ring: 0 | 1 | 2;
   readonly part: number;
@@ -33,11 +33,11 @@ export interface Pane {
 /** In the order of the table in docs/slice-2.md. A save keeps a pane by its name, so a name never changes. */
 const TABLE: readonly (Omit<Pane, 'share'> & { share?: number })[] = [
   {
-    name: 'More hooks', line: 'More glass hangs in each room', ring: 0, part: 0, hue: 1, share: 2.5,
+    name: 'More hooks', line: 'More glass hangs in each room', ring: 0, part: 0, hue: 1, share: 1.2,
     parts: [
-      { gives: 'About five pieces in each room', now: 'There are about five now', changes: { sets: [1, 3], pieces: [4, 6] } },
-      { gives: 'About eight pieces in each room', now: 'There are about eight now', changes: { sets: [2, 3], pieces: [7, 9] } },
-      { gives: 'About twelve pieces in each room', now: '', changes: { sets: [3, 4], pieces: [11, 13] } },
+      { gives: 'Two more pieces in each room', now: 'There are two more now', hangsMore: 2 },
+      { gives: 'Four more pieces in each room', now: 'There are four more now', hangsMore: 4 },
+      { gives: 'Six more pieces in each room', now: '', hangsMore: 6 },
     ],
   },
   {
@@ -65,11 +65,11 @@ const TABLE: readonly (Omit<Pane, 'share'> & { share?: number })[] = [
     ],
   },
   {
-    name: 'Big glass', line: 'Thick glass hangs in the rooms. It takes more to break, and is worth more', ring: 1, part: 8, hue: 5, share: 2.5,
+    name: 'Big glass', line: 'Thick glass hangs in the rooms. It takes more to break, and is worth more', ring: 1, part: 8, hue: 5, share: 1.2,
     parts: [
-      { gives: 'Thick jars and demijohns', now: 'Jars and demijohns hang now', changes: { thick: 0.2, thickKinds: ['jar', 'demijohn', 'paperweight'] }, hangsMore: { sets: [0, 1], pieces: [1, 1] } },
-      { gives: 'More of them, and glass bricks', now: 'There are bricks too now', changes: { thick: 0.27, thickKinds: ['jar', 'demijohn', 'paperweight', 'brick'] }, hangsMore: { sets: [0, 1], pieces: [2, 2] } },
-      { gives: 'A giant still in every room', now: '', changes: { big: true }, hangsMore: { sets: [0, 1], pieces: [4, 4] } },
+      { gives: 'Thick jars and demijohns', now: 'Jars and demijohns hang now', changes: { thick: 0.2, thickKinds: ['jar', 'demijohn', 'paperweight'] } },
+      { gives: 'More of them, and glass bricks', now: 'There are bricks too now', changes: { thick: 0.27, thickKinds: ['jar', 'demijohn', 'paperweight', 'brick'] }, hangsMore: 1 },
+      { gives: 'A giant still in every room', now: '', changes: { big: true }, hangsMore: 2 },
     ],
   },
   {
@@ -81,7 +81,7 @@ const TABLE: readonly (Omit<Pane, 'share'> & { share?: number })[] = [
     ],
   },
   {
-    name: 'Hotter fire', line: 'Burners come back sooner', ring: 1, part: 4, hue: 2, share: 0.9,
+    name: 'Hotter fire', line: 'Burners come back sooner', ring: 1, part: 4, hue: 2,
     parts: [
       { gives: 'A shot every 1.6 seconds', now: 'It is 1.6 now', changes: { relight: 1.6 } },
       { gives: 'A shot every 1.3 seconds', now: 'It is 1.3 now', changes: { relight: 1.3 } },
@@ -122,9 +122,9 @@ const TABLE: readonly (Omit<Pane, 'share'> & { share?: number })[] = [
   },
 ];
 
-export const PANES: readonly Pane[] = TABLE.map(p => ({ share: p.ring === 2 ? 1.1 : 1, ...p }));
+export const PANES: readonly Pane[] = TABLE.map(p => ({ share: 1, ...p }));
 
-/** How many runs a part that costs a plain share takes to earn, for a brisk player. With the two that fill the rooms it comes to about one a part. */
+/** How many runs a part that costs a plain share takes to earn, for a brisk player. It comes to about one a part, since not every run pays for the next. */
 export const PART_RUNS = 0.7;
 
 /** What the parts of a pane cost beside each other, first to last. */
