@@ -57,6 +57,8 @@ export class Draught {
   /** How much of the pile a loose shard stands for, and how much has come loose that none does yet. */
   private each = 1;
   private owed = 0;
+  /** How much of the run's glass has yet to burn before it is shown as glass to spend, from 1 to 0. It has all been paid for already. */
+  held = 0;
   /** The room whose glass it takes, until the next one hangs. */
   private world: World | null = null;
 
@@ -92,6 +94,7 @@ export class Draught {
     this.world = world;
     this.at = -WAITS;
     this.faster = 1;
+    this.held = 1;
   }
 
   /** The next room is about to hang. All that is left of this one is taken now, and drawn in while the next glass comes down. */
@@ -105,6 +108,7 @@ export class Draught {
       for (const s of shards.pull(-Infinity, true)) this.takes(s, s.resting ? this.until(s.x) : 0);
     }
     this.world = null;
+    this.held = 0;
     this.hurry(HURRIES.opening);
   }
 
@@ -150,6 +154,7 @@ export class Draught {
       else this.pull(by);
     }
     this.pour.advance(by * FALLS || seconds, this.carried.advance(by, this.bed));
+    if (this.at !== null && this.at > 0) this.held = Math.min(this.held, 1 - this.pour.gone);
     const over = this.calm() ? FADES : POURS.to;
     if (this.at !== null && this.at >= over && this.drift.empty && this.carried.empty && this.pour.empty) this.end();
   }
@@ -159,6 +164,7 @@ export class Draught {
     this.pile.fade = 1;
     this.tails.pull(null, 0);
     this.at = null;
+    this.held = 0;
   }
 
   /** With reduced motion the pile fades where it lies, and only the fire shows where it went. */

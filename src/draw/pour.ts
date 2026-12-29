@@ -33,8 +33,9 @@ export class Pour {
   flare = 0;
   private pile: Pile;
   private sparks: Sparks;
-  /** Shards seen to go into the fire in this pull. */
+  /** Shards that have left the heap for the fire in this pull, and how many will in all. */
   private poured = 0;
+  private all = FEWEST;
   private fallers: Faller[] = [];
   /** Shards that have gone in since the last frame, and how many a second that is, evened out once and then again. */
   private fed = 0;
@@ -47,6 +48,9 @@ export class Pour {
 
   begin(): void { this.poured = 0; }
 
+  /** How much of the heap has reached the fire, from 0 to 1. */
+  get gone(): number { return (this.poured - this.fallers.length) / Math.floor(this.all); }
+
   /** Nothing is on its way into the fire. */
   get empty(): boolean { return !this.fallers.length; }
 
@@ -58,8 +62,8 @@ export class Pour {
 
   /** Glass tumbles off a heap of so much `glass` into the furnace, until `part` of it has gone. With reduced motion only the fire shows that it went in. */
   from(glass: number, part: number, bed: Bed, seconds: number): void {
-    const all = Math.max(FEWEST, POURED * Math.min(1, glass / FULL));
-    for (; this.poured < Math.floor(all * Math.min(1, part)); this.poured++) {
+    this.all = Math.max(FEWEST, POURED * Math.min(1, glass / FULL));
+    for (; this.poured < Math.floor(this.all * Math.min(1, part)); this.poured++) {
       if (this.sparks.calm()) {
         this.fed++;
         continue;

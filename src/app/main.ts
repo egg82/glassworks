@@ -132,7 +132,8 @@ function advance(stage: Stage, now: number): number {
   if (visit) visit.may = loop.between && !game.isNew;
   visit?.advance(now / 1000);
   if (away) game.told('window');
-  signs.show(real, { loop, kept: game.kept, run: world.run, atWindow: away, steady: world.kit.steady > 0, isNew: game.isNew });
+  if (away && draught) draught.held = 0;
+  signs.show(real, { loop, kept: game.kept, run: world.run, atWindow: away, steady: world.kit.steady > 0, isNew: game.isNew, held: draught?.held ?? 0 });
   if (visit) guide.show(loop, away, visit.view, hand?.touches ?? false);
   room.style.cursor = loop.phase === 'run' || away ? 'none' : visit?.asked ? 'pointer' : 'default';
   if (game.between) save();
