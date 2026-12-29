@@ -3,58 +3,98 @@
 A browser game about smashing glass. You burn through ropes to bring it down, hammer what survives the fall, and melt the
 pieces into a stained-glass window.
 
-![Ropes on fire as bottles and jars fall in a dark brick workshop](docs/images/ropes.jpg)
+**[Play it at glassworks.yggdrasil.pub](https://glassworks.yggdrasil.pub)**. It's free and there is nothing to install. It needs a browser
+with WebGL 2, and it's best with a mouse and the sound on.
 
-**This is an early prototype.** Bring the glass down, smash it, rake it into the furnace, and buy panes for the round window.
-The first three panes work. Beside the game is a set of small toys, each built to find out whether one action feels good. It's a
-one-person project, made mostly with Claude Code.
+![A brick workshop hung with coloured bottles, jars and a big blue flask. A fireball goes off among the ropes, and burning ends drop sparks](docs/images/room.jpg)
 
-## Play the game so far
+It's early. You play in one workshop, which is hung with different glass every time, and there are eight panes to earn for the big round
+window in its back wall. It's a one-person project, made mostly with Claude Code.
 
-It needs Node 24 and a browser with WebGL 2. From this folder:
+## How it plays
+
+- **Burn the ropes.** Click near a rope to throw fire at it. You start with three flames, and a spent one takes a moment to relight.
+- **Let the glass do the work.** What falls or swings breaks what it hits. Thin glass shatters, and a thick jar often only cracks.
+- **Hammer the rest.** Click in the lower part of the room to swing at whatever reached the floor.
+- **Sweep up.** When the run is over, drag along the floor to push the broken glass into the furnace. What melts there is what you
+  spend.
+- **Buy a pane for the window.** The Window button takes you to it. Every pane changes how you smash: iron pegs that go off when
+  glass touches them, a fireball, a strip of spikes, jars full of steel balls. Each also brings in a new kind of glass, a new
+  way to hang it, or both.
+
+A run is over when all the glass is broken or the fire has burnt out. The Stop button or the space bar ends it sooner, and the same
+button starts the next.
+
+![A big pink flask in pieces on the floor beside the hammer, while a cracked red jar of steel balls falls](docs/images/smash.jpg)
+*A dropped flask, ready for the hammer.*
+
+![The round window with eight panes set in red, blue, violet, turquoise, pink and gold, throwing coloured light on the floor](docs/images/window.jpg)
+*The window with all eight panes set.*
+
+Your progress is kept in your own browser, so it stays on that device and is lost if you clear the site's data. The game takes touch as
+well, but nobody has tried it on a real phone yet, or in Safari.
+
+## Run it yourself
+
+You need Node 24 or newer.
 
 ```sh
+git clone https://github.com/egg82/glassworks.git
+cd glassworks
 npm install
 npm run dev
 ```
 
-Open the address it prints and turn the sound on. Fire is in the upper part of the room and the hammer in the lower part. Space
-stops a run and starts the next.
+Open the address it prints. `npm run check` checks the types, runs the tests and makes the build, as CI does.
 
-## Try the toys
+## How it's built
 
-Start with `ropes`, which the game grew out of. The others are earlier ideas.
+TypeScript and WebGL 2, with no game engine and no runtime dependencies. The rules know nothing about drawing or sound, so a bot
+can play whole runs in Node. That is how the prices of the panes are worked out.
+
+| Folder | What's in it |
+|---|---|
+| `src/rules/` | What the glass, ropes, fire and hammer do |
+| `src/data/` | The kinds of glass, the panes and the numbers that tune the game |
+| `src/draw/`, `src/sound/` | What you see and hear |
+| `src/app/` | Input, the frame loop and saving |
+| `bot/` | The players that try the rules out, and some of the tests |
+| `gates/` | Tests that hold the code to its structure |
+| `toys/` | Small experiments that came before the game, or beside it |
+
+To read further:
+
+- [docs/engineering.md](docs/engineering.md): how the code is written, checked and shipped
+- [docs/decisions.md](docs/decisions.md): what is settled about the game, and why
+- [docs/slice-2.md](docs/slice-2.md): the part of the game being built now, in detail
+- [docs/design.md](docs/design.md): a plan for the whole game, most of which isn't built
+
+## The toys
+
+Each one was made to answer a question about how something feels to do. Start with `ropes`, which the game grew out of.
 
 | Toy | What you do |
 |---|---|
-| `ropes` | Drag fire across the ropes, hammer what lands, and place traps between rounds. P shows its speed |
-| `twists` | The same, with three switches that change a rule: water, mirrors and a storm |
+| `ropes` | Drag fire across the ropes, hammer what lands, and place traps between rounds |
+| `twists` | The same, with switches that add water, mirrors or a storm |
 | `cullet` | Smash hanging glass with a hammer |
 | `dross` | Skim the crust off molten metal |
 | `verdigris` | Strike a corroded bronze disc until it shines |
 | `ice` | Score river ice and watch the crack run |
 | `ballast` | Throw junk off a floating island |
-| `window` | Set coloured panes in the round window. Pieces of hot glass fly in and make the pane, or it is wiggled in whole and snaps home. W changes which, and E tries another ring for a set pane |
-| `sheet` | Throw steel balls and jars at a great sheet of window glass, or cut its ropes. It breaks where it is hit and the rest hangs on |
+| `window` | Set coloured panes in the round window. The W key changes how a pane goes in |
+| `sheet` | Throw steel balls and jars at a great sheet of window glass, or cut its ropes |
 
-They need a browser with WebGL 2 and nothing else, except `window` and `sheet`, which borrow the game's code: open them at
-`/toys/window/` and `/toys/sheet/` under `npm run dev`. For the others, from this folder:
+`window` and `sheet` borrow the game's code, so open them at `/toys/window/` and `/toys/sheet/` under `npm run dev`. The others
+need only a static server, started in this folder:
 
 ```sh
 python3 -m http.server 8000
 ```
 
-Then open http://localhost:8000/toys/ropes/ and turn the sound on.
-
-## Where things are
-
-- [docs/decisions.md](docs/decisions.md): what is settled about the game, and why
-- [docs/design.md](docs/design.md): the proposed game, start to finish
-- [docs/slice-1.md](docs/slice-1.md): the first playable piece, in detail
-- [docs/slice-2.md](docs/slice-2.md): what is being built next
-- [docs/engineering.md](docs/engineering.md): how the code is built
+Then open http://localhost:8000/toys/ropes/, or another toy's name in place of `ropes`.
 
 ## License
 
-AGPL-3.0, in [`LICENSE`](LICENSE). If you distribute or serve a modified copy, you publish its source under the same licence
-and keep the copyright notices.
+AGPL-3.0, in [`LICENSE`](LICENSE). If you pass on a modified copy, or let people use one over a network, you must offer
+them its source under the same licence and keep the copyright notices.
