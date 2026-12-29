@@ -228,6 +228,9 @@ The second row is for the first three shots because that is where the choice is:
 
 ## The run
 
+How a run begins, and what the player sees after one, is now as `docs/slice-2.md` says under Between two runs. That replaces points 1, 4
+and 5 here.
+
 1. The page opens on a hung, swaying room. The first press starts the clock and also counts, as a bolt or a swing. Every later room
    starts with its clock running.
 2. **It ends** when everything is smashed, when the player stops it, or when the clock runs out and everything loose has settled.
@@ -298,7 +301,8 @@ percentile on the P readout, while the big one lands. Take a first reading at th
   snapping, the big one breaking, the clear room's chord.
 - **Reduced motion** doesn't start the rules until the first press, so the first room hangs still. Later rooms sway as usual. It drops shake, ripple, slow motion, embers and the pile's jump. The
   flourish becomes a slow brightening. Nothing the player needs to know is lost.
-- **Words on screen:** the title until the first press, the count at the end, and labels on Again, Stop and Mute.
+- **Words on screen:** the title until the first press, and the count at the end. The buttons and the words that teach are as
+  `docs/slice-2.md` says under Between two runs.
 
 ## How it's checked
 
