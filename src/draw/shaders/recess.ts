@@ -41,7 +41,7 @@ void roseOnce(vec2 at,inout vec3 N,inout vec3 base,inout float open){
   if(!hit){
     float near=rose(q),shade=mix(.12,1.,smoothstep(.006,-.026,rose(q+TO_FIRE)))*mix(.55,1.,smoothstep(0.,-.022,near));
     // night, lighter toward the top
-    open=shade*(.30+.70*smoothstep(.75,-1.,q.y+.25*q.x))*(.7+.6*fbm(q*2.3+4.));N=vec3(0,0,1);base=vec3(.020,.022,.026)*shade;return;}
+    open=shade*(.50+.50*smoothstep(.75,-1.,q.y+.25*q.x))*(.7+.6*fbm(q*2.3+4.));N=vec3(0,0,1);base=vec3(.020,.022,.026)*shade;return;}
   float up=h+DEEP/36.;for(int i=0;i<6;i++){float m=(h+up)*.5;p=before(q,m);if(max(ribOf(rose(p)),sideOf(p))>=m)h=m;else up=m;}
   p=before(q,h);d=rose(p);r=length(p);
   if(sideOf(p)>=ribOf(d)-.002){ // the side of the hole, darker the deeper it is, and in shadow above
