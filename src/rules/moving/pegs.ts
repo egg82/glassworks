@@ -1,19 +1,15 @@
 import { BANG } from '../../data/pegs.ts';
 import { DT } from '../../data/motion.ts';
-import { hit } from '../breaking/hit.ts';
+import { blast } from '../breaking/blast.ts';
 import type { Glass, Peg, World } from '../world.ts';
 import { meet, type Contact } from './contacts.ts';
 import { SHAPES } from './shape.ts';
 import { touch } from './touch.ts';
 
-/** A peg goes off. It hits all glass near it, the nearer the harder. It frees no rope. */
+/** A peg goes off, and is dark for a while. */
 function bang(world: World, peg: Peg): void {
   peg.rests = BANG.rests;
-  world.events.push({ type: 'bang', x: peg.x, y: peg.y, reach: world.kit.blast });
-  for (const g of world.glass) {
-    const dx = g.x - peg.x, dy = g.y - peg.y, far = Math.hypot(dx, dy) || 1, near = Math.max(0, 1 - (far / world.kit.blast) ** 2);
-    if (near) hit(world, g, { speed: near * BANG.hits, x: g.x - (dx / far) * SHAPES[g.kind].halfWidth, y: g.y - (dy / far) * SHAPES[g.kind].halfWidth, by: 'peg' });
-  }
+  blast(world, peg.x, peg.y, world.kit.blast, BANG.hits, 'peg');
 }
 
 /** Glass that touches a peg glances off it, and sets it off. */
