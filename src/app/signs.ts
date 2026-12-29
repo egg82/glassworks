@@ -30,7 +30,7 @@ export class Signs {
     button.className = 'works';
     button.textContent = pane.name;
     button.hidden = true;
-    find('steady').parentElement!.append(button);
+    find('works').append(button);
     return { pane, button };
   });
   private asks = 0;

@@ -56,6 +56,10 @@ canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: non
 .aside #low { left: auto; right: 14px; bottom: auto; top: calc(36px + 1.2 * clamp(19px, 2vw, 32px)); transform: none; }
 .aside #low #next { min-width: 0; min-height: 48px; padding: 5px 26px 7px; font-size: clamp(21px, 1.8vw, 30px); }
 nav { position: fixed; left: 12px; top: 12px; display: flex; gap: 8px; pointer-events: none; }
+/* what works now, down the empty wall under the sound sign, and two by two where the window is close below */
+#works { position: absolute; left: 0; top: 54px; display: grid; gap: 8px; }
+#works button { white-space: nowrap; }
+@media (max-aspect-ratio: 1/1) { #works { grid-template-columns: auto auto; } }
 nav button {
   min-width: 46px; height: 46px; padding: 0 11px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid #efe4d244; border-radius: 6px;
   background: #120d0bb0; color: var(--ink); font: inherit; font-size: 17px; cursor: pointer; pointer-events: auto;
@@ -78,7 +82,7 @@ nav #steady[aria-pressed="true"], nav .works[aria-pressed="true"] { background: 
   #word { font-size: 17px; padding: 4px 14px 5px; }
 }
 /* on a wide, short screen the signs stand on the left wall, clear of the beam */
-@media (min-aspect-ratio: 181/100) { nav { flex-direction: column; left: 6px; top: 8px; } nav button { min-width: 0; } nav #steady, nav .works { width: 84px; padding: 0 4px; font-size: 13px; line-height: 1.1; } }
+@media (min-aspect-ratio: 181/100) { nav { flex-direction: column; left: 6px; top: 8px; } #works { display: contents; } nav button { min-width: 0; } nav #steady, nav .works { width: 84px; padding: 0 4px; font-size: 13px; line-height: 1.1; } }
 #plate {
   position: fixed; left: 50%; bottom: 2.6vh; transform: translateX(-50%); display: grid; grid-template-columns: 1fr auto; column-gap: 22px; align-items: baseline;
   width: min(560px, 92vw); padding: 11px 30px 12px; color: #2a1a07; text-shadow: 0 1px 0 #f3d79a88; pointer-events: none; transition: opacity .12s;
