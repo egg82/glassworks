@@ -1,0 +1,94 @@
+import { PANES } from '../data/panes.ts';
+import { canSet, sweepPays } from '../rules/unlocking/panes.ts';
+import type { Saved } from '../rules/paying/saved.ts';
+import type { Loop } from './loop.ts';
+
+const find = <T extends HTMLElement>(id: string) => document.querySelector<T>(`#${id}`)!;
+/** Milliseconds in which a second tap on Stop ends the run. */
+const ASKS = 2000;
+/** Seconds after a run until the words come, until the plate can be pressed, and until the big words go when a pane glows behind them. */
+const SAYS = 0.25, READY = 0.42, STEPS_ASIDE = 2.2;
+/** How fast a number runs to where it belongs. */
+const RUNS = 6;
+const ENDS = { cleared: 'All of it!', out: 'The fire is out', stopped: 'Stopped' } as const;
+
+const text = (e: HTMLElement, to: string) => { if (e.textContent !== to) e.textContent = to; };
+const shows = (e: HTMLElement, on: boolean) => { if (e.hidden === on) e.hidden = !on; };
+const runs = (from: number, to: number, seconds: number) => (Math.abs(to - from) < 0.5 ? to : from + (to - from) * (1 - Math.exp(-seconds * RUNS)));
+
+/** What the frame says to the words on the page. */
+export interface Now { loop: Loop; kept: Saved; run: { over: { how: keyof typeof ENDS } | null; hung: number; smashed: number; earned: number }; atWindow: boolean; steady: boolean; swept: boolean; isNew: boolean }
+
+/** The words and buttons on the page. Space is the brass plate between runs, and the stop sign in one. */
+export class Signs {
+  private next = find<HTMLButtonElement>('next');
+  private stop = find<HTMLButtonElement>('stop');
+  private steady = find<HTMLButtonElement>('steady');
+  private asks = 0;
+  /** The numbers as they stand on the page: the glass of this run, and the glass to spend. */
+  private counted = { earned: 0, purse: -1 };
+  private ticked = 0;
+  private tick: (share: number) => void;
+
+  constructor(swings: boolean, on: { next(): void; stop(): void; steady(): boolean; mute(): boolean; tick(share: number): void }) {
+    this.tick = on.tick;
+    this.next.onclick = () => on.next();
+    let touched = false;
+    this.stop.onpointerdown = e => { touched = e.pointerType === 'touch'; };
+    this.stop.onclick = e => {
+      if (e.detail && touched && performance.now() > this.asks) this.asks = performance.now() + ASKS;
+      else on.stop();
+      this.stop.blur();
+    };
+    this.steady.setAttribute('aria-pressed', String(swings));
+    for (const [button, turn] of [[find('mute'), on.mute], [this.steady, on.steady]] as const) button.onclick = e => {
+      button.setAttribute('aria-pressed', String(turn()));
+      if ((e as MouseEvent).detail) button.blur();
+    };
+    addEventListener('keydown', e => {
+      if (e.code !== 'Space' || (e.target instanceof HTMLButtonElement && e.target !== this.next)) return;
+      e.preventDefault();
+      if (!e.repeat) (this.stop.hidden ? on.next : on.stop)();
+    });
+    addEventListener('keyup', e => { if (e.code === 'Space' && e.target === this.next) e.preventDefault(); });
+  }
+
+  show(seconds: number, { loop, kept, run, atWindow, steady, swept, isNew }: Now): void {
+    const start = loop.phase === 'start', over = loop.phase === 'over' && loop.since > SAYS, pays = PANES.some(p => canSet(kept, p));
+    document.body.classList.toggle('window', atWindow);
+    shows(find('title'), start && !atWindow);
+    shows(this.stop, loop.phase === 'run');
+    this.stop.classList.toggle('asks', performance.now() < this.asks);
+    shows(this.steady, steady);
+    shows(this.next, start || (loop.phase === 'over' && loop.since > READY));
+    text(this.next, start ? (isNew ? 'Light the fire' : 'Go on') : 'Next room');
+    // while a sweep would pay for a pane, the plate leaves the light to the glass on the floor
+    this.next.classList.toggle('quiet', loop.phase === 'over' && !atWindow && !pays && PANES.some(p => sweepPays(kept, p)));
+    this.ends(seconds, over && !atWindow && !(pays && loop.since > STEPS_ASIDE) && !swept, run);
+    this.purse(seconds, kept, (over || start) && (kept.melted > 0 || kept.panes.length > 0 || atWindow));
+  }
+
+  private ends(seconds: number, on: boolean, { over, hung, smashed, earned }: Now['run']): void {
+    const { counted: c } = this;
+    find('end').classList.toggle('on', on);
+    if (!over) {
+      c.earned = 0;
+      return;
+    }
+    if (!on) return;
+    c.earned = runs(c.earned, earned, seconds);
+    if (Math.floor(c.earned / 6) !== this.ticked && c.earned < earned) this.tick(c.earned / earned);
+    this.ticked = Math.floor(c.earned / 6);
+    text(find('how'), ENDS[over.how]);
+    text(find('pieces'), `${smashed} of ${hung} pieces`);
+    text(find('earned'), `${Math.round(c.earned)} glass`);
+  }
+
+  private purse(seconds: number, { melted }: Saved, on: boolean): void {
+    const { counted: c } = this;
+    c.purse = c.purse < 0 ? melted : runs(c.purse, melted, seconds);
+    shows(find('purse'), on);
+    text(find('purse'), `${Math.floor(c.purse)} glass to spend`);
+    find('purse').classList.toggle('grows', c.purse < melted);
+  }
+}

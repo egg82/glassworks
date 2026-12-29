@@ -44,7 +44,10 @@ export class Broom {
   get idle(): boolean { return this.game.between; }
 
   /** There is glass to push as well. */
-  get ready(): boolean { return this.idle && this.game.floor > 0; }
+  get ready(): boolean { return this.idle && (this.pays || this.game.world.run.over !== null); }
+
+  /** What lies on the floor is worth something. The bits that are left after that can still be pushed. */
+  get pays(): boolean { return this.idle && this.game.floor > 0; }
 
   /** The floor has been swept since this room's run was over. */
   get done(): boolean { return this.swept === this.game.world; }
@@ -70,12 +73,16 @@ export class Broom {
     for (const e of events) if (e.type === 'shattered') dropped(this.spread, e.glass.x, worthOf(e.glass, e.counts));
   }
 
-  begin(x: number): void {
+  /** It pushes by itself, to show how, and not for the player. */
+  shows = false;
+
+  begin(x: number, shows = false): void {
     this.end();
+    this.shows = shows;
     this.push = beginPush(x);
     this.to = this.push.at;
     this.held = true;
-    this.swept = this.game.world;
+    if (!shows) this.swept = this.game.world;
     this.burnt = { worth: 0, shown: 0, left: 0 };
     this.heap.begin(this.push);
   }

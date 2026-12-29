@@ -7,7 +7,6 @@ const find = <T extends HTMLElement>(q: string) => document.querySelector<T>(q)!
 /** The brass plate that says what a pane does, and the glass there is to spend. */
 export class Plate {
   private plate = find('#plate');
-  private purse = find('#purse');
   private name = find('#plate b');
   private line = find('#plate span');
   private price = find('#plate i');
@@ -17,8 +16,6 @@ export class Plate {
     const state = `${here}|${kept.melted}|${kept.floor}|${kept.panes.length}|${kept.off.join()}|${pane?.name}`;
     if (state === this.shown) return;
     this.shown = state;
-    this.purse.hidden = !here;
-    this.purse.textContent = `${Math.floor(kept.melted)} glass to spend${kept.floor >= 1 ? `, ${Math.floor(kept.floor)} on the floor` : ''}`;
     this.plate.hidden = !pane;
     if (!pane) return;
     const set = isSet(kept, pane), short = Math.ceil(pane.price - kept.melted);

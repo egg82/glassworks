@@ -16,6 +16,8 @@ import { Voices } from './voices.ts';
 const TOGETHER = 1;
 
 export class Sound {
+  /** Plays one of the sounds of a change of scene. */
+  scene(play: (voices: Voices) => void): void { play(this.voices); }
   private voices = new Voices();
   private smashes = new Smashes(this.voices);
   private pile = new Pile(this.voices);

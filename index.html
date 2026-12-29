@@ -9,15 +9,18 @@
 <body>
 <canvas id="room" aria-label="The workshop"></canvas>
 <h1 id="title">Glassworks</h1>
-<output id="count"></output>
-<p id="hint" aria-live="polite" hidden>Push the glass into the fire</p>
-<nav>
-<button id="mute" aria-pressed="false">Mute</button>
-<button id="steady" aria-pressed="false" hidden>Keep swinging</button>
-<button id="turn">Window</button>
-<button id="again" style="visibility:hidden">Stop</button>
-</nav>
+<section id="end" aria-live="polite"><b id="how"></b><span id="pieces"></span><span id="earned"></span></section>
+<output id="pile"></output>
 <output id="purse" hidden></output>
+<p id="word" aria-live="polite"></p>
+<div id="low">
+<button id="next">Light the fire</button>
+</div>
+<nav>
+<button id="mute" aria-pressed="false" aria-label="Mute" title="Sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16 8.5q3 3.5 0 7M18.6 6q5 6 0 12"/><path class="off" d="M16.500 9l5 6m0-6l-5 6"/></svg></button>
+<button id="stop" aria-label="Stop the run" title="Stop the run" hidden><svg viewBox="0 0 24 24"><path d="M6.500 6.500h11v11h-11z"/></svg><i>Stop?</i></button>
+<button id="steady" aria-pressed="false" hidden>Keep swinging</button>
+</nav>
 <div id="plate" aria-live="polite" hidden><b></b><i></i><span></span></div>
 <pre id="meter" hidden></pre>
 <script type="module" src="/src/app/main.ts"></script>

@@ -18,12 +18,12 @@ window in its back wall. It's a one-person project, made mostly with Claude Code
 - **Hammer the rest.** Click in the lower part of the room to swing at whatever reached the floor.
 - **Sweep up.** When the run is over, drag along the floor to push the broken glass into the furnace. What melts there is what you
   spend.
-- **Buy a pane for the window.** The Window button takes you to it. Every pane changes how you smash: iron pegs that go off when
+- **Buy a pane for the window.** Between runs, click the window to go there. Every pane changes how you smash: iron pegs that go off when
   glass touches them, a fireball, a strip of spikes, jars full of steel balls. Each also brings in a new kind of glass, a new
   way to hang it, or both.
 
-A run is over when all the glass is broken or the fire has burnt out. The Stop button or the space bar ends it sooner, and the same
-button starts the next.
+A run is over when all the glass is broken or the fire has burnt out. The Stop button or the space bar ends it sooner. Next room
+starts another.
 
 ![A big pink flask in pieces on the floor beside the hammer, while a cracked red jar of steel balls falls](docs/images/smash.jpg)
 *A dropped flask, ready for the hammer.*

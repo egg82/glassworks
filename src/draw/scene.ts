@@ -19,10 +19,10 @@ import type { Stage } from './stage.ts';
 import { endsOf } from './vessels.ts';
 
 /** What is built into the room: the window's sky, the furnace's fire, and the brackets at the hammer's reach. `row` is what is left of each steel ball that stands in for a burner. */
-export function fittings(props: Props, furnace: number, lit = KIT.burners, burners = KIT.burners, row: readonly number[] | null = null): void {
+export function fittings(props: Props, furnace: number, lit = KIT.burners, burners = KIT.burners, row: readonly number[] | null = null, door = 1): void {
   drawBurners(props, row ? 0 : lit, burners, row);
   props.sky();
-  props.fire(furnace);
+  props.fire(furnace, door);
   for (const [wall, out] of [[0, -1], [PLAY.width, 1]] as const) {
     props.bar(wall + out * 4, HAMMER_LINE, wall + out * 74, HAMMER_LINE, 6, COLOUR.iron);
     props.bar(wall + out * 70, HAMMER_LINE, wall + out * 70, HAMMER_LINE + 56, 5, COLOUR.iron);
@@ -150,21 +150,22 @@ export function drawInside(props: Props, world: World, part: number, broken: Bro
 }
 
 /** Everything that hangs or lies in the room, `part` of the way to the next step. What still hangs is drawn `lift` play units up from its place. */
-export function drawWorld(stage: Stage, world: World, part: number, broken: Broken, fires?: Fires, flash?: Flash, lift = 0, carried: Loose = []): void {
-  if (!lift) return drawThings(stage, world, part, broken, fires, flash, true, true, carried);
+export function drawWorld(stage: Stage, world: World, part: number, broken: Broken, fires?: Fires, flash?: Flash, lift = 0, carried: Loose = [], pegs = 1): void {
+  if (!lift) return drawThings(stage, world, part, broken, fires, flash, true, carried, true, pegs);
   stage.layer();
   stage.raise(lift);
-  drawThings(stage, { ...world, glass: world.glass.filter(g => !g.free) }, part, broken, fires, flash, true, false);
+  drawThings(stage, { ...world, glass: world.glass.filter(g => !g.free) }, part, broken, fires, flash, false);
   stage.raise(0);
-  drawThings(stage, { ...world, glass: world.glass.filter(g => g.free), ropes: [], knots: [], racks: [], joints: [] }, part, broken, fires, flash, false, true, carried);
+  // the burnt ends on the beam go with what hung there
+  drawThings(stage, { ...world, glass: world.glass.filter(g => g.free), ropes: [], knots: [], racks: [], joints: [] }, part, broken, fires, flash, true, carried, lift < PLAY.height * 0.4, pegs);
 }
 
-function drawThings(stage: Stage, world: World, part: number, broken: Broken, fires: Fires | undefined, flash: Flash | undefined, hung: boolean, loose: boolean, carried: Loose = []): void {
+function drawThings(stage: Stage, world: World, part: number, broken: Broken, fires: Fires | undefined, flash: Flash | undefined, loose: boolean, carried: Loose = [], ends = true, pegs = 1): void {
   const { props, vessels } = stage;
   ropes(props, world, part);
   if (loose) fires?.planks.draw(props, fires.sparks.calm());
-  if (hung) fires?.tails.draw(props);
-  if (hung) drawPegs(props, world.pegs);
+  if (loose && ends) fires?.tails.draw(props);
+  if (loose) drawPegs(props, world.pegs, pegs);
   if (loose && world.spikes) drawSpikes(props, world.spikes);
   if (loose) for (const r of fires?.rings ?? []) ring(props, r, part, false);
   const poses = [...world.glass.map(g => [g, poseOf(g, part)] as const), ...(loose ? broken.waiting() : []).map(g => [g, poseOf(g, 1)] as const), ...carried];
