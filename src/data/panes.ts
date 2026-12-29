@@ -11,7 +11,7 @@ export interface Part {
 
 /**
  * One pane of the round window, and what it costs. `ring` 0 is the middle, 1 a petal, 2 a round outside a petal. `part` counts
- * twelfths of a turn from the top, and `hue` picks one of the glass colours. A trap can be taken down and put back.
+ * twelfths of a turn from the top, and `hue` picks one of the glass colours. A trap can be taken down and put back, by its sign at the window.
  */
 export interface Pane {
   readonly name: string;
@@ -22,7 +22,7 @@ export interface Pane {
   readonly part: number;
   readonly hue: number;
   readonly trap?: true;
-  /** Of the panes that go in the same place only one is worn at a time. Setting or pressing one wears it. */
+  /** Of the panes that go in the same place only one is worn at a time. Filling a part of one wears it, as does its sign at the window. */
   readonly worn?: 'fire';
   /** The three parts it fills in, first to last. */
   readonly parts: readonly [Part, Part, Part];

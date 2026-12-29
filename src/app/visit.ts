@@ -5,7 +5,7 @@ import { Approach } from '../draw/window/approach.ts';
 import { piecesOf } from '../draw/window/cut.ts';
 import { FRAME } from '../draw/window/flights.ts';
 import { RoseWindow, type PaneLook } from '../draw/window/rose.ts';
-import { canSet, canTurn, isNext, isOff, isWhole, partsOf } from '../rules/unlocking/panes.ts';
+import { canSet, isNext, isOff, partsOf } from '../rules/unlocking/panes.ts';
 import { middleOf, outOf, paneAt } from '../rules/unlocking/places.ts';
 import type { PaneSounds } from '../sound/panes.ts';
 import type { Game } from './game.ts';
@@ -21,7 +21,7 @@ const IN_RUN = 0.62, CHANGES_IN = 0.4;
 /** A finger can't point at anything without pressing it. */
 const hovering = (e: PointerEvent): PointerEvent | null => (e.pointerType === 'touch' ? null : e);
 
-/** The player's visits to the round window between runs: going there, choosing a pane, and setting it. */
+/** The player's visits to the round window between runs: going there, choosing a pane, and filling it. */
 export class Visit {
   readonly approach = new Approach();
   private rose: RoseWindow;
@@ -122,10 +122,7 @@ export class Visit {
       this.game.setPane(pane);
       this.rose.fill(i, partsOf(kept, pane), this.calm());
       this.sounds.press(i);
-    } else if (canTurn(kept, pane)) {
-      this.game.turnPane(pane);
-      this.sounds.knock();
-    } else if (!isWhole(kept, pane)) this.sounds.knock();
+    } else this.sounds.knock();
   }
 
   /** How each pane looks now. All that can be paid for glow alike, from the room as well, and more under the pointer. At the window all others that can come next show alike. */

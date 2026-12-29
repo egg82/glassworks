@@ -13,6 +13,7 @@ import { Steel } from '../draw/steel.ts';
 import { COLOUR } from '../draw/props.ts';
 import { FLOOR } from '../data/room.ts';
 import { fireAt } from '../rules/paying/fire.ts';
+import { canTurn } from '../rules/unlocking/panes.ts';
 import type { Hold, Point } from '../rules/world.ts';
 import { Sound } from '../sound/sound.ts';
 import { Clock } from './clock.ts';
@@ -79,6 +80,12 @@ const signs = new Signs(game.kept.swings, {
     game.turnSwings();
     save();
     return game.kept.swings;
+  },
+  turn(pane) {
+    if (!canTurn(game.kept, pane)) return;
+    game.turnPane(pane);
+    save();
+    sound.panes.knock();
   },
   mute() {
     sound.mute(!sound.muted);
