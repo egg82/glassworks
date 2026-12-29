@@ -18,8 +18,9 @@ You can't lose. A bad run is a smaller pile.
 
 ## A run
 
-1. **It starts at once.** No setup, no countdown. The room is already hung.
-2. **Fire above, hammer below.** A bolt costs heat. It comes back by itself, and faster when glass breaks. It is there to stop
+1. **It starts in under a second.** The furnace door opens, the wall flames catch, and the glass comes down on its ropes. A press skips
+   that, and the clock waits for it.
+2. **Fire above, hammer below.** A bolt costs heat, which comes back with time and nothing else (`docs/decisions.md`). It is there to stop
    spraying: a few quick shots, then a breath. A new game starts with three (`docs/slice-2.md`).
 3. **The big one** hangs among the rest on several ropes, worth more than anything else in the room. Save it for last, or drop it
    early to take out half of what hangs below.
@@ -36,9 +37,10 @@ them, later a clear room does. Panes that hang more glass make them longer again
 
 ## Between runs
 
-About five seconds, or as long as you like. The view can move in to the window; the pile glitters below it.
+About five seconds, or as long as you like. The door is shut, the light is low, and large words say how the run ended
+(`docs/slice-2.md`, under Between two runs).
 
-- **Start again:** one press, always in the same place.
+- **Start again:** one press on the brass plate, or Space.
 - **Sweep:** one drag pushes the whole pile into the fire. Any time, never required.
   Nothing on the floor is ever lost.
 - **Set a pane:** the ones you can afford glimmer. Point at one to read its name and one line. One click sets it.
@@ -169,16 +171,15 @@ together say who made all this glass, and why it had to be broken. The pictures 
 
 ## Screens, saving and devices
 
-- **Main menu:** the room itself, hanging and swaying, with the name and three buttons: Play, Settings, Credits. Play says Continue once
-  there is a save. It is one press from there to a run, and the menu is never in the way between runs.
+- **Main menu:** the dark workshop with the furnace door shut, the name over it, and one brass plate: "Light the fire", or "Go on" with a
+  save. Settings and Credits stand smaller beside it. It is one press from there to a run, and the menu is never in the way between runs.
 - **Settings:** opened from the menu and from the room, where the run stands still meanwhile. An overall volume and one each for glass,
   ambience and music, text size, reduced motion, "Keep swinging" for the hammer, and quality, automatic by default. The save file and
   Start over, which asks twice, are here too. Every change is felt at once and kept.
 - **An end:** the game finishes (see The ending) with the credits, and back to the menu. Until the last places are built, the
   finished workshop window is the end of what there is, and the game says so.
-- **Teaching:** no tutorial. The first room holds one bottle on one rope, then three, then the hammer's moment
-  (slice 3; slice 1 starts with a full room). A few words
-  appear only if someone is stuck for several seconds.
+- **Teaching:** no lesson to sit through. A few words stand beside a thing the first time it matters, and go for good once the player has
+  done it (`docs/slice-2.md`). In slice 3 the first room also holds one bottle on one rope, then three, then the hammer's moment.
 - **Saves** live in the browser, after every run, with a file you can download and load. Panes are saved by name, so an update that
   moves or reprices one never breaks a save; a removed pane pays back its glass.
 - **Desktop first.** Touch works in landscape with the same two halves. Nothing needs hover.

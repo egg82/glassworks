@@ -26,6 +26,7 @@ held up by heat, so more shots on top of that would be worth nothing.
 |---|---|---|
 | Burners | 5 | 3 |
 | A burner comes back every | 1.5 s | 2.5 s |
+| Broken glass gives heat back | some | none |
 | Set pieces in a room, besides the still | 4 or 5 | 3 |
 | Hammer | one swing a press | the same |
 
@@ -41,17 +42,41 @@ held up by heat, so more shots on top of that would be worth nothing.
 - Clearing the room adds a tenth.
 - **No bonus for a bigger load.** It would pay the player to put off the fun part.
 
+## Between two runs
+
+- **The run ends in plain sight.** The furnace door falls shut, the light drops, and large words say "All of it!", "The fire is out" or
+  "Stopped", with the pieces broken and the glass earned.
+- **One brass plate leads on:** "Next room", low in the middle. It is dull while the glass on the floor would pay for a pane, because then the
+  sweep is the better next step. It can be pressed all the same.
+- **From the end of a run to the first shot of the next is under 1.5 seconds,** with one press. A press during a move skips it, and never
+  costs a shot.
+- What still hangs is drawn up into the dark, and the next room's glass comes down.
+- With nothing to buy, a line over the plate says what is next and how far off: "Fireball: 60 more glass".
+- **During a run the plate is gone.** Stop and sound are two small signs in a corner.
+
+**A few words, each until the player has done it once:**
+
+| When | Words |
+|---|---|
+| The first room has come down | "Click a rope to burn it", at a rope that glows |
+| The first piece lies unbroken on the floor | "Click down here to swing the hammer" |
+| The first run is over | "Drag the glass into the fire" |
+| The first time at the window | "Choose a pane. It changes how you smash" |
+
+By touch they say "Tap".
+
 ## The sweep
 
 - **One drag along the floor pushes the pile into the furnace,** as far as the hand goes. It works like a broom: the
   glass gathers in a growing heap ahead of the hand and tips into the fire, which roars for a moment. Stop halfway and the heap stays there.
-- **The floor says that it can be swept.** Between runs, over a floor with glass on it, the hammer becomes a wooden rake. A player who has never
-  swept and does nothing for a few seconds is told in words: "Push the glass into the fire".
+- **The floor says that it can be swept, after every run.** The rake makes a short pull toward the furnace by itself, some glass goes with it,
+  and the door lifts as it comes near. It does so every few seconds until the player takes hold.
+- **Between runs the rake is always the player's.** The bits that are left can be tidied into the fire too, though they pay nothing.
+- What the pile is worth is written beside it, and runs over into the glass to spend as it burns.
 - Unbroken glass on the floor goes into the fire with the rest, and pays nothing.
 - **It is over in about a second,** and the next run can start while the last of it falls in.
 - It can be done between any two runs, or never. Nothing on the floor is lost, and starting the next run is always one press.
-- The amount melted is shown once, as it goes in.
-- With reduced motion the pile fades into the fire while the hand moves.
+- With reduced motion the pile fades into the fire while the hand moves, and an arrow on the floor stands in for the rake's own pull.
 
 ## The window
 
@@ -59,9 +84,10 @@ held up by heat, so more shots on top of that would be worth nothing.
 they can see it.
 
 - **Between runs one press brings the view in** until the window fills the screen, in under half a second. One press goes back.
+- **After a sweep that pays for a pane the view goes there by itself,** but only once the hand has left the floor.
 - **A pane that can be paid for glows faintly from behind,** in the room as well, so the player knows without looking for it. If
   it takes the glass on the floor as well, the glow is much fainter, and the count of glass to spend says how much lies on the floor.
-- What still hangs after a run is hoisted out of the way as the view moves in, and is gone.
+- **Nothing stands in front of the window there.** What still hangs is gone, and pegs sink into the wall until the next room comes down.
 - Any pane that touches a set one can be set next. The first is the middle.
 - Pointing at a pane shows its name, one line on what it does, and its price. On a touch screen the first tap does that and the
   second sets it.

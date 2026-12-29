@@ -70,6 +70,20 @@ obvious when it is about to go out.
 - **Rejected:** bringing down the big one ends the run. An exit the player would have to learn.
 - **Rejected:** a timer on screen, and the row of candles that counted shots. The room shows both.
 
+## Shots come back with time, and not from breaking glass
+
+A new game has few shots and a slow fire, and the panes for more shots and a hotter fire have to be worth something.
+
+- **Rejected:** broken glass giving part of a shot back. A player who broke anything hardly ever waited, so those panes did nothing.
+
+## The game always shows where you are
+
+The furnace door is the sign. Open and bright is a run; shut and dim is between runs. Glass comes down from the dark when a run begins, and
+large words say how it ended. One brass plate leads on. A few words, each said once, stand beside the thing they are about.
+
+- **Rejected:** a row of buttons that look the same, and one room replaced by the next in a single frame. Nobody could tell that a run was
+  over, or what came next.
+
 ## A tall room and a long drop
 
 A fall alone breaks thin glass, so the first cut pays with nothing unlocked. The fall stays fast but long: about a second
