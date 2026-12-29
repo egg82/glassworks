@@ -48,7 +48,7 @@ vec3 leadOf(float ring,vec2 l,float d,vec2 dir,vec2 lean,float px){
 /** One square a pane, just big enough for it, or for its dust. `pane`: seconds since it went home, or -9 while its opening is empty; its light; and how far a snap beside it has pushed it, in window units. */
 export const PANE_VERTEX = `uniform vec4 pane[${N}],spot[${N}];uniform float dust;out vec2 P;flat out int I;
 void main(){I=gl_InstanceID;vec4 s=spot[I];bool shown=dust>.5?pane[I].x>=0.&&pane[I].x<.7:pane[I].x>=0.||pane[I].y>0.;
-  float half_=!shown?0.:dust>.5?.42:s.z<.5?.2:s.z<1.5?.32:.1;
+  float half_=!shown?0.:dust>.5?.42:s.z<.5?.2:s.z<1.5?.32:.12;
   P=vec2(${f(ROSE.x)},${f(ROSE.y)})+(s.xy*s.w+(vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.)*half_)*${f(ROSE.r)};gl_Position=vec4(P*uMap.xy+uMap.zw,0,1);}`;
 
 const PLACE = `uniform vec4 pane[${N}];flat in int I;out vec4 o;
@@ -58,8 +58,10 @@ const PLACE = `uniform vec4 pane[${N}];flat in int I;out vec4 o;
 export const PANE = `${GLASS}${PLACE}
 void main(){
   float since=pane[I].x,ring=spot[I].z,px=1.2/(${f(ROSE.r)}*uPicture.z);vec2 dir=spot[I].xy,q=(P-vec2(${f(ROSE.x)},${f(ROSE.y)}))/${f(ROSE.r)},l=across(q-(since<0.?vec2(0):pane[I].zw),dir);
-  float d=shape(ring,l);float seen=past(ring,q,dir,px);if(d>px||seen<=0.)discard;float lit=shadeAt(ring,q,dir);
-  if(since<0.){o=vec4(tint[I].rgb*pane[I].y*(.30+.70*exp(d*26.))*smoothstep(0.,-.010,d)*seen*lit,0);return;}
+  float d=shape(ring,l),seen=past(ring,q,dir,px);if(seen<=0.)discard;
+  // light from behind: no rib throws a shadow in it, and it lies on the ribs' sides as well
+  if(since<0.){o=vec4(tint[I].rgb*pane[I].y*(.75+.55*exp(shape(ring,across(before(q,RIBS),dir))*26.))*seen,0);return;}
+  if(d>px)discard;float lit=shadeAt(ring,q,dir);
   float thin;vec3 c=glassAt(I,l,d,(mix(.14,.62,look)+1.5*exp(-since*2.6)*smoothstep(-.03,.08,since))*pane[I].y,thin);
   c=mix(c,leadOf(ring,l,d,dir,vec2(0),px),leadAt(d,thin,px));o=vec4(c*lit,1)*smoothstep(px,-px,d)*seen;}`;
 
