@@ -33,7 +33,7 @@ const RING_HOP = 130;
 
 /** The pile under this moment's lights. uFront: 1 for only the strip that glass stands behind. uRing: from where a ring runs, how far it has got, and how high it lifts the pile. */
 export const PILE_FRAGMENT = `
-in vec2 P;uniform sampler2D A,B,D;uniform float uLift,uFront;uniform vec3 uRing;out vec4 o;
+in vec2 P;uniform sampler2D A,B,D;uniform float uLift,uFront,uFade;uniform vec3 uRing;out vec4 o;
 void main(){
   float hops=uRing.z*max(0.,1.-abs(abs(P.x-uRing.x)-uRing.y+${f(RING_HOP / 2)})/${f(RING_HOP / 2)});
   vec2 p=vec2(P.x,P.y+(uLift+hops)*min(1.,(${f(BED.top + BED.height)}-P.y)/60.)),q=vec2((p.x+${f(-BED.left)})/${f(BED.width)},(p.y-${f(BED.top)})/${f(BED.height)});vec4 a=texture(A,q),b=texture(B,q);if(a.a<.01){o=vec4(0);return;}
@@ -46,13 +46,13 @@ void main(){
   float lean=1.-N.z;vec3 c=mix(thick,al,.5)*near*.55+al*lightAround(at)*(.16+1.5*lean)+clear*b.z*near*.5;
   c*=.45+.55*exp(-under/60.);
   // always dimmer than whole glass standing in it, and most of all where the light is strong. Only a glint is brighter, on the few shards that face a light
-  c*=.62/(1.+2.4*max(c.r,max(c.g,c.b)));c+=clear*clamp(shineOn(at,N,160.,.9)*.14-.12,0.,.45);o=vec4(c*b.a,a.a)*cover;}`;
+  c*=.62/(1.+2.4*max(c.r,max(c.g,c.b)));c+=clear*clamp(shineOn(at,N,160.,.9)*.14-.12,0.,.45);o=vec4(c*b.a,a.a)*cover*uFade;}`;
 
 /** How far to each side of its end the heap's glass mixes with the pile ahead, for a shard that faces quite sideways. */
 export const RAGGED_END = 27;
 
 /**
- * The bed after a push. uSwath: from where on the floor is bare, the hand, how far the glass that moves with it reaches, and by how
+ * The bed after a pull. uSwath: from where on the floor is bare, the heap's foot, how far the glass that moves with it reaches, and by how
  * much that has moved. Up to uEnd the pile is cut to its new depth.
  */
 export const PLOUGH_FRAGMENT = `

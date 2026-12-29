@@ -24,9 +24,7 @@ canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: non
 #end b { font-size: clamp(48px, 8.4vw, 140px); font-weight: 500; line-height: 1; }
 #end #earned { color: #ffcf7a; }
 @keyframes lands { from { transform: scale(1.18); opacity: 0; } }
-#pile, #purse { position: fixed; white-space: nowrap; pointer-events: none; font-size: clamp(19px, 2vw, 32px); line-height: 1.2; color: #ffcf7a; text-shadow: 0 0 4px #000, 0 1px 14px #000, 0 0 2px #000; }
-#pile { transform: translate(-50%, -100%); opacity: 0; transition: opacity .25s; }
-#pile.on { opacity: 1; }
+#purse { position: fixed; white-space: nowrap; pointer-events: none; font-size: clamp(19px, 2vw, 32px); line-height: 1.2; color: #ffcf7a; text-shadow: 0 0 4px #000, 0 1px 14px #000, 0 0 2px #000; }
 #purse { right: 14px; top: 14px; padding: 6px 18px; border-radius: 6px; background: #120d0bcc; transition: background .3s; }
 #purse.grows { background: #5a2c0cdd; }
 #word {
@@ -44,14 +42,11 @@ canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: non
 #word.beside::after { left: 0; top: 50%; border-width: 0 0 1px 1px; }
 #word.top { transform: translate(-50%, 0); }
 #word.top::after { display: none; }
-/* above the floor, where the rake drags */
 #low { position: fixed; left: 50%; bottom: 23.5vh; transform: translateX(-50%); display: grid; justify-items: center; gap: 12px; pointer-events: none; }
 #low button { pointer-events: auto; cursor: pointer; font: inherit; color: #2a1a07; text-shadow: 0 1px 0 #f3d79a88; border: 0;
   background: radial-gradient(circle at 13px 50%, #3a2710 0 3px, #0000 4px), radial-gradient(circle at calc(100% - 13px) 50%, #3a2710 0 3px, #0000 4px), linear-gradient(175deg, #d9b061, #a97b33 45%, #8a6026 80%, #a5772f);
   border-radius: 4px; box-shadow: 0 0 0 1px #4a3212, inset 0 1px 0 #f5dc9f99, inset 0 -2px 3px #4a321288, 0 6px 22px #000b;
 }
-/* a sweep would pay for a pane: the plate is dark bronze, and the light is on the floor */
-#low #next.quiet { background: linear-gradient(175deg, #4d3a20, #38290f 60%, #2e210c); color: #ecd6a4; text-shadow: 0 1px 2px #000; box-shadow: 0 0 0 1px #7b5d2c, 0 4px 14px #0009; }
 #low #fresh { padding: 6px 14px; min-height: 40px; background: none; box-shadow: none; color: var(--ink); text-shadow: 0 1px 8px #000; font-size: 17px; text-decoration: underline; }
 #low button:hover { filter: brightness(1.12); }
 #low button:active { transform: translateY(1px); filter: brightness(.95); }

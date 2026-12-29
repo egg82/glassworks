@@ -149,6 +149,14 @@ export class Shards {
     this.lying.push(s);
   }
 
+  /** Gives up what has landed past `front`, and with `flying` what is still in the air there. What flies at the player goes on. */
+  pull(front: number, flying: boolean): Shard[] {
+    const goes = (s: Shard) => s.x > front && (s.resting > 0 || (flying && !s.nearing)), out = this.all.filter(goes);
+    this.all = this.all.filter(s => !goes(s));
+    this.lying = this.lying.filter(s => !goes(s));
+    return out;
+  }
+
   /** Hands over the shards that have come to lie since the last call, each of them once. */
   take(): Shard[] { return this.lying.splice(0); }
 }

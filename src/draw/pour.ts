@@ -1,14 +1,14 @@
 import { FURNACE } from '../data/light.ts';
 import { FLOOR, PLAY } from '../data/room.ts';
-import type { Push } from '../rules/paying/sweep.ts';
 import type { Bed } from './bed.ts';
+import { between } from './drift.ts';
 import type { Pile } from './pile.ts';
 import { onSide } from './shaders/sides.ts';
 import type { Shard } from './shards.ts';
 import type { Sparks } from './sparks.ts';
 import type { Vessels } from './vessels.ts';
 
-/** The hand is drawn to stop here, before the sill, and the heap sinks as it gets there. */
+/** The heap ends here, before the sill. */
 export const STOPS = PLAY.width + 140;
 /** A full heap is seen to go in as this many shards, and the least a heap is seen as. */
 const POURED = 170, FULL = 72000, FEWEST = 8;
@@ -20,8 +20,6 @@ const SWELLS = 0.45;
 const WHOLE = 14;
 
 interface Faller { shard: Shard; from: readonly [number, number]; to: readonly [number, number]; high: number; gone: number; lasts: number; fed: boolean }
-
-export const between = (a: number, b: number) => a + Math.random() * (b - a);
 
 /** A shard of its own like one in the pile, to be moved about. */
 export function loose(pile: Pile): Shard | null {
@@ -35,7 +33,7 @@ export class Pour {
   flare = 0;
   private pile: Pile;
   private sparks: Sparks;
-  /** Shards seen to go into the fire in this push. */
+  /** Shards seen to go into the fire in this pull. */
   private poured = 0;
   private fallers: Faller[] = [];
   /** Shards that have gone in since the last frame, and how many a second that is, evened out once and then again. */
@@ -49,9 +47,18 @@ export class Pour {
 
   begin(): void { this.poured = 0; }
 
-  /** Glass tumbles off the heap into the furnace, until `part` of it has gone. With reduced motion only the fire shows that it went in. */
-  from(push: Push, { at, front }: { at: number; front: number }, part: number, bed: Bed, seconds: number): void {
-    const all = Math.max(FEWEST, POURED * Math.min(1, push.glass / FULL));
+  /** Nothing is on its way into the fire. */
+  get empty(): boolean { return !this.fallers.length; }
+
+  /** A shard has gone in here by itself. */
+  feed(to: readonly [number, number]): void {
+    this.fed++;
+    this.sparks.embers(...to, 1, 260, -110, -230);
+  }
+
+  /** Glass tumbles off a heap of so much `glass` into the furnace, until `part` of it has gone. With reduced motion only the fire shows that it went in. */
+  from(glass: number, part: number, bed: Bed, seconds: number): void {
+    const all = Math.max(FEWEST, POURED * Math.min(1, glass / FULL));
     for (; this.poured < Math.floor(all * Math.min(1, part)); this.poured++) {
       if (this.sparks.calm()) {
         this.fed++;
@@ -59,7 +66,7 @@ export class Pour {
       }
       const shard = loose(this.pile);
       if (!shard) return;
-      const x = between(Math.max(at, STOPS - 260), Math.min(front, STOPS + 40)), from = [x, FLOOR - bed.at(x) * between(0.35, 1) - 10] as const;
+      const x = between(STOPS - 260, STOPS + 40), from = [x, FLOOR - bed.at(x) * between(0.35, 1) - 10] as const;
       const to = onSide(1, FURNACE.far + between(-60, 60), FURNACE.foot - between(5, 110));
       this.fallers.push({ shard, from, to, high: between(5, 80), gone: -between(0, seconds), lasts: between(0.28, 0.5), fed: false });
     }

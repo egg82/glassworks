@@ -13,7 +13,7 @@ export class Plate {
   private shown = '';
 
   show(here: boolean, kept: Saved, pane: Pane | null): void {
-    const state = `${here}|${kept.melted}|${kept.floor}|${kept.spent}|${kept.off.join()}|${pane?.name}`;
+    const state = `${here}|${kept.melted}|${kept.spent}|${kept.off.join()}|${pane?.name}`;
     if (state === this.shown) return;
     this.shown = state;
     this.plate.hidden = !pane;

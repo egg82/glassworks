@@ -5,8 +5,7 @@ import { Approach } from '../draw/window/approach.ts';
 import { piecesOf } from '../draw/window/cut.ts';
 import { FRAME } from '../draw/window/flights.ts';
 import { RoseWindow, type PaneLook } from '../draw/window/rose.ts';
-import { SIDE } from '../data/light.ts';
-import { canSet, canTurn, isNext, isOff, isWhole, partsOf, sweepPays } from '../rules/unlocking/panes.ts';
+import { canSet, canTurn, isNext, isOff, isWhole, partsOf } from '../rules/unlocking/panes.ts';
 import { middleOf, outOf, paneAt } from '../rules/unlocking/places.ts';
 import type { PaneSounds } from '../sound/panes.ts';
 import type { Game } from './game.ts';
@@ -69,10 +68,10 @@ export class Visit {
   may = false;
   /** The mouse is over the window, which a press would go to. */
   get asked(): boolean { return !this.here && this.mouse !== null && this.opens(this.mouse); }
-  /** A press there goes to the window: not in the middle of a change of rooms, nor right after a run, nor from the floor, where the rake is. */
+  /** A press there goes to the window: not in the middle of a change of rooms nor right after a run. */
   private opens(e: PointerEvent): boolean {
     const at = this.place(e);
-    return this.may && at[1] < SIDE.foot && outOf(...at) < EDGE && (this.over === null || this.now - this.over > LATE);
+    return this.may && outOf(...at) < EDGE && (this.over === null || this.now - this.over > LATE);
   }
   /** Between two runs, or before the first. */
   get allowed(): boolean { return this.game.between; }
@@ -136,8 +135,7 @@ export class Visit {
       const pointed = i === this.hover ? 0.2 : 0;
       const filled = partsOf(kept, pane), look = { filled, light: this.bright * (isOff(kept, pane) ? 0.25 : 1), open: 0 };
       if (!isNext(kept, pane)) return look;
-      // a fainter light that keeps still: the glass on the floor would pay for it
-      if (!canSet(kept, pane)) return { ...look, open: (sweepPays(kept, pane) ? 0.1 * (1 - near) : 0) + (0.07 + pointed * 0.4) * near };
+      if (!canSet(kept, pane)) return { ...look, open: (0.07 + pointed * 0.4) * near };
       // fainter beside glass that lies there already, which must stand out from it
       return { ...look, open: (glows + pointed) * (filled ? 0.45 : 1) };
     });

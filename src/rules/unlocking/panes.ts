@@ -33,9 +33,6 @@ export const priceOf = (kept: Saved, pane: Pane): number => costOf(kept.spent, p
 
 export const canSet = (kept: Saved, pane: Pane): boolean => isNext(kept, pane) && kept.melted >= priceOf(kept, pane);
 
-/** It could be paid for if the glass on the floor were melted too. */
-export const sweepPays = (kept: Saved, pane: Pane): boolean => isNext(kept, pane) && kept.melted + kept.floor >= priceOf(kept, pane);
-
 /** Wears a pane, and takes off what was worn in its place. */
 const wear = (kept: Saved, pane: Pane): Saved =>
   ({ ...kept, off: [...kept.off.filter(name => name !== pane.name), ...PANES.filter(p => p !== pane && pane.worn && p.worn === pane.worn && isSet(kept, p) && !isOff(kept, p)).map(p => p.name)] });

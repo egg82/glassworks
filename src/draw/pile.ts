@@ -19,7 +19,7 @@ const JUMP_SECONDS = 0.32;
 /** This many shards are remembered, if their area is no less than `least` and no more than `biggest`, so that a heap isn't a few great plates. Once there are so many, a new one takes an old one's place this often, so that they come from the last few runs. */
 const REMEMBERS = { most: 300, least: 80, biggest: 1500, often: 0.2 } as const;
 
-/** Where a push has got to. Glass from `at` to `moved` has gone `by` to the right, and the floor from `bare` to `at` is swept. The pile is cut to its depth up to `end`. */
+/** What the furnace has drawn away. Glass from `at` to `moved` has gone `by` to the right, and the floor from `bare` to `at` is empty. The pile is cut to its depth up to `end`. */
 export interface Swath { bare: number; at: number; moved: number; by: number; end: number }
 
 /** A sliver no bigger than `size`. */
@@ -45,6 +45,8 @@ export class Pile {
   private lift = 0;
   /** A ring along the floor: from where, how far it has got, and how high it lifts what it passes. */
   ring: [number, number, number] = [0, 0, 0];
+  /** How much of it is seen, from 0 to 1. */
+  fade = 1;
   private nothing: WebGLVertexArrayObject;
   private gl: GL;
 
@@ -133,7 +135,7 @@ export class Pile {
   private strip(top: number, across: readonly [number, number], front: number): void {
     const { gl, bed } = this;
     if (this.top >= BED.top + BED.height) return;
-    use(gl, this.programs.light, { A: bed.textures[0]!, B: bed.textures[1]!, D: this.depths, uTop: top - this.ring[2], uSpan: across, uLift: this.lift, uFront: front, uRing: this.ring });
+    use(gl, this.programs.light, { A: bed.textures[0]!, B: bed.textures[1]!, D: this.depths, uTop: top - this.ring[2], uSpan: across, uLift: this.lift, uFront: front, uRing: this.ring, uFade: this.fade });
     gl.bindVertexArray(this.nothing);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);

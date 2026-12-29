@@ -1,5 +1,5 @@
 import { PANES } from '../data/panes.ts';
-import { canSet, sweepPays } from '../rules/unlocking/panes.ts';
+import { canSet } from '../rules/unlocking/panes.ts';
 import type { Saved } from '../rules/paying/saved.ts';
 import type { Loop } from './loop.ts';
 
@@ -17,7 +17,7 @@ const shows = (e: HTMLElement, on: boolean) => { if (e.hidden === on) e.hidden =
 const runs = (from: number, to: number, seconds: number) => (Math.abs(to - from) < 0.5 ? to : from + (to - from) * (1 - Math.exp(-seconds * RUNS)));
 
 /** What the frame says to the words on the page. */
-export interface Now { loop: Loop; kept: Saved; run: { over: { how: keyof typeof ENDS } | null; hung: number; smashed: number; earned: number }; atWindow: boolean; steady: boolean; swept: boolean; isNew: boolean }
+export interface Now { loop: Loop; kept: Saved; run: { over: { how: keyof typeof ENDS } | null; hung: number; smashed: number; earned: number }; atWindow: boolean; steady: boolean; isNew: boolean }
 
 /** The words and buttons on the page. Space is the brass plate between runs, and the stop sign in one. */
 export class Signs {
@@ -54,7 +54,7 @@ export class Signs {
     addEventListener('keyup', e => { if (e.code === 'Space' && e.target === this.next) e.preventDefault(); });
   }
 
-  show(seconds: number, { loop, kept, run, atWindow, steady, swept, isNew }: Now): void {
+  show(seconds: number, { loop, kept, run, atWindow, steady, isNew }: Now): void {
     const start = loop.phase === 'start', over = loop.phase === 'over' && loop.since > SAYS, pays = PANES.some(p => canSet(kept, p));
     document.body.classList.toggle('aside', atWindow || !start);
     shows(find('title'), start && !atWindow);
@@ -64,9 +64,7 @@ export class Signs {
     shows(this.steady, steady);
     shows(this.next, start || (loop.phase === 'over' && loop.since > READY));
     text(this.next, start ? (isNew ? 'Light the fire' : 'Go on') : 'Next room');
-    // while a sweep would pay for a pane, the plate leaves the light to the glass on the floor
-    this.next.classList.toggle('quiet', loop.phase === 'over' && !atWindow && !pays && PANES.some(p => sweepPays(kept, p)));
-    this.ends(seconds, over && !atWindow && !(pays && loop.since > STEPS_ASIDE) && !swept, run);
+    this.ends(seconds, over && !atWindow && !(pays && loop.since > STEPS_ASIDE), run);
     this.purse(seconds, kept, (over || start) && (kept.melted > 0 || kept.panes.length > 0 || atWindow));
   }
 
