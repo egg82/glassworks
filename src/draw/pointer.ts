@@ -1,10 +1,13 @@
-import type { World } from '../rules/world.ts';
+import type { Point, World } from '../rules/world.ts';
 import { COLOUR, type Props } from './props.ts';
 
 /** Half as wide as the ember at the pointer, in play units. */
 const EMBER = 8;
 /** How far above the pointer the streak's flame throws its light from. An ember's comes from the pointer itself. */
 const FLAME_UP = 14;
+
+/** The sparks on the line where a bolt goes on: how far apart, how far one runs in a second, and how big. */
+const SPARKS = { apart: 27, runs: 150, size: 3.4 } as const;
 
 /** Where the light at the pointer comes from, above the pointer. */
 export const lightAbove = (fire: World['fire']): number => (fire === 'bolt' ? 0 : FLAME_UP);
@@ -23,5 +26,17 @@ export function drawPointer(props: Props, fire: World['fire'], x: number, y: num
   } else {
     props.bar(x, y + 9, x, y - 4, 2.2, COLOUR.char);
     props.glow(x, y - 5, 13, [1, 0.32, 0.08], 1.1);
+  }
+}
+
+/** The line on which a bolt will go on past its first target: a row of small sparks that run along it and fade, though the last can still be seen where it stops. */
+export function drawAhead(props: Props, from: Point, to: Point, seconds: number, strength: number): void {
+  const dx = to[0] - from[0], dy = to[1] - from[1], long = Math.hypot(dx, dy) || 1, run = (seconds * SPARKS.runs) / SPARKS.apart, first = Math.floor(run);
+  for (let i = 0; (i + run - first) * SPARKS.apart <= long; i++) {
+    // each keeps its own size and its own place beside the line for as long as it runs
+    const far = (i + run - first) * SPARKS.apart, own = Math.sin((i - first) * 12.9898) * 43758.5453, odd = own - Math.floor(own), aside = (odd - 0.5) * 7;
+    const x = from[0] + (dx * far - dy * aside) / long, y = from[1] + (dy * far + dx * aside) / long, left = 1 - 0.7 * (far / long);
+    props.glow(x, y, 11, COLOUR.flame, 0.5 * left * strength);
+    props.bead(x, y, SPARKS.size * (0.7 + 0.6 * odd), [1, 0.62, 0.25], 2 * left * strength, odd * 6);
   }
 }

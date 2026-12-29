@@ -70,11 +70,11 @@ function reaches(world: World, x: number, y: number): Target[] {
   return world.kit.pierces ? [...first, ...takesBeyond(world, [...BOLT.from], to, target)] : first;
 }
 
-/** The line on which a piercing bolt goes on, or null for any other bolt. */
+/** The line on which a piercing bolt goes on, or null where that would take nothing more, and for any other bolt. */
 export function goesOn(world: World, x: number, y: number): [Point, Point] | null {
   if (!world.kit.pierces) return null;
-  const { to } = aimed(world, x, y);
-  return [to, beyond(world, [...BOLT.from], to)];
+  const from: Point = [...BOLT.from], { target, to } = aimed(world, x, y), gone = target ? ropesOf(world, target) : [];
+  return takesBeyond(world, from, to, target).some(t => !t.rope || !gone.includes(t.rope)) ? [to, beyond(world, from, to)] : null;
 }
 
 /** Every rope a target takes with it. */
