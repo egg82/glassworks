@@ -1,4 +1,5 @@
 import { FURNACE, MOST_FLAMES } from '../data/light.ts';
+import { STEPS_PER_SECOND } from '../data/motion.ts';
 import { BURNERS } from '../data/room.ts';
 import { catches, goesOn, headOf, ropesOf } from '../rules/acting/bolt.ts';
 import { ready } from '../rules/paying/heat.ts';
@@ -6,7 +7,7 @@ import type { Mass, Point, RuleEvent, World } from '../rules/world.ts';
 import { drawAimed } from './balls.ts';
 import { Flares } from './lamps.ts';
 import { Planks } from './planks.ts';
-import { drawPointer, lightAbove } from './pointer.ts';
+import { drawAhead, drawPointer, lightAbove } from './pointer.ts';
 import { poseOf, ropePath } from './pose.ts';
 import { COLOUR, type Props } from './props.ts';
 import { circle, Rings } from './rings.ts';
@@ -117,14 +118,11 @@ export class Fires {
   }
 
   /** Lights up whatever a bolt fired from the pointer would take. */
-  private target(props: Props, world: World, part: number, pointer: Point): void {
+  private target(props: Props, world: World, part: number, pointer: Point, calm: boolean): void {
     const found = catches(world, ...pointer), much = ready(world.heat) ? 1 : 0.4, { fireball } = world.kit;
     if (fireball) circle(props, ...pointer, fireball, 2.5, 0.3 * much);
     const on = goesOn(world, ...pointer);
-    if (on) {
-      props.streak(...on[0], ...on[1], 5, [1, 0.6, 0.24], 0.5 * much);
-      props.glow(...on[1], 26, [1, 0.6, 0.24], 0.7 * much);
-    }
+    if (on) drawAhead(props, ...on, calm ? 0 : (world.step + part) / STEPS_PER_SECOND, much);
     for (const r of new Set(found.flatMap(f => ropesOf(world, f)))) {
       const path = ropePath(r, part);
       for (let i = 1; i < path.length; i++) props.streak(...path[i - 1]!, ...path[i]!, 7, [1, 0.6, 0.24], 0.85 * much);
@@ -144,7 +142,7 @@ export class Fires {
   draw(props: Props, world: World, part: number, pointer: Point | null, calm: boolean): void {
     const flare = this.flare(calm);
     if (flare > 0) burnerGlow(props, flare, world.kit.burners);
-    if (pointer && world.fire === 'bolt' && !world.run.over && !world.steel.left) this.target(props, world, part, pointer);
+    if (pointer && world.fire === 'bolt' && !world.run.over && !world.steel.left) this.target(props, world, part, pointer, calm);
     this.tails.drawFlames(props);
     this.trail.draw(props);
     this.rounds.draw(props, calm);
