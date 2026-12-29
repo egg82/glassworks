@@ -15,6 +15,8 @@ export interface Mass {
   ox: number; oy: number; oa: number;
   /** One over its weight, and one over its resistance to turning. */
   im: number; ii: number;
+  /** How quickly the air slows it while it hangs, as a share per second, where that is not as other things. */
+  drag?: number;
   /** Nothing holds it up any more. */
   free: boolean;
 }
