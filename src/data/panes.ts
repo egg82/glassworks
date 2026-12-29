@@ -44,7 +44,7 @@ const TABLE: readonly (Omit<Pane, 'share'> & { share?: number })[] = [
     name: 'Pegs', line: 'Iron pegs in the wall. They go off when glass falls on them, and break thin glass close by', ring: 1, part: 10, hue: 6, trap: true,
     parts: [
       { gives: 'Three pegs', now: 'There are three now', changes: { pegs: 3 } },
-      { gives: 'Six pegs', now: 'It is a fifth now', changes: { pegs: 6 } },
+      { gives: 'Up to six pegs', now: 'It is a fifth now', changes: { pegs: 6 } },
       { gives: 'The bang is a third of the room wide', now: '', changes: { blast: 390 } },
     ],
   },
