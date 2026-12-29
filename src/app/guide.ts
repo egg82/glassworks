@@ -38,7 +38,7 @@ export class Guide {
     const { world, kept } = this.game;
     const pays = PANES.some(p => canSet(kept, p));
     if (atWindow) return pays && this.wants('choose') ? ['choose', [ROSE.x, ROSE.y], 'top'] : null;
-    if (loop.between) return pays && !this.game.isNew && this.wants('window') ? ['window', [ROSE.x + ROSE.r * 1.1, ROSE.y], 'beside'] : null;
+    if (loop.between) return pays && loop.door === 0 && !this.game.isNew && this.wants('window') ? ['window', [ROSE.x + ROSE.r * 1.1, ROSE.y], 'beside'] : null;
     if (loop.phase !== 'run' || world.run.over) return null;
     if (this.wants('burn')) {
       if (!this.rope || !world.ropes.includes(this.rope)) this.rope = choose(world);

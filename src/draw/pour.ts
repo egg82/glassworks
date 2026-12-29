@@ -11,7 +11,7 @@ import type { Vessels } from './vessels.ts';
 /** The heap ends here, before the sill. */
 export const STOPS = PLAY.width + 140;
 /** A full heap is seen to go in as this many shards, and the least a heap is seen as. */
-const POURED = 170, FULL = 72000, FEWEST = 8;
+const POURED = 170, FULL = 32000, FEWEST = 24;
 /** The furnace flares by how many shards go in a second, up to `most`, evened out over about twice `over` seconds. One counts `from` this far on its way, to make up for that. */
 const FLARES = { most: 400, over: 0.09, from: 0.55 } as const;
 /** With reduced motion it is evened out over this instead, so that the fire swells slowly. */

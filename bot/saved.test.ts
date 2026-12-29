@@ -9,6 +9,7 @@ const OLD = [
   { text: '{"floor":12,"melted":40,"panes":[],"off":[],"swept":true}', reads: { melted: 52, panes: [], off: [], swings: false } },
   { text: '{"floor":12,"melted":40,"panes":["Pegs"],"off":[],"swings":false,"swept":true,"runs":[[null,31.4],[6.2,18]],"setAfter":{"Pegs":1}}', reads: { melted: 52, panes: ['Pegs'], off: [], swings: false, runs: [[null, 31.4], [6.2, 18]], setAfter: { Pegs: 1 } } },
   { text: '{"floor":0,"melted":51,"panes":["Pegs"],"off":[],"swings":false,"swept":true,"told":["burn","window"],"runs":[[null,24]],"setAfter":{"Pegs":1}}', reads: { melted: 51, panes: ['Pegs'], off: [], swings: false, told: ['burn', 'window'], runs: [[null, 24]], setAfter: { Pegs: 1 } } },
+  { text: '{"melted":146,"panes":["Pegs","Spikes"],"parts":{"Pegs":3,"Spikes":1},"spent":500,"off":[],"swings":false,"told":["burn","swing","window","choose"],"runs":[[null,9],[null,12.5]],"setAfter":{}}', reads: { melted: 146, panes: ['Pegs', 'Spikes'], parts: { Pegs: 3, Spikes: 1 }, spent: 500, off: [], swings: false, told: ['burn', 'swing', 'window', 'choose'], runs: [[null, 9], [null, 12.5]] } },
 ];
 
 test('every save there has been still loads, and a broken one never does', () => {

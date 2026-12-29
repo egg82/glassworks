@@ -165,7 +165,7 @@ export class Draught {
   private fade(by: number): void {
     const part = Math.min(1, this.at! / FADES);
     if (this.world) this.carried.take(this.world, -Infinity);
-    if (part === 1) this.broken.shards.pull(-Infinity, false);
+    if (part === 1) this.broken.shards.pull(-Infinity, true);
     this.pile.fade = 1 - part * part * (3 - 2 * part);
     this.pour.from(this.each * SHARDS.most, part, this.bed, by);
   }
