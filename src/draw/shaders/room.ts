@@ -1,5 +1,6 @@
-import { BEAM, PLAY, ROSE as WHEEL } from '../../data/room.ts';
+import { BEAM, PLAY } from '../../data/room.ts';
 import { FURNACE, MOONBEAM, NEAR_Z, SIDE, WALL_Z, WINDOW } from '../../data/light.ts';
+import { ROSE } from './recess.ts';
 import { EYE, f, SIDES } from './sides.ts';
 
 /** Where the back wall meets the floor. */
@@ -27,26 +28,6 @@ void arch(vec2 p,float d,float a,float count,inout vec3 N,inout vec3 base){
   base=vec3(.25,.22,.20)*(.55+.6*fbm(p*.06))*mix(.3,1.,k)*(.75+.4*h1(vec2(floor(a*count),3.)));N=normalize(vec3((vec2(ns(p*.3),ns(p*.3+4.))-.5)*.5,1.));}
 `;
 
-const ROSE = `
-const float ARC=.5235988,SA=.2588190,CA=.9659258;
-float quat(vec2 p,float c,float r){p=abs(p);p=p.x>p.y?p:p.yx;return min(length(p-vec2(c,0.))-r,length(p)-c*1.12);}
-// the round window: how far a point lies outside its nearest opening
-float rose(vec2 p){
-  float r=length(p),an=atan(p.x,-p.y),w=floor(an/ARC+.5),a=an-w*ARC;vec2 q=vec2(sin(a),cos(a))*r,s=vec2(abs(q.x),q.y);
-  if(r<.19)return min(quat(p,.070,.052),max(r-.176,.013-quat(p,.070,.052)));
-  float pe=min(max(max(s.x*CA-s.y*SA+.013,.206-r),s.y-.590),min(min(length(q-vec2(0,.655))-.070,length(q-vec2(0,.590))-.092),length(s-vec2(.075,.605))-.062)),o=pe;
-  if(r>.59){float ro=length(q-vec2(0,.842))-.080;vec2 b=s-vec2(SA,CA)*.815;b=vec2(b.x*CA-b.y*SA,b.x*SA+b.y*CA);float qu=quat(b,.035,.034);o=min(min(o,ro),min(qu,max(max(r-.952,.60-r),.018-min(min(ro,qu),pe))));}
-  return o;}
-void roseAt(vec2 p,inout vec3 N,inout vec3 base,inout float open){
-  vec2 q=(p-vec2(${f(WHEEL.x)},${f(WHEEL.y)}))/${f(WHEEL.r)};float r=length(q);if(r>1.12){base*=mix(.35,1.,smoothstep(1.10,1.34,r));return;}
-  float e=.0035,d=rose(q);vec2 g=vec2(rose(q+vec2(e,0))-d,rose(q+vec2(0,e))-d)/e;
-  if(d<-.0075){open=1.;N=normalize(vec3(-g*smoothstep(.03,0.,-d)*.5,1.));base=vec3(.012,.016,.024)*(.6+.8*fbm(p*.02));return;}
-  float dep=smoothstep(.002,-.0075,d),bev=1.-smoothstep(0.,.0135,d);vec2 gr=vec2(fbm(q*42.),fbm(q*42.+9.))-.5;
-  N=normalize(vec3(-g*bev*mix(1.25,2.6,dep)+gr*.8,1.));float block=1.;
-  if(r>1.){float k=atan(q.x,-q.y)/6.2831853*28.,j=min(min(fract(k),1.-fract(k))*.225,min(r-1.,1.12-r));block=mix(.22,1.,smoothstep(0.,.010,j-ns(q*60.)*.004))*(.72+.5*h1(vec2(floor(k),1.)));}
-  base=vec3(.115,.105,.10)*(.45+.95*fbm(q*17.))*block*mix(1.,.42,dep);}
-`;
-
 /** How far into the side walls the beam goes: they are nearer than it from there on. */
 const BEAM_ENDS = 96;
 
@@ -59,8 +40,8 @@ float moon(vec3 at,float soft){float t=at.x/${f(MOONBEAM.across)};return t<=0.?0
 `;
 
 /**
- * The room, painted once: colour and how much of the window a place can see, then which way the surface faces and how far
- * back it is. `R` turns the target's pixels into places.
+ * The room, painted once: colour and how much of the window a place can see, then which way the surface faces, how far
+ * back it is, and how light the night is behind it. `R` turns the target's pixels into places.
  */
 export const PAINT = `
 in vec2 v;uniform vec4 R;layout(location=0)out vec4 A;layout(location=1)out vec4 B;
@@ -79,7 +60,7 @@ void main(){
   }else if(w.y<${f(SIDE.foot)}){
     float corner=smoothstep(0.,110.,abs(d)+18.*(fbm(p*.03)-.5));
     if(w.x<0.){
-      wall(p,N,base);roseAt(p,N,base,open);float lit=moon(vec3(p,0.),6.+p.x*.03);day=.18+.67*lit;base*=mix(vec3(1.),vec3(.95,1.15,1.5),lit);if(p.y<${f(BEAM + 16)})base*=mix(.35,1.,smoothstep(${f(BEAM)},${f(BEAM + 16)},p.y));
+      wall(p,N,base);roseAt(p,fwidth(p.x),N,base,open);float lit=moon(vec3(p,0.),6.+p.x*.03);day=.18+.67*lit;base*=mix(vec3(1.),vec3(.95,1.15,1.5),lit);if(p.y<${f(BEAM + 16)})base*=mix(.35,1.,smoothstep(${f(BEAM)},${f(BEAM + 16)},p.y));
     }else{
       vec2 q=vec2(w.x*side,w.y);wall(q+vec2(26.,0.),N,base);back=clamp(1.-w.x/140.,0.,1.);
       vec2 hole=side<0.?vec2(${f(WINDOW.far)},${f(WINDOW.bottom)}):vec2(${f(FURNACE.far)},${f(FURNACE.foot)}),size=side<0.?vec2(${f(WINDOW.halfWidth)},${f(WINDOW.bottom - WINDOW.top)}):vec2(${f(FURNACE.halfWidth)},${f(FURNACE.height)});
@@ -106,7 +87,7 @@ ${ARCHWAY}${MOON}
 void main(){
   vec4 a=texture(A,v),b=texture(B,v);vec3 base=a.rgb*a.rgb;vec2 n=b.xy*2.-1.;vec3 N=vec3(n,sqrt(max(.02,1.-dot(n,n))));
   vec3 P=vec3(vec2(v.x,1.-v.y)*R.xy+R.zw,mix(${f(NEAR_Z)},${f(WALL_Z)},b.z));
-  vec3 c=base*lightOn(P,N,a.a);if(b.a>.5)c+=shineOn(P,N,30.,a.a*.5)*.035+vec3(.011,.018,.036)*b.a;
+  vec3 c=base*lightOn(P,N,a.a);if(b.a>.02)c+=(shineOn(P,N,30.,a.a*.5)*.035+vec3(.016,.027,.052))*b.a;
   // dust in the beam, thinner as it goes
   if(P.x>0.&&P.x<900.&&P.y<${f(SIDE.foot)}){float s=0.;for(int i=0;i<3;i++)s+=moon(vec3(P.xy,20.+float(i)*50.),60.);c+=uDayTint.rgb*.009*s*exp(-P.x/500.)*(.55+.7*fbm(P.xy*.006+uPicture.w*.01));}
   o=vec4(c,1);}`;
