@@ -64,7 +64,7 @@ void main(){
     }else{
       vec2 q=vec2(w.x*side,w.y);wall(q+vec2(26.,0.),N,base);back=clamp(1.-w.x/140.,0.,1.);
       vec2 hole=side<0.?vec2(${f(WINDOW.far)},${f(WINDOW.bottom)}):vec2(${f(FURNACE.far)},${f(FURNACE.foot)}),size=side<0.?vec2(${f(WINDOW.halfWidth)},${f(WINDOW.bottom - WINDOW.top)}):vec2(${f(FURNACE.halfWidth)},${f(FURNACE.height)});
-      float o=archway(w.xy,hole,size.x,size.y);arch(w.xy,o,atan(w.x-hole.x,w.y-(hole.y-size.y+size.x))/6.2832,side<0.?18.:22.,N,base);
+      float o=archway(w.xy,hole,size.x,size.y)+(side<0.?0.:7.);arch(w.xy,o,atan(w.x-hole.x,w.y-(hole.y-size.y+size.x))/6.2832,side<0.?18.:22.,N,base); // the furnace's reach in a little behind the fire, or their dark inner joint shows as a gap beside it
       if(side>0.&&o>0.&&o<70.)base*=mix(.35,1.,smoothstep(0.,70.,o+20.*fbm(q*.03))); // soot
       if(o<0.)base=vec3(.01);
       // the wall faces across the room, and a little towards the player
