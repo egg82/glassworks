@@ -1,6 +1,6 @@
 import { BEAM, PLAY, ROSE as WHEEL } from '../../data/room.ts';
 import { FURNACE, MOONBEAM, NEAR_Z, SIDE, WALL_Z, WINDOW } from '../../data/light.ts';
-import { f, SIDES } from './sides.ts';
+import { EYE, f, SIDES } from './sides.ts';
 
 /** Where the back wall meets the floor. */
 export const SKIRTING = SIDE.foot;
@@ -47,8 +47,6 @@ void roseAt(vec2 p,inout vec3 N,inout vec3 base,inout float open){
   base=vec3(.115,.105,.10)*(.45+.95*fbm(q*17.))*block*mix(1.,.42,dep);}
 `;
 
-/** The height the eye is at: where every line that runs away from the player would meet. */
-const EYE = SIDE.top + (SIDE.rises * (SIDE.foot - SIDE.top)) / (SIDE.rises + SIDE.falls);
 /** How far into the side walls the beam goes: they are nearer than it from there on. */
 const BEAM_ENDS = 96;
 

@@ -3,6 +3,8 @@ import { PLAY } from '../../data/room.ts';
 
 export const f = (n: number) => (n < 0 ? `(${n.toFixed(4)})` : n.toFixed(4));
 const TALL = SIDE.foot - SIDE.top;
+/** The height the eye is at: where every line that runs away from the player would meet. */
+export const EYE = SIDE.top + (SIDE.rises * TALL) / (SIDE.rises + SIDE.falls);
 
 /**
  * The side walls run from the back wall towards the player. `sideAt` turns a place in the picture into a place on them: how far it is from
