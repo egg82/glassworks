@@ -2,10 +2,14 @@
 export const ROOM = {
   /** The most set pieces of one kind. */
   alike: 2,
+  /** A room that can hang more pieces than this has none of the set pieces that are for small rooms. */
+  small: 8,
+  /** The first room with the big one: how many set pieces and pieces hang in it, the two beside the big one among them. */
+  firstBig: { sets: [0, 1], pieces: [2, 5] },
   /** How many rooms have a way to hang that a pane brought, once there is one of those, two, and three or more. */
   oftenBrought: [1 / 3, 1 / 2, 2 / 3],
-  /** How many of the pieces are middle and thick. The rest are thin. */
-  middle: 0.25, thick: 0.25,
+  /** How many of the pieces are middle. How many are thick is in the kit, and the rest are thin. */
+  middle: 0.25,
   /** How many rooms have an oil lamp once those hang, and how many of these have two. */
   lamps: 2 / 3, twoLamps: 0.2,
   /** Space between one set piece and the next, and beside a side wall. */
@@ -14,14 +18,16 @@ export const ROOM = {
   beside: 90,
   /** Every foot starts at least this far above the hammer's line. */
   aboveLine: 40,
-  /** Where feet hang, and where at least this many middle pieces have theirs, low enough to crack and live. */
-  feet: [390, 750], low: [660, 750], lowPieces: 4,
+  /** Where feet hang, and where middle pieces have theirs, low enough to crack and live: one for every so many pieces, and no more than `lowPieces`. */
+  feet: [390, 750], low: [660, 750], onePerLow: 3, lowPieces: 4,
   /** The shortest rope from the beam to a piece's tie. */
   shortest: 30,
 } as const;
 
 export const SETS = {
   chain: { gap: [14, 30] },
+  /** One under the other with rope enough between them to aim at. */
+  pair: { gap: [70, 120] },
   knot: { below: [60, 100], between: 28, topsFrom: 195 },
   counterweight: { between: 62, heavyFeet: [330, 420], lightFeet: [470, 700], heldAside: 34, wheelBelow: 26 },
   rack: { between: 24, y: [150, 260], ropes: [16, 90], weight: 3 },

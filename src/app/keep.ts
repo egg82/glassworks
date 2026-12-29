@@ -1,8 +1,8 @@
 import { readSaved, type Saved } from '../rules/paying/saved.ts';
 
-const NAME = 'glassworks-parts';
+const NAME = 'glassworks-small';
 /** The last save that could not be read is put aside here, since the new game writes over it. Nothing reads it back. */
-const UNREAD = 'glassworks-parts-unread';
+const UNREAD = 'glassworks-small-unread';
 
 /** The game as it is kept in this browser. Without storage the game plays on, and forgets. */
 export class Keep {

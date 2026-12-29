@@ -86,7 +86,7 @@ const signs = new Signs(game.kept.swings, {
     return sound.muted;
   },
   fresh() {
-    localStorage.removeItem('glassworks-parts');
+    localStorage.removeItem('glassworks-small');
     location.reload();
   },
   tick: share => sound.scene(v => counts(v, share)),

@@ -2,6 +2,7 @@ import type { Kit } from '../data/kit.ts';
 import { DT } from '../data/motion.ts';
 import type { Pane } from '../data/panes.ts';
 import { firstRoom } from '../rules/hanging/first-room.ts';
+import { hangsIn, newcomersOf } from '../rules/hanging/newcomers.ts';
 import { puzzleRoom } from '../rules/hanging/puzzle-room.ts';
 import { melt, NEW_GAME, timed, type Saved } from '../rules/paying/saved.ts';
 import { clockOf, stop } from '../rules/run.ts';
@@ -22,8 +23,10 @@ export class Game {
   /** What was kept from the runs before this one. */
   private before: Saved;
   private acts: Act[] = [];
-  /** How many panes had what they brought hung in the last room that was played. */
-  private seen: number;
+  /** What panes brought that has hung in a room that was played. The next rooms owe the rest. */
+  private seen: Set<string>;
+  /** The set pieces that the last room was hung from. */
+  private last: readonly string[] = [];
   /** How much of what this run has earned is in `before` already. */
   private counted = 0;
   /** Nothing has been pressed since the page opened. */
@@ -36,7 +39,7 @@ export class Game {
     this.fixed = fixed;
     this.seed = seed ?? Math.floor(Math.random() * 2 ** 32);
     // a visit's first room shows what the newest pane brought, in case the page was closed before it was seen
-    this.seen = this.before.panes.length - 1;
+    this.seen = new Set(newcomersOf(fixed ?? kitFrom({ ...this.before, panes: this.before.panes.slice(0, -1) })));
     this.world = seed === null && !kept ? firstRoom(this.seed, this.kit) : this.hung(false);
     this.world.fire = fire;
   }
@@ -44,7 +47,7 @@ export class Game {
   /** What the next room is hung with. */
   private get kit(): Kit { return this.fixed ?? kitFrom(this.before); }
 
-  private hung(clockRuns: boolean): World { return puzzleRoom(this.seed, this.kit, clockRuns, this.kit.panes > this.seen); }
+  private hung(clockRuns: boolean): World { return puzzleRoom(this.seed, this.kit, clockRuns, { owes: newcomersOf(this.kit).filter(n => !this.seen.has(n)), sets: this.last }); }
 
   press(at: Point): void { this.acts.push({ press: at, drawn: [] }); }
 
@@ -122,7 +125,8 @@ export class Game {
     this.acts = [];
     this.before = this.kept;
     this.counted = 0;
-    this.seen = this.world.kit.panes - (this.world.gaveWay ? 1 : 0);
+    for (const name of hangsIn(this.world)) this.seen.add(name);
+    this.last = this.world.sets;
     this.world = this.hung(false);
     this.world.fire = this.fire;
   }

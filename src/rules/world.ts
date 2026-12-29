@@ -236,8 +236,8 @@ export interface World {
   shocks?: Shock[];
   /** The step from which a blow may send the next ring. */
   shockAfter?: number;
-  /** What the last pane brought found no room here, so the next room still owes it. */
-  gaveWay?: true;
+  /** The set pieces that this room was hung from, first to last. */
+  sets: readonly string[];
 }
 
 export const emptyWorld = (seed: number, kit = KIT): World =>
@@ -245,5 +245,5 @@ export const emptyWorld = (seed: number, kit = KIT): World =>
     kit,
     dice: { state: seed >>> 0 }, step: 0, glass: [], knots: [], racks: [], pegs: [], spikes: null, ropes: [], joints: [], bolts: [], fire: 'bolt', stroke: null, balls: [], steel: { left: 0, rest: 0, kept: null }, heat: fullHeat(kit),
     run: { begun: null, hung: 0, smashed: 0, earned: 0, out: false, quiet: 0, over: null }, hammer: { rest: 0, kept: null, holds: 0 },
-    events: [], touching: [], nextId: 0,
+    events: [], touching: [], nextId: 0, sets: [],
   });

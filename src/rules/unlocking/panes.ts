@@ -1,4 +1,4 @@
-import { HANGS, START, type Kit } from '../../data/kit.ts';
+import { START, type Kit } from '../../data/kit.ts';
 import { PANES, PARTS_COST, type Pane } from '../../data/panes.ts';
 import { STEPS } from '../../data/prices.ts';
 import type { Saved } from '../paying/saved.ts';
@@ -63,6 +63,6 @@ const plus = (a: readonly [number, number], b: readonly [number, number]) => [a[
 export const kitOf = (work: readonly Pane[], panes = work.length, filled: (p: Pane) => number = () => TODAY): Kit => work.reduce<Kit>((kit, pane) => {
   const parts = pane.parts.slice(0, filled(pane)), more = parts.at(-1)?.hangsMore;
   return { ...kit, ...Object.assign({}, ...parts.map(p => p.changes)), ...(more && { sets: plus(kit.sets, more.sets), pieces: plus(kit.pieces, more.pieces) }) };
-}, { ...START, ...HANGS[Math.min(panes, HANGS.length - 1)]!, panes });
+}, { ...START, panes });
 
 export const kitFrom = (kept: Saved): Kit => kitOf(PANES.filter(p => isSet(kept, p) && !isOff(kept, p)), kept.panes.length, p => partsOf(kept, p));
