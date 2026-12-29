@@ -115,10 +115,10 @@ That is about 4.7 hours for a brisk player and nearer 6 for a relaxed one (*gues
 | About | Something new |
 |---|---|
 | 0 min | Three bolts, a small hammer, the still. The first shot must already be a joy |
-| 1 to 20 min | The first ten panes, in the order in `docs/slice-2.md`: pegs after the first run, then hold to swing, the fireball, steel balls, spikes, the piercing bolt, lamp oil |
-| 31 min | Shockwave or follow-through hammer |
+| 1 to 20 min | The first ten panes (`docs/slice-2.md`): pegs after the first run, then in the order the player likes |
+| 31 min | The follow-through hammer, to wear in place of the shockwave |
 | 37 min | The crossbow |
-| 43 min | A longer handle: more of the room is yours |
+| 43 min | A fourth burner: one more shot before you wait |
 | 48 min | The last pane. The slow pour, the sun, the music |
 
 ## What things cost

@@ -55,7 +55,7 @@ The values a pane can alter are the kit, in `src/data/kit.ts`. A run is started 
 | Oil lamp | Acting | fire lights it; circle; frees rope |
 | A bell, lightning, fireflies | Acting | it breaks; everywhere, hop, a few points; hits, or frees rope |
 | Hourglass, quicksilver, steel marbles | a change | time slows; the hammer hits twice; fire hits glass instead of rope |
-| Long handle, more hooks, hotter fire | a change | reach; how much hangs; heat |
+| More hooks, hotter fire | a change | how much hangs; heat |
 | Drifting panes, rolling floats, popping bulbs | Moving, Breaking | shape, drag and toughness of an object |
 | Prince Rupert's drop | Breaking | one part very tough, the tail fragile; when it breaks, circle, hits hard |
 | Counterweights, tied pieces, the big one | Hanging | several supports; what freeing one does to the rest |

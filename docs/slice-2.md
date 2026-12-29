@@ -11,7 +11,7 @@ furnace, melted into panes, and set in the round window. Each pane changes how y
 | In | Out, and where it goes |
 |---|---|
 | Earning by weight, the sweep, the window | The other ten workshop panes: slice 3 |
-| Ten panes, two of them traps and two with something inside | Crossbow, shockwave, longer handle, fifth burner: slice 3 |
+| Ten panes, two of them traps and two with something inside | Crossbow, fourth burner: slice 3 |
 | A second big one, a giant sheet of glass | Mirrors: the ballroom |
 | A plain save in the browser | A save file to download, settings: slice 3 |
 | The toy's sounds, and a click for the pane | Chosen sounds and ambience: slice 3 |
@@ -99,7 +99,7 @@ they can see it.
 
 ## The first ten panes
 
-A brisk player's path. Seven change what you do, and three are smaller. Runs are how long
+A brisk player's path. Eight change what you do, and two are smaller. Runs are how long
 the first, second, third pane and so on should take to earn, whichever it is.
 
 | | Pane | What it does | Base it uses | Runs |
@@ -109,15 +109,20 @@ the first, second, third pane and so on should take to earn, whichever it is.
 | 3 | **Fireball** | A bolt that parts every rope in a small circle, round the place it is aimed at | Acting | 2 |
 | 4 | More hooks | One or two more set pieces hang in each room | a change | 2.5 |
 | 5 | **Steel balls** | Some jars hold them. Break one and for five seconds you throw steel balls at anything, hanging glass too | Acting | 2.5 |
-| 6 | Fourth burner | One more bolt before you wait | a change | 3 |
+| 6 | Hotter fire | Burners come back sooner. It fills in three parts | a change | 3 |
 | 7 | **Spikes** | A strip of floor that shatters what lands on it | Moving | 3 |
-| 8 | Hotter fire | A burner comes back every 1.3 seconds | a change | 3.5 |
+| 8 | **Shockwave** | A blow on the floor sends out a ring that throws up what lies near it. Next to Steady arm | Acting | 3.5 |
 | 9 | **Piercing bolt** | A bolt that goes on through a row of ropes. Wear this or the fireball | Acting | 4 |
 | 10 | **Lamp oil** | Oil lamps hang in the rooms. Light one, and its flare parts the ropes near it | Acting | 4 |
 
 - **The first pane comes after the first run, for anybody who aims at a rope,** however badly. It costs about what four small pieces are
   worth.
 - **It changes the very next run in plain sight,** with nothing to learn. After it, something new to do comes at least every second pane.
+- **A pane that only makes something faster fills in parts.** Each part costs a share of the pane's price, sends its own glass flying from the
+  furnace into the pane, and works at once. So there is something to buy between two big panes, and the window shows how far it has got.
+  - Hotter fire has three parts: a burner is back in 1.6, 1.3 and then 1 second, from 2. The flames on the wall burn higher with each.
+  - Its plate says what it does in numbers: "A shot every 1.6 seconds. It is 2 now".
+  - Only the last part snaps home, rings, opens what lies behind it, and counts as a pane set.
 - **A smaller pane must be felt in the next run.** If a player can't tell it is there, it is made bigger or dropped.
 - **Any trap can be taken down again,** so nobody has to watch the room play for them.
 - Steady arm can be held or switched on and off, for tired hands. Switched on, the hammer swings by itself wherever there is glass in its reach.
@@ -145,7 +150,7 @@ A way to hang and a kind of glass can come with the same pane, and share its fir
 | 4 | Two racks | Lantern |
 | 5 | | Coil |
 | 6 | Level | Long tube |
-| 7 | Ladder | |
+| 7 | Ladder | Snowflakes |
 | 8 | | Nest |
 | 9 | Curtain | |
 | 10 | | Oil lamp |
@@ -168,6 +173,7 @@ A way to hang and a kind of glass can come with the same pane, and share its fir
 | **Nest** | Three bottles, one inside another, each in a colour of its own. What breaks the outer one lets the next out whole, and it falls on or flies on. One blow never takes two of them, however hard. A fall takes the outer one, and nearly always leaves the other two for the hammer. It pays once, when the last one breaks |
 | **Lantern** | Its handle comes off first and stays on the rope |
 | **Oil lamp** | The thin chimney pops, and the heavy foot falls on. Fire that is aimed at it lights it instead (see Oil lamps) |
+| **Snowflakes** | Small, flat and clear, two or three on a fine thread that fire doesn't part, close beside what hangs. Any touch sets one off with a small bang, and that sets off the next. They pay nothing, and never keep a room open |
 | **Paperweight** | A small solid ball, the heaviest for its size. The hammer drives it across the floor through other glass. It stands two blows, cracking further with each, and the third finishes it. It never hangs in a clash |
 
 They are data on Hanging and Breaking, like those there now. One that needs a rule of its own is the wrong one. The long tube is an
@@ -252,7 +258,7 @@ and not what they can pay for first.
 
 - **A price goes by how many panes are set,** not by which pane it is: the runs in the table's row of that number, times what a run earns by
   then. So all prices go up a step with each pane that is set.
-- A pane can cost up to a tenth less or more than that. The three smaller panes cost less, and the outer ring more.
+- A pane can cost up to a tenth less or more than that. The two smaller panes cost less, and the outer ring more.
 - Prices are worked out from bot runs and never typed in by hand. Changing the pace means changing the table.
 - The first pane costs what four small pieces are worth.
 
@@ -278,6 +284,6 @@ It never leaves the browser, and time with the page hidden isn't counted.
 - **By the owner, three times:** the toy, the first three panes, and all ten. After the last: did you stop because you were done, or
   because we asked?
 - **By the bot:** the pace against the table; that a quick player who often misses, with about half a second between shots, stands idle
-  (no bolt ready, and nothing in the hammer's reach) for no more than about a fifth of a run at the start; that the fourth burner and the hotter
-  fire each make that clearly less; that a quick run and a full one earn about the same a minute, within a tenth; that traps
+  (no bolt ready, and nothing in the hammer's reach) for no more than about a fifth of a run at the start; that each part of the
+  hotter fire makes that clearly less; that a quick run and a full one earn about the same a minute, within a tenth; that traps
   alone earn under half of what a player does; and that neither the fireball nor the piercing bolt is always the better one.
