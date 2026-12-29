@@ -27,7 +27,16 @@ export interface Kit {
   readonly balls: number;
 }
 
+/** How full a room hangs, by how many panes are set. The last goes for every number after it. */
+export const HANGS: readonly Pick<Kit, 'sets' | 'pieces'>[] = [
+  { sets: [2, 2], pieces: [6, 8] },
+  // a garland and the pegs seldom both find a place in fewer
+  { sets: [2, 3], pieces: [7, 11] },
+  { sets: [3, 3], pieces: [8, 12] },
+  { sets: [3, 3], pieces: [9, 14] },
+];
+
 /** What a new game starts with. The panes climb from here back up to about the other one. */
-export const START: Kit = { panes: 0, burners: 3, relight: 2.5, sets: [3, 3], pieces: [9, 14], pegs: 0, blast: 260, spikes: 0, steady: 0, fireball: 0, pierces: 0, flares: 0, balls: 0 };
+export const START: Kit = { ...HANGS[0]!, panes: 0, burners: 3, relight: 2, pegs: 0, blast: 260, spikes: 0, steady: 0, fireball: 0, pierces: 0, flares: 0, balls: 0 };
 
 export const KIT: Kit = { panes: 0, burners: 5, relight: 1.5, sets: [4, 5], pieces: [16, 20], pegs: 0, blast: 260, spikes: 0, steady: 0, fireball: 0, pierces: 0, flares: 0, balls: 0 };

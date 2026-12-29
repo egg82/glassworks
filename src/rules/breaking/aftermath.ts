@@ -3,7 +3,7 @@ import { DT } from '../../data/motion.ts';
 import { spill } from '../acting/balls.ts';
 import { endAt, takeAway } from '../hanging/ropes.ts';
 import { SHAPES } from '../moving/shape.ts';
-import { payFor } from '../paying/heat.ts';
+import { chainOf } from '../paying/heat.ts';
 import { worthOf } from '../paying/worth.ts';
 import type { Glass, World } from '../world.ts';
 import { comeApart, letOut, runOn, shed } from './apart.ts';
@@ -63,6 +63,6 @@ export function aftermath(world: World): void {
     if (counts) world.run.smashed++;
     world.run.earned += worthOf(g, counts);
     spill(world, g);
-    world.events.push({ type: 'shattered', glass: g, blow, chain: payFor(world, g), into, counts });
+    world.events.push({ type: 'shattered', glass: g, blow, chain: chainOf(world), into, counts });
   }
 }
