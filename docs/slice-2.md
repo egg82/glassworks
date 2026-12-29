@@ -25,13 +25,16 @@ held up by heat, so more shots on top of that would be worth nothing.
 | | Slice 1 | A new game |
 |---|---|---|
 | Burners | 5 | 3 |
-| A burner comes back every | 1.5 s | 2.5 s |
+| A burner comes back every | 1.5 s | 2 s |
 | Broken glass gives heat back | some | none |
-| Set pieces in a room, besides the still | 4 or 5 | 3 |
+| Set pieces in a room, besides the still | 4 or 5 | 2 |
+| Pieces in them | 16 to 20 | 6 to 8 |
 | Hammer | one swing a press | the same |
 
 - **What makes slice 1 fun is not held back:** the glass, how it breaks, the fall, the still and the hammer are all there from the first
   run. Only how much of it there is starts smaller.
+- **The room fills up again with the first three panes,** to 3 set pieces and 9 to 14 pieces. So a slow fire never leaves much standing, and
+  every pane is seen as a fuller room.
 - The first room has to stay a joy with three shots. If it isn't, start with four.
 
 ## Earning
@@ -69,14 +72,14 @@ By touch they say "Tap".
 
 - **One drag along the floor pushes the pile into the furnace,** as far as the hand goes. It works like a broom: the
   glass gathers in a growing heap ahead of the hand and tips into the fire, which roars for a moment. Stop halfway and the heap stays there.
-- **The floor says that it can be swept, after every run.** The rake makes a short pull toward the furnace by itself, some glass goes with it,
-  and the door lifts as it comes near. It does so every few seconds until the player takes hold.
+- **The first time, the rake shows how.** It makes a short pull toward the furnace by itself, some glass goes with it, and the door lifts as it
+  comes near. It does so every few seconds until the player's hand is over the floor. Once they have swept, it never moves by itself again.
 - **Between runs the rake is always the player's.** The bits that are left can be tidied into the fire too, though they pay nothing.
 - What the pile is worth is written beside it, and runs over into the glass to spend as it burns.
 - Unbroken glass on the floor goes into the fire with the rest, and pays nothing.
 - **It is over in about a second,** and the next run can start while the last of it falls in.
 - It can be done between any two runs, or never. Nothing on the floor is lost, and starting the next run is always one press.
-- With reduced motion the pile fades into the fire while the hand moves, and an arrow on the floor stands in for the rake's own pull.
+- With reduced motion the pile fades into the fire while the hand moves, and an arrow on the floor stands in for the rake's own pull, also only the first time.
 
 ## The window
 
@@ -267,6 +270,7 @@ It never leaves the browser, and time with the page hidden isn't counted.
 
 - **By the owner, three times:** the toy, the first three panes, and all ten. After the last: did you stop because you were done, or
   because we asked?
-- **By the bot:** the pace against the table; that a quick player who often misses, with about half a second between shots, waits for a
-  burner at the start, for no more than about a quarter of the run, and seldom once it has all ten, or the fourth burner and the hotter fire are worth nothing; that a quick run and a full one earn about the same a minute, within a tenth; that traps
+- **By the bot:** the pace against the table; that a quick player who often misses, with about half a second between shots, stands idle
+  (no bolt ready, and nothing in the hammer's reach) for no more than about a fifth of a run at the start; that the fourth burner and the hotter
+  fire each make that clearly less; that a quick run and a full one earn about the same a minute, within a tenth; that traps
   alone earn under half of what a player does; and that neither the fireball nor the piercing bolt is always the better one.
