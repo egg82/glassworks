@@ -16,7 +16,7 @@ const text = (e: HTMLElement, to: string) => { if (e.textContent !== to) e.textC
 const shows = (e: HTMLElement, on: boolean) => { if (e.hidden === on) e.hidden = !on; };
 const runs = (from: number, to: number, seconds: number) => (Math.abs(to - from) < 0.5 ? to : from + (to - from) * (1 - Math.exp(-seconds * RUNS)));
 
-/** What the frame says to the words on the page. `held` is how much of the run's glass has yet to go into the fire, from 0 to 1. */
+/** What the frame says to the words on the page. `held` is how much of the run's glass has yet to reach the heap, from 0 to 1. */
 export interface Now { loop: Loop; kept: Saved; run: { over: { how: keyof typeof ENDS } | null; hung: number; smashed: number; earned: number }; atWindow: boolean; steady: boolean; isNew: boolean; held: number }
 
 /** The words and buttons on the page. Space is the brass plate between runs, and the stop sign in one. */
@@ -84,7 +84,7 @@ export class Signs {
     text(find('earned'), `${Math.round(c.earned)} glass`);
   }
 
-  /** It goes up as the glass that is still `held` burns. At the window it is never less than there is to spend. */
+  /** It goes up as the glass that is still `held` reaches the heap. At the window it is never less than there is to spend. */
   private purse(seconds: number, melted: number, held: number, atWindow: boolean, on: boolean): void {
     const { counted: c } = this, was = c.purse;
     c.purse = was < 0 || held || (atWindow && was < melted) ? melted - held : runs(was, melted, seconds);

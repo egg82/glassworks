@@ -2,11 +2,11 @@ import { GLASS, KIND_NAMES } from '../data/glass.ts';
 import { BED, PILE } from '../data/pile.ts';
 import { FLOOR } from '../data/room.ts';
 import type { Point } from '../rules/world.ts';
-import type { Bed } from './bed.ts';
+import { indexOf, type Bed } from './bed.ts';
 import { Batch, compile, FULL, into, pass, target, use, type GL, type Program, type Target } from './gl.ts';
 import { GLASS_NAMES, SHARD_SIZES } from './shaders/glass.ts';
 import { LIBRARY } from './shaders/library.ts';
-import { LAY_FRAGMENT, LAY_VERTEX, PILE_FRAGMENT, PILE_VERTEX, PLOUGH_FRAGMENT, RAGGED_END } from './shaders/pile.ts';
+import { CLEAR_FRAGMENT, LAY_FRAGMENT, layVertex, PILE_FRAGMENT, PILE_VERTEX } from './shaders/pile.ts';
 import { areaOf } from '../rules/breaking/sheet.ts';
 import { fan, type Shard } from './shards.ts';
 import { seedOf } from './vessels.ts';
@@ -16,16 +16,19 @@ const RAGGED = 50;
 /** Shards painted with one call. */
 const AT_ONCE = 30;
 const JUMP_SECONDS = 0.32;
-/** This many shards are remembered, if their area is no less than `least` and no more than `biggest`, so that a heap isn't a few great plates. Once there are so many, a new one takes an old one's place this often, so that they come from the last few runs. */
+/** This many shards are remembered, if their area is no less than `least` and no more than `biggest`, so that what comes loose isn't a few great plates. Once there are so many, a new one takes an old one's place this often, so that they come from the last few runs. */
 const REMEMBERS = { most: 300, least: 80, biggest: 1500, often: 0.2 } as const;
-
-/** What the furnace has drawn away. Glass from `at` to `moved` has gone `by` to the right, and the floor from `bare` to `at` is empty. The pile is cut to its depth up to `end`. */
-export interface Swath { bare: number; at: number; moved: number; by: number; end: number }
 
 /** A sliver no bigger than `size`. */
 function crumb(size: number): Point[] {
   const first = Math.random() * 6.28;
   return [0, 1, 2].map(i => first + i * 2.1 + Math.random() * 0.8).map((a): Point => [Math.cos(a) * size, Math.sin(a) * size * 0.7]);
+}
+
+/** Adds a shard as it lies, to be painted. `shade` is 1 for the shade it throws, and 0 for the shard. */
+export function put(batch: Batch, s: Shard, outline: Point[], middle: Point, x: number, y: number, size: number, shade: number): void {
+  const g = s.glass, row = KIND_NAMES.indexOf(g.kind);
+  for (const [[qx, qy], inside] of fan(outline)) batch.add(x, y, qx, qy, ...middle, s.turn, size, s.axis, s.tilt, g.hue, row, 1, (seedOf(g) + s.x) % 97, inside, shade);
 }
 
 /**
@@ -37,7 +40,7 @@ export class Pile {
   private spare: Target;
   private seen: Shard[] = [];
   private batch: Batch;
-  private programs: Record<'lay' | 'light' | 'plough', Program>;
+  private programs: Record<'lay' | 'light' | 'clear', Program>;
   private depths: WebGLTexture;
   /** The highest place that anything lies, and nothing at all to begin with. */
   private top: number = BED.top + BED.height;
@@ -52,7 +55,7 @@ export class Pile {
 
   constructor(gl: GL) {
     this.gl = gl;
-    this.programs = { lay: compile(gl, LIBRARY, LAY_VERTEX, LAY_FRAGMENT, GLASS_NAMES), light: compile(gl, LIBRARY, PILE_VERTEX, PILE_FRAGMENT), plough: compile(gl, LIBRARY, FULL, PLOUGH_FRAGMENT) };
+    this.programs = { lay: compile(gl, LIBRARY, layVertex(BED), LAY_FRAGMENT, GLASS_NAMES), light: compile(gl, LIBRARY, PILE_VERTEX, PILE_FRAGMENT), clear: compile(gl, LIBRARY, FULL, CLEAR_FRAGMENT) };
     this.bed = target(gl, BED.width, BED.height, [gl.RGBA8, gl.RGBA8]);
     this.spare = target(gl, BED.width, BED.height, [gl.RGBA8, gl.RGBA8]);
     this.batch = new Batch(gl, SHARD_SIZES, 12000);
@@ -70,9 +73,9 @@ export class Pile {
     into(gl, this.bed);
     shards.forEach((s, i) => {
       const size = GLASS[s.glass.kind].scale;
-      this.put(s, s.outline.map(([x, y]): Point => [x * 1.1, y * 1.1]), s.middle, s.x, s.y + 5, size, 1);
-      this.put(s, s.outline, s.middle, s.x, s.y, size, 0);
-      for (let n = Math.random() * 2; n > 1; n--) this.put(s, crumb(3 + Math.random() ** 2 * 9), [0, 0], s.x + (Math.random() - 0.5) * 40, s.y + Math.random() * 8, 1, 0);
+      put(this.batch, s, s.outline.map(([x, y]): Point => [x * 1.1, y * 1.1]), s.middle, s.x, s.y + 5, size, 1);
+      put(this.batch, s, s.outline, s.middle, s.x, s.y, size, 0);
+      for (let n = Math.random() * 2; n > 1; n--) put(this.batch, s, crumb(3 + Math.random() ** 2 * 9), [0, 0], s.x + (Math.random() - 0.5) * 40, s.y + Math.random() * 8, 1, 0);
       const area = areaOf(s.outline) * size * size;
       if (area >= REMEMBERS.least && area <= REMEMBERS.biggest && (this.seen.length < REMEMBERS.most || Math.random() < REMEMBERS.often)) this.seen[this.seen.length < REMEMBERS.most ? this.seen.length : Math.floor(Math.random() * REMEMBERS.most)] = s;
       this.top = Math.min(this.top, s.y - RAGGED);
@@ -85,13 +88,14 @@ export class Pile {
   /** One of the shards laid not long ago, or null before there are any. */
   some(): Shard | null { return this.seen[Math.floor(Math.random() * this.seen.length)] ?? null; }
 
-  /** Moves and clears what is painted, after the depths have changed. */
-  plough(bed: Bed, { bare, at, moved, by, end }: Swath): void {
-    const { gl } = this, lo = Math.max(0, Math.floor(bare - BED.left) - 40), wide = Math.min(BED.width, Math.ceil(end - BED.left) + 2 * RAGGED_END) - lo;
+  /** The floor is bare from here on. Up to `was` it had been already. */
+  clear(bed: Bed, from: number, was: number): void {
+    const { gl } = this, lo = Math.max(0, Math.floor(from - BED.left) - 60), wide = Math.min(BED.width, Math.ceil(was - BED.left) + 60) - lo;
+    for (let i = Math.max(0, Math.ceil(indexOf(from))); i < bed.all.length; i++) bed.all[i] = 0;
     this.measure(bed);
     gl.enable(gl.SCISSOR_TEST);
     gl.scissor(lo, 0, wide, BED.height);
-    pass(gl, this.programs.plough, this.spare, { A: this.bed.textures[0]!, B: this.bed.textures[1]!, D: this.depths, uSwath: [bare, Math.round(at), moved, by], uEnd: end });
+    pass(gl, this.programs.clear, this.spare, { A: this.bed.textures[0]!, B: this.bed.textures[1]!, uFrom: from });
     gl.disable(gl.SCISSOR_TEST);
     this.bed.textures.forEach((t, i) => {
       gl.readBuffer(gl.COLOR_ATTACHMENT0 + i);
@@ -106,12 +110,6 @@ export class Pile {
     const { gl } = this;
     gl.bindTexture(gl.TEXTURE_2D, this.depths);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, bed.all.length, 1, 0, gl.RED, gl.FLOAT, bed.all);
-  }
-
-  /** `shade` is 1 for the shade a shard throws, and 0 for the shard. */
-  private put(s: Shard, outline: Point[], middle: Point, x: number, y: number, size: number, shade: number): void {
-    const g = s.glass, row = KIND_NAMES.indexOf(g.kind);
-    for (const [[qx, qy], inside] of fan(outline)) this.batch.add(x, y, qx, qy, ...middle, s.turn, size, s.axis, s.tilt, g.hue, row, 1, (seedOf(g) + s.x) % 97, inside, shade);
   }
 
   /** Throws the whole pile up this many units for an instant. Never call it with reduced motion. */

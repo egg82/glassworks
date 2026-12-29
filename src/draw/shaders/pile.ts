@@ -1,12 +1,12 @@
-import { BED, PILE } from '../../data/pile.ts';
+import { BED, HEAP, HEAP_BED, PILE } from '../../data/pile.ts';
 import { FLOOR } from '../../data/room.ts';
 import { KIND_NAMES } from '../../data/glass.ts';
 import { SHARD_VERTEX, TINT } from './glass.ts';
 
 const f = (n: number) => n.toFixed(1);
 
-/** A shard, as it lies in the air, painted onto the bed instead of the picture. */
-export const LAY_VERTEX = `const vec4 uBed=vec4(${(2 / BED.width).toFixed(9)},${(2 / BED.height).toFixed(9)},${((-2 * BED.left) / BED.width - 1).toFixed(6)},${((-2 * BED.top) / BED.height - 1).toFixed(6)});
+/** A shard, as it lies in the air, painted onto a bed instead of the picture. */
+export const layVertex = (bed: { left: number; width: number; top: number; height: number }) => `const vec4 uBed=vec4(${(2 / bed.width).toFixed(9)},${(2 / bed.height).toFixed(9)},${((-2 * bed.left) / bed.width - 1).toFixed(6)},${((-2 * bed.top) / bed.height - 1).toFixed(6)});
 ${SHARD_VERTEX.replace('uMap.xy+uMap.zw', 'uBed.xy+uBed.zw')}`;
 
 /** What is kept of it: the colour light has after going through it, then which way it faces and how much its edges catch. */
@@ -48,21 +48,28 @@ void main(){
   // always dimmer than whole glass standing in it, and most of all where the light is strong. Only a glint is brighter, on the few shards that face a light
   c*=.62/(1.+2.4*max(c.r,max(c.g,c.b)));c+=clear*clamp(shineOn(at,N,160.,.9)*.14-.12,0.,.45);o=vec4(c*b.a,a.a)*cover*uFade;}`;
 
-/** How far to each side of its end the heap's glass mixes with the pile ahead, for a shard that faces quite sideways. */
-export const RAGGED_END = 27;
-
-/**
- * The bed after a pull. uSwath: from where on the floor is bare, the heap's foot, how far the glass that moves with it reaches, and by how
- * much that has moved. Up to uEnd the pile is cut to its new depth.
- */
-export const PLOUGH_FRAGMENT = `
-uniform sampler2D A,B,D;uniform vec4 uSwath;uniform float uEnd;layout(location=0)out vec4 a;layout(location=1)out vec4 b;
+/** The bed once the floor is bare past uFrom. Whole shards stay or go, by the way each one faces. */
+export const CLEAR_FRAGMENT = `
+uniform sampler2D A,B;uniform float uFrom;layout(location=0)out vec4 a;layout(location=1)out vec4 b;
 void main(){
-  float x=gl_FragCoord.x-${f(-BED.left)},y=gl_FragCoord.y+${f(BED.top)};ivec2 at=ivec2(gl_FragCoord.xy);
-  // where the heap ends, whole shards of the pile ahead stay or are covered, so that no straight edge shows
-  vec4 lies=texelFetch(B,at,0);float ends=uSwath.z+(lies.a>0.?dot(lies.xy/lies.a*2.-1.,vec2(1))*${f(RAGGED_END)}:0.);if(x>=uSwath.y&&x<ends)at.x-=int(uSwath.w);
-  a=texelFetch(A,at,0);b=texelFetch(B,at,0);if(a.a<=0.||x>uEnd)return;
-  // whole shards stay or go, by the way each one faces
-  vec2 n=b.a>0.?b.xy/b.a*2.-1.:vec2(0);float rag=(n.x+n.y)*9.,deep=texture(D,vec2(((x+${f(-BED.left)})/${f(PILE.column)}+.5)/float(textureSize(D,0).x),.5)).r;
-  bool bare=x>uSwath.x+rag*2.&&x<uSwath.y+rag,above=x>uSwath.x+rag*2.&&y<${f(FLOOR - 12)}-deep+rag;
-  if(bare||above){a=vec4(0);b=vec4(0);}}`;
+  ivec2 at=ivec2(gl_FragCoord.xy);a=texelFetch(A,at,0);b=texelFetch(B,at,0);
+  float rag=b.a>0.?dot(b.xy/b.a*2.-1.,vec2(1))*18.:0.;if(gl_FragCoord.x-${f(-BED.left)}>uFrom+rag){a=vec4(0);b=vec4(0);}}`;
+
+export const HEAP_VERTEX = `out vec2 P;
+void main(){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1);P=vec2(${f(HEAP_BED.left)},${f(HEAP_BED.top)})+q*vec2(${f(HEAP_BED.width)},${f(HEAP_BED.height)});gl_Position=vec4(P*uMap.xy+uMap.zw,0,1);}`;
+
+/** The heap under this moment's lights. uSize: how tall and how long it is. uDim: how bright, uShow: how much of it shows. */
+export const HEAP_FRAGMENT = `
+in vec2 P;uniform sampler2D A,B;uniform vec2 uSize;uniform float uDim,uShow;out vec4 o;
+void main(){
+  vec2 q=(P-vec2(${f(HEAP_BED.left)},${f(HEAP_BED.top)}))/vec2(${f(HEAP_BED.width)},${f(HEAP_BED.height)});vec4 a=texture(A,q),b=texture(B,q);
+  float along=(P.x-${f(HEAP.right)}+uSize.y*.5)/(uSize.y*.5),out_=(P.y-${f(HEAP.foot + 8)})/(14.+uSize.x*.24),shade=.6*smoothstep(1.25,.55,length(vec2(along,out_)));
+  if(a.a<.01){o=vec4(0,0,0,shade*uShow);return;}
+  vec3 al=a.rgb/a.a;b.xyz/=max(b.a,.01);vec2 n=b.xy*2.-1.;vec3 N=vec3(n,sqrt(max(.02,1.-dot(n,n))));
+  // the heap is round: its sides face away from its middle, and its top faces up
+  float peak=${f(HEAP.right)}-uSize.y*${HEAP.peak},side=clamp((P.x-peak)/(uSize.y*.5),-1.,1.),high=clamp((${f(HEAP.foot)}-P.y)/uSize.x,0.,1.);N=normalize(N+vec3(side*.6,-.35*high,0.));
+  vec3 at=vec3(P,-110.),thick=al*al,clear=mix(al,vec3(1),.35),near=lightOn(at,N,.9);float lean=1.-N.z;
+  vec3 c=mix(thick,al,.5)*near*.7+al*lightAround(at)*(.2+1.3*lean)+clear*b.z*near*.5;
+  c*=mix(.5,1.,smoothstep(${f(HEAP.foot + 30)},${f(HEAP.foot - 50)},P.y));
+  c*=.75/(1.+2.*max(c.r,max(c.g,c.b)));c+=clear*clamp(shineOn(at,N,120.,.9)*.16-.08,0.,.6)*uDim;
+  o=vec4(c*uDim*b.a,a.a+shade*(1.-a.a))*uShow;}`;

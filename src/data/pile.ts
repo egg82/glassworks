@@ -39,12 +39,16 @@ export function deepest(x: number): number {
 /** Where a shard at `x` lies: `lane` is 0 for the back of the pile, along its top, and 1 for its front edge. */
 export const surface = (depth: number, lane: number): number => FLOOR - depth * (1 - lane) + PILE.front * lane;
 
-/** The heap that gathers in front of the furnace. */
+/** The heap of glass to spend, on the floor against the back wall, just left of the furnace. It grows to the left. */
 export const HEAP = {
-  /** How tall and how long it gets. What doesn't fit into that is still in it, only not seen. */
-  tallest: 225, longest: 700,
-  /** How tall it stands for its length, until it is at its tallest. */
-  steep: 0.6,
-  /** Tumbled together, it takes up this many times the room it did in the pile. */
-  airy: 2.8,
+  /** Where it ends on the right, and where the floor meets the wall. */
+  right: 2335, foot: 1106,
+  /** How tall and how long it would be with all the glass there is, how far it comes out over the floor, and how far along from the right it is tallest. */
+  tallest: 270, longest: 740, front: 44, peak: 0.42,
+  /** It takes this much glass to make it half as big as that. */
+  half: 250,
+  /** It is painted as this many shards when it is at its biggest. */
+  shards: 800,
 } as const;
+/** What the heap is painted on, in play units. */
+export const HEAP_BED = { left: 1560, width: 820, top: 800, height: 370 } as const;

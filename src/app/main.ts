@@ -1,5 +1,4 @@
 import { KIT, START } from '../data/kit.ts';
-import { STOPS } from '../draw/pour.ts';
 import { Broken } from '../draw/broken.ts';
 import { Draught } from '../draw/draught.ts';
 import { Fires } from '../draw/fires.ts';
@@ -10,8 +9,6 @@ import { Sledge } from '../draw/sledge.ts';
 import { Sparks } from '../draw/sparks.ts';
 import type { Stage } from '../draw/stage.ts';
 import { Steel } from '../draw/steel.ts';
-import { COLOUR } from '../draw/props.ts';
-import { FLOOR } from '../data/room.ts';
 import { fireAt } from '../rules/paying/fire.ts';
 import type { Hold, Point } from '../rules/world.ts';
 import { Sound } from '../sound/sound.ts';
@@ -32,6 +29,8 @@ const asked = new URLSearchParams(location.search), seed = asked.get('seed'), st
 const keep = new Keep(), game = new Game(seed === null ? null : Number(seed), streak ? 'streak' : 'bolt', asked.has('slice1') ? KIT : null, keep.load());
 /** How high the furnace burns while the player is at the window, between runs. */
 const STIRS = 0.45;
+/** How bright it is in there until the glass of a run has reached the heap. */
+const GATHERS = 0.5;
 const room = document.querySelector<HTMLCanvasElement>('#room')!, calm = matchMedia('(prefers-reduced-motion: reduce)');
 const clock = new Clock(), stopwatch = new Stopwatch(), guide = new Guide(game), broken = new Broken(), tool = new Sledge(), jolt = new Jolt(), flash = new Flash(() => calm.matches), fires = new Fires(new Sparks(() => calm.matches)), steel = new Steel(() => calm.matches), sound = new Sound();
 const save = () => { if (!game.isNew) keep.save(game.kept); };
@@ -133,6 +132,7 @@ function advance(stage: Stage, now: number): number {
   visit?.advance(now / 1000);
   if (away) game.told('window');
   if (away && draught) draught.held = 0;
+  draught?.heap.advance(real, game.kept.melted, (draught?.held ?? 0) * world.run.earned, !loop.between);
   signs.show(real, { loop, kept: game.kept, run: world.run, atWindow: away, steady: world.kit.steady > 0, isNew: game.isNew, held: draught?.held ?? 0 });
   if (visit) guide.show(loop, away, visit.view, hand?.touches ?? false);
   room.style.cursor = loop.phase === 'run' || away ? 'none' : visit?.asked ? 'pointer' : 'default';
@@ -142,17 +142,21 @@ function advance(stage: Stage, now: number): number {
 
 const screen = openScreen((stage: Stage, now) => {
   const part = advance(stage, now), { world } = game, inRun = loop.phase === 'run', flame = visit?.here || !inRun ? null : hand?.flameAt ?? null, stirs = STIRS * (visit?.approach.near ?? 0);
-  const burning = fireAt(game.clock(part), calm.matches), coals = loop.between || loop.phase === 'leaving', furnace = coals ? { light: 0.4 * loop.door, height: 0.3, thrown: 0 } : { ...burning, light: burning.light * loop.door, thrown: burning.thrown * loop.door }, blaze = 1 + 0.5 * fires.flare(calm.matches), fed = draught?.flare ?? 0, breath = draught?.breath ?? 0, draws = Math.max(0, breath), light = Math.max(loop.phase === 'over' ? 0.17 : 0.06, stirs, furnace.light * blaze) * (1 + 0.7 * Math.min(0, breath)) + draws * 0.45 + fed * 1.3;
-  stage.begin({ seconds: now / 1000, furnace: light, thrown: Math.max(furnace.thrown, draws * 0.6, fed * 0.8), flames: fires.lights(world, part, flame, clock.passed).slice(0, 8) }, () => visit?.drawFar(), () => drawInside(stage.props, world, part, broken, visit?.lift));
+  const burning = fireAt(game.clock(part), calm.matches), coals = loop.between || loop.phase === 'leaving', furnace = coals ? { light: 0.4 * loop.door, height: 0.3, thrown: 0 } : { ...burning, light: burning.light * loop.door, thrown: burning.thrown * loop.door }, blaze = 1 + 0.5 * fires.flare(calm.matches), fed = draught?.heap.burns ?? 0, gathers = loop.phase === 'over' ? GATHERS * loop.door : 0, light = Math.max(loop.phase === 'over' ? 0.17 : 0.06, stirs, gathers, furnace.light * blaze) + fed * 0.7;
+  draught?.heap.paint();
+  stage.begin({ seconds: now / 1000, furnace: light, thrown: Math.max(furnace.thrown, fed * 0.5), flames: fires.lights(world, part, flame, clock.passed).slice(0, 8) }, () => {
+    visit?.drawFar();
+    draught?.heap.draw(false);
+  }, () => drawInside(stage.props, world, part, broken, visit?.lift));
+  draught?.heap.draw(true);
   visit?.drawNear();
   const ring = calm.matches ? undefined : world.shocks?.at(-1);
   stage.pile.ring = ring ? [ring.x, ring.far, 22 * (1 - ring.far / ring.reach)] : [0, 0, 0];
-  fittings(stage.props, Math.max(stirs, furnace.height * blaze) * (1 + 0.7 * Math.min(0, breath)) + draws * 0.25 + fed * 0.8, Math.min(loop.flames, stirs ? world.heat.lit * (1 - stirs / STIRS) : world.heat.lit), world.kit.burners, steel.inPlace, loop.door, START.relight / world.kit.relight);
+  fittings(stage.props, Math.max(stirs, gathers, furnace.height * blaze) + fed * 0.5, Math.min(loop.flames, stirs ? world.heat.lit * (1 - stirs / STIRS) : world.heat.lit), world.kit.burners, steel.inPlace, loop.door, START.relight / world.kit.relight);
   drawWorld(stage, world, part, broken, fires, flash, visit?.lift, draught?.carried.poses(), loop.pegs);
   guide.draw(stage.props, loop, part, now / 1000, calm.matches);
   draught?.draw(stage.vessels);
   stage.layer();
-  if (draught?.glows) stage.props.glow(STOPS - 60, FLOOR - 110, 330, COLOUR.flame, 0.3 * draught.glows);
   steel.draw(stage.props);
   tool.draw(stage.props, visit?.here || !inRun ? null : hand?.hammerAt ?? null);
   flash.draw(stage.props);
@@ -164,12 +168,13 @@ const screen = openScreen((stage: Stage, now) => {
 }, () => paceOf(game.kept));
 if (screen) {
   const { bed } = broken.shards;
-  draught = new Draught(bed, screen.pile, screen.vessels.profiles, fires.sparks, broken, fires.tails);
+  const gl = room.getContext('webgl2')!;
+  draught = new Draught(gl, bed, screen.pile, screen.vessels.profiles, () => calm.matches, broken, fires.tails);
   const press = (at: Point) => {
     if (loop.moving) return loop.skip();
     if (loop.phase === 'start') return goIn();
     game.press(at);
   };
-  visit = new Visit(screen, room.getContext('webgl2')!, game, sound.panes, () => calm.matches);
+  visit = new Visit(screen, gl, game, sound.panes, () => calm.matches);
   hand = new Hand(screen, press, streak ? at => game.draw(at) : null, () => visit!.here);
 }
