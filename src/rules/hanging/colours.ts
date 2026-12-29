@@ -1,3 +1,4 @@
+import { START } from '../../data/kit.ts';
 import { ROOM } from '../../data/rooms.ts';
 import { STILL } from '../../data/still.ts';
 import { SHAPES } from '../moving/shape.ts';
@@ -18,7 +19,7 @@ export function beside(a: Glass, b: Glass): boolean {
 /** How many pieces have a colour that is new. */
 const NEW_ON = 2;
 
-/** Deals the kit's colours so that no piece has the colour of one beside it, or that of the piece furthest off where they are too few. A colour that is owed goes on some pieces first, then the big one is dealt, and parts take the colour of what they are joined to. */
+/** Deals the kit's colours so that no piece has the colour of one beside it, or that of the piece furthest off where they are too few, and none comes twice while another could. A colour that is owed goes on some pieces first, then the big one is dealt one that a pane brought, and parts take the colour of what they are joined to. */
 export function dealColours(world: World, owes: readonly Newcomer[] = []): void {
   const { dice, kit: { colours } } = world;
   const pieces = world.glass.filter(g => g.piece !== null).sort((a, b) => Number(b.kind === 'belly') - Number(a.kind === 'belly') || a.x - b.x), done: Glass[] = [];
@@ -28,9 +29,10 @@ export function dealColours(world: World, owes: readonly Newcomer[] = []): void 
     if (may.length) give(pick(dice, may), hue);
   }
   for (const g of pieces.filter(p => !done.includes(p))) {
-    const taken = new Set(done.filter(d => beside(d, g)).map(d => d.hue)), free = colours.filter(c => !taken.has(c));
+    const taken = new Set(done.filter(d => beside(d, g)).map(d => d.hue)), may = g.kind === 'belly' ? colours.filter(c => !START.colours.includes(c)) : colours;
+    const free = (may.length ? may : colours).filter(c => !taken.has(c)), unused = free.filter(c => !done.some(d => d.hue === c));
     const off = (hue: number) => Math.min(...done.filter(d => d.hue === hue).map(d => Math.hypot(d.x - g.x, d.y - g.y)));
-    give(g, free.length ? pick(dice, free) : colours.reduce((a, b) => (off(b) > off(a) ? b : a)));
+    give(g, free.length ? pick(dice, unused.length ? unused : free) : colours.reduce((a, b) => (off(b) > off(a) ? b : a)));
   }
   for (const g of pieces) for (const part of joinedTo(world, g)) (part as Glass).hue = g.hue;
 }
