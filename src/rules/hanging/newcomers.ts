@@ -31,9 +31,12 @@ export function kindsFor(kit: Kit): KindName[] {
   return WHOLE.filter(k => hasCome(GLASS[k], kit) && !GLASS[k].oil && (GLASS[k].class !== 'thick' || thick.includes(k)));
 }
 
+/** Those among them that a pane brought. */
+export const broughtKinds = (kit: Kit): KindName[] => kindsFor(kit).filter(k => GLASS[k].after || (kit.thick && GLASS[k].class === 'thick'));
+
 /** Everything a pane brings that this kit can hang. */
 export const newcomersOf = (kit: Kit): Newcomer[] => [
-  ...setsFor(kit).filter(s => SET_PIECES[s].after), ...kindsFor(kit).filter(k => GLASS[k].after || (kit.thick && GLASS[k].class === 'thick')),
+  ...setsFor(kit).filter(s => SET_PIECES[s].after), ...broughtKinds(kit),
   ...(kit.big ? ['still' as const] : []), ...(kit.flares ? ['oilLamp' as const] : []), ...(kit.balls ? ['balls' as const] : []),
   ...kit.colours.filter(c => !START.colours.includes(c)).map(colourOf),
 ];

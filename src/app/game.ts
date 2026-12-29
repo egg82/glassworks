@@ -29,6 +29,8 @@ export class Game {
   private hangs: readonly string[];
   /** The set pieces that the last room was hung from. */
   private last: readonly string[] = [];
+  /** All that hung in it. */
+  private lastHung: readonly string[] = [];
   /** How much of what this run has earned is in `before` already. */
   private counted = 0;
   /** Nothing has been pressed since the page opened. */
@@ -50,7 +52,7 @@ export class Game {
   /** What the next room is hung with. */
   private get kit(): Kit { return this.fixed ?? kitFrom(this.before); }
 
-  private hung(clockRuns: boolean): World { return puzzleRoom(this.seed, this.kit, clockRuns, { owes: newcomersOf(this.kit).filter(n => !this.seen.has(n)), sets: this.last }); }
+  private hung(clockRuns: boolean): World { return puzzleRoom(this.seed, this.kit, clockRuns, { owes: newcomersOf(this.kit).filter(n => !this.seen.has(n)), sets: this.last, hung: this.lastHung }); }
 
   press(at: Point): void { this.acts.push({ press: at, drawn: [] }); }
 
@@ -124,6 +126,7 @@ export class Game {
     this.counted = 0;
     for (const name of this.hangs) this.seen.add(name);
     this.last = this.world.sets;
+    this.lastHung = this.hangs;
     this.hang();
   }
 

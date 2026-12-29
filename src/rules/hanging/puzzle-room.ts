@@ -8,13 +8,13 @@ import { pick, roll, shuffled, type Dice } from '../random.ts';
 import { hang } from '../run.ts';
 import { emptyWorld, type World } from '../world.ts';
 import { dealColours } from './colours.ts';
-import { count, hasThick, kindsFor, setsFor, type Newcomer } from './newcomers.ts';
+import { broughtKinds, count, hasThick, kindsFor, setsFor, type Newcomer } from './newcomers.ts';
 import { placePegs } from './place-pegs.ts';
 import { placeSpikes } from './place-spikes.ts';
 import { SET_PIECES, type SetName, type Slot } from './sets.ts';
 
-/** What the rooms before this one leave to it: what they still owe the player, and the set pieces that the last was hung from. */
-export interface Before { owes: readonly Newcomer[]; sets: readonly string[] }
+/** What the rooms before this one leave to it: what they still owe the player, the set pieces that the last was hung from, and all that hung in it. */
+export interface Before { owes: readonly Newcomer[]; sets: readonly string[]; hung?: readonly string[] }
 const NOTHING: Before = { owes: [], sets: [] };
 
 /** A room is tried this often with a way to hang that is owed, then as often with only the glass that is, then without any of it, and in the end with fewer pegs than there should be. */
@@ -41,19 +41,22 @@ function hasPlaceFor(sets: readonly SetName[], one: SetName): boolean {
 const takesThick = (s: SetName) => SET_PIECES[s].slots.some(([takes]) => takes === 'thick' || takes === 'any');
 const alike = (a: readonly string[], b: readonly string[]) => [...a].sort().join() === [...b].sort().join();
 
+/** Whether a room is sure of one of so `many` things that panes brought. */
+const bringsOne = (dice: Dice, many: number): boolean => many > 0 && roll(dice) < ROOM.oftenBrought[Math.min(many, ROOM.oftenBrought.length) - 1]!;
+
 /** What a room is chosen from: never what the last one was hung from, if there is anything else. One of the set pieces that are `owed` is in it. If none can be, whether something that a pane brought hangs there is rolled first. */
 function choicesFor(dice: Dice, kit: Kit, owed: readonly Newcomer[], last: readonly string[], without: readonly Newcomer[] = []): SetName[][] {
   const here = setsFor(kit).filter(s => !without.includes(s)), every = mixes(kit, here).filter(m => !hasThick(kit) || m.some(takesThick)), others = every.filter(m => !alike(m, last)), all = others.length ? others : every;
   const brought = here.filter(s => SET_PIECES[s].after), owing = all.filter(m => m.some(s => s !== 'still' && owed.includes(s)));
   if (owing.length) return owing;
   if (!brought.length) return all;
-  const { oftenBrought } = ROOM, has = roll(dice) < oftenBrought[Math.min(brought.length, oftenBrought.length) - 1]!, one = pick(dice, brought);
+  const has = bringsOne(dice, brought.length), one = pick(dice, brought);
   const wanted = all.filter(m => (has ? m.includes(one) : !m.some(s => brought.includes(s))));
   return wanted.length ? wanted : all;
 }
 
-/** Deals glass to every place in the room: thick and middle in their shares, thin for the rest, and two middle pieces low down. Null if it has no place for glass that must be there. */
-function deal(dice: Dice, sets: readonly SetName[], kit: Kit, owed: readonly Newcomer[], without: readonly Newcomer[]): Slot[][] | null {
+/** Deals glass to every place in the room: thick and middle in their shares, thin for the rest, and two middle pieces low down. A kind that a pane brought that `hung` in the last room rests in this one, while there is another that fits. Null if it has no place for glass that must be there. */
+function deal(dice: Dice, sets: readonly SetName[], kit: Kit, owed: readonly Newcomer[], without: readonly Newcomer[], hung: readonly string[]): Slot[][] | null {
   const slots = sets.map(s => SET_PIECES[s].slots.map(([takes, mayHangLow]) => ({ takes, mayHangLow, without: SET_PIECES[s].without ?? [], low: false, kind: 'bulb' as Slot['kind'] }))), all = shuffled(dice, slots.flat());
   const classes = new Map<Slot, GlassClass>(all.filter(s => s.takes === 'thick').map(s => [s, 'thick']));
   const give = (c: GlassClass, many: number, may: (s: Slot) => boolean) => {
@@ -69,9 +72,13 @@ function deal(dice: Dice, sets: readonly SetName[], kit: Kit, owed: readonly New
   for (const s of all.filter(s => s.mayHangLow && !classes.has(s)).slice(0, Math.min(ROOM.lowPieces, Math.ceil(all.length / ROOM.onePerLow)))) { classes.set(s, 'middle'); s.low = true; }
   if (hasThick(kit)) give('thick', Math.round(kit.thick * all.length), s => s.takes === 'any');
   give('middle', Math.round(ROOM.middle * all.length), s => s.takes !== 'thin');
-  const classOf = (s: Slot) => classes.get(s) ?? 'thin', kinds = kindsFor(kit).filter(k => !without.includes(k));
+  const classOf = (s: Slot) => classes.get(s) ?? 'thin', every = kindsFor(kit).filter(k => !without.includes(k)), brought = broughtKinds(kit).filter(k => !without.includes(k));
+  const rest = brought.filter(k => hung.includes(k) && !owed.includes(k)), kinds = rest.length < brought.length ? every.filter(k => !rest.includes(k)) : every;
   const fits = (k: KindName, s: Slot) => GLASS[k].class === classOf(s) && !s.without.includes(k);
-  for (const s of all) s.kind = pick(dice, kinds.filter(k => fits(k, s)));
+  for (const s of all) {
+    const may = kinds.filter(k => fits(k, s));
+    s.kind = pick(dice, may.length ? may : every.filter(k => fits(k, s)));
+  }
   // a place that one of these has got goes to nothing else
   const promised = new Set<Slot>();
   const promise = (k: KindName) => {
@@ -84,6 +91,8 @@ function deal(dice: Dice, sets: readonly SetName[], kit: Kit, owed: readonly New
   if (owed.includes('balls') && !promise('jar')) return null;
   const come = kinds.filter(k => owed.includes(k)), placed = come.filter(promise);
   if (come.length && !placed.length && !sets.some(s => owed.includes(s))) return null;
+  const fresh = brought.filter(k => kinds.includes(k));
+  if (!come.length && fresh.length && bringsOne(dice, brought.length)) promise(pick(dice, fresh));
   if (kit.flares && !hangLamps(dice, all.filter(s => fits('oilLamp', s) && !promised.has(s)), owed.includes('oilLamp'))) return null;
   return slots;
 }
@@ -104,8 +113,8 @@ function toAnEnd(sets: SetName[]): SetName[] {
 }
 
 /** Hangs one choice of set pieces side by side, with the space left over shared out between them. Returns where no peg may stand, or null if they don't fit. */
-function rig(w: World, choices: SetName[][], kit: Kit, owed: readonly Newcomer[], without: readonly Newcomer[]): [number, number][] | null {
-  const order = shuffled(w.dice, pick(w.dice, choices)), sets = kit.pegs ? toAnEnd(order) : order, slots = deal(w.dice, sets, kit, owed, without);
+function rig(w: World, choices: SetName[][], kit: Kit, owed: readonly Newcomer[], without: readonly Newcomer[], hung: readonly string[]): [number, number][] | null {
+  const order = shuffled(w.dice, pick(w.dice, choices)), sets = kit.pegs ? toAnEnd(order) : order, slots = deal(w.dice, sets, kit, owed, without, hung);
   if (!slots) return null;
   const laid = sets.map((s, i) => SET_PIECES[s].lay(w.dice, slots[i]!));
   const spare = PLAY.width - laid.reduce((t, l) => t + l.width, 0) - ROOM.apart * (laid.length + 1);
@@ -148,7 +157,7 @@ function fillJars({ glass, dice, kit }: World, owed: boolean): void {
 }
 
 /** A room of puzzles from a seed. `clockRuns` starts the run at once, as every room but the first does. The first with the big one has little else in it. */
-export function puzzleRoom(seed: number, kit: Kit, clockRuns = false, { owes, sets: last }: Before = NOTHING): World {
+export function puzzleRoom(seed: number, kit: Kit, clockRuns = false, { owes, sets: last, hung = [] }: Before = NOTHING): World {
   const w = emptyWorld(seed, kit), hangs = owes.includes('still') ? { ...kit, ...ROOM.firstBig } : kit;
   let owed = owes, without: readonly Newcomer[] = [], choices = choicesFor(w.dice, hangs, owed, last);
   for (let i = 0; i < 4 * TRIES; i++) {
@@ -159,7 +168,7 @@ export function puzzleRoom(seed: number, kit: Kit, clockRuns = false, { owes, se
       choices = needsPegs ? choicesFor(w.dice, hangs, owed, last, without) : mixes(hangs, setsFor(hangs)).filter(m => !hasThick(hangs) || m.some(takesThick));
     }
     Object.assign(w, { glass: [], ropes: [], joints: [], knots: [], racks: [], pegs: [] });
-    const noPegs = rig(w, choices, hangs, owed, without);
+    const noPegs = rig(w, choices, hangs, owed, without, hung);
     if (noPegs && (!needsPegs || mayHavePegs(w, noPegs)) && hangsWell(w, noPegs, needsPegs) && (placePegs(w, noPegs) || !needsPegs)) break;
   }
   dealColours(w, owes);
