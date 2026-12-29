@@ -99,7 +99,8 @@ they can see it.
 
 ## The first ten panes
 
-A brisk player's path. Seven change what you do, and three are smaller. Runs are how long each one should take to earn.
+A brisk player's path. Seven change what you do, and three are smaller. Runs are how long
+the first, second, third pane and so on should take to earn, whichever it is.
 
 | | Pane | What it does | Base it uses | Runs |
 |---|---|---|---|---|
@@ -246,8 +247,14 @@ The big one is meant to be different every time (`docs/decisions.md`), and so fa
 
 ## Prices
 
-A pane costs the runs in the table times what a run earns by then, worked out from bot runs and never typed in by hand. Changing the pace
-means changing the table. The first pane is the exception: it costs what four small pieces are worth.
+**The first pane is the same for everybody, and after it the panes that can come next cost about the same.** So the player takes what they want,
+and not what they can pay for first.
+
+- **A price goes by how many panes are set,** not by which pane it is: the runs in the table's row of that number, times what a run earns by
+  then. So all prices go up a step with each pane that is set.
+- A pane can cost up to a tenth less or more than that. The three smaller panes cost less, and the outer ring more.
+- Prices are worked out from bot runs and never typed in by hand. Changing the pace means changing the table.
+- The first pane costs what four small pieces are worth.
 
 ## Saving
 
