@@ -49,7 +49,7 @@ held up by heat, so more shots on top of that would be worth nothing.
 
 - **The run ends in plain sight.** The furnace door falls shut, the light drops, and large words say "All of it!", "The fire is out" or
   "Stopped", with the pieces broken and the glass earned.
-- **There is one button:** "Next room", on a brass plate low in the middle. It is dull while the glass on the floor would pay for a pane, because then the
+- **There is one button:** "Next room", on a small brass plate at the upper right, under the glass to spend. It is in the same place at the window. It is dull while the glass on the floor would pay for a pane, because then the
   sweep is the better next step. It can be pressed all the same.
 - **From the end of a run to the first shot of the next is under 1.5 seconds,** with one press. A press during a move skips it, and never
   costs a shot.
