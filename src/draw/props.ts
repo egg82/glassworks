@@ -9,6 +9,9 @@ export const COLOUR = {
   flame: [1, 0.5, 0.14],
 } as const satisfies Record<string, Rgb>;
 
+/** The fine wire that snowflakes hang on, and half its thickness. */
+const WIRE: Rgb = [0.3, 0.32, 0.34], WIRE_HALF = 0.9;
+
 const SQUARE = [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]] as const;
 const STRIP = [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]] as const;
 /** How many lengths a spike is drawn in, and half the width of its point. */
@@ -41,6 +44,9 @@ export class Props {
   bar(x0: number, y0: number, x1: number, y1: number, r: number, c: Rgb, kind: 'bar' | 'rope' | 'wood' = 'bar', cover = 1): void {
     this.strip(x0, y0, x1, y1, r, c, cover, KIND[kind]);
   }
+
+  /** A length of fine wire. */
+  wire(x0: number, y0: number, x1: number, y1: number): void { this.bar(x0, y0, x1, y1, WIRE_HALF, WIRE); }
 
   /** A round spike standing on a place, `r` thick on each side at its foot. It is short bars, each narrower than the one below. */
   spike(x: number, foot: number, tall: number, r: number, c: Rgb): void {

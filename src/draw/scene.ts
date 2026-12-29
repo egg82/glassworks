@@ -1,4 +1,3 @@
-import type { Rgb } from '../data/light.ts';
 import { KIT } from '../data/kit.ts';
 import { GLASS, KIND_NAMES } from '../data/glass.ts';
 import { PILE } from '../data/pile.ts';
@@ -49,7 +48,7 @@ function drawBurners(props: Props, lit: number, burners: number, row: readonly n
   }
 }
 
-const RING = 30, WIRE: Rgb = [0.3, 0.32, 0.34];
+const RING = 30;
 const weightOf = (g: Glass) => (GLASS[g.kind].class === 'thick' ? 1 : 0);
 
 function ropes(props: Props, world: World, part: number): void {
@@ -63,7 +62,7 @@ function ropes(props: Props, world: World, part: number): void {
     }
     if (r.wire) {
       const path = ropePath(r, part);
-      props.bar(...path[0]!, ...path.at(-1)!, 0.9, WIRE);
+      props.wire(...path[0]!, ...path.at(-1)!);
       continue;
     }
     const thick = [r.a.on, r.b.on].some(m => world.glass.some(g => g === m && weightOf(g)));

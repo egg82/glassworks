@@ -9,7 +9,7 @@ import type { Sparks } from './sparks.ts';
 
 interface Bead { x: number; y: number; vx: number; vy: number }
 /** What is left of a rope on one side of where it parted: beads on a string, from what it is tied to out to its loose end. */
-interface Tail { end: End; tied: boolean; beads: Bead[]; age: number; burnt: boolean; thick: boolean; lit: number }
+interface Tail { end: End; tied: boolean; beads: Bead[]; age: number; burnt: boolean; thick: boolean; wire: boolean; lit: number }
 
 const BETWEEN = 20, PASSES = 7, LONGEST_STEP = 1 / 120, MOST = 90;
 /** A swept rope falls behind the heap by less than this from frame to frame. */
@@ -56,12 +56,13 @@ export class Tails {
   hear(events: RuleEvent[]): void {
     for (const e of events) {
       if (e.type !== 'parted') continue;
-      this.add(e.rope.a, [...e.path.slice(0, e.segment), [e.x, e.y]], e.burnt);
-      this.add(e.rope.b, [...e.path.slice(e.segment).reverse(), [e.x, e.y]], e.burnt);
+      const wire = !!e.rope.wire;
+      this.add(e.rope.a, [...e.path.slice(0, e.segment), [e.x, e.y]], e.burnt, wire);
+      this.add(e.rope.b, [...e.path.slice(e.segment).reverse(), [e.x, e.y]], e.burnt, wire);
     }
   }
 
-  private add(end: End, path: Point[], burnt: boolean): void {
+  private add(end: End, path: Point[], burnt: boolean, wire: boolean): void {
     const beads = beadsAlong(path), last = beads.at(-1), before = beads.at(-2);
     if (!last || !before) return;
     // The pull goes out of it, so the end jumps back along itself and a little across.
@@ -71,7 +72,7 @@ export class Tails {
       b.vx = (((before.x - last.x) / long) * 420 + aside) * f;
       b.vy = ((before.y - last.y) / long) * 420 * f;
     });
-    this.all.push({ end, tied: true, beads, age: 0, burnt, thick: isThick(end.on), lit: burnt ? 1 : 0 });
+    this.all.push({ end, tied: true, beads, age: 0, burnt, thick: isThick(end.on), wire, lit: burnt ? 1 : 0 });
     if (this.all.length > MOST) this.all.shift();
   }
 
@@ -103,7 +104,9 @@ export class Tails {
     for (const t of this.all) {
       const w = t.thick ? 3 : 1.8, last = t.beads.length - 1;
       for (let i = 1; i <= last; i++) {
-        const a = t.beads[i - 1]!, b = t.beads[i]!, burnt = Math.max(0, Math.min(1, i - (last - this.eaten(t)) + 0.5)), { rope, char } = COLOUR;
+        const a = t.beads[i - 1]!, b = t.beads[i]!;
+        if (t.wire) { props.wire(a.x, a.y, b.x, b.y); continue; }
+        const burnt = Math.max(0, Math.min(1, i - (last - this.eaten(t)) + 0.5)), { rope, char } = COLOUR;
         props.bar(a.x, a.y, b.x, b.y, w * (1 - burnt * 0.35), [0, 1, 2].map(k => rope[k]! + (char[k]! - rope[k]!) * burnt) as [number, number, number], 'rope');
       }
     }
