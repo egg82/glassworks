@@ -71,7 +71,7 @@ export interface Ball extends Body {
 /** A bar that hangs on ropes and has glass tied under it, reaching `half` to each side. */
 export interface Rack extends Mass { half: number }
 
-export type HitBy = 'floor' | 'wall' | 'spikes' | 'peg' | 'glass' | 'wheel' | 'jam' | 'hammer' | 'ball';
+export type HitBy = 'floor' | 'wall' | 'spikes' | 'peg' | 'glass' | 'wheel' | 'jam' | 'hammer' | 'ball' | 'flake';
 /** `speed` is the change of speed it forced on the glass, in units per second. */
 export interface Blow { speed: number; x: number; y: number; by: HitBy }
 
@@ -96,6 +96,8 @@ export interface Rope {
   slips: number;
   /** It is an iron chain, which fire doesn't part. */
   iron?: true;
+  /** Fine wire, which fire passes as it does iron. */
+  wire?: true;
 }
 
 /** Glass drawn from one piece into another. It holds them as they were until a hit or a jerk snaps it. */
@@ -170,8 +172,8 @@ export type RuleEvent =
   /** Nothing holds this up any more. */
   | { type: 'freed'; glass: Glass }
   | { type: 'land'; body: Glass; speed: number; x: number; y: number }
-  /** A peg here has gone off. */
-  | { type: 'bang'; x: number; y: number; reach: number }
+  /** A peg here has gone off, or a snowflake, whose bang is `small`. */
+  | { type: 'bang'; x: number; y: number; reach: number; small?: true }
   | { type: 'fireOut' }
   | { type: 'over'; how: 'cleared' | 'stopped' | 'out' }
   /** A press after the run is over. */

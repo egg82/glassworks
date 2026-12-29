@@ -63,6 +63,10 @@ export interface GlassKind {
   runsOn?: true;
   /** While it is joined to other glass, a blow that would crack or break it snaps the nearest joint instead of breaking it, unless it is one that `BREAKS_JOINED`. Nothing else snaps one. */
   snaps?: true;
+  /** Flat, with six arms, and drawn that way. The profile is only what it breaks and meets things as. */
+  flat?: true;
+  /** It goes off when it breaks, and what would crack other glass breaks it. */
+  goesOff?: true;
 }
 
 const BELLY = [[-92, 20], [-86, 24], [-80, 22], [-72, 28], [-60, 46], [-40, 64], [-10, 74], [20, 73], [45, 60], [62, 38], [70, 18], [72, 0]] as const;
@@ -197,6 +201,8 @@ const kinds = {
   beak: { class: 'thin', weight: 0.8, toughness: 340, scale: 1, part: true, profile: [[-102, 0], [-98, 9], [-88, 14], [-40, 12], [60, 8], [98, 6], [102, 7]] },
   arm: { class: 'thin', weight: 0.5, toughness: 340, scale: 1, part: true, profile: [[-72, 0], [-70, 6], [-64, 9], [-58, 6], [62, 6], [68, 9], [72, 7]] },
   ring: { class: 'thin', weight: 0.4, toughness: 340, scale: 1, part: true, runsOn: true, profile: [[-11, 0], [-10, 14], [-6, 27], [0, 31], [6, 27], [10, 14], [11, 0]] },
+  // a touch is enough: twice what a slow swing gives it
+  flake: { class: 'thin', weight: 0.06, toughness: 55, scale: 1, part: true, goesOff: true, flat: true, ball: 23, profile: [[-23, 0], [-21.7, 6.4], [-18, 14], [-11.5, 20], [0, 23], [11.5, 20], [18, 14], [21.7, 6.4], [23, 0]] },
 } satisfies Record<string, GlassKind>;
 
 export type KindName = keyof typeof kinds;

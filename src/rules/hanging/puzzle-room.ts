@@ -9,6 +9,7 @@ import { pick, roll, shuffled, type Dice } from '../random.ts';
 import { hang } from '../run.ts';
 import { emptyWorld, type World } from '../world.ts';
 import { dealColours } from './colours.ts';
+import { placeFlakes } from './place-flakes.ts';
 import { placePegs } from './place-pegs.ts';
 import { placeSpikes } from './place-spikes.ts';
 import { SET_PIECES, type SetName, type Slot } from './sets.ts';
@@ -150,6 +151,7 @@ export function puzzleRoom(seed: number, kit: Kit, clockRuns = false, fresh = fa
   dealColours(w);
   fillJars(w, fresh);
   placeSpikes(w);
+  placeFlakes(w, seed, fresh);
   for (const m of [...w.glass, ...w.racks]) m.vx = m.vy = m.w = 0;
   w.step = 0;
   hang(w, clockRuns);

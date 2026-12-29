@@ -21,6 +21,12 @@ export function bang(voices: Voices, pan: number): void {
   voices.hiss(0, .12, .10, 420, .7, 'bandpass', .004);
 }
 
+/** A snowflake going off: the bang of a peg, higher and quieter, with a little thin glass that climbs along a chain. */
+export function pop(voices: Voices, chain: number, pan: number): void {
+  voices.play('thud', .16, 1.7 * jitter(.1), pan);
+  voices.play('small', .3, (1.5 + Math.min(14, chain) * .04) * jitter(.06), pan);
+}
+
 export function swish(voices: Voices): void {
   voices.hiss(0, .12, .05, 700, 1.1, 'bandpass', .03);
 }

@@ -1,4 +1,6 @@
 import { JAM, WHEEL } from '../../data/breaking.ts';
+import { FLAKES } from '../../data/flakes.ts';
+import { GLASS } from '../../data/glass.ts';
 import { DT } from '../../data/motion.ts';
 import { spill } from '../acting/balls.ts';
 import { endAt, takeAway } from '../hanging/ropes.ts';
@@ -7,6 +9,7 @@ import { chainOf } from '../paying/heat.ts';
 import { worthOf } from '../paying/worth.ts';
 import type { Glass, World } from '../world.ts';
 import { comeApart, letOut, runOn, shed } from './apart.ts';
+import { blast } from './blast.ts';
 import { hit } from './hit.ts';
 
 /** Glass snatched up into a wheel is bitten by it. */
@@ -64,5 +67,6 @@ export function aftermath(world: World): void {
     world.run.earned += worthOf(g, counts);
     spill(world, g);
     world.events.push({ type: 'shattered', glass: g, blow, chain: chainOf(world), into, counts });
+    if (GLASS[g.kind].goesOff) blast(world, g.x, g.y, FLAKES.reach, FLAKES.hits, 'flake');
   }
 }

@@ -29,7 +29,7 @@ export class Flash {
     }
     // after the glass, which matters more when both come at once
     for (const e of events) {
-      if ((e.type !== 'bang' && e.type !== 'burst') || this.since < APART || this.calm()) continue;
+      if ((e.type !== 'bang' && e.type !== 'burst') || (e.type === 'bang' && e.small) || this.since < APART || this.calm()) continue;
       this.all.push({ glass: null, x: e.x, y: e.y, size: e.type === 'burst' ? e.reach * 1.3 : 95, age: 0, turn: 0 });
       this.since = 0;
     }
