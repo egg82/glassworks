@@ -52,8 +52,8 @@ const TABLE: readonly (Omit<Pane, 'share'> & { share?: number })[] = [
     name: 'Steady arm', line: 'Hold to keep swinging the hammer', ring: 1, part: 0, hue: 0,
     parts: [
       { gives: 'A blow every 0.3 seconds', now: 'It is 0.3 now', changes: { steady: 0.3 } },
-      { gives: 'A blow every 0.22 seconds', now: 'It is 0.22 now', changes: { steady: 0.22 } },
-      { gives: 'A blow every 0.16 seconds', now: '', changes: { steady: 0.16 } },
+      { gives: 'A blow every 0.2 seconds', now: 'It is 0.2 now', changes: { steady: 0.2 } },
+      { gives: 'A blow every 0.12 seconds', now: '', changes: { steady: 0.12 } },
     ],
   },
   {
@@ -76,8 +76,8 @@ const TABLE: readonly (Omit<Pane, 'share'> & { share?: number })[] = [
     name: 'Steel balls', line: 'Some jars hold steel balls. Break one, and throw them', ring: 1, part: 6, hue: 4,
     parts: [
       { gives: 'You throw for 3 seconds', now: 'It is 3 now', changes: { balls: 3 } },
-      { gives: 'You throw for 5 seconds', now: 'It is 5 now', changes: { balls: 5 } },
-      { gives: 'You throw for 7 seconds', now: '', changes: { balls: 7 } },
+      { gives: 'You throw for 5 seconds', now: 'Half the jars hold them now', changes: { balls: 5 } },
+      { gives: 'Every jar holds balls', now: '', changes: { ballJars: 1 } },
     ],
   },
   {

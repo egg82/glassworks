@@ -1,4 +1,3 @@
-import { JARS_WITH_BALLS } from '../../data/balls.ts';
 import { GLASS, type GlassClass, type KindName } from '../../data/glass.ts';
 import type { Kit } from '../../data/kit.ts';
 import { HAMMER_LINE, PLAY } from '../../data/room.ts';
@@ -144,7 +143,7 @@ function hangsWell(w: World, noPegs: [number, number][], needsPegs: boolean): bo
 /** Puts steel balls in some of the jars, and in one at least where that is owed, or where the jar hangs for their sake alone. */
 function fillJars({ glass, dice, kit }: World, owed: boolean): void {
   if (!kit.balls) return;
-  const jars = glass.filter(g => g.kind === 'jar'), some = jars.filter(() => roll(dice) < JARS_WITH_BALLS);
+  const jars = glass.filter(g => g.kind === 'jar'), some = jars.filter(() => roll(dice) < kit.ballJars);
   for (const jar of (owed || !kit.thick) && jars.length && !some.length ? [pick(dice, jars)] : some) jar.balls = true;
 }
 
