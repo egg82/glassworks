@@ -70,7 +70,19 @@ export class Game {
   get floor(): number { return this.before.floor + this.world.run.earned - this.counted; }
 
   /** Between two runs, or before the first. */
-  get between(): boolean { return !this.begun || this.world.run.over !== null; }
+  get between(): boolean { return !this.coming && (!this.begun || this.world.run.over !== null); }
+
+  /** The next room is on its way down, and its clock hasn't started. */
+  coming = false;
+
+  /** The glass has arrived: the clock starts. */
+  begin(): void {
+    this.coming = false;
+    this.untouched = false;
+    this.world.run.begun ??= this.world.step;
+  }
+
+  stop(): void { stop(this.world); }
 
   /** Glass of this worth has gone from the floor into the furnace. */
   burn(worth: number): void {
@@ -87,6 +99,9 @@ export class Game {
   setPane(pane: Pane): void { this.change(setPane(this.before, pane)); }
   turnPane(pane: Pane): void { this.change(turnPane(this.before, pane)); }
 
+  /** The player has done what the words were about. */
+  told(word: string): void { if (!this.before.told.includes(word)) this.before = { ...this.before, told: [...this.before.told, word] }; }
+
   /** Turns whether the hammer keeps swinging without being held. */
   turnSwings(): void { this.before = { ...this.before, swings: !this.before.swings }; }
 
@@ -101,20 +116,15 @@ export class Game {
 
   get begun(): boolean { return this.world.run.begun !== null; }
 
-  /** The one button: stops the run, or hangs the next room once it is over. Returns whether there is a new room. */
-  stopOrNext(): boolean {
-    if (!this.world.run.over) {
-      stop(this.world);
-      return false;
-    }
+  /** Hangs the next room, whose clock waits. */
+  next(): void {
     this.seed = (this.seed + 1) >>> 0;
     this.acts = [];
     this.before = this.kept;
     this.counted = 0;
     this.seen = this.world.kit.panes - (this.world.gaveWay ? 1 : 0);
-    this.world = this.hung(true);
+    this.world = this.hung(false);
     this.world.fire = this.fire;
-    return true;
   }
 
   /** Seconds on the run's clock, as far as the frame has got. */

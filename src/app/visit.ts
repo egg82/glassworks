@@ -5,6 +5,7 @@ import { Approach } from '../draw/window/approach.ts';
 import { piecesOf } from '../draw/window/cut.ts';
 import { FRAME } from '../draw/window/flights.ts';
 import { RoseWindow, type PaneLook } from '../draw/window/rose.ts';
+import { SIDE } from '../data/light.ts';
 import { canSet, canTurn, isNext, isOff, isSet, sweepPays } from '../rules/unlocking/panes.ts';
 import { middleOf, outOf, paneAt } from '../rules/unlocking/places.ts';
 import type { PaneSounds } from '../sound/panes.ts';
@@ -64,6 +65,15 @@ export class Visit {
 
   /** The player is at the window, or on the way there. */
   get here(): boolean { return this.approach.close; }
+  /** A press on the window goes there now. */
+  may = false;
+  /** The mouse is over the window, which a press would go to. */
+  get asked(): boolean { return !this.here && this.mouse !== null && this.opens(this.mouse); }
+  /** A press there goes to the window: not in the middle of a change of rooms, nor right after a run, nor from the floor, where the rake is. */
+  private opens(e: PointerEvent): boolean {
+    const at = this.place(e);
+    return this.may && at[1] < SIDE.foot && outOf(...at) < EDGE && (this.over === null || this.now - this.over > LATE);
+  }
   /** Between two runs, or before the first. */
   get allowed(): boolean { return this.game.between; }
 
@@ -91,14 +101,17 @@ export class Visit {
     return i < 0 || PANES[i]!.waits ? -1 : i;
   }
 
+  /** The view as it stands. */
+  get view(): ReturnType<Approach['view']> { return this.approach.view(this.stage); }
+
   private press(e: PointerEvent): void {
     this.mouse = hovering(e);
-    const at = this.place(e), inside = outOf(...at) < EDGE;
     if (!this.here) {
-      if (inside && this.over !== null && this.now - this.over > LATE) this.turn(true);
+      if (this.opens(e)) this.turn(true);
       return;
     }
-    if (!inside) return this.turn(false);
+    const at = this.place(e);
+    if (outOf(...at) >= EDGE) return this.turn(false);
     const i = this.paneAt(at), read = this.mouse !== null || this.tapped === i;
     this.tapped = this.mouse ? -1 : i;
     if (i >= 0 && read) this.choose(i);
@@ -117,16 +130,16 @@ export class Visit {
     } else this.sounds.knock();
   }
 
-  /** How each pane looks now. One that can be paid for glows, from the room as well. */
+  /** How each pane looks now. All that can be paid for glow alike, from the room as well, and more under the pointer. At the window all others that can come next show alike. */
   private looks(): PaneLook[] {
-    const { kept } = this.game, { near } = this.approach, still = this.calm();
+    const { kept } = this.game, { near } = this.approach, asked = this.asked ? 0.14 : 0, glows = (0.24 + 0.1 * near) * (this.calm() ? 1 : 0.85 + 0.15 * Math.sin(this.now * 2.1)) + asked;
     return PANES.map((pane, i) => {
       const pointed = i === this.hover ? 0.2 : 0;
       if (isSet(kept, pane)) return { set: true, light: this.bright * (isOff(kept, pane) ? 0.25 : 1) };
       if (!isNext(kept, pane)) return { set: false, light: 0 };
       // a fainter light that keeps still: the glass on the floor would pay for it
-      if (!canSet(kept, pane)) return { set: false, light: sweepPays(kept, pane) ? 0.1 + pointed * 0.4 : (0.04 + pointed * 0.4) * near };
-      return { set: false, light: (0.24 + 0.1 * near) * (still ? 1 : 0.85 + 0.15 * Math.sin(this.now * 2.1 + i)) + pointed };
+      if (!canSet(kept, pane)) return { set: false, light: (sweepPays(kept, pane) ? 0.1 * (1 - near) : 0) + (0.07 + pointed * 0.4) * near };
+      return { set: false, light: glows + pointed };
     });
   }
 
@@ -136,7 +149,7 @@ export class Visit {
     this.now = now;
     this.over = game.world.run.over ? this.over ?? now : null;
     approach.advance(this.stage, now, this.calm());
-    this.hoisted = game.world.run.over ? Math.max(this.hoisted, approach.near) : approach.near;
+    this.hoisted = approach.near;
     if (this.here && this.cut < PANES.length) piecesOf(this.cut++);
     this.hover = !this.here ? -1 : this.mouse ? this.paneAt(this.place(this.mouse)) : this.tapped;
     this.plate.show(this.here, game.kept, this.hover < 0 ? null : PANES[this.hover]!);
@@ -146,7 +159,10 @@ export class Visit {
   }
 
   /** How far up what still hangs is, in play units. */
-  get lift(): number { return Approach.lift(this.hoisted); }
+  get lift(): number { return Approach.lift(this.up > 0 ? Math.max(this.hoisted, this.up) : this.up || this.hoisted); }
+
+  /** How far up the glass is for the change of rooms, from 0 to 1. */
+  up = 0;
 
   /** In the room the window is drawn behind everything, so that glass in front of it bends it. Close up nothing is, and it is drawn sharp. */
   drawFar(): void { if (!this.approach.near) this.rose.draw(0, this.calm()); }

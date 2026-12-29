@@ -42,15 +42,25 @@ float mouth(vec2 q,float k){float w=1./k,top=-1.+w;q.x*=w;return q.y<top?length(
 vec2 opening(){return (sideAt(P).xy-C.xy)/C.zw;} // where in an arch in a side wall. C: its middle, then half its size
 vec4 sky(){vec2 L=opening();float d=mouth(L,K.y);if(d>0.)discard;float bars=smoothstep(.03,.07,abs(L.x))*smoothstep(.012,.03,abs(fract(L.y*2.5)-.5)/2.5);
   vec3 c=mix(vec3(.16,.23,.40),vec3(.34,.46,.70),L.y*.5+.5)*(.6+.8*fbm(L*2.+3.));return vec4(mix(vec3(.02),c,bars*smoothstep(0.,-.03,d)),1);}
-vec4 fire(){ // the furnace mouth. K.z: how high it burns
-  vec2 L=opening();float d=mouth(L,K.y);if(d>0.)discard;float t=uPicture.w,up=(1.-L.y)*.5;vec2 q=vec2(L.x*2.,L.y*3.+t*1.6);
+// the iron door, which drops in front of the fire. e: how far this place is above its lower edge, in half heights
+vec4 door(vec2 L,float d,float e,float high){
+  float k=K.y,band=min(abs(e-.22),abs(e-1.05)),strap=smoothstep(.085,.075,band);vec2 r=vec2(abs(L.x)-.72,band*k);float rivet=smoothstep(.085,.05,length(r));
+  vec2 g=vec2(abs(L.x),(e-.62)*k);float grip=smoothstep(.05,.02,abs(length(g*vec2(1.,1.5))-.26))*step(g.y,.06);
+  float rough=fbm(L*vec2(5.,9.)+3.);vec3 al=vec3(.105,.095,.09)*(.35+1.1*rough)*(1.+.9*strap+1.6*rivet+2.*grip);
+  vec3 N=normalize(vec3(-.75+.35*(ns(L*9.)-.5),(strap*(1.-strap)*2.+rivet*.5+grip*.4)*sign(L.y-.1),.62));
+  vec3 c=al*(lightOn(vec3(P,60.),N,.35)+vec3(.05,.042,.04))+shineOn(vec3(P,60.),N,14.,.8)*.10;
+  // heat comes round its edges and glows in the iron low down
+  float leak=smoothstep(-.035,0.,d)*.45+smoothstep(.06,0.,e)*1.6;c+=vec3(1.,.27,.05)*(leak*(.34+.5*high)+.11*exp(-e*2.6)*(.3+1.3*rough));
+  return vec4(c,1);}
+vec4 fire(){ // the furnace mouth. K.z: how high it burns, and 8 for each thousandth that its door is shut
+  float shut=floor(K.z/8.)/1000.,high=K.z-8.*floor(K.z/8.);vec2 L=opening();float d=mouth(L,K.y);if(d>0.)discard;float e=-1.+2.*shut-L.y;if(e>0.)return door(L,d,e,high);float t=uPicture.w,up=(1.-L.y)*.5;vec2 q=vec2(L.x*2.,L.y*3.+t*1.6);
   float n=fbm(q+vec2(ns(q*1.5+t)*.7,0.)),top=.13+.10*ns(vec2(L.x*4.+3.,2.))+.04*ns(vec2(L.x*11.,7.)),bed=smoothstep(top+.02,top-.03,up);
   // the coals: dark lumps with fire in the cracks between them. They dim with the fire and never quite go out
   vec2 lump=vec2(L.x*5.,L.y*13.);float cell=ns(lump)*.6+ns(lump*2.3+5.)*.4,crack=smoothstep(.62,.30,cell),breath=.7+.5*ns(vec2(cell*7.,t*.9));
-  vec3 coals=vec3(.030,.014,.010)+vec3(1.,.24,.03)*crack*breath*(.10+.42*K.z);
+  vec3 coals=vec3(.030,.014,.010)+vec3(1.,.24,.03)*crack*breath*(.10+.42*high);
   // the flames stand on the coals, and how tall they are says how much is left
-  float tall=.03+.93*K.z,burn=smoothstep(0.,.42,n*.75+.30-(up-top)/tall)*step(.012,K.z);
-  vec3 c=vec3(1.,.16,.02)*.05*(.3+K.z)+mix(vec3(1.,.20,.02),vec3(1.,.58,.16),burn*burn)*burn*.62*(.55+.45*K.z);
+  float tall=.03+.93*high,burn=smoothstep(0.,.42,n*.75+.30-(up-top)/tall)*step(.012,high);
+  vec3 c=vec3(1.,.16,.02)*.05*(.3+high)+mix(vec3(1.,.20,.02),vec3(1.,.58,.16),burn*burn)*burn*.62*(.55+.45*high);
   float lick=fbm(vec2(L.x*4.5+ns(vec2(L.y*3.+t*1.3,1.))*.9,L.y*3.2+t*2.4));float hot=.42+.9*smoothstep(.28,.72,lick);c*=vec3(hot,hot*hot*.8,hot*hot*.6);
   return vec4(mix(c,coals,bed)*mix(.25,1.,smoothstep(0.,-.10,d)),1);}
 void main(){int m=int(K.x+.5);

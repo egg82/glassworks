@@ -97,7 +97,8 @@ export class Props {
   }
   sky(): void { this.opening(-1, WINDOW.far, WINDOW.top, WINDOW.bottom, WINDOW.halfWidth, KIND.sky, 0); }
   /** The furnace mouth, with the fire `burning` high. */
-  fire(burning: number): void { this.opening(1, FURNACE.far, FURNACE.foot - FURNACE.height, FURNACE.foot, FURNACE.halfWidth, KIND.fire, burning); }
+  /** The door hangs in front of it, and is `open` this far. Both go in one number, as the shader has no room for another. */
+  fire(burning: number, open = 1): void { this.opening(1, FURNACE.far, FURNACE.foot - FURNACE.height, FURNACE.foot, FURNACE.halfWidth, KIND.fire, Math.min(7.9, burning) + 8 * Math.round(1000 * (1 - open))); }
 
   /** An arch in a side wall. The square only has to cover it: the shader finds where on the wall it is. */
   private opening(out: -1 | 1, far: number, top: number, bottom: number, half: number, kind: number, burning: number): void {

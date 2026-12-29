@@ -1,0 +1,121 @@
+/** Where the player is in the loop: before the first run, on the way in, in a run, or after one. */
+export type Phase = 'start' | 'leaving' | 'opening' | 'run' | 'over';
+
+/** Seconds the furnace door takes to open, when the flames on the wall start to catch and how far apart, and when the glass starts down and has arrived. */
+const OPENS = 0.34, CATCHES = { from: 0.18, apart: 0.1 } as const, LOWERS = { from: 0.12, by: 0.85 } as const;
+/** Seconds after a run until what still hangs starts up, and how long it takes. In a hurry it goes at once and faster. */
+const HOISTS = { after: 0.9, for: 0.45, hurried: 0.12 } as const;
+/** Seconds until the pegs start out of the wall, and how long they take. */
+const PEGS = { from: 0.42, for: 0.3 } as const;
+/** How fast the door falls, and how much of its speed it keeps when it hits the sill. */
+const FALLS = 34, REBOUNDS = 0.22;
+
+export interface Heard { doorOpens(): void; doorShuts(hard: number): void; catches(i: number): void; lowers(seconds: number): void; arrives(): void; hoists(): void }
+
+/** The scenes of the game and what moves between them. It draws nothing and changes no rule. */
+export class Loop {
+  phase: Phase = 'start';
+  /** Seconds since this phase began. */
+  since = 0;
+  /** How far open the furnace door is, from 0 to 1. */
+  door = 0;
+  /** How far up out of sight what hangs is, from 0 to 1. */
+  up = 1;
+  /** How far the pegs stand out of the wall, from 0 to 1. They sink for the view of the window, and come out as the next glass comes down. */
+  pegs = 0;
+  private speed = 0;
+  private caught = 0;
+  private heard: Heard;
+  private on: { swap(): void; begin(): void };
+
+  /** `swap` hangs the next room out of sight, and `begin` starts the clock once it has come down. */
+  constructor(heard: Heard, on: { swap(): void; begin(): void }) {
+    this.heard = heard;
+    this.on = on;
+  }
+
+  get moving(): boolean { return this.phase === 'leaving' || this.phase === 'opening'; }
+  get between(): boolean { return this.phase === 'start' || this.phase === 'over'; }
+
+  private to(phase: Phase): void { this.phase = phase; this.since = 0; }
+
+  /** The player goes in. `hangs` is while something of the last room still has to go up first. */
+  goIn(hangs: boolean): void {
+    if (!this.between) return;
+    if (this.phase === 'over' && hangs && this.up < 1) {
+      this.heard.hoists();
+      this.to('leaving');
+    } else this.open();
+  }
+
+  private open(): void {
+    if (this.phase !== 'start') this.on.swap();
+    this.to('opening');
+    this.up = 1;
+    this.caught = 0;
+    this.heard.doorOpens();
+    this.heard.lowers(LOWERS.by - LOWERS.from);
+  }
+
+  /** A press while something moves: it is there at once. */
+  skip(): void {
+    if (this.phase === 'leaving') this.open();
+    if (this.phase === 'opening') this.arrive();
+  }
+
+  private arrive(): void {
+    this.up = 0;
+    this.pegs = 1;
+    this.door = 1;
+    this.to('run');
+    this.heard.arrives();
+    this.on.begin();
+  }
+
+  /** The run is over. */
+  end(): void { if (this.phase === 'run') this.to('over'); }
+
+  /** How many flames on the wall may burn. */
+  get flames(): number {
+    if (this.phase === 'run') return Infinity;
+    if (this.phase === 'opening') return Math.max(0, (this.since - CATCHES.from) / CATCHES.apart);
+    return this.phase === 'over' ? Math.max(0, 5 - this.since / 0.09) : 0;
+  }
+
+  /** `pushes` is while glass is pushed into the furnace, which needs the door open, and `near` is how close the view is to the window. */
+  advance(seconds: number, pushes: boolean, burners: number, near: number, calm: boolean): void {
+    this.since += seconds;
+    if (this.phase === 'opening') this.pegs = calm ? Number(this.since > PEGS.from) : Math.max(0, Math.min(1, (this.since - PEGS.from) / PEGS.for));
+    else this.pegs = Math.min(this.pegs, calm ? Number(near === 0) : 1 - Math.min(1, near * 2.5));
+    this.swing(seconds, this.phase === 'opening' || this.phase === 'run' || pushes, calm);
+    if (this.phase === 'leaving') {
+      this.up = Math.min(1, this.up + seconds / HOISTS.hurried);
+      if (this.up === 1 || calm) this.open();
+    } else if (this.phase === 'opening') {
+      const k = Math.max(0, Math.min(1, (this.since - LOWERS.from) / (LOWERS.by - LOWERS.from)));
+      // it comes down slowing, runs a hand's breadth too far, and is drawn up to its place
+      this.up = calm ? Number(k < 0.5) : (1 - k) ** 3 - 0.02 * Math.sin(Math.PI * k) * k * k;
+      for (; this.caught < Math.min(burners, Math.floor(this.flames)); this.caught++) this.heard.catches(this.caught);
+      if (this.since >= LOWERS.by) this.arrive();
+    } else if (this.phase === 'over' && this.since > HOISTS.after && this.up < 1) {
+      if (this.up === 0) this.heard.hoists();
+      this.up = calm ? 1 : Math.min(1, this.up + seconds / HOISTS.for);
+    }
+  }
+
+  private swing(seconds: number, open: boolean, calm: boolean): void {
+    if (open) {
+      if (this.door === 0 && this.phase !== 'opening') this.heard.doorOpens();
+      this.speed = 0;
+      this.door = calm ? 1 : Math.min(1, this.door + seconds / OPENS);
+    } else if (this.door > 0 || this.speed > 0) {
+      this.speed -= FALLS * seconds;
+      this.door += this.speed * seconds;
+      if (this.door > 0 && !calm) return;
+      const hard = -this.speed;
+      this.door = 0;
+      this.speed = hard > 1.4 && !calm ? hard * REBOUNDS : 0;
+      this.heard.doorShuts(Math.min(1, hard / 8));
+    }
+  }
+}
