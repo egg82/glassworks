@@ -22,7 +22,7 @@ export const DRESSER: Piece = {
 
 /** The cabinet on its short feet. The marks on its velvet have to be seen. */
 export const CABINET: Piece = {
-  picture: 'cabinet-f5b600a0.webp', x: 464, foot: 1146, width: 375, height: 620, top: { ends: 0.24, more: 1 }, sees: 0.5, lift: 0.4,
+  picture: 'cabinet-94673b97.webp', x: 464, foot: 1146, width: 375, height: 620, top: { ends: 0.24, more: 1 }, sees: 0.5, lift: 0.4,
   shades: [{ at: [0.5, 0.975], size: [0.62, 0.06], dark: 0.85 }, { at: [0.07, 0.99], size: [0.1, 0.02], dark: 0.9 }, { at: [0.93, 0.99], size: [0.1, 0.02], dark: 0.9 }],
 };
 
