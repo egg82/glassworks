@@ -18,13 +18,21 @@ const LOW = '4.', SPAN = '14.';
 const HELD = 'vec3 held(vec3 c){return c/(1.+.5*max(c.r,max(c.g,c.b)));}';
 
 /**
- * K in glass: 0, its kind, how high in the room the liquid stands, and its turn. In a splash: what it is on, as in `Wet.ellipse`, and its size. In the air it
+ * K in glass: 0, its kind, how high in the room the liquid stands, and its turn. For the snow in it: 4, its kind, the same height, and a number of its own. A loose flake: 5. In a splash: what it is on, as in `Wet.ellipse`, and its size. In the air it
  * only adds to how much there is at a place, in red. On the floor and the walls it leaves how far inside its edge a place is, in red and in green, for LAID.
  */
 export const WET_FRAGMENT = `
 in vec2 P,l;flat in vec4 K,E;flat in vec3 C;uniform sampler2D F;out vec4 o;
 ${HELD}
 float hollow(float y){return texture(F,vec2((y+110.)/220.,(K.y+.5)/${KIND_NAMES.length}.)).y;}
+/** How much snow is at a place: a drift along the bottom, and flakes that sink, each in a cell of its own. */
+float snow(vec2 q){
+  float s=smoothstep(-1.,1.,q.y-13.-3.*sin(q.x*.09+K.w));
+  for(int i=0;i<2;i++){
+    float n=float(i),t=uPicture.w*(6.+3.*n);vec2 p=vec2(q.x+4.*sin(uPicture.w*.4+q.y*.06+n*2.),q.y-t)/19.+vec2(n*.5,n*7.3-K.w),c=floor(p);
+    vec2 o=.5+(vec2(h1(c),h1(c+5.7))-.5)*.55;s=max(s,step(h1(c+9.1),.52)*smoothstep(3.2,2.,length(p-c-o)*19.));
+  }
+  return s;}
 /** Lumps with clear edges, as they look once the glass has bent them. Each keeps to its own time, so no two bob together. */
 vec3 lumps(float r){
   float u=l.x/(r+14.);for(int i=0;i<4;i++)u=l.x/(r+${BENDS});
@@ -49,8 +57,15 @@ void inGlass(){
   if(E.w>0.)c=lumps(r)*1.1;
   // The glass is brightest at its outline and doubles what is behind it, so what shows there is held down, or the two together would glow.
   c/=1.+.7*max(c.r,max(c.g,c.b));o=vec4(c*.46*(1.-.8*smoothstep(.75,1.25,abs(l.x)/max(r,1.)))*a,a);}
+/** Snow shows a little where there is hardly any light, or a globe in the dark would be a grey ball. */
+vec3 white(){vec3 at=vec3(P,20.);return held(C*(lightOn(at,vec3(0.,-.5,.86),1.)*.7+lightAround(at)*.5+.14));}
+void snowing(){
+  float r=hollow(l.y),a=smoothstep(1.,2.5,r-abs(l.x))*clamp(P.y-K.z,0.,1.)*smoothstep(-50.,-42.,l.y)*snow(l);if(a<=0.)discard;
+  o=vec4(white(),1.)*a;}
 void main(){
   if(K.x<.5){inGlass();return;}
+  if(K.x>4.5){o=vec4(white(),1.)*smoothstep(1.,.5,length(l));return;}
+  if(K.x>3.5){snowing();return;}
   // the edge wanders by where it is in the room, so that it is the same for all that overlap there
   float d=length(l);
   if(K.x>2.5){float k=max(0.,1.-d*d/1.5625);o=vec4(k*k,0,0,0);return;}
@@ -62,7 +77,7 @@ void main(){P=mix(uBox.xy,uBox.zw,vec2(gl_VertexID&1,gl_VertexID>>1));gl_Positio
 
 /** What lies on the floor and the walls. S: how far inside its edge each place is, in play units. Round it is a little shade, and its rim is thinner than the rest. */
 export const LAID_FRAGMENT = `
-in vec2 v,P;uniform sampler2D S;uniform vec3 uColour;out vec4 o;
+in vec2 v,P;uniform sampler2D S;uniform vec3 uColour;uniform float uClear;out vec4 o;
 ${HELD}
 void main(){
   vec2 m=texture(S,v).rg*${SPAN}-${LOW},e=max(fwidth(m),.05);bool low=m.r>=m.g;float deep=low?m.r:m.g,w=low?e.r:e.g;
@@ -72,15 +87,18 @@ void main(){
   // it shines a little, in long soft patches
   if(low)c+=lightAround(at)*.3*mix(uColour,vec3(1),.15+.85*white)*smoothstep(-.15,.45,k.y);
   // white takes a strong colour less than the floor round it does
-  c=mix(c,vec3(dot(c,vec3(.3,.5,.2))),.35*white);o=vec4(held(c)*mix(mix(.25*a.x,.5,a.y),.58,a.z),a.x);}`;
+  c=mix(c,vec3(dot(c,vec3(.3,.5,.2))),.35*white);o=vec4(held(c)*mix(mix(.25*a.x,.5,a.y),.58,a.z),a.x)*(1.-uClear);
+  // what can be seen through is seen by what it mirrors: long soft patches, and a thin bright rim
+  if(uClear>0.)o.rgb+=held(lightAround(at)*uClear*a.y*(.05+.34*smoothstep(-.02,.2,ns(P*vec2(.012,.07)+9.)-.5)+.17*(1.-a.z))*vec3(.84,.96,1.08));}`;
 
 /** What is in the air, where drops that are near each other run into one. S: how much there is at each place. */
 export const AIR_FRAGMENT = `
-in vec2 v;uniform sampler2D S;uniform vec3 uColour;out vec4 o;
+in vec2 v;uniform sampler2D S;uniform vec3 uColour;uniform float uClear;out vec4 o;
 ${HELD}
 float deep(vec2 q){float f=texture(S,q).r;return f/(f+.7);}
 void main(){
   float f=texture(S,v).r;if(f<.05)discard;float a=clamp((f-.22)/max(fwidth(f),.02)+.5,0.,1.);if(a<=0.)discard;
   vec2 e=1.5/vec2(textureSize(S,0)),P=((v*2.-1.)-uMap.zw)/uMap.xy;
   vec3 N=normalize(vec3(deep(v-vec2(e.x,0))-deep(v+vec2(e.x,0)),deep(v+vec2(0,e.y))-deep(v-vec2(0,e.y)),.45)),at=vec3(P,10.);
-  vec3 c=uColour*(lightOn(at,N,1.)*.7+lightAround(at)*.28);o=vec4(held(c)*.72*a,a);}`;
+  vec3 c=uColour*(lightOn(at,N,1.)*.7+lightAround(at)*.28);o=vec4(held(c)*.72,1.)*a*(1.-uClear);
+  if(uClear>0.)o.rgb+=held(lightAround(at)*(.1+.65*(1.-N.z))*vec3(.84,.96,1.08)+shineOn(at,N,20.,1.))*a*uClear;}`;

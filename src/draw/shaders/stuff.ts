@@ -2,7 +2,7 @@ import { SHAPES } from '../../rules/moving/shape.ts';
 import { f } from './sides.ts';
 
 /** How a kind is cut at each height of its profile: smooth glass, glass pressed into a slab, ribbed from lip to foot, cut in diamonds, and, from `metal` on, what isn't glass. */
-export const CUT = { smooth: 0, slab: 1, ribs: 2, diamonds: 5, metal: 7, tin: 8, capFace: 9 } as const;
+export const CUT = { smooth: 0, slab: 1, ribs: 2, diamonds: 5, metal: 7, tin: 8, capFace: 9, wood: 10, house: 11 } as const;
 
 /** Where the middle of a loose bottle cap lies on its profile. */
 const CAP = SHAPES.sodaCap.middle[1];
@@ -16,6 +16,17 @@ vec3 stuff(float w,vec2 l,float q,vec3 N,vec3 at,mat2 M){
   if(w<${f(CUT.tin - 0.5)}){ // polished metal: bands of light and dark run down it
     float band=smoothstep(.25,.0,abs(q+.45))+.5*smoothstep(.16,.0,abs(q-.55));
     return vec3(.56,.57,.6)*(lightOn(at,N,1.)*.55+lightAround(at)*(.12+.75*band))+shineOn(at,N,30.,1.)*.7;
+  }
+  if(w>${f(CUT.house - 0.5)}){ // the little house: snow on its roof and round its foot, and a lamp behind its window
+    float snow=max(step(l.y,-13.+2.*sin(l.x*.55)),step(17.,l.y)),wall=step(-4.5,l.y);
+    vec3 c=mix(mix(vec3(.5,.07,.05),vec3(.36,.19,.1),wall),vec3(.9,.93,1.),snow);vec2 p=abs(l-vec2(0.,6.));
+    c*=lightOn(at,N,1.)*.8+lightAround(at)*.5+.12;
+    float pane=step(max(p.x-7.,p.y-7.),0.),bar=step(min(p.x,p.y),.9),frame=step(max(p.x-9.,p.y-9.),0.);
+    return mix(c*(1.-.7*frame),vec3(1.,.6,.17)*(1.-.75*bar),pane);
+  }
+  if(w>${f(CUT.wood - 0.5)}){ // turned wood
+    vec3 c=vec3(.34,.15,.06)*(.75+.5*ns(vec2(l.x*.03,l.y*.5)));
+    return c*(lightOn(at,N,1.)*.9+lightAround(at)*.5)+shineOn(at,N,20.,1.)*.25;
   }
   vec3 red=vec3(.72,.035,.03);
   if(w<${f(CUT.capFace - 0.5)}){ // the cap's side, crimped

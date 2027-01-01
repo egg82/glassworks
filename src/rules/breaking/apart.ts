@@ -51,7 +51,7 @@ export function letOut(world: World, g: Glass): void {
   const one = takeOff(world, g, holds.kind, [0, 0], [0, holds.at]);
   one.w = g.w;
   one.hue = COLOUR_INSIDE[g.hue]!;
-  one.piece = g.piece;
+  one.piece = GLASS[one.kind].alike ? g.piece : null;
   one.struck = Infinity;
 }
 
