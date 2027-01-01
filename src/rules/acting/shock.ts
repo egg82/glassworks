@@ -12,8 +12,11 @@ import type { Glass, Shock, World } from '../world.ts';
 export function sendShock(world: World, x: number, y: number, reach: number, struck: number[]): void {
   if (y <= FLOOR - SHOCK.near || world.step < (world.shockAfter ?? 0)) return;
   world.shockAfter = world.step + SHOCK.apart * STEPS_PER_SECOND;
-  (world.shocks ??= []).push({ x, far: 0, reach, met: struck });
+  startShock(world, x, reach, struck);
 }
+
+/** Sends a ring along the floor from here, which the glass with these ids doesn't feel. */
+export function startShock(world: World, x: number, reach: number, met: number[]): void { (world.shocks ??= []).push({ x, far: 0, reach, met }); }
 
 /** How much of the ring a piece feels: 1 where the blow fell, 0 at the end of its reach. */
 const nearness = (g: Glass, x: number, reach: number): number => Math.max(0, 1 - ((Math.hypot(g.x - x, g.y - FLOOR) || 1) / reach) ** 2);
@@ -42,7 +45,7 @@ export function runShocks(world: World): void {
   for (const ring of world.shocks) {
     ring.far += SHOCK.runs * DT;
     for (const g of world.glass) {
-      if (!g.free || g.going || g.y < FLOOR - SHOCK.near || ring.met.includes(g.id)) continue;
+      if (!g.free || g.going || GLASS[g.kind].smashes || g.y < FLOOR - SHOCK.near || ring.met.includes(g.id)) continue;
       if (Math.abs(g.x - ring.x) - SHAPES[g.kind].halfWidth <= ring.far) meetShock(world, ring, g);
     }
   }

@@ -13,6 +13,7 @@ import { hang } from '../run.ts';
 import { emptyWorld, type World } from '../world.ts';
 import { dealColours } from './colours.ts';
 import { BIG, broughtKinds, count, hasThick, kindsFor, setsFor, type Newcomer } from './newcomers.ts';
+import { hasPlace, placeAnvils } from './place-anvil.ts';
 import { colourPale, placeCrystal } from './place-crystal.ts';
 import { placeFlakes } from './place-flakes.ts';
 import { placeMilk } from './place-milk.ts';
@@ -29,6 +30,8 @@ const NOTHING: Before = { owes: [], sets: [] };
 
 /** A room is tried this often with a way to hang that is owed, then as often with only the glass that is, then without any of it, and in the end with fewer pegs than there should be. */
 const TRIES = 150;
+/** The first of these look for a place over a row of glass for an anvil, and the others for any place. It is slow to look, and a small room may have no row. */
+const TOWER_TRIES = 15;
 /** A room hangs this many steps before anybody sees it, to be sure that nothing in it touches. */
 const SETTLE_STEPS = 225;
 /** How often in that time the pegs' places are looked for again. */
@@ -71,6 +74,12 @@ function choicesFor(dice: Dice, kit: Kit, big: SetName | null, owed: readonly Ne
   const has = bringsOne(dice, brought.length), one = pick(dice, brought);
   const wanted = all.filter(m => (has ? m.includes(one) : !m.some(s => brought.includes(s))));
   return wanted.length ? wanted : all;
+}
+
+/** Those of them with a tower for the anvil, or all if none has. */
+function withTower(all: SetName[][]): SetName[][] {
+  const some = all.filter(m => m.some(s => SET_PIECES[s].tower));
+  return some.length ? some : all;
 }
 
 /** Deals glass to every place in the room: thick and middle in their shares, thin for the rest, and two middle pieces low down. A kind that a pane brought that `hung` in the last room rests in this one, while there is another that fits. Null if it has no place for glass that must be there. */
@@ -209,6 +218,7 @@ export function* roomInBits(seed: number, kit: Kit, clockRuns = false, { owes: a
   w.leads = leadOf(seed, kit, owes, led);
   const here = ledBy(kit, w.leads);
   let owed = owes, without: readonly Newcomer[] = [], choices = choicesFor(w.dice, kit, big, owed, last);
+  if (here.anvil) choices = withTower(choices);
   for (let i = 0; i < 4 * TRIES; i++) {
     // one peg will do in a room that owes something, rather than that it hangs late
     const needsPegs = i < 3 * TRIES, leastPegs = !needsPegs ? 0 : i >= TRIES / 3 && i < TRIES && owes.some(n => n in SET_PIECES) ? 1 : PEGS.least;
@@ -220,6 +230,7 @@ export function* roomInBits(seed: number, kit: Kit, clockRuns = false, { owes: a
     }
     Object.assign(w, { glass: [], ropes: [], joints: [], knots: [], racks: [], pegs: [] });
     const noPegs = rig(w, choices, needsPegs ? here : { ...here, crystal: 0 }, owed, without, hung);
+    if (noPegs && here.anvil && needsPegs && !hasPlace(w, seed, i < TOWER_TRIES)) continue;
     if (noPegs && mayHavePegs(w, noPegs, leastPegs) && (yield* hangsWell(w, noPegs, leastPegs)) && placePegs(w, noPegs, leastPegs)) break;
   }
   const rings = placeCrystal(w, here.crystal);
@@ -230,6 +241,7 @@ export function* roomInBits(seed: number, kit: Kit, clockRuns = false, { owes: a
   if (rings) colourPale(w);
   else placeMilk(w, seed, owes, hung);
   placeFlakes(w, seed, owes.includes('flake'));
+  if (here.anvil) placeAnvils(w, seed, here.anvil);
   // last, as it counts all the ropes there are
   placeCrossbow(w);
   for (const g of w.glass) if (GLASS[g.kind].flat) sheetOf(g);

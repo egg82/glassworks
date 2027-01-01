@@ -57,7 +57,7 @@ function strike(world: World, { glass: g, inside, x, y }: Aimed): Point {
   // The pause after a crack is there so one touch isn't counted twice. A swing is never that.
   g.spared = 0;
   const speed = (inside ? BLOW.full : BLOW.clip) * (kind.class === 'thick' ? onThick : 1);
-  if (hit(world, g, { speed, ...at, by: 'hammer' })) return [at.x, at.y];
+  if (hit(world, g, { speed, ...at, by: 'hammer' }) || kind.smashes) return [at.x, at.y];
   const thrown = THROWN[kind.class], { along, up } = kind.driven ? { along: Math.sign(side || 1) * kind.driven.along, up: -kind.driven.up } : { along: ux * thrown, up: uy * thrown };
   const keeps = Math.min(0, g.vy) * 0.2, highest = -Math.sqrt(2 * GRAVITY * Math.max(0, g.y - reach - BEAM));
   g.vx = g.vx * 0.2 + along * throws;

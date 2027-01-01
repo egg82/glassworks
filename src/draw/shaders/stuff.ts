@@ -2,7 +2,7 @@ import { SHAPES } from '../../rules/moving/shape.ts';
 import { f } from './sides.ts';
 
 /** How a kind is cut at each height of its profile: smooth glass, glass pressed into a slab, ribbed from lip to foot, cut in diamonds, and, from `metal` on, what isn't glass. */
-export const CUT = { smooth: 0, slab: 1, ribs: 2, diamonds: 5, metal: 7, tin: 8, capFace: 9, wood: 10, house: 11 } as const;
+export const CUT = { smooth: 0, slab: 1, ribs: 2, diamonds: 5, metal: 7, tin: 8, capFace: 9, wood: 10, house: 11, iron: 12 } as const;
 
 /** Where the middle of a loose bottle cap lies on its profile. */
 const CAP = SHAPES.sodaCap.middle[1];
@@ -16,6 +16,14 @@ vec3 stuff(float w,vec2 l,float q,vec3 N,vec3 at,mat2 M){
   if(w<${f(CUT.tin - 0.5)}){ // polished metal: bands of light and dark run down it
     float band=smoothstep(.25,.0,abs(q+.45))+.5*smoothstep(.16,.0,abs(q-.55));
     return vec3(.56,.57,.6)*(lightOn(at,N,1.)*.55+lightAround(at)*(.12+.75*band))+shineOn(at,N,30.,1.)*.7;
+  }
+  if(w>${f(CUT.iron - 0.5)}){ // black iron: a horn on the left and a square heel on the right, cut out of its profile, with the face worn bright and a cool light along its edges, or it would be lost on the dark floor
+    float horn=clamp((-24.-l.x)/42.,0.,1.),under=l.x<-24.?mix(-13.,-35.,pow(horn,1.6)):l.x>34.?-19.:99.;
+    if(l.y<-10.&&(l.y>under||l.y<-40.+5.*horn))discard;
+    float worn=smoothstep(-34.,-37.,l.y-5.*horn),rough=ns(l*.25);N=normalize(vec3(N.x*.35,N.y*.5,1.));
+    float rim=max(smoothstep(.8,1.,abs(q)),max(smoothstep(-5.,-.5,l.y-under)*step(l.y,-10.),smoothstep(36.,39.5,l.y)));
+    vec3 c=mix(vec3(.035,.038,.045)*(.8+.4*rough),vec3(.24,.25,.28),worn);
+    return vec3(.2,.27,.37)*rim+c*(lightOn(at,N,1.)*.9+lightAround(at)*.7)+shineOn(at,N,10.,1.)*(.05+.1*worn)+vec3(.012,.013,.016)+vec3(.07,.075,.085)*worn;
   }
   if(w>${f(CUT.house - 0.5)}){ // the little house: snow on its roof and round its foot, and a lamp behind its window
     float snow=max(step(l.y,-13.+2.*sin(l.x*.55)),step(17.,l.y)),wall=step(-4.5,l.y);

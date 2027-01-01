@@ -1,6 +1,7 @@
 import { SURFACE } from '../../data/motion.ts';
 import { hit } from '../breaking/hit.ts';
 import type { Ball, Glass, Mass, Point, World } from '../world.ts';
+import { isSmashing, smash } from './smash.ts';
 import type { Touch } from './touch.ts';
 
 /** The part of a body the solver pushes on. The room itself is one that never gives. */
@@ -33,6 +34,8 @@ function shareBlow(a: Pushed, b: Pushed, n: Point, j: number, aGoes: boolean, bG
 /** Two things have met: see what the blow does to them, and keep them apart if both live. A part of the room that moves is given as `b`, with its speed. */
 export function meet(world: World, list: Contact[], a: Glass, other: Glass | Ball | null, t: Touch, on: keyof typeof SURFACE, b: Pushed = other ?? room()): void {
   const { n } = t, { passes } = SURFACE[on];
+  if (other && !other.steel && isSmashing(a)) return smash(world, a, other, t.at[0]!);
+  if (other && !other.steel && isSmashing(other)) return smash(world, other, a, t.at[0]!);
   if (other && !other.steel) world.touching.push([a, other]);
   let speed = 0, hx = 0, hy = 0;
   for (const [x, y] of t.at) {
