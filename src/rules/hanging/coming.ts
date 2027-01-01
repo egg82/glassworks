@@ -5,7 +5,6 @@ import { BEAM, PLAY } from '../../data/room.ts';
 import { place } from '../moving/outline.ts';
 import { SHAPES } from '../moving/shape.ts';
 import type { Glass, Mass, Peg, Rack, World } from '../world.ts';
-import { mayPayOut } from './ropes.ts';
 
 /** What is tied or joined together and falls as one. `aside` is how fast it goes to the side as it is caught. */
 interface Hang { all: Mass[]; parts: Part[]; left: number; right: number; giant: boolean; aside: number }
@@ -73,18 +72,33 @@ function loadsOf(hangs: Hang[]): Load[] {
   return loads.sort((p, q) => Number(p.giant) - Number(q.giant));
 }
 
+/** How fast a thing may fall that is still so far above its place. */
+const mayFall = (above: number): number => Math.sqrt(COMES.ends ** 2 + ((COMES.speed ** 2 - COMES.ends ** 2) * Math.max(0, above)) / COMES.slows);
+
+/** How much of the sideways speed it ends with it gets while it is slowed by so much. */
+const turnsAside = (slowed: number): number => slowed / (COMES.speed - COMES.ends);
+
+/** Slows what falls in as it nears its place, and sends it aside. A rope alone can't: a short one is nearly level until the glass is down. */
+export function slowDown({ rest }: NonNullable<World['coming']>): void {
+  for (const { on, y, aside } of rest) {
+    const slowed = on.vy - mayFall(y - on.y);
+    if (on.free || slowed <= 0 || on.y > y) continue;
+    on.vx -= aside * turnsAside(slowed);
+    on.vy -= slowed;
+  }
+}
+
 /** Takes what hangs together back to where it has to start from to hang in its place, still swinging, after so many steps. */
 function windBack({ all, aside }: Hang, steps: number): void {
-  const rope = Math.min(...all.map(m => m.y)) - BEAM, keeps = 1 - DRAG.hung.move * DT;
+  const keeps = 1 - DRAG.hung.move * DT;
   let vx = -aside, vy: number = COMES.ends, x = 0, y = 0;
   for (let i = 0; i < steps; i++) {
     x -= vx * DT;
     y -= vy * DT;
     vx /= 1 - COMES.calms.swing * DT;
-    const was = vy, out = rope + y;
-    vy = -y < COMES.slows ? mayPayOut(-y) : vy / keeps - GRAVITY * DT;
-    // the rope that slows it is aslant, and pulls it to the side as well
-    if (vy > was && out > x) vx = Math.min(0, vx + ((vy - was) * x) / out);
+    const was = vy;
+    vy = -y < COMES.slows ? mayFall(-y) : vy / keeps - GRAVITY * DT;
+    vx = Math.min(0, vx + aside * turnsAside(Math.max(0, vy - was)));
   }
   for (const m of all) Object.assign(m, { x: m.x + x, y: m.y + y, ox: m.x + x, oy: m.y + y, oa: m.a, vx, vy, w: 0 });
 }
@@ -95,7 +109,7 @@ export function comeIn(world: World): void {
   const inTheWay = [...hangs.flatMap(h => h.parts), ...world.pegs.map(pegPart)], share = world.glass.some(g => GLASS[g.kind].goesOff) ? COMES.flakesSwing : COMES.swings;
   for (const h of hangs) h.aside = speedAside(h, inTheWay, share);
   world.settles = Math.round(COMES.calms.lasts * STEPS_PER_SECOND);
-  world.coming = { left: Math.round(COMES.spares * STEPS_PER_SECOND), rest: hangs.flatMap(h => h.all).map(on => { const { x, y, a, vx, vy, w } = on; return { on, x, y, a, vx, vy, w }; }) };
+  world.coming = { left: Math.round(COMES.spares * STEPS_PER_SECOND), rest: hangs.flatMap(({ all, aside }) => all.map(on => { const { x, y, a, vx, vy, w } = on; return { on, aside, x, y, a, vx, vy, w }; })) };
   loads.forEach((load, i) => {
     const steps = Math.round((load.giant ? giant : first + ((last - first) * i) / Math.max(1, others - 1)) * STEPS_PER_SECOND);
     for (const h of load.hangs) windBack(h, steps);
@@ -107,7 +121,7 @@ export const pegsOut = ({ left }: NonNullable<World['coming']>): number => Math.
 
 /** Puts a room that is coming in to rest at once, as it was hung. */
 export function comeToRest(world: World): void {
-  for (const { on, ...at } of world.coming?.rest ?? []) Object.assign(on, at, { ox: at.x, oy: at.y, oa: at.a });
+  for (const { on, aside: _, ...at } of world.coming?.rest ?? []) Object.assign(on, at, { ox: at.x, oy: at.y, oa: at.a });
   delete world.coming;
   delete world.settles;
 }
