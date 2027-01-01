@@ -1,4 +1,6 @@
 import { KIND_NAMES } from '../../data/glass.ts';
+import { FLOOR } from '../../data/room.ts';
+import { f } from './sides.ts';
 
 /** One vertex: its place in the room, its place in the shape, what it is (see FRAGMENT), and its colour. */
 export const WET_SIZES = [2, 2, 4, 3];
@@ -8,12 +10,15 @@ export const WET_VERTEX = `
 in vec2 p,q;in vec4 k;in vec3 c;out vec2 P,l;flat out vec4 K;flat out vec3 C;
 void main(){P=p;l=q;K=k;C=c;gl_Position=vec4(P*uMap.xy+uMap.zw,0,1);}`;
 
+/** How far outside its edge a place still counts as near what lies there, and from there to where it is as deep as it gets, in play units. */
+const LOW = '4.', SPAN = '14.';
+
 /** Bright places are held down, so that it is never what shines most in the room. */
 const HELD = 'vec3 held(vec3 c){return c/(1.+.5*max(c.r,max(c.g,c.b)));}';
 
 /**
- * K in glass: 0, its kind, how high in the room the liquid stands, and its turn. In a splash: what it is on, as in `Wet.ellipse`, its layer, and how near
- * the player it is. In the air it only adds to how much there is at a place, in red.
+ * K in glass: 0, its kind, how high in the room the liquid stands, and its turn. In a splash: what it is on, as in `Wet.ellipse`, and its size. In the air it
+ * only adds to how much there is at a place, in red. On the floor and the walls it leaves how far inside its edge a place is, in red and in green, for LAID.
  */
 export const WET_FRAGMENT = `
 in vec2 P,l;flat in vec4 K;flat in vec3 C;uniform sampler2D F;out vec4 o;
@@ -34,14 +39,24 @@ void main(){
   float d=length(l);
   if(K.x>2.5){float k=max(0.,1.-d*d/1.5625);o=vec4(k*k,0,0,0);return;}
   d+=((ns(P*vec2(.04,.085))-.5)*.36+(ns(P*vec2(.1,.2)+7.)-.5)*.1)*smoothstep(.3,1.,d);
-  float a=clamp((1.-d)/max(fwidth(d),1e-3)+.5,0.,1.);if(a<=0.)discard;
-  vec2 w=vec2(ns(P*vec2(.02,.045)),ns(P*vec2(.02,.045)+40.))-.5;vec3 N=vec3(w*.3,1.),at=vec3(P,K.z);
-  if(K.x<1.5)N=vec3(w.x*.3,-1.,.45);
-  N=normalize(N);vec3 c=C*(lightOn(at,N,1.)*.75+lightAround(at)*.2);
+  float deep=clamp(((1.-d)*K.y+${LOW})/${SPAN},0.,1.);o=K.x<1.5?vec4(deep,0,0,0):vec4(0,deep,0,0);}`;
+
+export const LAID_VERTEX = `uniform vec4 uBox;out vec2 v,P;
+void main(){P=mix(uBox.xy,uBox.zw,vec2(gl_VertexID&1,gl_VertexID>>1));gl_Position=vec4(P*uMap.xy+uMap.zw,0,1);v=gl_Position.xy*.5+.5;}`;
+
+/** What lies on the floor and the walls. S: how far inside its edge each place is, in play units. Round it is a little shade, and its rim is thinner than the rest. */
+export const LAID_FRAGMENT = `
+in vec2 v,P;uniform sampler2D S;uniform vec3 uColour;out vec4 o;
+${HELD}
+void main(){
+  vec2 m=texture(S,v).rg*${SPAN}-${LOW},e=max(fwidth(m),.05);bool low=m.r>=m.g;float deep=low?m.r:m.g,w=low?e.r:e.g;
+  vec3 a=clamp((deep-vec3(-2.5,0,5))/w+.5,0.,1.);if(a.x<=0.)discard;
+  vec2 k=vec2(ns(P*vec2(.02,.045)),ns(P*vec2(.02,.045)+40.))-.5;vec3 N=normalize(low?vec3(k.x*.3,-1.,.45):vec3(k*.3,1.)),at=vec3(P,low?(P.y-${f(FLOOR)})*.72:-168.);
+  vec3 c=uColour*(lightOn(at,N,1.)*.75+lightAround(at)*.2);
   // it shines a little, in long soft patches
-  if(K.x<1.5)c+=lightAround(at)*.3*smoothstep(-.15,.45,w.y);
+  if(low)c+=lightAround(at)*.3*smoothstep(-.15,.45,k.y);
   // white takes a strong colour less than the floor round it does
-  c=mix(c,vec3(dot(c,vec3(.3,.5,.2))),.35);o=vec4(held(c)*(K.y<.5?.25:K.y<1.5?.5:.58)*a,a);}`;
+  c=mix(c,vec3(dot(c,vec3(.3,.5,.2))),.35);o=vec4(held(c)*mix(mix(.25*a.x,.5,a.y),.58,a.z),a.x);}`;
 
 /** What is in the air, where drops that are near each other run into one. S: how much there is at each place. */
 export const AIR_FRAGMENT = `

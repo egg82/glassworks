@@ -3,19 +3,23 @@ import type { Rgb } from '../data/light.ts';
 import { PROFILES } from '../rules/moving/profile.ts';
 import { SHAPES } from '../rules/moving/shape.ts';
 import type { Glass } from '../rules/world.ts';
-import { Batch, compile, discard, FULL, into, target, use, type GL, type Program, type Target } from './gl.ts';
+import { Batch, compile, discard, FULL, into, square, target, use, type GL, type Program, type Target } from './gl.ts';
 import { placeOn, type Pose } from './pose.ts';
 import { LIBRARY } from './shaders/library.ts';
-import { AIR_FRAGMENT, WET_FRAGMENT, WET_NAMES, WET_SIZES, WET_VERTEX } from './shaders/wet.ts';
+import { AIR_FRAGMENT, LAID_FRAGMENT, LAID_VERTEX, WET_FRAGMENT, WET_NAMES, WET_SIZES, WET_VERTEX } from './shaders/wet.ts';
 
 const CORNERS = [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]] as const;
 /** An edge can reach this far past its ellipse. */
 const WOBBLES = 1.25;
+/** How far the shade round what lies there reaches, in play units. */
+const SHADE = 3.5;
 
 /** Everything liquid, in glass and out of it. Nothing is made for it until there is some. */
 export class Wet {
   private made: { batch: Batch; program: Program } | null = null;
   private air: { to: Target; program: Program; nothing: WebGLVertexArrayObject } | null = null;
+  /** The shape of all that lies on the floor and the walls, and the corners of what it covers. */
+  private laid: { to: Target; program: Program; box: number[] } | null = null;
   private gl: GL;
   private profiles: WebGLTexture;
 
@@ -37,13 +41,36 @@ export class Wet {
     }
   }
 
-  /**
-   * Part of a splash: `on` is 1 for the floor, 2 for a wall and 3 for the air. What is added first is seen round the edge of what comes after,
-   * so that ellipses which overlap look like one: all the edges go in with `layer` 0, and then the same ones a little smaller with 1.
-   */
-  ellipse(x: number, y: number, rx: number, ry: number, turn: number, on: 1 | 2 | 3, layer: number, z: number, colour: Rgb): void {
-    const c = Math.cos(turn) * WOBBLES, s = Math.sin(turn) * WOBBLES;
-    for (const [i, j] of CORNERS) this.batch.add(x + i * rx * c - j * ry * s, y + i * rx * s + j * ry * c, i * WOBBLES, j * WOBBLES, on, layer, z, turn, ...colour);
+  /** Part of a splash, for `lay` or `splash`. `on` is 1 for the floor, 2 for a wall and 3 for the air, and `size` how far it is from the middle to its edge. */
+  ellipse(x: number, y: number, rx: number, ry: number, turn: number, on: 1 | 2 | 3, size: number, colour: Rgb): void {
+    const reach = on < 3 ? WOBBLES + SHADE / size : WOBBLES, c = Math.cos(turn) * reach, s = Math.sin(turn) * reach;
+    for (const [i, j] of CORNERS) this.batch.add(x + i * rx * c - j * ry * s, y + i * rx * s + j * ry * c, i * reach, j * reach, on, size, 0, turn, ...colour);
+  }
+
+  /** Whether what was laid last still fits the picture. */
+  get lies(): boolean { return this.laid?.to.width === this.gl.canvas.width && this.laid.to.height === this.gl.canvas.height; }
+
+  /** Takes what was added as all that lies on the floor and the walls, within `box`, until the next time. Where ellipses overlap the deepest counts, so they look like one. */
+  lay(box: number[]): void {
+    const { gl } = this, { width, height } = gl.canvas;
+    this.laid ??= { to: target(gl, width, height, [gl.RG8]), program: compile(gl, LIBRARY, LAID_VERTEX, LAID_FRAGMENT), box };
+    if (!this.lies) {
+      discard(gl, this.laid.to);
+      this.laid.to = target(gl, width, height, [gl.RG8]);
+    }
+    this.laid.box = box;
+    into(gl, this.laid.to);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.blendEquation(gl.MAX);
+    this.flush();
+    gl.blendEquation(gl.FUNC_ADD);
+  }
+
+  /** Draws what was laid over `to`, all in one `colour`. */
+  drawLaid(to: Target, colour: Rgb): void {
+    into(this.gl, to);
+    if (this.laid) square(this.gl, this.laid.program, { S: this.laid.to.textures[0]!, uBox: this.laid.box, uColour: colour });
   }
 
   /** Draws what was added for the air over `to`, all in one `colour`. */

@@ -174,7 +174,7 @@ const screen = openScreen((stage: Stage, now) => {
     note?.draw();
     chair?.draw();
     draught?.heap.draw(false);
-  }, () => spills.drawFlat(stage.wet), () => drawInside(stage, world, part, broken, spills, visit?.lift));
+  }, to => spills.drawFlat(stage.wet, to), () => drawInside(stage, world, part, broken, spills, visit?.lift));
   wallClock?.draw();
   note?.draw();
   draught?.heap.draw(true);
