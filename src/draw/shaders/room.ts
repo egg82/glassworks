@@ -4,6 +4,7 @@ import { PANTRY_WALL } from './pantry.ts';
 import { PARLOUR_WALL } from './parlour.ts';
 import { ROSE } from './recess.ts';
 import { EYE, f, SIDES } from './sides.ts';
+import { SMITHY_WALL } from './smithy.ts';
 
 /** Where the back wall meets the floor. */
 export const SKIRTING = SIDE.foot;
@@ -47,13 +48,13 @@ float moon(vec3 at,float soft){float t=at.x/${f(MOONBEAM.across)};return t<=0.?0
  */
 export const PAINT = `
 in vec2 v;uniform vec4 R;uniform float stuff;layout(location=0)out vec4 A;layout(location=1)out vec4 B;
-${SIDES}${BRICKS}${PANTRY_WALL}${PARLOUR_WALL}${STONE}${ROSE}${MOON}
+${SIDES}${BRICKS}${PANTRY_WALL}${PARLOUR_WALL}${SMITHY_WALL}${STONE}${ROSE}${MOON}
 // the wall at p, whatever it is made of. px is the size of a pixel there
-void surface(vec2 p,float px,out vec3 N,out vec3 base){if(stuff>1.5)parlour(p,px,N,base);else if(stuff>.5)pantry(p,px,N,base);else wall(p,N,base);}
+void surface(vec2 p,float px,out vec3 N,out vec3 base){if(stuff>2.5)smithy(p,N,base);else if(stuff>1.5)parlour(p,px,N,base);else if(stuff>.5)pantry(p,px,N,base);else wall(p,N,base);}
 void main(){
   vec2 p=vec2(v.x,1.-v.y)*R.xy+R.zw;vec3 N=vec3(0,0,1),base;float day,back=1.,open=0.,side=p.x<${f(PLAY.width / 2)}?-1.:1.;
   // courses of bare brick don't quite meet in the corner
-  float d=side<0.?-p.x:p.x-${f(PLAY.width)},uneven=stuff>.5?0.:(h1(vec2(floor(p.y/19.),side))-.5)*9.,px=fwidth(v.x)*R.x;vec3 w=sideAt(vec2(p.x+(abs(d)<14.?side*uneven:0.),p.y));
+  bool bare=stuff<.5||stuff>2.5;float d=side<0.?-p.x:p.x-${f(PLAY.width)},uneven=!bare?0.:(h1(vec2(floor(p.y/19.),side))-.5)*9.,px=fwidth(v.x)*R.x;vec3 w=sideAt(vec2(p.x+(abs(d)<14.?side*uneven:0.),p.y));
   bool beam=p.y>${f(BEAM - 34)}&&p.y<${f(BEAM)}&&d<${f(BEAM_ENDS)};
   if(beam){
     back=.35;float y=p.y-${f(BEAM - 34)},fl=smoothstep(3.,5.,min(y,34.-y));base=vec3(.085,.078,.078)*(.5+.9*fbm(p*vec2(.03,.12)));N=normalize(vec3(0.,(y-17.)/34.*(1.-fl)*3.+(1.-fl)*.6,1.));
@@ -66,7 +67,7 @@ void main(){
     if(w.x<0.){
       surface(p,px,N,base);roseAt(p,fwidth(p.x),N,base,open);float lit=moon(vec3(p,0.),6.+p.x*.03);day=.18+.67*lit;base*=mix(vec3(1.),vec3(.95,1.15,1.5),lit);if(p.y<${f(BEAM + 16)})base*=mix(.35,1.,smoothstep(${f(BEAM)},${f(BEAM + 16)},p.y));
     }else{
-      vec2 q=vec2(w.x*side,w.y);surface(q+vec2(stuff<.5?26.:side<0.?0.:${f(PLAY.width)},0.),px*1.6,N,base);back=clamp(1.-w.x/140.,0.,1.);
+      vec2 q=vec2(w.x*side,w.y);surface(q+vec2(side<0.?(bare?26.:0.):stuff<.5?26.:${f(PLAY.width)},0.),px*1.6,N,base);back=clamp(1.-w.x/140.,0.,1.);
       vec2 hole=side<0.?vec2(${f(WINDOW.far)},${f(WINDOW.bottom)}):vec2(${f(FURNACE.far)},${f(FURNACE.foot)}),size=side<0.?vec2(${f(WINDOW.halfWidth)},${f(WINDOW.bottom - WINDOW.top)}):vec2(${f(FURNACE.halfWidth)},${f(FURNACE.height)});
       float o=archway(w.xy,hole,size.x,size.y)+(side<0.?0.:7.);arch(w.xy,o,atan(w.x-hole.x,w.y-(hole.y-size.y+size.x))/6.2832,side<0.?18.:22.,N,base); // the furnace's reach in a little behind the fire, or their dark inner joint shows as a gap beside it
       if(side>0.&&o>0.&&o<70.)base*=mix(.35,1.,smoothstep(0.,70.,o+20.*fbm(q*.03))); // soot
