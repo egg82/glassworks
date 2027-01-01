@@ -3,28 +3,28 @@
 The third playable piece. It answers one question: **would you play for an hour?** The workshop's window can be finished, the finish is worth
 working for, and around it there is a real game: a menu, settings, sounds chosen by ear and a save that can be kept.
 
-**Status: agreed, and being built.** The owner has played the five panes on a page with switches and finds them fun. Still open is only whether
-there should be more than five. What is settled for the whole game is in
+**Status: agreed, and being built.** The owner has played the five panes on a page with switches and finds them fun. Every opening of the
+window becomes an upgrade, so more panes follow these five, and those are not agreed yet. What is settled for the whole game is in
 `docs/decisions.md`, and how panes, parts and prices work is in `docs/slice-2.md`. Numbers are guesses.
 
 ## In and out
 
 | In | Out, and where it goes |
 |---|---|
-| Five more panes, each in three parts | Small panes that only fill a gap: nowhere |
+| Five more panes, each in three parts | Panes that only make a number bigger: nowhere |
 | The last pane, and the window that is whole | The trip to the next place, and the place: slice 4 |
 | A main menu and settings | Accounts, sync: nowhere |
 | Every sound checked by ear, ambience, a little music | Recordings, unless a sound can't be made in code |
 | A save file to download and load | Moving traps by hand: when somebody misses it |
 
-## Five panes and not nine
+## Every opening is an upgrade
 
-`docs/design.md` plans twenty panes for the workshop. This proposes sixteen: the eleven there are, and five of the six petals that are still empty.
-Every one of them changes what the player does. Nine would mean some that only make a number bigger, and those are what players of
-such games call filler.
+Agreed: nothing in the window fills by itself, and each opening is something the player buys. The window has 37: the middle, twelve petals, twelve
+rounds outside them, and twelve small ones between the rounds. Eleven are built and five more are agreed, in the table below. The other 21
+are still to be found, and come after these five.
 
-**The sixth petal and the small openings are never for sale.** They fill by themselves at the end (see The last pane), so the window still
-becomes whole.
+**Proposed:** the middle, the petals and the rounds are 25 full panes in three parts, so nine more are needed. The twelve small openings take one
+press each, and give a new trick to something the player has already, never only a bigger number.
 
 | Pane | What it does | First part | Second | Third | Fits into |
 |---|---|---|---|---|---|
@@ -64,7 +64,7 @@ glass falls, pulls its rope tight, bounces a little and swings by the same rules
 It is the payoff of about an hour, so it goes all out, once. About fifteen seconds, and a press skips it.
 
 1. The third part of the last pane is bought. The whole heap goes into the fire, whatever is left of it.
-2. Glass streams from the furnace into every opening that is still empty, all round the window, and each rings as it closes.
+2. Glass streams from the furnace into that last opening, and then every pane rings once, all round the window.
 3. The sun comes up behind it, and its colours run across the floor to the player's feet. The one whole piece of music plays.
 4. Until there is a next place, the game says plainly that this is all there is so far. The workshop stays open to play in, with the
    window lit.
@@ -109,9 +109,9 @@ No music during a run.
 ## Not known yet
 
 **How long the workshop lasts.** A bot fills the eleven panes of slice 2 in 27 to 34 runs, and only 5 to 7 minutes of that are play. A person takes longer, and
-nobody has timed one. The save knows it, and P shows it. If a person is far from an hour with sixteen panes, more runs at the same pay are not the answer: there has
+nobody has timed one. The save knows it, and P shows it. If a person is far from an hour with the whole window, more runs at the same pay are not the answer: there has
 to be more to see and do, or the workshop is a shorter place and the hour is the first two places together.
 
 ## For the owner to argue with
 
-- Are these five enough, or should there be more?
+- Full panes for the 25 larger openings, and one-press tricks for the twelve small ones?
