@@ -143,7 +143,7 @@ As `docs/design.md` has them, under Screens, saving and devices. First a sketch 
 
 - The menu is the room that is there already, with its one plate. Settings and Credits are small beside it.
 - **Settings work at once and are kept:** volume for everything, and for glass, ambience and music; text size; reduced motion; shake of the picture;
-  "Keep swinging"; quality. Each slider shows its number, and glass plays one clink when its slider is let go.
+  "Keep swinging"; a lighter picture. Each slider shows its number, and glass plays one clink when its slider is let go.
 - **The save:** download it, load one, start over. Loading and starting over ask once, and say what will be lost.
 - The sound sign stays in the room. "Keep swinging" moves into the settings once somebody has found it there without being told.
 

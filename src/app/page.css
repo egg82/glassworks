@@ -86,6 +86,7 @@ nav #steady[aria-pressed="true"], nav .works[aria-pressed="true"] { background: 
   #end { top: 5%; gap: 0; font-size: calc(18px * var(--text, 1)); } #end b { font-size: calc(46px * var(--text, 1)); }
   #low { bottom: 25.5vh; gap: 5px; } #low #next { min-height: 48px; min-width: 240px; padding: 4px 30px 6px; font-size: calc(23px * var(--text, 1)); }
   #word { font-size: calc(17px * var(--text, 1)); padding: 4px 14px 5px; }
+  nav { gap: 4px !important; } nav button { height: 44px; }
 }
 /* on a wide, short screen the signs stand on the left wall, clear of the beam */
 @media (min-aspect-ratio: 181/100) { nav { flex-direction: column; left: 6px; top: 8px; } #works { display: contents; } nav button { min-width: 0; } nav #steady, nav .works { width: calc(84px * var(--text, 1)); padding: 0 4px; font-size: calc(13px * var(--text, 1)); line-height: 1.1; } }
@@ -100,7 +101,7 @@ nav #steady[aria-pressed="true"], nav .works[aria-pressed="true"] { background: 
 #plate i { font-style: normal; font-size: calc(19px * var(--text, 1)); font-weight: 600; white-space: nowrap; }
 #plate span { grid-column: 1 / -1; font-size: calc(17px * var(--text, 1)); line-height: 1.3; min-height: 1.3em; white-space: pre-line; }
 dialog {
-  width: min(calc(470px * var(--text, 1)), 94vw); max-height: 94vh; overflow: auto; padding: 18px 26px 20px; border: 1px solid #ffcf7a99; border-radius: 6px; background: #120d0bf5; color: var(--ink);
+  width: min(calc(470px * var(--text, 1)), 94vw); max-height: 94vh; overflow: auto; padding: 0 26px 20px; border: 1px solid #ffcf7a99; border-radius: 6px; background: #120d0bf5; color: var(--ink);
   font-size: calc(18px * var(--text, 1)); scrollbar-color: #8a6026 #0000;
 }
 dialog::backdrop { background: #0006; }
@@ -119,7 +120,10 @@ dialog button { min-height: 40px; padding: 4px 14px; border: 1px solid #efe4d244
 dialog button:hover { background: #3b291e; }
 dialog button:disabled { opacity: .45; cursor: default; }
 dialog :focus-visible { outline: 2px solid #ffb45c; outline-offset: 2px; }
-dialog .close { display: block; margin: 18px 0 0 auto; color: #2a1a07; font-weight: 600; background: linear-gradient(175deg, #d9b061, #a97b33 45%, #8a6026 80%, #a5772f); border-color: #4a3212; }
+/* always in reach, however little of the panel is seen */
+dialog header { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; margin: 0 -26px; padding: 14px 26px 10px; background: #120d0b; }
+dialog .close { color: #2a1a07; font-weight: 600; background: linear-gradient(175deg, #d9b061, #a97b33 45%, #8a6026 80%, #a5772f); border-color: #4a3212; }
 dialog .close:hover { background: linear-gradient(175deg, #e6c07a, #b98a3f 45%, #996d30 80%, #b5853b); }
+@media (pointer: coarse) { dialog label, dialog button { min-height: 46px; } dialog input[type="range"] { height: 40px; } dialog input[type="checkbox"] { width: 1.4em; height: 1.4em; } }
 #ask { margin-top: 10px; padding: 10px 14px; border-left: 3px solid #ffcf7a; background: #2a1d1699; }
 #ask p { margin: 0 0 8px; }
