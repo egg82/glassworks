@@ -1,5 +1,6 @@
 import type { GlassClass, KindName } from '../data/glass.ts';
 import { KIT, type Kit } from '../data/kit.ts';
+import type { Crossbow, CrossbowEvent } from './acting/crossbow.ts';
 import type { Rocket, RocketEvent } from './acting/rockets.ts';
 import type { Helping, HelpingEvent } from './hanging/helping.ts';
 import type { HeldSheet } from './breaking/held.ts';
@@ -100,7 +101,7 @@ export interface Plate extends Mass {
   waits: number; met: number[];
 }
 
-export type HitBy = 'floor' | 'wall' | 'spikes' | 'peg' | 'glass' | 'wheel' | 'jam' | 'hammer' | 'ball' | 'shock' | 'flake' | 'rocket';
+export type HitBy = 'floor' | 'wall' | 'spikes' | 'peg' | 'glass' | 'wheel' | 'jam' | 'hammer' | 'ball' | 'shock' | 'flake' | 'rocket' | 'crossbow';
 /** `speed` is the change of speed it forced on the glass, in units per second. */
 export interface Blow { speed: number; x: number; y: number; by: HitBy;
   /** The class of the glass that struck, where flat glass is hit by some. */
@@ -216,7 +217,7 @@ export type RuleEvent =
   | { type: 'land'; body: Glass; speed: number; x: number; y: number }
   /** A peg here has gone off, or a snowflake, whose bang is `small`. */
   | { type: 'bang'; x: number; y: number; reach: number; small?: true }
-  | HelpingEvent | RocketEvent
+  | HelpingEvent | RocketEvent | CrossbowEvent
   | { type: 'fireOut' }
   | { type: 'over'; how: 'cleared' | 'stopped' | 'out' }
   /** A press after the run is over. */
@@ -279,6 +280,8 @@ export interface World {
   shockAfter?: number;
   /** Rockets in the air or about to leave, once there have been some. */
   rockets?: Rocket[];
+  /** The crossbow on the left wall, in a room that has one. */
+  crossbow?: Crossbow;
   /** The glass is still coming in: the steps until it can be harmed, and how each thing hangs at rest, with the speed aside that it is caught with. */
   coming?: { left: number; rest: ({ on: Mass; aside: number } & Pick<Mass, 'x' | 'y' | 'a' | 'vx' | 'vy' | 'w'>)[] };
   /** Steps in which the swing that the glass came in with is still slowed. */

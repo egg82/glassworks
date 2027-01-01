@@ -34,10 +34,10 @@ function drop(world: World, rope: Rope, segment: number, x: number, y: number, b
   world.events.push({ type: 'parted', rope, path: pathOf(rope), segment, x, y, burnt });
 }
 
-/** Parts a rope at a place on one stretch of it, and lets go whatever nothing else holds. */
-export function part(world: World, rope: Rope, segment: number, x: number, y: number): void {
+/** Parts a rope at a place on one stretch of it, burnt or cut, and lets go whatever nothing else holds. */
+export function part(world: World, rope: Rope, segment: number, x: number, y: number, burnt = true): void {
   if (!world.ropes.includes(rope)) return;
-  drop(world, rope, segment, x, y);
+  drop(world, rope, segment, x, y, burnt);
   slip(world, rope);
   letGo(world);
 }

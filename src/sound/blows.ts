@@ -11,6 +11,13 @@ export function snap(voices: Voices, count: number, pan: number): void {
   voices.hiss(.01, .5, .05, 900, .6, 'bandpass', .03);
 }
 
+/** A catch of wood and iron falling shut: two small dry knocks, the second lower. */
+export function clack(voices: Voices, pan: number): void {
+  voices.play('tick', .3, .42 * jitter(.08), pan);
+  voices.play('thud', .14, 2.1 * jitter(.08), pan);
+  voices.hiss(.045, .03, .12, 1500, 1.2, 'bandpass', .002);
+}
+
 /** The hammer meets glass. A bigger head than the plain one lands deeper: borrowed from thick glass coming down. */
 export function hit(voices: Voices, pan: number, head: number): void {
   const heavy = head > 1;

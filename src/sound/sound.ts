@@ -2,8 +2,10 @@
 
 import { GLASS } from '../data/glass.ts';
 import { BURNERS } from '../data/room.ts';
+import { CROSSBOW } from '../data/crossbow.ts';
+import type { CrossbowEvent } from '../rules/acting/crossbow.ts';
 import type { RuleEvent, World } from '../rules/world.ts';
-import { bang, crack, hit, knock, pop, snap, snapGlass, splat, swish, thump } from './blows.ts';
+import { bang, clack, crack, hit, knock, pop, snap, snapGlass, splat, swish, thump } from './blows.ts';
 import { breath, cough, lastBreath, splash, whoomp } from './flame.ts';
 import { PaneSounds } from './panes.ts';
 import { Pile } from './pile.ts';
@@ -58,6 +60,7 @@ export class Sound {
   hear(events: RuleEvent[], head = 1): void {
     for (const event of events) {
       this.one(event, head);
+      if (event.type === 'shot' || event.type === 'stopped' || event.type === 'loaded' || event.type === 'cut') this.crossbow(event);
       if (event.type === 'helped') ropesRun(this.voices, .7, true);
       if (event.type === 'caught') arrives(this.voices);
       if (event.type === 'rocketUp' || event.type === 'rocketBurst') this.rocket(event.type === 'rocketUp', panAt(event.rocket.x));
@@ -69,6 +72,16 @@ export class Sound {
     if (leaves) return hurl(this.voices, pan);
     pop(this.voices, 1, pan);
     splash(this.voices, pan);
+  }
+
+  /** Borrowed too: a rope's snap and a ball's rush as it shoots, steel on brick or on glass as the bolt stops, and a small clack as the next one is in. */
+  private crossbow(event: CrossbowEvent): void {
+    const pan = panAt(CROSSBOW.x);
+    if (event.type === 'loaded') return clack(this.voices, pan);
+    if (event.type === 'cut') return snap(this.voices, 1, panAt(event.x));
+    if (event.type === 'stopped') return event.on ? onGlass(this.voices, 1400, panAt(event.shot.x)) : onStone(this.voices, 900, panAt(event.shot.x), false);
+    snap(this.voices, 1, pan);
+    hurl(this.voices, pan);
   }
 
   frame(dt: number): void {
