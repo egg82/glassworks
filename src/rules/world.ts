@@ -272,8 +272,8 @@ export interface World {
   shocks?: Shock[];
   /** The step from which a blow may send the next ring. */
   shockAfter?: number;
-  /** The glass is still coming in: the steps until it can be harmed, and how each thing hangs at rest. */
-  coming?: { left: number; rest: ({ on: Mass } & Pick<Mass, 'x' | 'y' | 'a' | 'vx' | 'vy' | 'w'>)[] };
+  /** The glass is still coming in: the steps until it can be harmed, and how each thing hangs at rest, with the speed aside that it is caught with. */
+  coming?: { left: number; rest: ({ on: Mass; aside: number } & Pick<Mass, 'x' | 'y' | 'a' | 'vx' | 'vy' | 'w'>)[] };
   /** Steps in which the swing that the glass came in with is still slowed. */
   settles?: number;
   /** The set pieces that this room was hung from, first to last. */

@@ -1,6 +1,7 @@
 import { COMES } from '../../data/coming.ts';
 import { GLASS } from '../../data/glass.ts';
 import { DRAG, DT, GRAVITY, SWAY } from '../../data/motion.ts';
+import { slowDown } from '../hanging/coming.ts';
 import { heldJoints, holdOn, snapJoints } from '../hanging/joints.ts';
 import { pullIn, takeUp, tautRopes } from '../hanging/ropes.ts';
 import type { Glass, Mass, World } from '../world.ts';
@@ -56,6 +57,7 @@ export function move(world: World): void {
   restPegs(world);
   moveSpikes(world);
   for (const m of masses) fall(world, m);
+  if (world.coming) slowDown(world.coming);
   for (const g of glass) {
     g.onFloor = false;
     place(SHAPES[g.kind].outline, g.placed, g);
