@@ -1,5 +1,6 @@
 import type { GlassClass, KindName } from '../data/glass.ts';
 import { KIT, type Kit } from '../data/kit.ts';
+import type { Rocket, RocketEvent } from './acting/rockets.ts';
 import type { Helping, HelpingEvent } from './hanging/helping.ts';
 import type { HeldSheet } from './breaking/held.ts';
 import type { Mesh } from './breaking/mesh.ts';
@@ -62,6 +63,8 @@ export interface Glass extends Body {
   burnt?: true;
   /** A jar with steel balls in it. */
   balls?: true;
+  /** How many rockets are in it, if it is the bottle of them. */
+  rockets?: number;
   /** The glass that stands in its frame, if it is flat. */
   sheet?: HeldSheet;
   /** A ring along the floor has thrown it up, and it hasn't landed since. */
@@ -97,7 +100,7 @@ export interface Plate extends Mass {
   waits: number; met: number[];
 }
 
-export type HitBy = 'floor' | 'wall' | 'spikes' | 'peg' | 'glass' | 'wheel' | 'jam' | 'hammer' | 'ball' | 'shock' | 'flake';
+export type HitBy = 'floor' | 'wall' | 'spikes' | 'peg' | 'glass' | 'wheel' | 'jam' | 'hammer' | 'ball' | 'shock' | 'flake' | 'rocket';
 /** `speed` is the change of speed it forced on the glass, in units per second. */
 export interface Blow { speed: number; x: number; y: number; by: HitBy;
   /** The class of the glass that struck, where flat glass is hit by some. */
@@ -213,7 +216,7 @@ export type RuleEvent =
   | { type: 'land'; body: Glass; speed: number; x: number; y: number }
   /** A peg here has gone off, or a snowflake, whose bang is `small`. */
   | { type: 'bang'; x: number; y: number; reach: number; small?: true }
-  | HelpingEvent
+  | HelpingEvent | RocketEvent
   | { type: 'fireOut' }
   | { type: 'over'; how: 'cleared' | 'stopped' | 'out' }
   /** A press after the run is over. */
@@ -274,6 +277,8 @@ export interface World {
   shocks?: Shock[];
   /** The step from which a blow may send the next ring. */
   shockAfter?: number;
+  /** Rockets in the air or about to leave, once there have been some. */
+  rockets?: Rocket[];
   /** The glass is still coming in: the steps until it can be harmed, and how each thing hangs at rest, with the speed aside that it is caught with. */
   coming?: { left: number; rest: ({ on: Mass; aside: number } & Pick<Mass, 'x' | 'y' | 'a' | 'vx' | 'vy' | 'w'>)[] };
   /** Steps in which the swing that the glass came in with is still slowed. */

@@ -50,7 +50,15 @@ export class Sound {
       this.one(event);
       if (event.type === 'helped') ropesRun(this.voices, .7, true);
       if (event.type === 'caught') arrives(this.voices);
+      if (event.type === 'rocketUp' || event.type === 'rocketBurst') this.rocket(event.type === 'rocketUp', panAt(event.rocket.x));
     }
+  }
+
+  /** Borrowed until somebody has listened: a ball's rush as one leaves, and a flake's pop and a missed bolt's embers as it bursts. */
+  private rocket(leaves: boolean, pan: number): void {
+    if (leaves) return hurl(this.voices, pan);
+    pop(this.voices, 1, pan);
+    splash(this.voices, pan);
   }
 
   frame(dt: number): void {

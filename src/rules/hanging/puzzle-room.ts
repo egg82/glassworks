@@ -14,6 +14,7 @@ import { BIG, broughtKinds, count, hasThick, kindsFor, setsFor, type Newcomer } 
 import { placeFlakes } from './place-flakes.ts';
 import { placeMilk } from './place-milk.ts';
 import { placePegs } from './place-pegs.ts';
+import { placeRockets } from './place-rockets.ts';
 import { placeSpikes } from './place-spikes.ts';
 import { SET_PIECES, type SetName, type Slot } from './sets.ts';
 import { roomFor } from './widths.ts';
@@ -103,6 +104,7 @@ function deal(dice: Dice, sets: readonly SetName[], kit: Kit, owed: readonly New
     return true;
   };
   if (owed.includes('balls') && !promise('jar')) return null;
+  if (kit.rockets && !promise('bottle') && owed.includes('rockets')) return null;
   const come = kinds.filter(k => owed.includes(k)), placed = come.filter(promise);
   if (come.length && !placed.length && !sets.some(s => owed.includes(s))) return null;
   const fresh = brought.filter(k => kinds.includes(k));
@@ -207,6 +209,7 @@ export function* roomInBits(seed: number, kit: Kit, clockRuns = false, { owes: a
   dealColours(w, owes);
   fillJars(w, owes.includes('balls'));
   placeSpikes(w);
+  placeRockets(w, owes);
   placeMilk(w, seed, owes, hung);
   placeFlakes(w, seed, owes.includes('flake'));
   for (const g of w.glass) if (GLASS[g.kind].flat) sheetOf(g);

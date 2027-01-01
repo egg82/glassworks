@@ -15,6 +15,6 @@ export function toMilk(bottle: Glass): void {
  * Only about three rooms in ten have a plain bottle, so with every such room that may have it, it is in about one in four.
  */
 export function placeMilk({ glass }: World, seed: number, owes: readonly Newcomer[], hung: readonly string[]): void {
-  const dice = { state: (seed ^ 0x51ab7e39) >>> 0 }, bottles = glass.filter(g => g.kind === 'bottle' && !owes.includes(colourOf(g.hue)));
+  const dice = { state: (seed ^ 0x51ab7e39) >>> 0 }, bottles = glass.filter(g => g.kind === 'bottle' && !g.rockets && !owes.includes(colourOf(g.hue)));
   if (bottles.length && !hung.includes('milk')) toMilk(pick(dice, bottles));
 }

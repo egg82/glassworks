@@ -11,6 +11,7 @@ import { drawAhead, drawPointer, lightAbove } from './pointer.ts';
 import { poseOf, ropePath } from './pose.ts';
 import { COLOUR, type Props } from './props.ts';
 import { circle, Rings } from './rings.ts';
+import { Rockets } from './rockets.ts';
 import { onSide } from './shaders/sides.ts';
 import type { Flame } from './shared.ts';
 import { drawShocks } from './shocks.ts';
@@ -32,6 +33,7 @@ export class Fires {
   readonly planks = new Planks();
   readonly rounds = new Rings();
   readonly flares = new Flares();
+  readonly rockets: Rockets;
   readonly sparks: Sparks;
   /** Iron rings whose knot has burnt away. The ring itself stays where it was. */
   readonly rings: Mass[] = [];
@@ -41,13 +43,17 @@ export class Fires {
   /** Seconds until a pointer that doesn't burn lets go its next wisp. */
   private wisp = 0;
 
-  constructor(sparks: Sparks) { this.sparks = sparks; }
+  constructor(sparks: Sparks) {
+    this.sparks = sparks;
+    this.rockets = new Rockets(sparks.calm);
+  }
 
   hear(events: RuleEvent[]): void {
     this.tails.hear(events);
     this.planks.hear(events);
     this.rounds.hear(events, this.sparks);
     this.flares.hear(events);
+    this.rockets.hear(events);
     this.trail.hear(events, this.sparks);
     const { sparks } = this;
     sparks.hear(events);
@@ -78,6 +84,7 @@ export class Fires {
     this.planks.advance(dt, this.sparks);
     this.rounds.advance(dt);
     this.flares.advance(dt);
+    this.rockets.advance(dt, world, part);
     this.trail.advance(dt);
     this.cleared += dt;
     for (const [id, w] of this.warmth) if (w > dt / WARM) this.warmth.set(id, w - dt / WARM); else this.warmth.delete(id);
@@ -100,6 +107,7 @@ export class Fires {
     this.planks.clear();
     this.rounds.clear();
     this.flares.clear();
+    this.rockets.clear();
     this.trail.clear();
     this.rings.length = 0;
     this.warmth.clear();
@@ -115,7 +123,7 @@ export class Fires {
   lights(world: World, part: number, pointer: Point | null, dt: number): Flame[] {
     const out: Flame[] = world.bolts.map(b => { const [x, y] = headOf(b, b.flown - 1 + part); return { x, y, strength: 1.5 }; });
     if (pointer && !world.steel.left) out.push({ x: pointer[0], y: pointer[1] - lightAbove(world.fire), strength: this.trail.head ? 1.5 : this.burns(world) ? 1 : 0.15 });
-    out.push(...this.flares.lights(part));
+    out.push(...this.flares.lights(part), ...this.rockets.lights(world));
     return [...out, ...this.tails.lights(Math.max(0, MOST_FLAMES - out.length), dt)];
   }
 
@@ -150,6 +158,7 @@ export class Fires {
     this.rounds.draw(props, calm);
     drawShocks(props, world, part, calm);
     this.flares.draw(props, part);
+    this.rockets.draw(props, world, part);
     const big = world.kit.fireball ? 1.6 : 1;
     for (const b of world.bolts) {
       const now = b.flown - 1 + part, [x, y] = headOf(b, now);

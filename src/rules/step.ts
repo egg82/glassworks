@@ -3,6 +3,7 @@ import { fire, fly } from './acting/bolt.ts';
 import { throwAt, throwOn } from './acting/balls.ts';
 import { begin, draw } from './acting/streak.ts';
 import { holdAt, swingAt, swingOn } from './acting/hammer.ts';
+import { runRockets } from './acting/rockets.ts';
 import { runShocks } from './acting/shock.ts';
 import { aftermath } from './breaking/aftermath.ts';
 import { goAlone } from './breaking/blast.ts';
@@ -26,6 +27,7 @@ export function step(world: World, press?: Point | null, drawn: readonly Point[]
   if (held && world.run.begun !== null && !world.run.over) holdAt(world, held);
   for (const to of drawn) draw(world, to);
   runShocks(world);
+  runRockets(world);
   move(world);
   movePlates(world);
   aftermath(world);
