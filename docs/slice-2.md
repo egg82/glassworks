@@ -172,7 +172,7 @@ A way to hang and a kind of glass can come with the same pane, and share its fir
 | **Nest** | Three bottles, one inside another, each in a colour of its own. What breaks the outer one lets the next out whole, and it falls on or flies on. One blow never takes two of them, however hard. A fall takes the outer one, and nearly always leaves the other two for the hammer. It pays once, when the last one breaks |
 | **Lantern** | Its handle comes off first and stays on the rope |
 | **Oil lamp** | The thin chimney pops, and the heavy foot falls on. Fire that is aimed at it lights it instead (see Oil lamps) |
-| **Snowflakes** | Small, flat and clear, two or three on a fine thread that fire doesn't part, close beside what hangs. Any touch sets one off with a small bang, and that sets off the next. They pay nothing, and never keep a room open |
+| **Snowflakes** | Small, flat and clear, two or three on a fine thread that fire doesn't part, close beside what hangs. Any touch sets one off with a small bang, and that sets off the next. They pay nothing, and never keep a room open. After their first room they are in about every second one |
 | **Paperweight** | A small solid ball, the heaviest for its size. The hammer drives it across the floor through other glass. It stands two blows, cracking further with each, and the third finishes it. It never hangs in a clash |
 
 They are data on Hanging and Breaking, like those there now. One that needs a rule of its own is the wrong one. The long tube is an

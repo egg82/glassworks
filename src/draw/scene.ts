@@ -7,6 +7,7 @@ import { SHAPES } from '../rules/moving/shape.ts';
 import { endAt } from '../rules/hanging/ropes.ts';
 import type { Glass, Mass, World } from '../rules/world.ts';
 import { drawBalls, drawHeaps, IN_ROW } from './balls.ts';
+import { drawFlake } from './flakes.ts';
 import { drawOil } from './lamps.ts';
 import { placeOn, poseOf, ropePath, type Pose } from './pose.ts';
 import { drawPegs } from './pegs.ts';
@@ -57,6 +58,11 @@ function ropes(props: Props, world: World, part: number): void {
       props.chain(links);
       // a ring at its foot, to take hold of what it carries
       props.disc(...links.at(-1)!, 11, COLOUR.iron, 1);
+      continue;
+    }
+    if (r.wire) {
+      const path = ropePath(r, part);
+      props.wire(...path[0]!, ...path.at(-1)!);
       continue;
     }
     const thick = [r.a.on, r.b.on].some(m => world.glass.some(g => g === m && weightOf(g)));
@@ -175,8 +181,9 @@ function drawThings(stage: Stage, world: World, part: number, broken: Broken, fi
     vessels.whole(g, at, ends, fires?.warmthOf(g.id), flash?.litOf(g));
     if (sheet) vessels.cracked(g, at, sheet, world.step + part, ends);
   };
-  poses.filter(([g]) => !LET_OUT.has(g.kind)).forEach(glass);
+  poses.filter(([g]) => !LET_OUT.has(g.kind) && !GLASS[g.kind].flat).forEach(glass);
   stage.layer();
+  for (const [g, at] of poses) if (GLASS[g.kind].flat) drawFlake(props, g, at, world.step + part, fires?.sparks.calm());
   for (const [g, at] of poses) if (NECKED.has(g.kind)) collar(props, g, at);
   wound(props, world, part);
   joints(props, world, part);
