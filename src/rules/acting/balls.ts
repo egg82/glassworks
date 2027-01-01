@@ -1,4 +1,5 @@
 import { BALL } from '../../data/balls.ts';
+import { GLASS } from '../../data/glass.ts';
 import { DT, GRAVITY, STEPS_PER_SECOND } from '../../data/motion.ts';
 import { PLAY } from '../../data/room.ts';
 import { touch } from '../moving/touch.ts';
@@ -14,7 +15,7 @@ export function spill(world: World, jar: Glass): void {
 
 /** Throws one so that it passes a place at full speed, or passes the glass there, where that will have swung to by then. */
 function toss(world: World, x: number, y: number): void {
-  const pointer = { round: true, x, y, r: BALL.r } as const, at = world.glass.filter(g => !g.going && g.placed.some(o => touch(o, pointer)));
+  const pointer = { round: true, x, y, r: BALL.r } as const, at = world.glass.filter(g => !g.going && !GLASS[g.kind].notGlass && g.placed.some(o => touch(o, pointer)));
   const [first] = at.sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y)), t = COMES * DT;
   const to: Point = [x + (first?.vx ?? 0) * t, y + (first?.vy ?? 0) * t], dx = to[0] - BALL.from[0], dy = to[1] - BALL.from[1], far = Math.hypot(dx, dy) || 1;
   const vx = (dx / far) * BALL.speed, vy = (dy / far) * BALL.speed, sx = to[0] - vx * t, sy = to[1] - vy * t + (GRAVITY * t * t) / 2;

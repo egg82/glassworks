@@ -25,11 +25,11 @@ function distance(g: Glass, x: number, y: number): number {
 /** `x` and `y` are the place on the glass that the player aimed at, which has moved along with it. */
 interface Aimed { glass: Glass; inside: boolean; off: number; x: number; y: number }
 
-/** What a swing at a place would hit, nearest first. */
-function aimed(world: World, x: number, y: number): Aimed[] {
+/** What glass a swing at a place would hit, nearest first, or what else. */
+function aimed(world: World, x: number, y: number, glass = true): Aimed[] {
   const found: Aimed[] = [];
   for (const g of world.glass) {
-    if (g.going || g.y + SHAPES[g.kind].foot <= HAMMER_LINE) continue;
+    if (g.going || !GLASS[g.kind].notGlass !== glass || g.y + SHAPES[g.kind].foot <= HAMMER_LINE) continue;
     place(SHAPES[g.kind].outline, g.placed, g);
     const still = g.free && Math.hypot(g.vx, g.vy) < AIM.stillBelow, ago = still ? [0] : SEEN;
     const seen = ago.map((t): Point => [x + g.vx * t, y + g.vy * t]).find(p => g.placed.some(o => holds(o, ...p)));
@@ -59,7 +59,7 @@ function strike(world: World, { glass: g, inside, x, y }: Aimed): Point {
 }
 
 function swing(world: World, x: number, y: number, again = HOLDS_AFTER): void {
-  const struck = aimed(world, x, y), [met = [x, y]] = struck.map(a => strike(world, a));
+  const found = aimed(world, x, y), struck = found.length ? found : aimed(world, x, y, false), [met = [x, y]] = struck.map(a => strike(world, a));
   world.hammer = { rest: REST_STEPS, kept: null, holds: Math.ceil(again / DT) };
   if (world.kit.shock) sendShock(world, ...met, world.kit.shock, struck.map(a => a.glass.id));
   world.events.push({ type: 'swung', x: met[0], y: met[1], struck: struck.map(a => a.glass) });
