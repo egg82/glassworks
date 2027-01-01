@@ -16,6 +16,8 @@ In most of them the rules sit apart from the drawing (`sim.js`, `rules.js`), so 
 - **Latch every press.** A tap between two frames counts; never poll a "down" flag.
 - **Saved games still load after an update.** This is a kept test.
 - **Reduced motion removes movement, never information.** No full-screen flashes.
+- **Flashes stay within WCAG 2.3.1,** at full motion too: what flashes more than three times in any second, by a tenth of full brightness or in
+  saturated red, covers less than a quarter of any 341 by 256 pixels of a picture 1600 wide. A spot or an edge that flickers isn't over it.
 - **One set of lights, and everything in the room uses it:** glass, tools, traps and stone, drawn by the same path. In the toys
   the tools and traps are painted flat on top of a lit room, and the owner noticed they don't belong.
 - **Static types, checked in CI.**
