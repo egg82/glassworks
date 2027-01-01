@@ -35,7 +35,7 @@ first run is over in about ten seconds.
   pieces tied to each other, so that there is a choice of rope.
 - **Every pane that is begun after the first hangs one piece more,** whichever it is. More hooks and Big glass add to that. So nobody is left in
   thin rooms, and every pane is seen as a fuller room.
-- Thick glass and the giant still come with Big glass. The first room with the still hangs little else, so that it is a moment.
+- Thick glass and the giant still come with Big glass. The first room with the still is as full as any other, so a pane never makes the next run pay less.
 - How glass breaks, the fall and the hammer are never held back.
 
 ## Earning

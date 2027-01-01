@@ -89,6 +89,12 @@ No music during a run.
   too; neither hammer always the better one; every pane can be bought in any order that the window allows.
 - **On the target laptop:** it holds 60 frames a second, and the owner says whether it runs hot.
 
+## Not known yet
+
+**How long the workshop lasts.** A bot fills the eleven panes of slice 2 in 27 to 34 runs, and only 5 to 7 minutes of that are play. A person takes longer, and
+nobody has timed one. The save knows it, and P shows it. If a person is far from an hour with seventeen panes, more runs at the same pay are not the answer: there has
+to be more to see and do, or the workshop is a shorter place and the hour is the first two places together.
+
 ## For the owner to argue with
 
 - Six panes that all do something, or the full nine with some small ones among them?
