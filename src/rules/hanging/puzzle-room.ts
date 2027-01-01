@@ -230,8 +230,10 @@ export function* roomInBits(seed: number, kit: Kit, clockRuns = false, { owes: a
     }
     Object.assign(w, { glass: [], ropes: [], joints: [], knots: [], racks: [], pegs: [] });
     const noPegs = rig(w, choices, needsPegs ? here : { ...here, crystal: 0 }, owed, without, hung);
-    if (noPegs && here.anvil && needsPegs && !hasPlace(w, seed, i < TOWER_TRIES)) continue;
-    if (noPegs && mayHavePegs(w, noPegs, leastPegs) && (yield* hangsWell(w, noPegs, leastPegs)) && placePegs(w, noPegs, leastPegs)) break;
+    // it is looked for again at the end, as a peg can have got its place
+    const anvilFits = () => !here.anvil || !needsPegs || hasPlace(w, seed, i < TOWER_TRIES);
+    if (noPegs && !anvilFits()) continue;
+    if (noPegs && mayHavePegs(w, noPegs, leastPegs) && (yield* hangsWell(w, noPegs, leastPegs)) && placePegs(w, noPegs, leastPegs) && anvilFits()) break;
   }
   const rings = placeCrystal(w, here.crystal);
   dealColours(w, owes);
