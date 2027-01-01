@@ -3,7 +3,8 @@
 The third playable piece. It answers one question: **would you play for an hour?** The workshop's window can be finished, the finish is worth
 working for, and around it there is a real game: a menu, settings, sounds chosen by ear and a save that can be kept.
 
-**Status: proposed. Nothing here is agreed, and no game code is written for it yet.** What is settled for the whole game is in
+**Status: partly agreed.** Fireworks, Second helping and the way the glass drops in are agreed. The rest is proposed, and no
+game code is written for it until the owner has tried the page with the switches. What is settled for the whole game is in
 `docs/decisions.md`, and how panes, parts and prices work is in `docs/slice-2.md`. Numbers are guesses.
 
 ## In and out
@@ -35,7 +36,7 @@ such games call filler.
 
 - **Fireworks are agreed,** with one bottle to a room. They turn the hammer round: until now it only tidies up below. With rockets a blow on the floor brings glass down from above, and a
   mage with fireworks needs no explaining.
-- **Second helping is agreed.** It mends a fault of the later workshop:** the stronger the player gets, the sooner a run is over. It comes once in a run, the clock
+- **Second helping is agreed.** It mends a fault of the later workshop: the stronger the player gets, the sooner a run is over. It comes once in a run, the clock
   isn't wound up for it, and whoever wants a short run can stop as always.
 - **It drops in from above, on ropes that give a little** (see The glass drops in).
 - **Two hammers to wear,** as there are two fires. So late in the workshop the player picks a fire and a hammer that go together.
