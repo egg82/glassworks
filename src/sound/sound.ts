@@ -3,7 +3,7 @@
 import { GLASS } from '../data/glass.ts';
 import { BURNERS } from '../data/room.ts';
 import type { RuleEvent, World } from '../rules/world.ts';
-import { bang, crack, hit, knock, pop, snap, snapGlass, swish, thump } from './blows.ts';
+import { bang, crack, hit, knock, pop, snap, snapGlass, splat, swish, thump } from './blows.ts';
 import { breath, cough, lastBreath, splash, whoomp } from './flame.ts';
 import { PaneSounds } from './panes.ts';
 import { Pile } from './pile.ts';
@@ -92,6 +92,7 @@ export class Sound {
         if (GLASS[event.glass.kind].goesOff) pop(voices, event.chain, panAt(event.glass.x));
         else this.smashes.play(GLASS[event.glass.kind].weight, event.chain, panAt(event.glass.x), event.blow.speed);
         if (event.glass.balls) spill(voices, panAt(event.glass.x));
+        if (GLASS[event.glass.kind].liquid) splat(voices, panAt(event.glass.x));
         break;
       case 'land':
         thump(voices, Math.min(1, event.speed / 1900), panAt(event.x));
