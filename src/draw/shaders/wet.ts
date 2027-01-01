@@ -9,7 +9,7 @@ in vec2 p,q;in vec4 k;in vec3 c;out vec2 P,l;flat out vec4 K;flat out vec3 C;
 void main(){P=p;l=q;K=k;C=c;gl_Position=vec4(P*uMap.xy+uMap.zw,0,1);}`;
 
 /** Bright places are held down, so that it is never what shines most in the room. */
-const HELD = 'vec3 held(vec3 c){return c/(1.+.9*max(c.r,max(c.g,c.b)));}';
+const HELD = 'vec3 held(vec3 c){return c/(1.+.5*max(c.r,max(c.g,c.b)));}';
 
 /**
  * K in glass: 0, its kind, how high in the room the liquid stands, and its turn. In a splash: what it is on, as in `Wet.ellipse`, its layer, and how near
@@ -25,7 +25,7 @@ void inGlass(){
   float z=sqrt(max(0.,1.-u*u)),s=sin(K.w),t=cos(K.w);vec3 N=normalize(vec3(u*t*.7,u*s*.7,z+.4)),at=vec3(P,z*r);
   // light goes some way into it, so its dark side is never as dark as a stone's would be
   vec3 c=C*(lightOn(at,N,1.)*.8+lightAround(at)*.25);
-  c*=1.+.3*smoothstep(5.,1.,under);o=vec4(held(c)*.54*a,a);}
+  c*=1.+.3*smoothstep(5.,1.,under);o=vec4(held(c)*.46*a,a);}
 void main(){
   if(K.x<.5){inGlass();return;}
   // the edge wanders by where it is in the room, so that it is the same for all that overlap there
@@ -38,7 +38,8 @@ void main(){
   N=normalize(N);vec3 c=C*(lightOn(at,N,1.)*.75+lightAround(at)*.2);
   // it shines a little, in long soft patches
   if(K.x<1.5)c+=lightAround(at)*.3*smoothstep(-.15,.45,w.y);
-  o=vec4(held(c)*(K.y<.5?.3:K.y<1.5?.62:.72)*a,a);}`;
+  // white takes a strong colour less than the floor round it does
+  c=mix(c,vec3(dot(c,vec3(.3,.5,.2))),.35);o=vec4(held(c)*(K.y<.5?.25:K.y<1.5?.5:.58)*a,a);}`;
 
 /** What is in the air, where drops that are near each other run into one. S: how much there is at each place. */
 export const AIR_FRAGMENT = `
