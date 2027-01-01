@@ -25,6 +25,7 @@ const CORNERS = [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]] as const;
 const BELLY = [6, 13, 0] as const;
 /** A soda bottle has no ribs on its neck and round its shoulder, where its name would be. */
 const PLAIN = [[-65.5, -36, CUT.smooth], [-10, 12, CUT.smooth]] as const;
+const LAVA_METAL = [[-89, -65, CUT.metal], [25, 87, CUT.metal]] as const;
 /** How thick each kind's wall and foot are, and how it is cut (see CUT), but for the heights in `save`. A foot below 0 is open. */
 const MAKE: Record<(typeof KIND_NAMES)[number], readonly [wall: number, foot: number, cut: number, save?: readonly (readonly [from: number, to: number, cut: number])[]]> = {
   bulb: [2.6, 3, 0], flask: [3.4, 8, 0], wine: [3.6, 12, 0], float: [4, 5, 0], bottle: [4, 9, 0], decanter: [6, 14, 5],
@@ -39,6 +40,7 @@ const MAKE: Record<(typeof KIND_NAMES)[number], readonly [wall: number, foot: nu
   nest: [3, 6, 0], nestSecond: [3, 5, 0], nestLast: [2.6, 4, 0],
   bottleNeck: [4, -20, 0], bottleBody: [4, 9, 0], milk: [4, 9, 0], milkBody: [4, 9, 0], stopper: [60, 0, 5], decanterBody: [6, 14, 5],
   sodaBottle: [3.4, 9, CUT.ribs, [[-77, -65.5, CUT.tin], ...PLAIN]], sodaOpen: [3.4, 9, CUT.ribs, PLAIN], sodaCap: [60, 0, CUT.capFace],
+  lavaLamp: [3, 61, 0, LAVA_METAL], lavaBody: [3, 3, 0, LAVA_METAL], lavaFoot: [60, 0, CUT.metal],
   belly: BELLY, crown: BELLY, brow: BELLY, hip: BELLY, keel: BELLY, cheek: BELLY, neck: [3, 0, 0], beak: [3, 0, 0], arm: [3, 4, 0], ring: [9, 0, 0], flake: [60, 0, 0],
 };
 

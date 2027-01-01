@@ -1,14 +1,15 @@
 import { KIND_NAMES } from '../../data/glass.ts';
 import { FLOOR } from '../../data/room.ts';
+import { BENDS } from './glass.ts';
 import { f } from './sides.ts';
 
-/** One vertex: its place in the room, its place in the shape, what it is (see FRAGMENT), and its colour. */
-export const WET_SIZES = [2, 2, 4, 3];
-export const WET_NAMES = ['p', 'q', 'k', 'c'];
+/** One vertex: its place in the room, its place in the shape, what it is (see FRAGMENT), its colour, and in glass what its lumps are among, with a number of the piece's own, or 0 if it has none. */
+export const WET_SIZES = [2, 2, 4, 3, 4];
+export const WET_NAMES = ['p', 'q', 'k', 'c', 'e'];
 
 export const WET_VERTEX = `
-in vec2 p,q;in vec4 k;in vec3 c;out vec2 P,l;flat out vec4 K;flat out vec3 C;
-void main(){P=p;l=q;K=k;C=c;gl_Position=vec4(P*uMap.xy+uMap.zw,0,1);}`;
+in vec2 p,q;in vec4 k;in vec3 c;in vec4 e;out vec2 P,l;flat out vec4 K,E;flat out vec3 C;
+void main(){P=p;l=q;K=k;C=c;E=e;gl_Position=vec4(P*uMap.xy+uMap.zw,0,1);}`;
 
 /** How far outside its edge a place still counts as near what lies there, and from there to where it is as deep as it gets, in play units. */
 const LOW = '4.', SPAN = '14.';
@@ -21,16 +22,31 @@ const HELD = 'vec3 held(vec3 c){return c/(1.+.5*max(c.r,max(c.g,c.b)));}';
  * only adds to how much there is at a place, in red. On the floor and the walls it leaves how far inside its edge a place is, in red and in green, for LAID.
  */
 export const WET_FRAGMENT = `
-in vec2 P,l;flat in vec4 K;flat in vec3 C;uniform sampler2D F;out vec4 o;
+in vec2 P,l;flat in vec4 K,E;flat in vec3 C;uniform sampler2D F;out vec4 o;
 ${HELD}
+float hollow(float y){return texture(F,vec2((y+110.)/220.,(K.y+.5)/${KIND_NAMES.length}.)).y;}
+/** Lumps with clear edges, as they look once the glass has bent them. Each keeps to its own time, so no two bob together. */
+vec3 lumps(float r){
+  float u=l.x/(r+14.);for(int i=0;i<4;i++)u=l.x/(r+${BENDS});
+  vec2 q=vec2(u*r,l.y);float t=uPicture.w,d;
+  d=min(20.-q.y+2.*sin(q.x*.13+t*.3),60.);
+  for(int i=0;i<4;i++){
+    float n=float(i),y=mix(16.,-54.,.5+.5*sin(t*(.16+.03*n)+E.w*3.+n*1.7)),R=(.44+.2*h1(vec2(n,E.w)))*hollow(y),s=.06*sin(t*.5+n*2.);
+    vec2 v=q-vec2((hollow(y)-R)*.75*sin(t*(.11+.02*n)+n*2.1+E.w),y);float e=length(v*vec2(1.+s,1.-s-.12))-R,h=clamp(.5+.5*(d-e)/3.,0.,1.);
+    d=mix(d,e,h)-3.*h*(1.-h);
+  }
+  float low=smoothstep(-64.,25.,q.y),in_=smoothstep(.7,-.7,d),deep=smoothstep(0.,-9.,d);
+  return mix(E.rgb*(.25+.9*low),mix(C,vec3(1.,.6,.1),deep*(.2+.6*low))*(.75+.35*low),in_);
+}
 void inGlass(){
-  float r=texture(F,vec2((l.y+110.)/220.,(K.y+.5)/${KIND_NAMES.length}.)).y,u=clamp(l.x/max(r,1.),-1.,1.),under=P.y-K.z;
+  float r=hollow(l.y),u=clamp(l.x/max(r,1.),-1.,1.),under=P.y-K.z;
   // the glass bends what is behind it outward, so this goes on past the glass, where nothing shows it
   float a=step(1.,r)*clamp((r*1.7-abs(l.x))*.8,0.,1.)*clamp(under*.6+.5,0.,1.);if(a<=0.)discard;
   float z=sqrt(max(0.,1.-u*u)),s=sin(K.w),t=cos(K.w);vec3 N=normalize(vec3(u*t*.7,u*s*.7,z+.4)),at=vec3(P,z*r);
   // light goes some way into it, so its dark side is never as dark as a stone's would be
   vec3 c=C*(lightOn(at,N,1.)*.8+lightAround(at)*.25);
   c*=1.+.3*smoothstep(5.,1.,under);
+  if(E.w>0.)c=lumps(r)*.95;
   // The glass is brightest at its outline and doubles what is behind it, so what shows there is held down, or the two together would glow.
   c/=1.+.7*max(c.r,max(c.g,c.b));o=vec4(c*.46*(1.-.8*smoothstep(.75,1.25,abs(l.x)/max(r,1.)))*a,a);}
 void main(){

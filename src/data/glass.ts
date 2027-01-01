@@ -15,18 +15,26 @@ export const COLOURS: readonly { glass: Rgb; fleck: Rgb }[] = [
   { glass: [0.5, 0.71, 0.74], fleck: [0.68, 0.88, 0.92] }, // pale sea blue
   { glass: [0.7, 0.75, 0.76], fleck: [0.86, 0.94, 1] }, // clear
   { glass: [0.38, 0.78, 0.46], fleck: [0.62, 0.98, 0.72] }, // soda green
+  { glass: [0.93, 0.5, 0.38], fleck: [1, 0.7, 0.5] }, // lamp rose
 ];
-/** Glass with no colour of its own, and the pale green of a soda bottle. No room is dealt these: they are for kinds with a colour of their `own`. */
-export const CLEAR_GLASS = 11, SODA_GREEN = 12;
-export const UNDEALT: readonly number[] = [CLEAR_GLASS, SODA_GREEN];
+/** Glass with no colour of its own, the pale green of a soda bottle and the rose of a lava lamp. No room is dealt these: they are for kinds with a colour of their `own`. */
+export const CLEAR_GLASS = 11, SODA_GREEN = 12, LAMP_ROSE = 13;
+export const UNDEALT: readonly number[] = [CLEAR_GLASS, SODA_GREEN, LAMP_ROSE];
 
 /** The colour of the glass that stands inside glass of each colour, by number. Going in twice gives three colours, all different. */
-export const COLOUR_INSIDE: readonly number[] = [5, 3, 6, 7, 1, 1, 5, 4, 1, 3, 0, 10, 11];
+export const COLOUR_INSIDE: readonly number[] = [5, 3, 6, 7, 1, 1, 5, 4, 1, 3, 0, 10, 11, 5];
 
 export type GlassClass = 'thin' | 'middle' | 'thick';
 
 /** What is in a piece, only for looks: its colour, and the height on the profile that it is filled up to. What is spilt of one liquid runs together. */
-export interface Liquid { colour: Rgb; upTo: number }
+export interface Liquid {
+  colour: Rgb;
+  upTo: number;
+  /** The height it goes down to, if that isn't the foot of the piece. */
+  downTo?: number;
+  /** In the glass it is big slow lumps, lit from below, that rise and sink among something darker. */
+  lumps?: { among: Rgb };
+}
 
 export interface GlassKind {
   class: GlassClass;
@@ -114,6 +122,10 @@ const soda = { class: 'thin', weight: 0.8, toughness: 340, scale: 1, profile: SO
 /** What isn't glass stands no blow of the hammer and every fall, so it rolls or lies where it ends up. */
 const tough = { class: 'thin', toughness: 340, stands: 0, scale: 1, part: true } as const;
 const MILK: Liquid = { colour: [0.86, 0.84, 0.78], upTo: -27 };
+/** A cap, a body that widens downwards, and a foot with a waist. Both ends are metal. */
+const LAVA = [[-88, 0], [-87, 9], [-84, 10.5], [-66, 15], [-64, 14.5], [-40, 19], [-10, 25.5], [8, 29], [18, 30], [24, 28.5], [26, 29], [44, 20], [54, 17], [62, 19], [82, 32], [85, 32.5], [86, 0]] as const;
+const WAX: Liquid = { colour: [1, 0.34, 0.04], upTo: -64, downTo: 25, lumps: { among: [0.2, 0.004, 0.03] } };
+const lava = { class: 'middle', toughness: 550, scale: 1, profile: LAVA, own: LAMP_ROSE, liquid: WAX } as const;
 
 const kinds = {
   bulb: {
@@ -155,6 +167,7 @@ const kinds = {
     ...soda, after: 2, own: SODA_GREEN, profile: [[-76, 0], [-75.5, 9], [-73, 12.5], [-67, 14], [-66.2, 14], ...SODA.slice(1)],
     sheds: { off: 'sodaCap', leaves: 'sodaOpen', push: [320, 460], aside: [260, 460] },
   },
+  lavaLamp: { ...lava, after: 5, weight: 1.3, sheds: { off: 'lavaFoot', leaves: 'lavaBody', push: [160, 300] } },
   hourglass: {
     class: 'middle', after: 2, weight: 1.2, toughness: 700, scale: 1, profile: HOURGLASS,
     sheds: { off: 'hourglassTop', leaves: 'hourglassFoot', push: [240, 380] },
@@ -205,6 +218,8 @@ const kinds = {
   spout: { class: 'thin', weight: 0.2, toughness: 200, scale: 1, part: true, profile: [[-75, 26], [-60, 27], [-42, 24], [-22, 17], [12, 9.5], [70, 5], [75, 6]] },
   sodaOpen: { ...soda, part: true },
   sodaCap: { ...tough, weight: 0.1, ball: 14, profile: [[-84, 0], [-83, 5.2], [-80, 9.8], [-75, 13.1], [-70, 14], [-65, 13.1], [-60, 9.8], [-57, 5.2], [-56, 0]], keeps: [-84, -56] },
+  lavaBody: { ...lava, weight: 0.9, part: true, keeps: [-88, 26] },
+  lavaFoot: { ...tough, weight: 0.4, profile: LAVA, keeps: [26, 86] },
   lampChimney: { class: 'thin', weight: 0.2, toughness: 200, scale: 1, profile: LAMP, part: true, keeps: [-86, -14] },
   lampFoot: { class: 'middle', weight: 1.2, toughness: 550, scale: 1, profile: LAMP, part: true, keeps: [-14, 68] },
   lanternGrip: { ...rod(25, 0.1), arm: { kind: 'lanternLeft', at: [-28, 43], turn: 0.2, joint: [-20, 0] } },

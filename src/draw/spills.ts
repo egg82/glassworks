@@ -80,12 +80,12 @@ export class Spills {
     const { liquid, scale } = GLASS[g.kind], left = this.leftIn(g);
     if (!liquid || left <= 0.02) return;
     this.falls = true;
-    const at = poseOf(g, 1), p = PROFILES[g.kind], [, my] = SHAPES[g.kind].middle, top = p.foot - (p.foot - liquid.upTo) * left;
+    const at = poseOf(g, 1), p = PROFILES[g.kind], [, my] = SHAPES[g.kind].middle, foot = liquid.downTo ?? p.foot, top = foot - (foot - liquid.upTo) * left;
     if (this.calm()) return this.pour(g.x, left, liquid);
     // glass that breaks on the floor throws it up and out, and only a hard blow throws it far
     const low = g.y + SHAPES[g.kind].reach > FLOOR - 12, hard = 0.6 + Math.min(1.5, blow.speed / 700);
     for (let i = 0; i < TONGUES * left; i++) {
-      const y = between(top, p.foot - 8), [x, y0] = placeOn(at, between(-0.8, 0.8) * p.radius(y) * scale, (y - my) * scale);
+      const y = between(top, foot - 8), [x, y0] = placeOn(at, between(-0.8, 0.8) * p.radius(y) * scale, (y - my) * scale);
       const dx = x - blow.x + (g.x - blow.x) * 0.4, dy = y0 - blow.y + (g.y - blow.y) * 0.4, long = Math.hypot(dx, dy) + 12, f = between(120, 560) * hard;
       const vx = (dx / long) * f + between(-130, 130), vy = low ? -between(120, 680) : (dy / long) * f - between(0, 190), vd = between(-0.75, 0.25) * Math.random() * 620;
       for (let j = 0; j < DROPS; j++) {
@@ -134,7 +134,7 @@ export class Spills {
     this.left.set(g, KEEPS + (1 - KEEPS) * next);
     const { scale } = GLASS[g.kind], of = GLASS[g.kind].liquid!, p = PROFILES[g.kind], [mx, my] = SHAPES[g.kind].middle, mark = g.marks[0];
     // from where it was struck, or as low down as makes it worth seeing
-    const y = Math.min(p.foot - 14, Math.max(mark?.y ?? 0, 16)), side = (mark?.x ?? 1) < 0 ? -1 : 1;
+    const y = Math.min((of.downTo ?? p.foot) - 14, Math.max(mark?.y ?? 0, 16)), side = (mark?.x ?? 1) < 0 ? -1 : 1;
     for (this.owed += (share - next) * DRIPS; this.owed >= 1; this.owed--) {
       const [x, y0] = placeOn(poseOf(g, 1), (side * p.radius(y) - mx) * scale, (y - my) * scale), r = between(3.5, 5.5);
       if (this.calm()) this.stain({ x: g.x + between(-40, 40), y: 0, d: between(-26, 4), r: r * 3.6, runs: 0, age: 0, slow: 0.9, of });

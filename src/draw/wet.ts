@@ -4,6 +4,7 @@ import { SHAPES } from '../rules/moving/shape.ts';
 import type { Glass } from '../rules/world.ts';
 import { Batch, compile, discard, FULL, into, square, target, use, type GL, type Program, type Target } from './gl.ts';
 import { placeOn, type Pose } from './pose.ts';
+import { seedOf } from './vessels.ts';
 import { LIBRARY } from './shaders/library.ts';
 import { AIR_FRAGMENT, LAID_FRAGMENT, LAID_VERTEX, WET_FRAGMENT, WET_NAMES, WET_SIZES, WET_VERTEX } from './shaders/wet.ts';
 
@@ -33,18 +34,18 @@ export class Wet {
   fill(g: Glass, at: Pose, left: number): void {
     const { liquid, scale } = GLASS[g.kind];
     if (!liquid || left <= 0) return;
-    const p = PROFILES[g.kind], [mx, my] = SHAPES[g.kind].middle, k = scale * (at.size ?? 1), deep = (p.foot - liquid.upTo) * left;
-    const top = at.y - ((deep - p.foot + my) * Math.abs(Math.cos(at.a)) + p.widest * (1.6 * left - 1) * Math.abs(Math.sin(at.a))) * k;
+    const p = PROFILES[g.kind], [mx, my] = SHAPES[g.kind].middle, k = scale * (at.size ?? 1), foot = liquid.downTo ?? p.foot, deep = (foot - liquid.upTo) * left;
+    const top = at.y - ((deep - foot + my) * Math.abs(Math.cos(at.a)) + p.widest * (1.6 * left - 1) * Math.abs(Math.sin(at.a))) * k;
     for (const [i, j] of CORNERS) {
       const x = i * p.widest * 1.7, y = j < 0 ? p.top : p.foot;
-      this.batch.add(...placeOn(at, (x - mx) * scale, (y - my) * scale), x, y, 0, KIND_NAMES.indexOf(g.kind), top, at.a, ...liquid.colour);
+      this.batch.add(...placeOn(at, (x - mx) * scale, (y - my) * scale), x, y, 0, KIND_NAMES.indexOf(g.kind), top, at.a, ...liquid.colour, ...(liquid.lumps?.among ?? [0, 0, 0]), liquid.lumps ? 1 + seedOf(g) : 0);
     }
   }
 
   /** Part of a splash, for `lay` or `splash`. `on` is 1 for the floor, 2 for a wall and 3 for the air, and `size` how far it is from the middle to its edge, the long way. */
   ellipse(x: number, y: number, rx: number, ry: number, turn: number, on: 1 | 2 | 3, size: number): void {
     const reach = on < 3 ? WOBBLES + SHADE / size : WOBBLES, c = Math.cos(turn) * reach, s = Math.sin(turn) * reach;
-    for (const [i, j] of CORNERS) this.batch.add(x + i * rx * c - j * ry * s, y + i * rx * s + j * ry * c, i * reach, j * reach, on, size, 0, turn, 0, 0, 0);
+    for (const [i, j] of CORNERS) this.batch.add(x + i * rx * c - j * ry * s, y + i * rx * s + j * ry * c, i * reach, j * reach, on, size, 0, turn, 0, 0, 0, 0, 0, 0, 0);
   }
 
   /** Whether what was laid last of a liquid still fits the picture. */
