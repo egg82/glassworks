@@ -10,6 +10,7 @@ import { Shared, type Glow } from './shared.ts';
 import type { Shards } from './shards.ts';
 import { Vessels } from './vessels.ts';
 import { viewFor, type View } from './view.ts';
+import { Wet } from './wet.ts';
 
 const NO_WAVES = new Array<number>(16).fill(0);
 
@@ -23,6 +24,7 @@ export class Stage {
   readonly props: Props;
   readonly vessels: Vessels;
   readonly pile: Pile;
+  readonly wet: Wet;
   private gl: GL;
   private shared: Shared;
   private programs: Record<'paint' | 'light' | 'blur' | 'copy' | 'grade', Program>;
@@ -41,6 +43,7 @@ export class Stage {
     this.props = new Props(gl);
     this.vessels = new Vessels(gl);
     this.pile = new Pile(gl);
+    this.wet = new Wet(gl, this.vessels.profiles);
   }
 
   /** Fits the picture to a window, given in page pixels, and paints the room again for it. */
@@ -81,6 +84,7 @@ export class Stage {
     into(gl, t.room); // glass that stands in the pile shows it behind
     this.pile.draw(glow.seconds);
     inside?.();
+    this.wet.flush();
     this.props.flush();
     gl.bindTexture(gl.TEXTURE_2D, t.room.textures[0]!);
     gl.generateMipmap(gl.TEXTURE_2D);
