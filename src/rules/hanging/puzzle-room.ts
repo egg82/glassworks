@@ -78,14 +78,15 @@ function deal(dice: Dice, sets: readonly SetName[], kit: Kit, owed: readonly New
   const classOf = (s: Slot) => classes.get(s) ?? 'thin', every = kindsFor(kit).filter(k => !without.includes(k)), brought = broughtKinds(kit).filter(k => !without.includes(k));
   const rest = brought.filter(k => hung.includes(k) && !owed.includes(k)), kinds = rest.length < brought.length ? every.filter(k => !rest.includes(k)) : every;
   const fits = (k: KindName, s: Slot) => GLASS[k].class === classOf(s) && !s.without.includes(k);
+  const another = (k: KindName) => !GLASS[k].alone || all.every(s => s.kind !== k);
   for (const s of all) {
-    const may = kinds.filter(k => fits(k, s));
-    s.kind = pick(dice, may.length ? may : every.filter(k => fits(k, s)));
+    const may = kinds.filter(k => fits(k, s) && another(k));
+    s.kind = pick(dice, may.length ? may : every.filter(k => fits(k, s) && another(k)));
   }
   // a place that one of these has got goes to nothing else
   const promised = new Set<Slot>();
   const promise = (k: KindName) => {
-    const place = all.find(s => fits(k, s) && !promised.has(s));
+    const place = all.find(s => fits(k, s) && !promised.has(s) && (s.kind === k || another(k)));
     if (!place) return false;
     place.kind = k;
     promised.add(place);
