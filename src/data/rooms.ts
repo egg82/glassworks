@@ -50,3 +50,6 @@ export const SETS = {
   /** Two thick ones: the height of their ties, how far out the near side of each is held and how much further its short rope is tied, how far below the beam the ring is, and the thin glass: how far from the middle, and where its feet hang. The short ropes are long enough that a fireball at the upper half of one leaves the piece's other rope alone. */
   clash: { tieAt: [245, 250], aside: 205, tiedAside: 80, below: 10, between: 70, feet: [480, 530] },
 } as const;
+
+/** The new kinds of glass that have rooms of their own, by their names in the kit. */
+export const NEW_GLASS = ['crystal'] as const;

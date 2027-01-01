@@ -4,6 +4,7 @@ import type { Crossbow } from './acting/crossbow.ts';
 import type { Rocket } from './acting/rockets.ts';
 import type { Ringing } from './breaking/ring.ts';
 import type { Helping } from './hanging/helping.ts';
+import type { Lead } from './hanging/turns.ts';
 import type { HeldSheet } from './breaking/held.ts';
 import type { Mesh } from './breaking/mesh.ts';
 import type { RuleEvent } from './events.ts';
@@ -240,6 +241,8 @@ export interface World {
   settles?: number;
   /** The set pieces that this room was hung from, first to last. */
   sets: readonly string[];
+  /** The new kind of glass whose room this is, or null in the workshop's own. */
+  leads: Lead;
 }
 
 export const emptyWorld = (seed: number, kit = KIT): World =>
@@ -247,5 +250,5 @@ export const emptyWorld = (seed: number, kit = KIT): World =>
     kit,
     dice: { state: seed >>> 0 }, step: 0, glass: [], knots: [], racks: [], plates: [], pegs: [], spikes: null, ropes: [], joints: [], bolts: [], fire: 'bolt', stroke: null, balls: [], steel: { left: 0, rest: 0, kept: null }, heat: fullHeat(kit),
     run: { begun: null, hung: 0, smashed: 0, earned: 0, out: false, quiet: 0, over: null }, hammer: { rest: 0, kept: null, holds: 0 },
-    events: [], touching: [], nextId: 0, sets: [],
+    events: [], touching: [], nextId: 0, sets: [], leads: null,
   });
