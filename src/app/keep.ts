@@ -1,7 +1,7 @@
 import { readSaved, type Saved } from '../rules/paying/saved.ts';
 
 /** Saves from before panes came in parts are under `glassworks`. They are left alone. */
-export const NAME = 'glassworks-parts';
+const NAME = 'glassworks-parts';
 /** The last save that could not be read is put aside here, since the new game writes over it. Nothing reads it back. */
 const UNREAD = `${NAME}-unread`;
 
@@ -37,6 +37,13 @@ export class Keep {
     if (this.refused || text === this.written) return;
     this.written = text;
     this.write(NAME, text);
+  }
+
+  /** Puts another save in the place of this one, or none. Nothing is written after it, since the page is loaded again. */
+  replace(saved: Saved | null): void {
+    if (saved) this.write(NAME, JSON.stringify(saved));
+    else localStorage.removeItem(NAME);
+    this.refused = true;
   }
 
   private write(name: string, text: string): void {

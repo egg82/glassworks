@@ -82,19 +82,19 @@ export class Jolt {
     this.waves = this.waves.filter(w => w.age < WAVE_LASTS);
   }
 
-  /** How the picture is moved for one frame. It is drawn a little larger while it shakes, so no edge shows. */
-  view(calm: boolean): { zoom: number; shake: [number, number]; waves?: number[] } {
-    if (calm) return { zoom: 1, shake: [0, 0] };
-    const waves = this.rings();
-    if (this.shake < 0.05) return { zoom: 1 - this.lurch * 0.014, shake: [0, 0], waves };
-    const off = () => (Math.random() - 0.5) * this.shake;
-    return { zoom: 1 - this.lurch * 0.014 - Math.min(0.008, this.shake * 0.0026), shake: [off(), off()], waves };
+  /** How the picture is moved for one frame, by a `share` of what it was thrown. It is drawn a little larger while it shakes, so no edge shows. */
+  view(calm: boolean, share = 1): { zoom: number; shake: [number, number]; waves?: number[] } {
+    if (calm || !share) return { zoom: 1, shake: [0, 0] };
+    const waves = this.rings(share), shake = this.shake * share, lurch = this.lurch * share;
+    if (shake < 0.05) return { zoom: 1 - lurch * 0.014, shake: [0, 0], waves };
+    const off = () => (Math.random() - 0.5) * shake;
+    return { zoom: 1 - lurch * 0.014 - Math.min(0.008, shake * 0.0026), shake: [off(), off()], waves };
   }
 
   /** Four numbers to a ring: its middle, how far out it is, and how hard it bends, which dies away. */
-  private rings(): number[] {
+  private rings(share: number): number[] {
     const out = new Array<number>(MOST_WAVES * 4).fill(0);
-    this.waves.forEach((w, i) => out.splice(i * 4, 4, w.x, w.y, w.age * WAVE_SPEED, w.size * (1 - w.age / WAVE_LASTS) ** 2));
+    this.waves.forEach((w, i) => out.splice(i * 4, 4, w.x, w.y, w.age * WAVE_SPEED, share * w.size * (1 - w.age / WAVE_LASTS) ** 2));
     return out;
   }
 }

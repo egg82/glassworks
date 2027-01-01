@@ -38,6 +38,15 @@ export class Sound {
 
   mute(on: boolean): void { this.voices.mute(on); }
 
+  /** Levels as the player sets them, from 0 to 100. They are squared, so that half way sounds like half. */
+  level(all: number, glass: number, room: number): void {
+    const of = (v: number) => (v / 100) ** 2;
+    this.voices.level({ all: of(all), glass: of(glass), room: of(room) });
+  }
+
+  /** One clink, to hear how loud glass is. */
+  clink(): void { onGlass(this.voices, 1400, 0); }
+
   pause(on: boolean): void { this.voices.pause(on); }
 
   /** The furnace's roar. It falls away faster than the fire does, so the guttering is heard as a sputter. */
