@@ -127,8 +127,8 @@ export class Game {
     if (!this.begun) this.hang();
   }
 
-  /** How this room looks. A new game opens in the workshop. */
-  get look(): LookName { return this.isNew ? 'workshop' : lookOf(this.hangs, this.seed); }
+  /** How this room looks. A new game opens in the workshop. No new glass leads a room yet: where there is null now goes the world's `leads`. */
+  get look(): LookName { return this.isNew ? 'workshop' : lookOf(null); }
   /** The looks that the panes can bring. */
   get looks(): LookName[] { return looksWith(newcomersOf(this.kit)); }
 
