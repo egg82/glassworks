@@ -44,6 +44,8 @@ export interface GlassKind {
   class: GlassClass;
   /** How many panes must be set before it turns up in a room. */
   after?: number;
+  /** A room has one of it at most. */
+  alone?: true;
   weight: number;
   /** What it pays when it breaks, if that isn't what its class pays. */
   worth?: number;
@@ -173,11 +175,11 @@ const kinds = {
     profile: [[-82, 7], [-79, 9], [-74, 6], [-68, 14], [-36, 15], [-30, 5], [-25, 5], [-19, 14], [13, 15], [19, 5], [24, 5], [30, 14], [62, 15], [68, 10], [70, 0]],
   },
   sodaBottle: {
-    ...soda, after: 2, own: SODA_GREEN, profile: [[-76, 0], [-75.5, 9], [-73, 12.5], [-67, 14], [-66.2, 14], ...SODA.slice(1)],
+    ...soda, after: 2, alone: true, own: SODA_GREEN, profile: [[-76, 0], [-75.5, 9], [-73, 12.5], [-67, 14], [-66.2, 14], ...SODA.slice(1)],
     sheds: { off: 'sodaCap', leaves: 'sodaOpen', push: [320, 460], aside: [260, 460] },
   },
-  lavaLamp: { ...lava, after: 5, weight: 1.3, sheds: { off: 'lavaFoot', leaves: 'lavaBody', push: [160, 300] } },
-  snowGlobe: { ...globe, after: 8, weight: 1.3, holds: { kind: 'tinyHouse', at: -5 }, sheds: { off: 'globeFoot', leaves: 'globeBody', push: [160, 300] } },
+  lavaLamp: { ...lava, after: 5, alone: true, weight: 1.3, sheds: { off: 'lavaFoot', leaves: 'lavaBody', push: [160, 300] } },
+  snowGlobe: { ...globe, after: 8, alone: true, weight: 1.3, holds: { kind: 'tinyHouse', at: -5 }, sheds: { off: 'globeFoot', leaves: 'globeBody', push: [160, 300] } },
   hourglass: {
     class: 'middle', after: 2, weight: 1.2, toughness: 700, scale: 1, profile: HOURGLASS,
     sheds: { off: 'hourglassTop', leaves: 'hourglassFoot', push: [240, 380] },
