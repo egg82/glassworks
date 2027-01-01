@@ -16,6 +16,7 @@ import { placeMilk } from './place-milk.ts';
 import { placePegs } from './place-pegs.ts';
 import { placeSpikes } from './place-spikes.ts';
 import { SET_PIECES, type SetName, type Slot } from './sets.ts';
+import { roomFor } from './widths.ts';
 
 /** What the rooms before this one leave to it: what they still owe the player, the set pieces that the last was hung from, all that hung in it, and the big ones of the last rooms that had one, latest first. */
 export interface Before { owes: readonly Newcomer[]; sets: readonly string[]; hung?: readonly string[]; bigs?: readonly string[] }
@@ -48,9 +49,15 @@ const alike = (a: readonly string[], b: readonly string[]) => [...a].sort().join
 /** Whether a room is sure of one of so `many` things that panes brought. */
 const bringsOne = (dice: Dice, many: number): boolean => many > 0 && roll(dice) < ROOM.oftenBrought[Math.min(many, ROOM.oftenBrought.length) - 1]!;
 
+/** Those of them that have a place for thick glass, if the room has any, and that it is wide enough for, or all of those if it is for none. */
+function fitting(kit: Kit, every: SetName[][]): SetName[][] {
+  const all = every.filter(m => !hasThick(kit) || m.some(takesThick)), fit = all.filter(roomFor(kit));
+  return fit.length ? fit : all;
+}
+
 /** What a room is chosen from: never what the last one was hung from, if there is anything else. One of the set pieces that are `owed` is in it. If none can be, whether something that a pane brought hangs there is rolled first. */
 function choicesFor(dice: Dice, kit: Kit, big: SetName | null, owed: readonly Newcomer[], last: readonly string[], without: readonly Newcomer[] = []): SetName[][] {
-  const here = setsFor(kit).filter(s => !without.includes(s)), every = mixes(kit, big, here).filter(m => !hasThick(kit) || m.some(takesThick)), others = every.filter(m => !alike(m, last)), all = others.length ? others : every;
+  const here = setsFor(kit).filter(s => !without.includes(s)), every = fitting(kit, mixes(kit, big, here)), others = every.filter(m => !alike(m, last)), all = others.length ? others : every;
   const brought = here.filter(s => SET_PIECES[s].after), owing = all.filter(m => m.some(s => s !== big && owed.includes(s)));
   if (owing.length) return owing;
   if (!brought.length) return all;
@@ -178,7 +185,7 @@ export function puzzleRoom(seed: number, kit: Kit, clockRuns = false, { owes: al
     if (i && i % TRIES === 0) {
       without = i === TRIES ? owes.filter(n => n in SET_PIECES) : owes.filter(n => n !== 'jar');
       owed = owed.filter(n => !without.includes(n));
-      choices = needsPegs ? choicesFor(w.dice, hangs, big, owed, last, without) : mixes(hangs, big, setsFor(hangs)).filter(m => !hasThick(hangs) || m.some(takesThick));
+      choices = needsPegs ? choicesFor(w.dice, hangs, big, owed, last, without) : fitting(hangs, mixes(hangs, big, setsFor(hangs)));
     }
     Object.assign(w, { glass: [], ropes: [], joints: [], knots: [], racks: [], pegs: [] });
     const noPegs = rig(w, choices, hangs, owed, without, hung);
