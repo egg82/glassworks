@@ -2,11 +2,8 @@ import { LOOKS, type Look, type LookName } from '../../data/looks.ts';
 
 const ALL = Object.entries(LOOKS) as [LookName, Look][];
 
-/** The looks that go with these names, which are those of `hangsIn`. */
+/** The looks that new glass of these names brings. */
 export const looksWith = (names: readonly string[]): LookName[] => ALL.filter(([, l]) => l.with !== null && names.includes(l.with)).map(([name]) => name);
 
-/** How a room looks with this in it. Where two looks would do, its seed decides, so that it always looks the same. */
-export function lookOf(hangs: readonly string[], seed: number): LookName {
-  const fit = looksWith(hangs);
-  return fit[seed % fit.length] ?? 'workshop';
-}
+/** How a room looks that the new glass of this name leads, or none. */
+export const lookOf = (leads: string | null): LookName => (leads === null ? undefined : looksWith([leads])[0]) ?? 'workshop';

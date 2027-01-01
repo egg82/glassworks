@@ -1,10 +1,10 @@
 import { CABINET, CHAIR, DRESSER, type Piece } from './furniture.ts';
 import { BRICKS, PANELLING, WHITEWASH, type Wall } from './walls.ts';
 
-/** How a room looks: its walls, its piece of furniture, and the name of the new glass that brings it, as it hangs in a room. */
+/** How a room looks: its walls, its piece of furniture, and the name of the new glass that brings it, which is what leads the room. */
 export interface Look { wall: Wall; piece: Piece; with: string | null }
 
-/** The rooms of the house. Nothing brings the workshop, which is every room without new glass that has a look of its own. */
+/** The rooms of the house. Nothing brings the workshop, which is every room that no such glass leads. */
 export const LOOKS = {
   workshop: { wall: BRICKS, piece: CHAIR, with: null },
   pantry: { wall: WHITEWASH, piece: DRESSER, with: 'china' },
