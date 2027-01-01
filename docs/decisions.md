@@ -7,14 +7,14 @@ or still open, is in `docs/design.md`.
 ## Words used here
 
 - **Run:** one round of bringing glass down and smashing it.
-- **Pile:** the broken glass on the floor, kept between runs.
-- **Pane:** one piece of the stained-glass window, and one upgrade.
+- **Heap:** the glass to spend, beside the furnace, kept between runs.
+- **Pane:** one piece of the stained-glass window, and one upgrade in three parts.
 - **Trap:** anything the player places in the room that breaks or moves glass.
 - **The big one:** the giant piece in each run.
 
 ## One core loop, not two games
 
-Everything serves one loop: burn it down, smash it, let the pile grow, push it into the furnace, set a pane.
+Everything serves one loop: burn it down, smash it, let the heap grow, spend it on the window.
 
 - **Rejected:** joining two of the first toys into one game. Each half would get half the time, and neither gets deep.
 
@@ -89,7 +89,7 @@ large words say how it ended. One brass plate leads on. A few words, each said o
 The choice matters, so the game shows that there is one and leaves it there. The player goes to the window when they want to, and all panes
 that can come next look equal.
 
-- **Rejected:** taking the player to the window after a sweep, a second button for it, and naming the next pane. It led them by the nose.
+- **Rejected:** taking the player to the window after a run, a second button for it, and naming the next pane. It led them by the nose.
 
 ## A tall room and a long drop
 
@@ -130,11 +130,31 @@ Every flying piece keeps the curve and the thickness of the glass it came from.
 Thin glass always shatters on landing, whole thick glass never does, and the glass between them shatters from high up and only cracks
 from low down. The player can see which it will be, and the hammer always has something left to do.
 
-## The pile pays when it burns
+## The heap is the money
 
-Broken glass is worth nothing until the player pushes it into the furnace, and then it buys upgrades.
+When a run ends, the broken glass flies to a heap beside the furnace and stays there. It is the glass to spend: buying sends its price from the heap into
+the fire, and hot pieces fly from there into the window. The player sees the heap grow, and sees it go.
 
-- **Rejected:** a sweep after every run. Satisfying at first, then repetitive.
+- **Rejected:** sweeping the pile into the furnace by hand. It had to be explained, and came after every run.
+- **Rejected:** the furnace burning all of it after each run. A heap that is gone as soon as it is there looks odd, and nothing is left to look at.
+
+## A game starts small
+
+Three small pieces and three shots. More glass, bigger glass and new kinds of it are what the panes bring, so a full room is earned.
+
+- **Rejected:** thick jars and the giant still from the first run. There was nothing left to grow into.
+
+## A pane fills in parts
+
+Three parts, each dearer than the one before, and each works at once. So nearly every run buys something, and the player chooses between something new and
+more of what they like.
+
+- **Rejected:** one press for a whole pane. It was bought once, and there was nothing more to do with it.
+
+## It stays fresh: shapes, sizes and colours come as you play
+
+Each pane brings its own colour of glass into the rooms, and most bring a new shape or a new way to hang. Each new place has shapes, sizes and colours of its
+own.
 
 ## Automation takes over what the hand was doing
 
@@ -182,8 +202,8 @@ see it.
 
 ## A pane fills with pieces of glass
 
-One press sends a bunch of hot glass flying from the furnace into the pane, all at once. The pieces cool to its colour on the way, land
-with small clinks that climb a scale, and fit together exactly. The last one snaps home like a wooden piece, the lines between them close,
+One press sends a bunch of hot glass flying from the furnace into the part of the pane that was bought, all at once. The pieces cool to its colour on the way, land
+with small clinks that climb a scale, and fit together exactly. The last one of the third part snaps home like a wooden piece, the lines between them close,
 and the pane rings its own note on a low, soft glass bell that nothing else in the game uses. What was smashed becomes the window. As built in `toys/window`.
 
 - **Rejected:** a whole pane fitted like a jigsaw piece or turned like a key. Good, but it doesn't show where the glass came from.
