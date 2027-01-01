@@ -35,7 +35,7 @@ they bring takes the place of other glass. Small openings never add any.
 |---|---|---|---|---|---|
 | **Crossbow** | A trap at the side wall. It waits, and shoots at glass that falls past it | a shot every 4 s | every 2 s | its bolt goes through thick glass (a second crossbow would take the traps over half) | Acting: glass crosses its line; line; hits |
 | **Heavy head** | The hammer hits harder | what survives a blow flies half as fast again, into other glass | a paperweight goes in two blows | all other thick glass goes in one | a change to the hammer |
-| **Fireworks** | Some bottles hold rockets. Break one, and they shoot up into what still hangs | 2 rockets | 4 | 6 | Acting: it breaks; a few points; hits |
+| **Fireworks** | One bottle is full of rockets. Break it, and they shoot up into what still hangs | 2 rockets | 4 | 6 | Acting: it breaks; a few points; hits |
 | **More burners** | More shots before you wait | a fourth | a fifth | a sixth | a change to heat |
 | **Second helping** | Clear the room while the fire still burns, and more glass comes down | 4 pieces | 7 | 10 | Hanging, and the end of a run |
 
