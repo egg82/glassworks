@@ -2,6 +2,7 @@ import type { GlassClass, KindName } from '../data/glass.ts';
 import { KIT, type Kit } from '../data/kit.ts';
 import type { Crossbow, CrossbowEvent } from './acting/crossbow.ts';
 import type { Rocket, RocketEvent } from './acting/rockets.ts';
+import type { Ringing } from './breaking/ring.ts';
 import type { Helping, HelpingEvent } from './hanging/helping.ts';
 import type { HeldSheet } from './breaking/held.ts';
 import type { Mesh } from './breaking/mesh.ts';
@@ -101,7 +102,7 @@ export interface Plate extends Mass {
   waits: number; met: number[];
 }
 
-export type HitBy = 'floor' | 'wall' | 'spikes' | 'peg' | 'glass' | 'wheel' | 'jam' | 'hammer' | 'ball' | 'shock' | 'flake' | 'rocket' | 'crossbow';
+export type HitBy = 'floor' | 'wall' | 'spikes' | 'peg' | 'glass' | 'wheel' | 'jam' | 'hammer' | 'ball' | 'shock' | 'flake' | 'rocket' | 'crossbow' | 'ring';
 /** `speed` is the change of speed it forced on the glass, in units per second. */
 export interface Blow { speed: number; x: number; y: number; by: HitBy;
   /** The class of the glass that struck, where flat glass is hit by some. */
@@ -266,7 +267,7 @@ export interface World {
   /** Steps in which a press up among the ropes still throws a ball in place of that, steps until the next can be thrown, and the press waiting for it. */
   steel: { left: number; rest: number; kept: Point | null };
   heat: Heat;
-  run: Run & Helping;
+  run: Run & Helping & Ringing;
   /** What happened since somebody last emptied this. */
   events: RuleEvent[];
   /** The pieces that met during the last step, two by two. */

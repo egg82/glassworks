@@ -13,6 +13,7 @@ import { comeApart, letOut, runOn, shed } from './apart.ts';
 import { blast } from './blast.ts';
 import { foresee, leaveFlat } from './flat.ts';
 import { hit } from './hit.ts';
+import { mustWait, ringFrom, ringOn } from './ring.ts';
 
 /** Glass snatched up into a wheel is bitten by it. */
 function wheels(world: World): void {
@@ -52,6 +53,7 @@ function jams(world: World, g: Glass, down: Set<Glass>): void {
 /** What follows from a step: wheels bite, stuck glass gives way, and finished glass flies apart. */
 export function aftermath(world: World): void {
   wheels(world);
+  ringOn(world);
   foresee(world);
   const down = grounded(world);
   for (const g of world.glass) {
@@ -60,7 +62,7 @@ export function aftermath(world: World): void {
   }
   for (const g of [...world.glass]) if (g.cracked) shed(world, g);
   for (const g of world.glass) {
-    if (!g.going || (g.going.left -= DT) > 0) continue;
+    if (!g.going || (g.going.left -= DT) > 0 || mustWait(world, g)) continue;
     const { blow } = g.going;
     runOn(world, g, blow);
     leaveFlat(world, g);
@@ -72,6 +74,7 @@ export function aftermath(world: World): void {
     spill(world, g);
     launch(world, g);
     world.events.push({ type: 'shattered', glass: g, blow, chain: chainOf(world), into, counts });
+    ringFrom(world, g);
     if (GLASS[g.kind].goesOff) blast(world, g.x, g.y, FLAKES.reach, FLAKES.hits, 'flake');
   }
 }

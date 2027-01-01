@@ -53,6 +53,7 @@ export const STRIPS: Partial<Record<KindName, Strips>> = {
   flake: { ...THIN, cells: 9, rays: 6, bits: 16 },
   hourglass: { ...FOOTED, foot: 0.12 }, hourglassTop: { ...FOOTED, foot: 0, bits: 24 }, hourglassFoot: { ...FOOTED, bits: 24 },
   decanter: { ...FOOTED, rays: 9, bits: 26 }, decanterBody: { ...FOOTED, rays: 9, bits: 26 }, stopper: { ...FOOTED, cells: 9, rays: 5, snaps: [0, 1], foot: 0, bits: 10 },
+  crystalBulb: THIN, crystalFlask: THIN, crystalWine: THIN, crystalFloat: THIN, crystalBottle: THIN,
 };
 /** The long pieces, and the bits they burst into. */
 export const BEATS = {

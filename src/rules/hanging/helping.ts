@@ -30,9 +30,9 @@ function isDue(world: World): boolean {
   return !run.helping && run.hung > 0 && run.smashed >= run.hung && clockOf(world) + HELPING.waits + COMES.caught <= FIRE.burns;
 }
 
-/** A room of that many ordinary pieces, hung a bit at a time. The spikes stay where they are, and there are no more rockets. A long tube counts beside what a room is asked for, so one that has too many is hung again. */
+/** A room of that many ordinary pieces, hung a bit at a time. The spikes stay where they are, and there are no more rockets and no crystal. A long tube counts beside what a room is asked for, so one that has too many is hung again. */
 function* hangMore({ kit, sets }: World, seed: number): Generator<void, World> {
-  const pieces = kit.helping, less: Kit = { ...kit, big: false, spikes: 0, helping: 0, rockets: 0, sets: [1, 5], pieces: [pieces, pieces] }, dice = { state: seed };
+  const pieces = kit.helping, less: Kit = { ...kit, big: false, spikes: 0, helping: 0, rockets: 0, crystal: 0, sets: [1, 5], pieces: [pieces, pieces] }, dice = { state: seed };
   for (;;) {
     const room = yield* roomInBits(Math.floor(roll(dice) * 2 ** 32), less, false, { owes: [], sets, hung: ['milk'] });
     if (room.run.hung === pieces) return room;
