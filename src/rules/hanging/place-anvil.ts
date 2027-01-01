@@ -66,7 +66,6 @@ export function placeAnvils(world: World, seed: number, many: number): void {
     const anvil = Object.assign(addGlass(world, 'anvil', best.x, best.y), { piece: null, hue: CLEAR_GLASS });
     toBeam(world, anvil);
     world.dice = dice;
-    // it waits for one of the ropes that the room was hung with to part, and this is one more
     hung.push(anvil);
     for (const g of best.on) taken.add(g);
   }
