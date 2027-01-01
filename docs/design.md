@@ -214,7 +214,7 @@ TypeScript and WebGL 2 with no engine: the look already runs this way at about 5
 laptop. The rules are a separate part that never touches drawing or sound, so a bot can play whole games. No server. They rest on
 six base systems, with every tool, trap and place as data on top (`docs/systems.md`).
 
-Build in slices, and stop to play after each one. Slices 1 and 2 are specified in `docs/slice-1.md` and `docs/slice-2.md`, and slice 3 is proposed in
+Build in slices, and stop to play after each one. The first three are specified in `docs/slice-1.md`, `docs/slice-2.md` and
 `docs/slice-3.md`:
 
 | Slice | Holds | The question it answers |

@@ -3,8 +3,8 @@
 The third playable piece. It answers one question: **would you play for an hour?** The workshop's window can be finished, the finish is worth
 working for, and around it there is a real game: a menu, settings, sounds chosen by ear and a save that can be kept.
 
-**Status: partly agreed.** The owner has played every pane below on a page with switches, and finds them fun. That five are enough, and
-everything after the panes, is proposed, and no game code is written before it is agreed. What is settled for the whole game is in
+**Status: agreed, and being built.** The owner has played the five panes on a page with switches and finds them fun. Still open is only whether
+there should be more than five. What is settled for the whole game is in
 `docs/decisions.md`, and how panes, parts and prices work is in `docs/slice-2.md`. Numbers are guesses.
 
 ## In and out
