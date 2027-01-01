@@ -25,7 +25,7 @@
 </nav>
 <div id="plate" aria-live="polite" hidden><b></b><i></i><span></span></div>
 <dialog id="settings" aria-labelledby="settings-name">
-<h2 id="settings-name">Settings</h2>
+<header><h2 id="settings-name">Settings</h2><button class="close">Back</button></header>
 <h3>Sound</h3>
 <label>Volume<input id="volume" type="range" min="0" max="100" step="5"><output></output></label>
 <label>Glass<input id="glass" type="range" min="0" max="100" step="5"><output></output></label>
@@ -41,14 +41,12 @@
 <div class="row"><button id="download">Download save</button><button id="load">Load a save</button><button id="over">Start over</button></div>
 <input id="file" type="file" accept=".json,application/json" hidden>
 <div id="ask" role="alert" hidden><p id="asked"></p><div class="row"><button id="sure"></button><button id="unsure"></button></div></div>
-<button class="close">Back</button>
 </dialog>
 <dialog id="credits" aria-labelledby="credits-name">
-<h2 id="credits-name">Glassworks</h2>
+<header><h2 id="credits-name">Glassworks</h2><button class="close">Back</button></header>
 <p>A game by egg82, made mostly with Claude Code.</p>
-<p>The pictures and the sounds are made by the game itself as you play.</p>
+<p>Nearly all you see and hear is made by the game itself as you play. The furniture was made with Gemini.</p>
 <p><a href="https://github.com/egg82/glassworks" target="_blank" rel="noopener">How it’s made, on GitHub</a></p>
-<button class="close">Back</button>
 </dialog>
 <pre id="meter" hidden></pre>
 <script type="module" src="/src/app/main.ts"></script>

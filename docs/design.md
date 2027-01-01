@@ -195,10 +195,12 @@ Then the credits, and the places stay open to play in as you like. So does the l
 ## Screens, saving and devices
 
 - **Main menu:** the dark workshop with the furnace door shut, the name over it, and one brass plate: "Light the fire", or "Go on" with a
-  save. Settings and Credits stand smaller beside it. It is one press from there to a run, and the menu is never in the way between runs.
-- **Settings:** opened from the menu and from the room, where the run stands still meanwhile. An overall volume and one each for glass,
-  ambience and music, text size, reduced motion, "Keep swinging" for the hammer, and quality, automatic by default. The save file and
-  Start over, which asks twice, are here too. Every change is felt at once and kept.
+  save. Settings and Credits stand smaller under it, and there is no "New game": starting over is in the settings. It is one press from there to a run, and the menu is never in the way between runs.
+- **Settings:** opened from the menu and from the room, where the run stands still meanwhile. An overall volume and one each for glass
+  and ambience, and for music once there is some, text size, shake of the picture, reduced motion, "Keep swinging" for the hammer, and a lighter
+  picture for a slow or hot computer, which the player ticks. Ambience is called Furnace while that is all there is to hear of it. The save file and
+  Start over are here too. Starting over and loading a save ask once, and say what will be lost. Every change is felt at once and kept. All but
+  "Keep swinging" are kept apart from the save, so that loading one leaves them alone.
 - **An end:** the game finishes (see The ending) with the credits, and back to the menu. Until the last places are built, the
   finished workshop window is the end of what there is, and the game says so.
 - **Teaching:** no lesson to sit through. A few words stand beside a thing the first time it matters, and go for good once the player has
