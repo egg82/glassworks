@@ -41,7 +41,7 @@ export class Wet {
     }
   }
 
-  /** Part of a splash, for `lay` or `splash`. `on` is 1 for the floor, 2 for a wall and 3 for the air, and `size` how far it is from the middle to its edge. */
+  /** Part of a splash, for `lay` or `splash`. `on` is 1 for the floor, 2 for a wall and 3 for the air, and `size` how far it is from the middle to its edge, the long way. */
   ellipse(x: number, y: number, rx: number, ry: number, turn: number, on: 1 | 2 | 3, size: number, colour: Rgb): void {
     const reach = on < 3 ? WOBBLES + SHADE / size : WOBBLES, c = Math.cos(turn) * reach, s = Math.sin(turn) * reach;
     for (const [i, j] of CORNERS) this.batch.add(x + i * rx * c - j * ry * s, y + i * rx * s + j * ry * c, i * reach, j * reach, on, size, 0, turn, ...colour);
