@@ -32,7 +32,7 @@ export class Wet {
     const p = PROFILES[g.kind], [mx, my] = SHAPES[g.kind].middle, k = scale * (at.size ?? 1), deep = (p.foot - liquid.upTo) * left;
     const top = at.y - ((deep - p.foot + my) * Math.abs(Math.cos(at.a)) + p.widest * (1.6 * left - 1) * Math.abs(Math.sin(at.a))) * k;
     for (const [i, j] of CORNERS) {
-      const x = i * p.widest, y = j < 0 ? p.top : p.foot;
+      const x = i * p.widest * 1.7, y = j < 0 ? p.top : p.foot;
       this.batch.add(...placeOn(at, (x - mx) * scale, (y - my) * scale), x, y, 0, KIND_NAMES.indexOf(g.kind), top, at.a, ...liquid.colour);
     }
   }

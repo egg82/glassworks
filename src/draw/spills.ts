@@ -41,6 +41,10 @@ export class Spills {
   /** How much is left in glass that leaks. */
   private left = new WeakMap<Glass, number>();
   private owed = 0;
+  /** Something was spilt, and none of it has landed yet. */
+  private falls = false;
+  /** Where the first of it landed, until that is asked for. */
+  private splat: number | null = null;
   private dry = 0;
   private over = 0;
   private calm: () => boolean;
@@ -54,9 +58,22 @@ export class Spills {
     for (const e of events) if (e.type === 'shattered') this.burst(e.glass, e.blow);
   }
 
+  /** Where a spill landed since the last call, or null. */
+  landed(): number | null {
+    const { splat } = this;
+    this.splat = null;
+    return splat;
+  }
+
+  private lands(x: number): void {
+    if (this.falls) this.splat = x;
+    this.falls = false;
+  }
+
   private burst(g: Glass, blow: Blow): void {
     const { liquid, scale } = GLASS[g.kind], left = this.leftIn(g);
     if (!liquid || left <= 0.02) return;
+    this.falls = true;
     const at = poseOf(g, 1), p = PROFILES[g.kind], [, my] = SHAPES[g.kind].middle, top = p.foot - (p.foot - liquid.upTo) * left, { colour } = liquid;
     if (this.calm()) return this.pour(g.x, left, colour);
     // glass that breaks on the floor throws it up and out, and only a hard blow throws it far
@@ -77,6 +94,7 @@ export class Spills {
 
   /** With reduced motion it is on the floor at once, and only spreads. */
   private pour(x: number, left: number, colour: Rgb): void {
+    this.lands(x);
     for (let i = 0; i < 22 * left; i++) {
       const out = Math.random() ** 1.3, turn = between(0, 6.3);
       this.stain({ x: x + Math.cos(turn) * out * 130, y: 0, d: -24 + Math.sin(turn) * out * 42, r: between(18, 46) * (1.15 - out), runs: 0, age: 0, slow: 0.9, colour });
@@ -124,6 +142,7 @@ export class Spills {
     s.d = Math.max(-DEEP, s.d);
     if (s.y < FLOOR + s.d) return true;
     const fast = Math.min(1, s.vy / 1100);
+    if (!s.small) this.lands(s.x);
     this.stain({ x: s.x, y: 0, d: s.d, r: s.r * (s.pools ? between(3, 4.2) : 1.5 + fast), runs: 0, age: 0, slow: s.pools ? 0.42 : 0, colour });
     if (s.small || s.r < 5) return false;
     for (let i = 0; i < 1 + 2 * fast; i++) {
@@ -154,7 +173,7 @@ export class Spills {
   /** What is in the air, the longer the faster it goes. Its colour, or null if there is nothing. */
   drawDrops(wet: Wet): Rgb | null {
     for (const s of this.drops) {
-      const long = 1 + Math.min(1.6, Math.hypot(s.vx, s.vy) / 520);
+      const long = 1 + Math.min(0.9, Math.hypot(s.vx, s.vy) / 1000);
       wet.ellipse(s.x, s.y, s.r * long, s.r / Math.sqrt(long), Math.atan2(s.vy, s.vx), 3, 0, 0, s.colour);
     }
     return this.drops[0]?.colour ?? null;
@@ -166,5 +185,6 @@ export class Spills {
     this.drops = [];
     this.stains = [];
     this.dry = this.owed = 0;
+    this.falls = false;
   }
 }

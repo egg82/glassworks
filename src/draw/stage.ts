@@ -70,8 +70,8 @@ export class Stage {
     return [width / scale, height / scale, -x / scale, -y / scale];
   }
 
-  /** Lights the room. `far` adds what the glass should see behind it, and `inside` what is seen only through glass. */
-  begin(glow: Glow, far: () => void, inside?: () => void): void {
+  /** Lights the room. `far` adds what the glass should see behind it, `spilt` is what lies under the pile, and `inside` what is seen only through glass. */
+  begin(glow: Glow, far: () => void, spilt?: () => void, inside?: () => void): void {
     const { gl, targets: t, programs: p } = this;
     if (!t) throw new Error('resize the stage before drawing');
     this.glow = glow;
@@ -81,9 +81,14 @@ export class Stage {
     into(gl, t.room);
     this.props.flush();
     pass(gl, p.copy, t.main, { s: t.room.textures[0]! });
-    this.pile.draw(glow.seconds);
+    const lies = () => {
+      spilt?.();
+      this.wet.flush();
+      this.pile.draw(glow.seconds);
+    };
+    lies();
     into(gl, t.room); // glass that stands in the pile shows it behind
-    this.pile.draw(glow.seconds);
+    lies();
     inside?.();
     this.wet.flush();
     this.props.flush();

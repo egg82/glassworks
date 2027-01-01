@@ -141,6 +141,7 @@ function advance(stage: Stage, now: number): number {
   spills.advance(passed, world.glass, loop.phase === 'over', loop.phase === 'leaving');
   draught?.advance(real);
   sound.shardsLanded(broken.shards.rested, broken.shards.restedX);
+  sound.spilt(spills.landed());
   sound.frame(passed);
   sound.roar(loop.phase === 'telling' || loop.phase === 'opening' || loop.phase === 'run' ? fireAt(game.clock(part)).light * loop.door : STIRS * (visit?.approach.near ?? 0));
   tool.advance(real);
@@ -168,9 +169,7 @@ const screen = openScreen((stage: Stage, now) => {
     tale?.drawFar();
     note?.draw();
     draught?.heap.draw(false);
-    spills.drawFlat(stage.wet);
-    stage.wet.flush();
-  }, () => drawInside(stage, world, part, broken, spills, visit?.lift));
+  }, () => spills.drawFlat(stage.wet), () => drawInside(stage, world, part, broken, spills, visit?.lift));
   note?.draw();
   draught?.heap.draw(true);
   visit?.drawNear();
