@@ -157,8 +157,9 @@ No music during a run.
 ## Build order
 
 1. Second helping, because it mends the short runs and its pay has to be right before the other prices.
-2. Fireworks, More burners, Heavy head and the crossbow, one at a time, each with its own new thing in the rooms as in slice 2. Prices are
-   worked out again.
+2. Fireworks, More burners, Heavy head and the crossbow, one at a time. Only Fireworks brings something new into the rooms, its bottle. New glass and new
+   ways to hang come with the panes that are new glass themselves (The other 21).
+   Prices are worked out again once the whole list is known. More burners needs a look then: bought first, all three parts earn 1.4 times as much a minute.
 3. The last pane.
 4. Settings, the menu and the save file.
 5. Sound beside all of it, whenever the owner has ten minutes.
