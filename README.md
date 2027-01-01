@@ -8,7 +8,7 @@ with WebGL 2, and it's best with a mouse and the sound on.
 
 ![A brick workshop hung with coloured bottles, jars, lamps and a great sheet of green window glass. A fireball goes off among the ropes, and a heap of broken glass lies by the furnace](docs/images/room.jpg)
 
-It's early. You play in one workshop, which is hung with different glass every time, and there are sixteen panes to fill, part by part, in the big
+It's early. You play in one workshop, which is hung with different glass every time, and there are seventeen panes to fill, part by part, in the big
 round window in its back wall. It's a one-person project, made mostly with Claude Code.
 
 ## How it plays
