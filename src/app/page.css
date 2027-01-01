@@ -90,6 +90,8 @@ nav #steady[aria-pressed="true"], nav .works[aria-pressed="true"] { background: 
 }
 /* on a wide, short screen the signs stand on the left wall, clear of the beam */
 @media (min-aspect-ratio: 181/100) { nav { flex-direction: column; left: 6px; top: 8px; } #works { display: contents; } nav button { min-width: 0; } nav #steady, nav .works { width: calc(84px * var(--text, 1)); padding: 0 4px; font-size: calc(13px * var(--text, 1)); line-height: 1.1; } }
+/* and on a phone on its side what works stands beside them, as one column is too long */
+@media (min-aspect-ratio: 181/100) and (max-height: 480px) { #works { display: grid; gap: 4px; left: calc(84px * var(--text, 1) + 4px); top: 0; } }
 #plate {
   position: fixed; left: 50%; bottom: 2.6vh; transform: translateX(-50%); display: grid; grid-template-columns: 1fr auto; column-gap: 22px; align-items: baseline;
   width: min(560px, 92vw); padding: 11px 30px 12px; color: #2a1a07; text-shadow: 0 1px 0 #f3d79a88; pointer-events: none; transition: opacity .12s;
