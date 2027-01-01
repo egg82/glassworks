@@ -2,6 +2,7 @@ import { BED, HEAP, HEAP_BED, PILE } from '../../data/pile.ts';
 import { FLOOR } from '../../data/room.ts';
 import { KIND_NAMES } from '../../data/glass.ts';
 import { SHARD_VERTEX, TINT } from './glass.ts';
+import { NOT_GLASS } from './stuff.ts';
 
 const f = (n: number) => n.toFixed(1);
 
@@ -25,7 +26,7 @@ void main(){
   vec3 N=normalize(M2);if(N.z<0.)N=-N; // quite flat: B is too coarse for a wavy face, whose glint would break up into lines
   N=normalize(N-vec3(ge,0.)*smoothstep(3.4,.6,e)*.9);
   float a=clamp(e*1.4,0.,1.)*mix(.78,.97,h1(vec2(K.w,5.)));
-  vec3 s=-log(clamp(tintOf(K.x),.02,.97));A=vec4(exp(-s*(.12+.8*h1(vec2(K.w,2.))+.5*ns(l*.05+K.w*3.)))*a,a);float edge=smoothstep(2.1,.5,e);
+  vec3 s=-log(clamp(tintOf(K.x),.02,.97));A=vec4(exp(-s*(.12+.8*h1(vec2(K.w,2.))+.5*ns(l*.05+K.w*3.)))*a,a);if(pr.w>${NOT_GLASS})A.rgb=vec3(.35)*a;float edge=smoothstep(2.1,.5,e);
   if(K.z!=1.){
     A.rgb*=min(K.z,1.);edge*=.6*min(K.z,1.);
     float way=h1(vec2(K.w,8.))*6.28;if(K.z>1.4)edge=max(edge,smoothstep(13.,3.,e)*pow(max(0.,dot(normalize(l),vec2(cos(way),sin(way)))),7.));

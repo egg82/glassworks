@@ -10,6 +10,7 @@ import {
   SHARD_VERTEX, SOLID_NAMES, SOLID_SIZES,
 } from './shaders/glass.ts';
 import { LIBRARY } from './shaders/library.ts';
+import { CUT } from './shaders/stuff.ts';
 import type { Cracks } from '../rules/breaking/sheet.ts';
 import { placeOn, type Pose } from './pose.ts';
 import { faded, type Look, type Shard } from './shards.ts';
@@ -21,9 +22,11 @@ const SHARD_WIDTH = SOLID_SIZES.reduce((a, b) => a + b);
 /** How wide the widest crack is, with the break that shows beside it, in play units. */
 const CRACK_WIDTH = 4.4;
 const CORNERS = [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]] as const;
-/** How thick each kind's wall and foot are, and how it is cut: 0 smooth, 1 a pressed slab, 5 diamonds. A foot below 0 is open. */
 const BELLY = [6, 13, 0] as const;
-const MAKE: Record<(typeof KIND_NAMES)[number], readonly [wall: number, foot: number, cut: number]> = {
+/** A soda bottle has no ribs on its neck and round its shoulder, where its name would be. */
+const PLAIN = [[-65.5, -36, CUT.smooth], [-10, 12, CUT.smooth]] as const;
+/** How thick each kind's wall and foot are, and how it is cut (see CUT), but for the heights in `save`. A foot below 0 is open. */
+const MAKE: Record<(typeof KIND_NAMES)[number], readonly [wall: number, foot: number, cut: number, save?: readonly (readonly [from: number, to: number, cut: number])[]]> = {
   bulb: [2.6, 3, 0], flask: [3.4, 8, 0], wine: [3.6, 12, 0], float: [4, 5, 0], bottle: [4, 9, 0], decanter: [6, 14, 5],
   jar: [7, 15, 0], demijohn: [9, 16, 0], brick: [60, 0, 1], brickTop: [60, 0, 1], brickFoot: [60, 0, 1], paperweight: [60, 0, 5],
   chimney: [3, -20, 0], chimneyRing: [3, -20, 0], chimneyBody: [3, -20, 0], retort: [4, 8, 0], spout: [3, -20, 0], vials: [2.6, 4, 0],
@@ -35,6 +38,7 @@ const MAKE: Record<(typeof KIND_NAMES)[number], readonly [wall: number, foot: nu
   hourglass: [4, 8, 0], hourglassTop: [4, 0, 0], hourglassFoot: [4, 8, 0],
   nest: [3, 6, 0], nestSecond: [3, 5, 0], nestLast: [2.6, 4, 0],
   bottleNeck: [4, -20, 0], bottleBody: [4, 9, 0], milk: [4, 9, 0], milkBody: [4, 9, 0], stopper: [60, 0, 5], decanterBody: [6, 14, 5],
+  sodaBottle: [3.4, 9, CUT.ribs, [[-77, -65.5, CUT.tin], ...PLAIN]], sodaOpen: [3.4, 9, CUT.ribs, PLAIN], sodaCap: [60, 0, CUT.capFace],
   belly: BELLY, crown: BELLY, brow: BELLY, hip: BELLY, keel: BELLY, cheek: BELLY, neck: [3, 0, 0], beak: [3, 0, 0], arm: [3, 4, 0], ring: [9, 0, 0], flake: [60, 0, 0],
 };
 
@@ -42,11 +46,12 @@ const MAKE: Record<(typeof KIND_NAMES)[number], readonly [wall: number, foot: nu
 function profiles(gl: GL): WebGLTexture {
   const rows = new Float32Array(SAMPLES * KIND_NAMES.length * 4);
   KIND_NAMES.forEach((kind, j) => {
-    const p = PROFILES[kind], [wall, foot, cut] = MAKE[kind], [from, to] = BREAKS[kind];
+    const p = PROFILES[kind], [wall, foot, all, save = []] = MAKE[kind], [from, to] = BREAKS[kind];
     for (let i = 0; i < SAMPLES; i++) {
       const y = ((i + 0.5) / SAMPLES) * 220 - 110, r = p.radius(Math.max(from, Math.min(to, y))); // the shader cuts a break
       const rounding = Math.max(0, Math.min(1, (p.foot - foot - y) / 9)), hollow = Math.max(0, r - wall) * Math.sqrt(1 - (1 - rounding) ** 2);
       const slope = r ? (p.radius(Math.min(p.foot, y + 0.4)) - p.radius(Math.max(p.top, y - 0.4))) / 0.8 : 0;
+      const cut = save.find(([a, b]) => y >= a && y < b)?.[2] ?? all;
       rows.set([r, hollow, slope, cut], (j * SAMPLES + i) * 4);
     }
   });
