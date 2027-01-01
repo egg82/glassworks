@@ -55,13 +55,14 @@ dropped and not mended, as the longer handle was.
 
 ## The other 21
 
-**To be tried, and none agreed as a pane yet.** They go the way of the first five: rough, on a page with switches, a handful at a time, and what isn't
-fun is dropped. Crystal, Fizz, Anvil and Fine china come first, with the crossbow that cuts ropes. New kinds of glass are wanted, so four of the nine full panes are things to smash that behave in a way of their own.
+**Crystal, Fizz, Anvil and Fine china are agreed:** the owner has played them on a page with switches and loves them, and the crossbow is better now
+that it cuts ropes. The others are still to be tried in the same way, a handful at a time, and what isn't fun is dropped. Next are Crate, Jumping fire, Hot
+glass, Gilded and Showpieces, then the small ones. New kinds of glass are wanted, so four of the nine full panes are things to smash that behave in a way of their own.
 
 | Full pane | What it does | The three parts | Fits into |
 |---|---|---|---|
-| **Fine china** | Breaks at the slightest touch, a splinter's too. Plates hang in stacks, and go one after the other | teacups; stacks of plates; a whole tea set on a tray | Breaking: very low toughness; Hanging |
-| **Crystal** | Rings when it breaks, and all other crystal in the room breaks with it, wherever it hangs | two in a room; four; thin glass close to a ringing piece goes too | Acting: it breaks; everywhere; hits crystal |
+| **Fine china** | Breaks at the slightest touch, a splinter's too. Plates hang in stacks, and go one after the other | teacups; stacks of plates; the plank with plates and cups | Breaking: very low toughness; Hanging |
+| **Crystal** | Rings when it breaks, and all other crystal in the room breaks with it, wherever it hangs | two in a room; four; thin glass close to a ringing piece breaks too | Acting: it breaks; everywhere; hits crystal |
 | **Fizz** | A corked bottle. Crack it, and it shoots about the room on its own foam and into other glass | one; two; it lasts twice as long | Moving: a push while it lasts |
 | **Crate** | A wooden crate of bottles packed in straw. It bursts on the floor, and they roll out whole for the hammer | four bottles; six; something rare among them | Breaking: `holds` |
 | **Anvil** | Hangs among the glass. Burn its rope, and it takes along all that hangs below | one; whatever lies near hops when it lands; two | Hanging, Moving: a heavy body |
@@ -108,6 +109,8 @@ shows where the glass was taken from, so all of it is empty.
 
 Furniture is background: on the floor at the back, dim, with no glass on it, and behind all that can be hit.
 
+- **Where the agreed ones go:** the crossbow in the petal at 1 o'clock and Crystal in the one at 7. Fizz is the round outside Fireworks, Anvil the one outside
+  Heavy head, and Fine china the one outside Second helping.
 - **No new trap among them,** since the traps have to stay under half. Pegs and spikes are counted again with their tricks.
 - **To watch:** Crystal and Fizz may clear too much by themselves, and a room holds only so many kinds of thing at once. So no more than two or three
   of them hang in one room.
