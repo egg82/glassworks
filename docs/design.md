@@ -162,9 +162,16 @@ A new trap places itself in a good spot. Moving it is worth a little and never n
 Small, silly, and told by the rooms. **The player is a mage who has broken their spouse's window,** and raids other centuries for glass to mend it before
 the spouse is home. A note on the wall says: "Back at six. Please get milk."
 
+**How it starts.** The title screen is the mage's home: the round window whole and lit by the sun, the note beside it, the furnace cold. "Light the fire" does
+just that, with a bang. The blast shatters the window, and then three more are heard to go, out of sight, the last one after a pause. Somebody has written
+"window" above "milk" on the note. The hole where the window was begins to turn, and pulls everything in. That takes about six seconds, a press skips it, and
+only a new game has it.
+
+**Going from place to place.** A finished window lights up and turns, and pulls the player through to the next. It is always the same effect, about a second
+and a half, without a white flash. With reduced motion one place fades into the other.
+
 - **The milk:** every place hangs a bottle of milk among the glass. It breaks like the rest and goes splat, and nothing ever remarks on it.
 - **The clock** on the wall says ten to six at the start, and a few minutes later in each place.
-- **The next window:** the last pane goes in, it rings, it is perfect, and the window beside it falls out. So there are four.
 - **Signs** of a few words: "Please don't tap the glass" in the greenhouse, "Fragile. This way up" on a crate that hangs upside down in the ship. In
   later places there are notices with a bad drawing of a pointed hat and a hammer.
 - **Glass from the wrong time** turns up in the workshop as panes are begun: a lava lamp, a soda bottle, a light bulb, a snow globe.
@@ -178,7 +185,7 @@ The big payoff comes first, and the joke last.
 
 1. **The window.** The last pane of the last window gets the full slow pour. All four windows light up, the sun comes through them, and each rings its
    chord.
-2. **The last run.** The window is mended, and the place is still full of glass from every century. It has to go before the spouse is home. No clock, every
+2. **The last run.** The mage is back home, the windows are whole, and glass from every century has come along. It has to go before the spouse is there. No clock, every
    upgrade and every twist at once, and glass as far up as you can see. It is the biggest smash in the game, and it ends when the player has had enough or
    nothing is left.
 3. **Quiet.** The clock strikes six. A door opens out of sight, its light falls across the floor, and a speech bubble
