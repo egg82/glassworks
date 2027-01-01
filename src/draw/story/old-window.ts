@@ -60,18 +60,18 @@ export class OldWindow {
 
   /** The sun on the floor and the glass that is still in its place, behind everything. `left` is how much still shows of all of it. */
   drawFar(day: number, calm: boolean, left: number): void {
-    const { gl, at } = this, front = 1 - (2 * (at - START.breaks)) / START.across;
-    if (day > 0 && front > -1) {
+    const { gl, at } = this, gone = Math.max(0, (at - START.breaks) / (START.across + (calm ? FADES : 0))), sun = calm ? day * (1 - gone) : day;
+    if (sun > 0 && gone < 1) {
       gl.bindVertexArray(null);
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.DST_COLOR, gl.ONE);
-      use(gl, this.floor, { old: OLD_TINTS, day, front });
+      use(gl, this.floor, { old: OLD_TINTS, day: sun, front: calm ? 1 : 1 - 2 * gone });
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
     if (at < START.breaks) this.batch.addAll(this.whole);
     else for (const f of this.all) {
-      const gone = calm ? (at - f.off) / FADES : Number(f.loose);
-      if (gone < 1) this.batch.addAll(rowsOf(f, 1 - Math.max(0, gone)));
+      const stays = calm ? 1 - (at - f.off) / FADES : Number(!f.loose);
+      if (stays > 0) this.batch.addAll(rowsOf(f, Math.min(1, stays)));
     }
     this.batch.flush(this.splinter, { day });
     if (calm) this.drawLoose(null, calm, left);
