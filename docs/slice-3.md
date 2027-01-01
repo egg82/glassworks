@@ -1,0 +1,95 @@
+# Slice 3: the whole workshop
+
+The third playable piece. It answers one question: **would you play for an hour?** The workshop's window can be finished, the finish is worth
+working for, and around it there is a real game: a menu, settings, sounds chosen by ear and a save that can be kept.
+
+**Status: proposed. Nothing here is agreed, and no game code is written for it yet.** What is settled for the whole game is in
+`docs/decisions.md`, and how panes, parts and prices work is in `docs/slice-2.md`. Numbers are guesses.
+
+## In and out
+
+| In | Out, and where it goes |
+|---|---|
+| Six more panes, each in three parts | Small panes that only fill a gap: nowhere |
+| The last pane, and the window that is whole | The trip to the next place, and the place: slice 4 |
+| A main menu and settings | Accounts, sync: nowhere |
+| Every sound checked by ear, ambience, a little music | Recordings, unless a sound can't be made in code |
+| A save file to download and load | Moving traps by hand: when somebody misses it |
+
+## Six panes and not nine
+
+`docs/design.md` plans twenty panes for the workshop. This proposes seventeen: the eleven there are, and one for each petal that is still empty.
+Every one of them changes what the player does. Nine would mean three that only make a number bigger, and those are what players of
+such games call filler.
+
+**The small openings are never for sale.** They fill by themselves at the end (see The last pane), so the window still becomes whole.
+
+| Pane | What it does | First part | Second | Third | Fits into |
+|---|---|---|---|---|---|
+| **Crossbow** | A trap at the side wall. It waits, and shoots at glass that falls past it | a shot every 4 s | every 2 s | a second one on the other side | Acting: glass crosses its line; line; hits |
+| **Follow-through** | The blow goes on sideways and takes what falls beside it. Wear this or the shockwave | 300 units | 500 | 700 | Acting: sweep; hits |
+| **Heavy head** | The hammer hits harder | what survives a blow flies half as fast again, into other glass | a paperweight goes in two blows | all other thick glass goes in one | a change to the hammer |
+| **Fireworks** | Some bottles hold rockets. Break one, and they shoot up into what still hangs | 2 rockets | 4 | 6 | Acting: it breaks; a few points; hits |
+| **More burners** | More shots before you wait | a fourth | a fifth | a sixth | a change to heat |
+| **Second helping** | Clear the room while the fire still burns, and more glass comes down | 4 pieces | 7 | 10 | Hanging, and the end of a run |
+
+- **Fireworks turn the hammer round.** Until now it only tidies up below. With rockets a blow on the floor brings glass down from above, and a
+  mage with fireworks needs no explaining.
+- **Second helping mends a fault of the later workshop:** the stronger the player gets, the sooner a run is over. It comes once in a run, the clock
+  isn't wound up for it, and whoever wants a short run can stop as always.
+- **Two hammers to wear,** as there are two fires. So late in the workshop the player picks a fire and a hammer that go together.
+- Traps still earn under half with every pane full, and the crossbow never shoots before a rope is parted.
+
+**First a page with a switch for each of the six, rough, for the owner to try.** That is how the longer handle was dropped and the
+shockwave was kept. One that isn't fun is dropped and not mended, and its opening fills at the end with the small ones.
+
+## The last pane
+
+It is the payoff of about an hour, so it goes all out, once. About fifteen seconds, and a press skips it.
+
+1. The third part of the last pane is bought. The whole heap goes into the fire, whatever is left of it.
+2. Glass streams from the furnace into every opening that is still empty, all round the window, and each rings as it closes.
+3. The sun comes up behind it, and its colours run across the floor to the player's feet. The one whole piece of music plays.
+4. Until there is a next place, the game says plainly that this is all there is so far. The workshop stays open to play in, with the
+   window lit.
+
+## Menu and settings
+
+As `docs/design.md` has them, under Screens, saving and devices. First a sketch in the running game.
+
+- The menu is the room that is there already, with its one plate. Settings and Credits are small beside it.
+- **Settings work at once and are kept:** volume for everything, and for glass, ambience and music; text size; reduced motion; shake of the picture;
+  "Keep swinging"; quality. Each slider shows its number, and glass plays one clink when its slider is let go.
+- **The save:** download it, load one, start over. Loading and starting over ask once, and say what will be lost.
+- The sound sign stays in the room. "Keep swinging" moves into the settings once somebody has found it there without being told.
+
+## Sound
+
+Only a person can judge it, so it goes by sittings of ten minutes with the owner, and "keep" is a good answer.
+
+1. What there is, at the game's own pace: fine, or not quite.
+2. What is missing, above all a burner that lights again, and the quiet of the room between runs. Two or three drafts of each.
+3. The few notes between runs that grow with the window, and the whole piece for the end.
+
+No music during a run.
+
+## Build order
+
+1. The page with the six switches. **The owner plays it,** and the list above is cut to what is fun.
+2. Those panes, one at a time, each with its own new thing in the rooms as in slice 2. Prices are worked out again.
+3. The last pane.
+4. Settings, the menu and the save file.
+5. Sound beside all of it, whenever the owner has ten minutes.
+
+## How it's checked
+
+- **By the owner:** from a new game to the whole window, in as many sittings as they like. When did you stop, and did you come back by yourself?
+- **By one person who has never seen it,** watched and not helped.
+- **By the bot:** traps under half of the glass by worth with every pane full; a quick run and a full one within a tenth a minute, with Second helping
+  too; neither hammer always the better one; every pane can be bought in any order that the window allows.
+- **On the target laptop:** it holds 60 frames a second, and the owner says whether it runs hot.
+
+## For the owner to argue with
+
+- Six panes that all do something, or the full nine with some small ones among them?
+- Second helping: more glass in the same run, or should a cleared room simply be the end?

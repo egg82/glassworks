@@ -205,7 +205,7 @@ Then the credits, and the places stay open to play in as you like. So does the l
 - **An end:** the game finishes (see The ending) with the credits, and back to the menu. Until the last places are built, the
   finished workshop window is the end of what there is, and the game says so.
 - **Teaching:** no lesson to sit through. A few words stand beside a thing the first time it matters, and go for good once the player has
-  done it (`docs/slice-2.md`). In slice 3 the first room also holds one bottle on one rope, then three, then the hammer's moment.
+  done it (`docs/slice-2.md`).
 - **Saves** live in the browser, after every run, with a file you can download and load. Panes are saved by name, so an update that
   moves or reprices one never breaks a save; a removed pane pays back its glass.
 - **Desktop first.** Touch works in landscape with the same two halves. Nothing needs hover.
@@ -217,7 +217,8 @@ TypeScript and WebGL 2 with no engine: the look already runs this way at about 5
 laptop. The rules are a separate part that never touches drawing or sound, so a bot can play whole games. No server. They rest on
 six base systems, with every tool, trap and place as data on top (`docs/systems.md`).
 
-Build in slices, and stop to play after each one. Slice 1 is specified in `docs/slice-1.md` and slice 2 in `docs/slice-2.md`:
+Build in slices, and stop to play after each one. Slices 1 and 2 are specified in `docs/slice-1.md` and `docs/slice-2.md`, and slice 3 is proposed in
+`docs/slice-3.md`:
 
 | Slice | Holds | The question it answers |
 |---|---|---|
@@ -246,7 +247,7 @@ Build in slices, and stop to play after each one. Slice 1 is specified in `docs/
 - Traps that place themselves: right, or should placing be the player's?
 - Would a room taller than the screen, with the view following the glass, feel better? Aiming gets harder. A toy could answer it.
 - Does choosing a pane feel good? `toys/window` tests setting one, with nothing to pay. The first three panes in slice 2 will show the rest.
-- Which clicks and breaks sound right? Make a page of several to choose by ear, before slice 3.
+- Which clicks and breaks sound right? Chosen by ear in slice 3.
 - Do the four windows show pictures, and of what?
 - Where is it released: its own site, itch.io, Steam?
 
