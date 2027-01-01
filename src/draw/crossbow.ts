@@ -3,7 +3,8 @@ import type { Rgb } from '../data/light.ts';
 import { STEPS_PER_SECOND } from '../data/motion.ts';
 import { HAMMER_LINE, PLAY } from '../data/room.ts';
 import type { Crossbow, Shot } from '../rules/acting/crossbow.ts';
-import type { Point, RuleEvent, World } from '../rules/world.ts';
+import type { RuleEvent } from '../rules/events.ts';
+import type { Point, World } from '../rules/world.ts';
 import { COLOUR, type Props } from './props.ts';
 
 /** Lighter than the brackets' iron and the racks' wood, as the left wall is the darkest. */

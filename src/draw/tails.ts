@@ -1,7 +1,8 @@
 import { GLASS } from '../data/glass.ts';
 import { GRAVITY } from '../data/motion.ts';
 import { FLOOR, PLAY } from '../data/room.ts';
-import type { End, Glass, Mass, Point, RuleEvent, World } from '../rules/world.ts';
+import type { RuleEvent } from '../rules/events.ts';
+import type { End, Glass, Mass, Point, World } from '../rules/world.ts';
 import { endOf } from './pose.ts';
 import { COLOUR, type Props } from './props.ts';
 import type { Flame } from './shared.ts';

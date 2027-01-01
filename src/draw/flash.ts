@@ -1,6 +1,7 @@
 import { COLOURS, GLASS } from '../data/glass.ts';
 import { SHAPES } from '../rules/moving/shape.ts';
-import type { Glass, RuleEvent } from '../rules/world.ts';
+import type { RuleEvent } from '../rules/events.ts';
+import type { Glass } from '../rules/world.ts';
 import { COLOUR, type Props } from './props.ts';
 
 /** Seconds the glass stays lit, and its star, which is gone before the glass flies apart. */

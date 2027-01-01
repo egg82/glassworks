@@ -1,7 +1,8 @@
 import { GLASS } from '../data/glass.ts';
 import type { Rgb } from '../data/light.ts';
 import { SHAPES } from '../rules/moving/shape.ts';
-import type { Glass, RuleEvent } from '../rules/world.ts';
+import type { RuleEvent } from '../rules/events.ts';
+import type { Glass } from '../rules/world.ts';
 import { placeOn, poseOf, type Pose } from './pose.ts';
 import type { Props } from './props.ts';
 
