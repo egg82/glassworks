@@ -17,7 +17,7 @@ const { hypot, abs, max, min, sin, cos, sqrt } = Math;
 
 const quat = (x: number, y: number) => { const a = max(abs(x), abs(y)), b = min(abs(x), abs(y)); return min(hypot(a - 0.07, b) - 0.052, hypot(a, b) - 0.0784); };
 /** How far a place lies outside a pane: the shader's `shape`. */
-function shape(ring: Pane['ring'], x: number, y: number): number {
+export function shape(ring: Pane['ring'], x: number, y: number): number {
   const r = hypot(x, y), s = abs(x);
   if (ring === 0) return min(quat(x, y), max(r - 0.176, 0.013 - quat(x, y)));
   if (ring === 2) return hypot(x, y - 0.842) - 0.08;
