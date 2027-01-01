@@ -30,10 +30,10 @@ export function moveSpikes({ spikes, run, coming }: World): void {
 /** How high up something comes to lie at a place. */
 export const groundAt = ({ spikes }: World, x: number): number => (spikes && Math.abs(x - spikes.x) < spikes.half ? FLOOR - SPIKES.tall * spikes.up : FLOOR);
 
-/** Glass meets the points of the spikes. What lives lies on them as it would on the floor. */
+/** Glass meets the points of the spikes. What lives lies on them as it would on the floor. What smashes goes down between them. */
 export function meetSpikes(world: World, list: Contact[], g: Glass): void {
   const { spikes } = world, { reach } = SHAPES[g.kind];
-  if (!spikes || Math.abs(g.x - spikes.x) > spikes.half + reach || g.y + reach < FLOOR - SPIKES.tall) return;
+  if (!spikes || GLASS[g.kind].smashes || Math.abs(g.x - spikes.x) > spikes.half + reach || g.y + reach < FLOOR - SPIKES.tall) return;
   for (const s of spikes.placed) for (const o of g.placed) {
     const t = !g.going && touch(o, s);
     if (!t) continue;

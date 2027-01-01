@@ -67,6 +67,8 @@ export interface GlassKind {
   liquid?: Liquid;
   /** The only colour it comes in, by number. */
   own?: number;
+  /** So heavy that it goes through all glass it falls on, and breaks it. */
+  smashes?: true;
   /** It is crystal: breaking, it rings, and that breaks all other such glass. */
   rings?: true;
   /** The rooms are never dealt it: it is hung in the place of another kind. */
@@ -273,6 +275,7 @@ const kinds = {
   ring: { class: 'thin', weight: 0.4, toughness: 340, scale: 1, part: true, runsOn: true, profile: [[-11, 0], [-10, 14], [-6, 27], [0, 31], [6, 27], [10, 14], [11, 0]] },
   // a touch is enough: twice what a slow swing gives it
   flake: { class: 'thin', weight: 0.06, toughness: 55, scale: 1, part: true, goesOff: true, sixArms: true, ball: 23, profile: [[-23, 0], [-21.7, 6.4], [-18, 14], [-11.5, 20], [0, 23], [11.5, 20], [18, 14], [21.7, 6.4], [23, 0]] },
+  anvil: { class: 'thick', weight: 60, toughness: 900, notGlass: true, smashes: true, placed: true, scale: 0.86, profile: [[-40, 0], [-39.5, 64], [-36, 66], [-14, 66], [-12, 40], [-4, 30], [8, 27], [16, 31], [22, 46], [26, 49], [39.5, 50], [40, 0]] },
 } satisfies Record<string, GlassKind>;
 
 /** The same glass as crystal. It sheds nothing, so that what is left of it is never anything else. */

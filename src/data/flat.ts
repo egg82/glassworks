@@ -16,11 +16,11 @@ const THICK: FlatWay = {
 const MIDDLE: FlatWay = { hole: 18, ragged: 0.3, neat: false, runs: 4, reach: [40, 130], bend: 0.3, rings: [], growOn: 40, wide: 15, from: 450, kick: 10 };
 
 /** What breaks flat glass where it meets it. Glass does it by its class, and thin glass does nothing. */
-export const FLAT_WAYS: { readonly [by in HitBy]?: FlatWay } = { ball: BALL, hammer: HAMMER, peg: PEG, rocket: PEG, crossbow: BALL };
+export const FLAT_WAYS: { readonly [by in HitBy]?: FlatWay } = { ball: BALL, hammer: HAMMER, peg: PEG, rocket: PEG, crossbow: BALL, anvil: THICK };
 export const FLAT_GLASS_WAYS: { readonly [c in GlassClass]?: FlatWay } = { thick: THICK, middle: MIDDLE };
 /** The bits it knocks out of the sheet, which are only seen: about how big each is, and how hard they fly. */
 interface Bits { size: number; push: number }
-export const FLAT_BITS: { readonly [by in HitBy]?: Bits } = { ball: { size: 80, push: 420 }, hammer: { size: 200, push: 560 }, peg: { size: 120, push: 420 }, rocket: { size: 120, push: 420 } };
+export const FLAT_BITS: { readonly [by in HitBy]?: Bits } = { ball: { size: 80, push: 420 }, hammer: { size: 200, push: 560 }, peg: { size: 120, push: 420 }, rocket: { size: 120, push: 420 }, anvil: { size: 330, push: 620 } };
 export const FLAT_GLASS_BITS: { readonly [c in GlassClass]?: Bits } = { thick: { size: 330, push: 620 }, middle: { size: 80, push: 420 } };
 /** What bursts the whole of it. */
 export const FLAT_BURSTS: readonly HitBy[] = ['floor', 'spikes'];

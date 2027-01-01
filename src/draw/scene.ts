@@ -184,7 +184,7 @@ function drawThings(stage: Stage, world: World, part: number, broken: Broken, fi
   if (loose && world.crossbow) drawCrossbow(props, world.crossbow, world.kit.crossbow, part, !!fires?.sparks.calm(), door);
   if (loose) for (const r of fires?.rings ?? []) ring(props, r, part, false);
   const poses = [...world.glass.filter(g => !GLASS[g.kind].flat).map(g => [g, poseOf(g, part)] as const), ...(loose ? broken.waiting() : []).map(g => [g, poseOf(g, 1)] as const), ...carried];
-  for (const [g, at] of poses) if (NECKED.has(g.kind)) yoke(props, g, at);
+  for (const [g, at] of poses) if (NECKED.has(g.kind) && !(GLASS[g.kind].smashes && g.onFloor)) yoke(props, g, at);
   const glass = ([g, at]: readonly [Glass, Pose]) => {
     const ends = endsOf(g, world.joints), sheet = g.cracked && broken.sheets.of(g);
     vessels.whole(g, at, ends, fires?.warmthOf(g.id), flash?.litOf(g));
@@ -195,7 +195,7 @@ function drawThings(stage: Stage, world: World, part: number, broken: Broken, fi
   if (loose) stage.wet.drawSnow();
   drawBundles(props, poses);
   for (const [g, at] of poses) if (GLASS[g.kind].sixArms) drawFlake(props, g, at, world.step + part, fires?.sparks.calm());
-  for (const [g, at] of poses) if (NECKED.has(g.kind)) collar(props, g, at);
+  for (const [g, at] of poses) if (NECKED.has(g.kind) && !GLASS[g.kind].smashes) collar(props, g, at);
   wound(props, world, part);
   joints(props, world, part);
   lugs(props, world);

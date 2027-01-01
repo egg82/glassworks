@@ -13,7 +13,7 @@ function bang(world: World, peg: Peg): void {
   blast(world, peg.x, peg.y, world.kit.blast, BANG.hits, 'peg');
 }
 
-/** Glass that touches a peg glances off it, and sets it off, unless it goes off itself. They are in the wall while glass is coming in or awaited. */
+/** Glass that touches a peg glances off it, and sets it off, unless it goes off itself. What smashes isn't turned aside. They are in the wall while glass is coming in or awaited. */
 export function meetPegs(world: World, list: Contact[], g: Glass): void {
   if (world.coming || world.run.helping?.waits) return;
   for (const peg of world.pegs) {
@@ -21,7 +21,7 @@ export function meetPegs(world: World, list: Contact[], g: Glass): void {
     for (const o of g.placed) {
       const t = !g.going && touch(o, peg);
       if (!t) continue;
-      meet(world, list, g, null, t, 'peg');
+      if (!GLASS[g.kind].smashes) meet(world, list, g, null, t, 'peg');
       if (peg.rests <= 0 && !GLASS[g.kind].goesOff) bang(world, peg);
     }
   }

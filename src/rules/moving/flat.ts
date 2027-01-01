@@ -6,6 +6,7 @@ import { between } from '../random.ts';
 import { placeOn } from '../breaking/plates.ts';
 import type { Ball, Glass, Point, World } from '../world.ts';
 import { SHAPES } from './shape.ts';
+import { isSmashing } from './smash.ts';
 
 /** Whether the iron frame runs into something here: it moves fast itself, and the thing isn't in front of the sheet already. What flies at a frame that hangs still gets in front of it. */
 export function frameHits(flat: Glass, b: Glass, [x, y]: Point): boolean {
@@ -22,13 +23,14 @@ export function meetFlat(world: World, flat: Glass, b: Glass | Ball): void {
   const dx = b.vx - flat.vx + flat.w * (b.y - flat.y), dy = b.vy - flat.vy - flat.w * (b.x - flat.x), speed = Math.hypot(dx, dy);
   if (flat.going || speed < FLAT.passes || (b.steel && (b.coming || b.behind)) || glassNear(flat, b.x, b.y)?.off !== 0) return;
   const lead = b.steel ? 0 : SHAPES[b.kind].halfWidth, x = b.x + (dx / speed) * lead, y = b.y + (dy / speed) * lead, at = glassNear(flat, x, y)?.off === 0 ? { x, y } : { x: b.x, y: b.y };
-  const through = breakFlat(world, flat, b.steel ? { speed, ...at, by: 'ball' } : { speed, ...at, by: 'glass', of: GLASS[b.kind].class });
+  const through = breakFlat(world, flat, b.steel ? { speed, ...at, by: 'ball' } : { speed, ...at, by: isSmashing(b) ? 'anvil' : 'glass', of: GLASS[b.kind].class });
   if (b.steel && through) {
     b.behind = true;
     b.vx = flat.vx + between(world.dice, -FLAT.drops, FLAT.drops);
     b.vy = -FLAT.up;
     return;
   }
+  if (!b.steel && isSmashing(b)) return;
   if (!through && !b.steel) world.events.push({ type: 'knock', speed, ...at, a: b, b: flat });
   const goes = !b.steel && hit(world, b, { speed: (speed * b.gim) / (b.gim + flat.gim), ...at, by: 'glass' }), keeps = through || goes ? FLAT.keeps : -FLAT.back;
   b.vx += dx * (keeps - 1);

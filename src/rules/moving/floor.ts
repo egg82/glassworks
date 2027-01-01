@@ -7,6 +7,7 @@ import { between, roll } from '../random.ts';
 import type { Glass, World } from '../world.ts';
 import { meet, type Contact } from './contacts.ts';
 import { SHAPES } from './shape.ts';
+import { landDead } from './smash.ts';
 import type { Touch } from './touch.ts';
 
 /** Thick glass that lands faster than this is heard and felt. */
@@ -27,6 +28,10 @@ function hop(world: World, b: Glass, x: number, y: number): boolean {
   const speed = b.vy, up = HOPS[b.hops];
   if (GLASS[b.kind].class !== 'thick' || !b.free || speed < THUMPS || up === undefined) return false;
   world.events.push({ type: 'land', body: b, speed, x, y });
+  if (GLASS[b.kind].smashes) {
+    landDead(world, b);
+    return true;
+  }
   if (hit(world, b, { speed: speed * SURFACE.floor.passes, x, y, by: 'floor' })) {
     b.vy = -speed * 0.12;
     return true;

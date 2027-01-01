@@ -24,6 +24,7 @@ interface SetPiece {
   /** It is the big one, and a room that has one has only that. */ big?: true;
   /** Glass that never hangs in it. */ without?: readonly KindName[];
   /** It keeps pegs off so long a stretch that, where there are any, it hangs at an end of the row. `only` never shares a room with another like that. */ pegsBesideIt?: true | 'only';
+  /** Pieces hang one under the other in it, three at least, for an anvil to go down through. */ tower?: true;
   slots: readonly (readonly [takes: Slot['takes'], mayHangLow: boolean])[]; bolts: number; lay(dice: Dice, slots: Slot[]): Hung
 }
 
@@ -81,7 +82,7 @@ export const SET_PIECES: Record<SetName, SetPiece> = {
   pair: { small: true, slots: [['any', false], ['small', true]], bolts: 1, lay: (dice, slots) => inLine(dice, slots, SETS.pair.gap) },
   /** Three, each tied under the one before. */
   chain: {
-    slots: [['any', false], ['small', false], ['small', true]], bolts: 1,
+    tower: true, slots: [['any', false], ['small', false], ['small', true]], bolts: 1,
     lay: (dice, slots) => inLine(dice, slots, SETS.chain.gap),
   },
   /** Four on ropes that run over hooks on the beam to one iron ring, at four heights. */
@@ -234,7 +235,7 @@ export const SET_PIECES: Record<SetName, SetPiece> = {
   },
   /** Glass rods between two ropes, tied from each to the next. Both ropes are in reach of one fireball, and how high it goes off decides how many fall. */
   ladder: {
-    after: 7, most: 1, rungs: 3, slots: [], bolts: 2,
+    after: 7, most: 1, tower: true, rungs: 3, slots: [], bolts: 2,
     lay(dice) {
       const s = SETS.ladder, wide = SHAPES.rung.foot, low = between(dice, ...s.low), apart = between(dice, ...s.apart), side = wide - s.tiedIn;
       return { width: 2 * wide, noPegs: [0, 2 * wide], hang(w, left) {
