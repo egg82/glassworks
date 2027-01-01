@@ -1,4 +1,4 @@
-import type { Breaks } from './held.ts';
+import type { Breaks } from '../../src/rules/breaking/held.ts';
 
 export type Tool = 'ball' | 'jar' | 'hammer';
 /** What each thing does to the sheet, and how far from its middle it still meets glass. Guesses, for the owner to judge. */
