@@ -152,6 +152,14 @@ const TABLE: readonly (Omit<Pane, 'share'> & { share?: number })[] = [
       { gives: 'Jars, demijohns and bricks break in one blow', now: '', changes: { onThick: 2.1 } },
     ],
   },
+  {
+    name: 'Crossbow', line: 'It shoots at glass that falls past it, and its bolt cuts every rope on its way', ring: 1, part: 1, hue: 5, trap: true,
+    parts: [
+      { gives: 'A shot every four seconds', now: 'It is every four now', changes: { crossbow: 4 } },
+      { gives: 'A shot every two seconds', now: 'It shoots faster now', changes: { crossbow: 2 } },
+      { gives: 'Its bolt goes through thick glass', now: '', changes: { boltThrough: true } },
+    ],
+  },
 ];
 
 export const PANES: readonly Pane[] = TABLE.map(p => ({ share: 1, ...p }));
