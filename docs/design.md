@@ -6,15 +6,15 @@ when it does. Numbers marked *guess* are starting points to be measured, not pro
 ## The game in one page
 
 You run fire along ropes to bring glass crashing down, hammer what survives, and let the room you've built catch the rest. The
-broken glass piles up. Push the pile into the furnace and it becomes panes of a stained-glass window, and every pane changes
+broken glass gathers in a heap by the furnace. Spend it, and it becomes panes of a stained-glass window, and every pane changes
 how you smash. Four places, each with a rule of its own, four windows, then an ending.
 
 - **Every second:** aim fire up high, or hammer down low.
 - **Every run, up to 40 seconds:** clear the room if you can, big one and all, or stop when you like.
-- **Every few runs:** sweep the pile into the furnace and choose a pane.
+- **Every run or two:** spend from the heap on a part of a pane.
 - **Every hour or so:** finish a window, and move to a place where your old habits don't work.
 
-You can't lose. A bad run is a smaller pile.
+You can't lose. A bad run is a smaller heap.
 
 ## A run
 
@@ -41,14 +41,13 @@ About five seconds, or as long as you like. The door is shut, the light is low, 
 (`docs/slice-2.md`, under Between two runs).
 
 - **Start again:** one press on the brass plate, or Space.
-- **Sweep:** one drag pushes the whole pile into the fire. Any time, never required.
-  Nothing on the floor is ever lost.
-- **Set a pane:** the ones you can afford glimmer. Point at one to read its name and one line. One click sets it.
+- **The heap** grows by itself beside the furnace, and is never lost.
+- **Fill a part of a pane:** the ones you can afford glimmer. Point at one to read its name and what the next part gives. One click buys it.
 - **Move a trap,** if you feel like it.
 
 ## The window is the upgrade tree
 
-Any pane touching one you've set can be set next, so the window grows outward along a path you choose.
+Any pane touching one you've begun can be begun next, so the window grows outward along a path you choose.
 
 - **Large panes** change what you see or do. About four in ten.
 - **Small panes** fill the space between: more glass hanging, hotter fire, richer jars. Never the only thing on offer.
@@ -84,7 +83,7 @@ different, and an upgrade you'd half forgotten becomes the one you need.
 | **Look** | Brick, embers, night | Wet green, morning mist | Gold, candles, dust | A tall ship's stern: black timber, rain, lightning far off |
 | **Panes** | 20 | 24 | 26 | 24 |
 
-New glass is thicker and worth more, which is what keeps a full set of traps from clearing a new place at once. Every place has
+Each place has shapes, sizes and colours of glass of its own, so it looks new before anything falls. New glass is thicker and worth more, which is what keeps a full set of traps from clearing a new place at once. Every place has
 room for every trap. The last run of the game uses all three twists together.
 
 The soft floor and the storm have been played in `toys/twists`, and each makes you play differently. The soft floor is still the
@@ -114,8 +113,8 @@ That is about 4.7 hours for a brisk player and nearer 6 for a relaxed one (*gues
 
 | About | Something new |
 |---|---|
-| 0 min | Three bolts, a small hammer, the still. The first shot must already be a joy |
-| 1 to 20 min | The first ten panes (`docs/slice-2.md`): pegs after the first run, then in the order the player likes |
+| 0 min | Three bolts, a small hammer, three small pieces in plain glass. The first shot must already be a joy |
+| 1 to 20 min | The first eleven panes, in parts (`docs/slice-2.md`): more glass after the first run, then in the order the player likes |
 | 31 min | The follow-through hammer, to wear in place of the shockwave |
 | 37 min | The crossbow |
 | 43 min | A fourth burner: one more shot before you wait |
@@ -123,13 +122,13 @@ That is about 4.7 hours for a brisk player and nearer 6 for a relaxed one (*gues
 
 ## What things cost
 
-**One currency: glass, by weight.** Colour is only for beauty. The pile on the floor is the only counter during a run.
+**One currency: glass, by weight.** Colour is only for beauty. The heap is what there is to spend (`docs/decisions.md`).
 
 - Small glass is worth 3, thick glass 15 (*guess*). Glass broken by a trap or in a chain is worth more than the same piece
   hammered on the floor.
 - **Prices are worked out, not invented.** A pane costs *the runs we want it to take* times *what a run earns at that point*, taken
   from the table above and from bot runs. Changing the pacing means changing the table.
-- Earnings should rise about 12% per pane (*guess*). That takes a run from about 30 glass at the start to over a million by the
+- Earnings should rise about 12% per pane (*guess*). That takes a run from about 9 glass at the start to a few hundred thousand by the
   end, so numbers stay readable.
 - In each new place, earnings dip for the first few runs, then pass the old place's best.
 
@@ -196,7 +195,7 @@ Build in slices, and stop to play after each one. Slice 1 is specified in `docs/
 | Slice | Holds | The question it answers |
 |---|---|---|
 | 1 | Bolt, hammer, heat, clock, breaking, one big one, and the toy's sound | Is a run fun with nothing unlocked? |
-| 2 | Earning, sweep, window, the first ten workshop panes | Do you want one more run? |
+| 2 | Earning, the heap, the window, the first eleven workshop panes | Do you want one more run? |
 | 3 | The whole workshop, a main menu and settings, sound chosen by ear to replace the toy's, a save file | Would you play an hour? |
 | 4 | Greenhouse, then the ballroom, then the ship and the ending | Does each place feel new? |
 

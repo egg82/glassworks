@@ -8,19 +8,18 @@ with WebGL 2, and it's best with a mouse and the sound on.
 
 ![A brick workshop hung with coloured bottles, jars and a big blue flask. A fireball goes off among the ropes, and burning ends drop sparks](docs/images/room.jpg)
 
-It's early. You play in one workshop, which is hung with different glass every time, and there are eight panes to earn for the big round
-window in its back wall. It's a one-person project, made mostly with Claude Code.
+It's early. You play in one workshop, which is hung with different glass every time, and there are eleven panes to fill, part by part, in the big
+round window in its back wall. It's a one-person project, made mostly with Claude Code.
 
 ## How it plays
 
 - **Burn the ropes.** Click near a rope to throw fire at it. You start with three flames, and a spent one takes a moment to relight.
 - **Let the glass do the work.** What falls or swings breaks what it hits. Thin glass shatters, and a thick jar often only cracks.
 - **Hammer the rest.** Click in the lower part of the room to swing at whatever reached the floor.
-- **Sweep up.** When the run is over, drag along the floor to push the broken glass into the furnace. What melts there is what you
-  spend.
-- **Buy a pane for the window.** Between runs, click the window to go there. Every pane changes how you smash: iron pegs that go off when
-  glass touches them, a fireball, a strip of spikes, jars full of steel balls. Each also brings in a new kind of glass, a new
-  way to hang it, or both.
+- **Watch it pile up.** When the run is over, the broken glass flies to a heap beside the furnace. That heap is what you spend.
+- **Fill the window.** Between runs, click the window to go there. Each pane fills in three parts, and every part changes how you smash: iron pegs that go off when
+  glass touches them, a fireball, a strip of spikes, jars full of steel balls. Each pane also brings its own colour of glass into
+  the rooms, and often a new shape or a new way to hang it.
 
 A run is over when all the glass is broken or the fire has burnt out. The Stop button or the space bar ends it sooner. Next room
 starts another.
@@ -29,7 +28,7 @@ starts another.
 *A dropped flask, ready for the hammer.*
 
 ![The round window with eight panes set in red, blue, violet, turquoise, pink and gold, throwing coloured light on the floor](docs/images/window.jpg)
-*The window with all eight panes set.*
+*The window with eight panes set.*
 
 Your progress is kept in your own browser, so it stays on that device and is lost if you clear the site's data. The game takes touch as
 well, but nobody has tried it on a real phone yet, or in Safari.

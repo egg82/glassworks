@@ -1,7 +1,7 @@
 # Slice 2: glass becomes the window
 
-The second playable piece. It answers one question: **when a run ends, do you want one more?** Broken glass is pushed into the
-furnace, melted into panes, and set in the round window. Each pane changes how you smash.
+The second playable piece. It answers one question: **when a run ends, do you want one more?** Broken glass gathers in a
+heap by the furnace, is melted into panes, and set in the round window. Each pane changes how you smash.
 
 **Status: agreed by the owner, so its code can be written,** in the order under Build order. What is settled for the whole game is in
 `docs/decisions.md`. Numbers are guesses until a bot or a player has tried them.
@@ -10,8 +10,8 @@ furnace, melted into panes, and set in the round window. Each pane changes how y
 
 | In | Out, and where it goes |
 |---|---|
-| Earning by weight, the sweep, the window | The other ten workshop panes: slice 3 |
-| Ten panes, two of them traps and two with something inside | Crossbow, fourth burner: slice 3 |
+| Earning by weight, the heap, the window | The other workshop panes: slice 3 |
+| Eleven panes, each in three parts, two of them traps and two with something inside | Crossbow, fourth burner: slice 3 |
 | A second big one, a giant sheet of glass | Mirrors: the ballroom |
 | A plain save in the browser | A save file to download, settings: slice 3 |
 | The toy's sounds, and a click for the pane | Chosen sounds and ambience: slice 3 |
@@ -19,38 +19,37 @@ furnace, melted into panes, and set in the round window. Each pane changes how y
 
 ## Where the player starts
 
-**The game starts below slice 1, and the first ten panes climb back up to about there while adding new things to do.** In slice 1 a player who aims is almost never
-held up by heat, so more shots on top of that would be worth nothing.
+**A new game starts with three small pieces and nothing else,** and its panes climb back up to a full room while adding new things to do. The
+first run is over in about ten seconds.
 
 | | Slice 1 | A new game |
 |---|---|---|
 | Burners | 5 | 3 |
 | A burner comes back every | 1.5 s | 2 s |
 | Broken glass gives heat back | some | none |
-| Set pieces in a room, besides the still | 4 or 5 | 2 |
-| Pieces in them | 16 to 20 | 6 to 8 |
+| Pieces in a room | 16 to 20 and the still | 2 or 3, all small |
+| Colours of glass | 8 | 3 plain ones |
 | Hammer | one swing a press | the same |
 
-- **What makes slice 1 fun is not held back:** the glass, how it breaks, the fall, the still and the hammer are all there from the first
-  run. Only how much of it there is starts smaller.
-- **The room fills up again with the first three panes,** to 3 set pieces and 9 to 14 pieces. So a slow fire never leaves much standing, and
-  every pane is seen as a fuller room.
-- The first room has to stay a joy with three shots. If it isn't, start with four.
+- **The very first room is hung by hand:** one bottle on one rope, low enough to live through its fall, so that the hammer has its moment, and two
+  pieces tied to each other, so that there is a choice of rope.
+- **Every pane that is begun after the first hangs one piece more,** whichever it is. More hooks and Big glass add to that. So nobody is left in
+  thin rooms, and every pane is seen as a fuller room.
+- Thick glass and the giant still come with Big glass. The first room with the still hangs little else, so that it is a moment.
+- How glass breaks, the fall and the hammer are never held back.
 
 ## Earning
 
-- **One currency: glass, by weight.** Thin and middle glass is worth 3, thick 15, the still 40, a long tube 12. A full room holds about 110 at the
-  start, and about 135 once it hangs as much as in slice 1.
-- **Only broken glass counts,** and it counts when it breaks. What it is worth lies on the floor until it is burnt.
+- **One currency: glass, by weight.** Thin and middle glass is worth 3, thick 15, the still 40, a long tube 12. The first room holds about 9, and
+  a full one about 150.
+- **Only broken glass counts,** and it counts when it breaks. All of it can be spent as soon as the run is over.
 - Clearing the room adds a tenth.
-- **No bonus for a bigger load.** It would pay the player to put off the fun part.
 
 ## Between two runs
 
-- **The run ends in plain sight.** The furnace door falls shut, the light drops, and large words say "All of it!", "The fire is out" or
-  "Stopped", with the pieces broken and the glass earned.
-- **There is one button:** "Next room", on a small brass plate at the upper right, under the glass to spend. It is in the same place at the window. It is dull while the glass on the floor would pay for a pane, because then the
-  sweep is the better next step. It can be pressed all the same.
+- **The run ends in plain sight.** Large words say "All of it!", "The fire is out" or "Stopped", with the pieces broken and the glass earned.
+  The broken glass flies to the heap, the furnace door falls shut, and the light drops.
+- **There is one button:** "Next room", on a small brass plate at the upper right, under the glass to spend. It is in the same place at the window.
 - **From the end of a run to the first shot of the next is under 1.5 seconds,** with one press. A press during a move skips it, and never
   costs a shot.
 - What still hangs is drawn up into the dark, and the next room's glass comes down.
@@ -62,24 +61,25 @@ held up by heat, so more shots on top of that would be worth nothing.
 |---|---|
 | The first room has come down | "Click a rope to burn it", at a rope that glows |
 | The first piece lies unbroken on the floor | "Click down here to swing the hammer" |
-| The first run is over | "Drag the glass into the fire" |
 | A pane can be paid for, for the first time | "Click the window to choose a pane" |
 | The first time at the window | "Choose a pane. It changes how you smash", and no pane is pointed out |
 
 By touch they say "Tap".
 
-## The sweep
+## The heap
 
-- **One drag along the floor pushes the pile into the furnace,** as far as the hand goes. It works like a broom: the
-  glass gathers in a growing heap ahead of the hand and tips into the fire, which roars for a moment. Stop halfway and the heap stays there.
-- **The first time, the rake shows how.** It makes a short pull toward the furnace by itself, some glass goes with it, and the door lifts as it
-  comes near. It does so every few seconds until the player's hand is over the floor. Once they have swept, it never moves by itself again.
-- **Between runs the rake is always the player's.** The bits that are left can be tidied into the fire too, though they pay nothing.
-- What the pile is worth is written beside it, and runs over into the glass to spend as it burns.
-- Unbroken glass on the floor goes into the fire with the rest, and pays nothing.
-- **It is over in about a second,** and the next run can start while the last of it falls in.
-- It can be done between any two runs, or never. Nothing on the floor is lost, and starting the next run is always one press.
-- With reduced motion the pile fades into the fire while the hand moves, and an arrow on the floor stands in for the rake's own pull, also only the first time.
+**The glass to spend lies in the room as a heap,** on the floor against the back wall, just left of the furnace. It can be seen from the room and
+from the window.
+
+- **When a run ends, the broken glass flies there by itself,** the nearest to the furnace first, and stays. The heap and the glass to spend grow
+  together. It takes about 1.3 seconds and holds nobody up: the next run can start at once.
+- **When a part of a pane is bought, its price slides off the heap into the fire.** The fire flares, and the hot pieces fly from there into the pane.
+  Afterwards the heap is lower, also after the cheapest part.
+- It always grows by what is earned and shrinks by what is spent, both plain to see. A large sum makes it wider and higher more and more slowly, and it
+  stays below the window. With nothing to spend there is no heap.
+- **During a run it is background:** dim, at the back, and never hit.
+- What fell but didn't break shatters as it lands there, and pays nothing. Rope ends burn away.
+- With reduced motion the glass on the floor fades and the heap grows where it lies, and a price fades from it.
 
 ## The window
 
@@ -88,57 +88,56 @@ they can see it.
 
 - **Between runs one press brings the view in** until the window fills the screen, in under half a second. One press goes back.
 - **Going there is the player's choice.** The view never moves by itself, and nothing in the room says which pane to take.
-- **A pane that can be paid for glows faintly from behind,** in the room as well, so the player knows without looking for it. If
-  it takes the glass on the floor as well, the glow is much fainter, and the count of glass to spend says how much lies on the floor.
+- **A pane that can be paid for glows faintly from behind,** in the room as well, so the player knows without looking for it.
 - **Nothing stands in front of the window there.** What still hangs is gone, and pegs sink into the wall until the next room comes down.
-- Any pane that touches a set one can be set next. The first is the middle. All that can come next look equal.
-- Pointing at a pane shows its name, one line on what it does, and its price. On a touch screen the first tap does that and the
-  second sets it.
+- Any pane that touches one that is begun can be begun next. The first is the middle. All that can come next look equal.
+- Pointing at a pane shows its name, one line on what it does, what its next part gives in numbers beside what it is now, and the price. On a touch
+  screen the first tap does that and the second buys it.
+- **A press on a pane only ever fills it.** Each trap has a small sign at the left edge, lit while it is up, and one press takes it down or puts it
+  back. Once both the fireball and the piercing bolt are begun they have a sign each, and lighting one dims the other. Buying a part of a trap puts it up.
 - **It fills with pieces of glass from the furnace** (`docs/decisions.md`). That takes about a second and never blocks a press.
 - **During a run the set panes stay dim,** so nothing behind the glass is mistaken for something to hit.
 
-## The first ten panes
+## The first eleven panes
 
-A brisk player's path. Eight change what you do, and two are smaller. Runs are how long
-the first, second, third pane and so on should take to earn, whichever it is.
+**Every pane fills in three parts.** The first gives the new thing, the second makes it stronger, and the third stronger still. So nearly every run
+buys something, and the player chooses between going wide, for something new, and going deep, for more of what they like.
 
-| | Pane | What it does | Base it uses | Runs |
-|---|---|---|---|---|
-| 1 | **Pegs** | Iron pegs in the wall. One goes off when glass touches it, with a small bang that breaks thin glass close by and cracks more | Moving | 1 |
-| 2 | **Steady arm** | Hold to keep swinging the hammer | Acting | 1.5 |
-| 3 | **Fireball** | A bolt that parts every rope in a small circle, round the place it is aimed at | Acting | 2 |
-| 4 | More hooks | One or two more set pieces hang in each room | a change | 2.5 |
-| 5 | **Steel balls** | Some jars hold them. Break one and for five seconds you throw steel balls at anything, hanging glass too | Acting | 2.5 |
-| 6 | Hotter fire | Burners come back sooner. It fills in three parts | a change | 3 |
-| 7 | **Spikes** | A strip of floor that shatters what lands on it | Moving | 3 |
-| 8 | **Shockwave** | A blow on the floor sends out a ring that throws up what lies near it. Next to Steady arm | Acting | 3.5 |
-| 9 | **Piercing bolt** | A bolt that goes on through a row of ropes. Wear this or the fireball | Acting | 4 |
-| 10 | **Lamp oil** | Oil lamps hang in the rooms. Light one, and its flare parts the ropes near it | Acting | 4 |
+| Pane | Where | What it does | First part | Second | Third |
+|---|---|---|---|---|---|
+| **More hooks** | the middle | More glass hangs in each room | 2 pieces more | 4 | 6 |
+| **Pegs** | petal | Iron pegs in the wall. One goes off when glass touches it, with a small bang that breaks thin glass close by and cracks more | 3 pegs | up to 6 | a wider bang |
+| **Steady arm** | petal | Hold to keep swinging the hammer | a blow every 0.3 s | 0.2 s | 0.12 s |
+| **Fireball** | petal | A bolt that parts every rope in a small circle, round the place it is aimed at | 60 units | 90 | 120 |
+| **Big glass** | petal | Thick glass hangs in the rooms | jars and demijohns | more of them, bricks too, and a piece more | the giant still in every room, and 2 pieces more |
+| **Steel balls** | petal | Some jars hold them. Break one, and throw them at anything, hanging glass too | for 3 s | for 5 s | every jar holds them |
+| **Hotter fire** | petal | Burners come back sooner than every 2 s | 1.6 s | 1.3 s | 1 s |
+| **Spikes** | behind Pegs | A strip of floor that shatters what lands on it | 300 units wide | 500 | 700 |
+| **Shockwave** | behind Steady arm | A blow on the floor sends out a ring that throws up what lies near it | 400 units each way | 640 | 850 |
+| **Piercing bolt** | behind Steel balls | A bolt that goes on through a row of ropes. Wear this or the fireball | 200 units further | 350 | 500 |
+| **Lamp oil** | behind Hotter fire | Oil lamps hang in the rooms. Light one, and its flare parts the ropes near it | 160 units | 240 | 320 |
 
-- **The first pane comes after the first run, for anybody who aims at a rope,** however badly. It costs about what four small pieces are
-  worth.
-- **It changes the very next run in plain sight,** with nothing to learn. After it, something new to do comes at least every second pane.
-- **A pane that only makes something faster fills in parts.** Each part costs a share of the pane's price, sends its own glass flying from the
-  furnace into the pane, and works at once. So there is something to buy between two big panes, and the window shows how far it has got.
-  - Hotter fire has three parts: a burner is back in 1.6, 1.3 and then 1 second, from 2. The flames on the wall burn higher with each.
-  - Its plate says what it does in numbers: "A shot every 1.6 seconds. It is 2 now".
-  - Only the last part snaps home, rings, opens what lies behind it, and counts as a pane set.
-- **A smaller pane must be felt in the next run.** If a player can't tell it is there, it is made bigger or dropped.
+- **The first part comes after the first run, for anybody who breaks two of its three pieces,** and the very next room is seen to be fuller.
+- **A pane's neighbours open with its first part.** Finishing the window needs all of it.
+- **Each part sends its own glass into the pane,** works at once, and takes about a second. Only the third snaps home and rings.
+- **A part must be seen or felt in the next run.** If a player can't tell it is there, its step is made bigger. How long a bot's run takes doesn't
+  say whether that is so.
 - **Any trap can be taken down again,** so nobody has to watch the room play for them.
+- **The giant still is for the player.** Pegs stand clear of it, or they would finish it in most rooms.
 - Steady arm can be held or switched on and off, for tired hands. Switched on, the hammer swings by itself wherever there is glass in its reach.
-- That is about 27 runs, or 20 minutes.
-- **Thick jars are not a pane.** They are there from the first run, and are a large part of what is fun.
+- Steel balls brings a jar of its own while there is no Big glass.
 - Traps place themselves, in a spot that always leaves work for the hammer. Moving them comes later.
 - Everything is data on the six bases in `docs/systems.md`. A pane that needs a rule of its own is the wrong pane.
 
 ### More to smash with every pane
 
-**Each pane that is set also lets something new into the rooms:** a new way to hang glass, a new kind of it, or both. A room starts with what is
-there now, so there is always something not seen before. The next room is certain to have the newcomer of the pane that was set last. Where a
-full room has no place for both the newcomer and its pegs, it comes in the room after. Nothing announces it.
+**Each pane that is begun also lets something new into the rooms:** its own colour, and a new way to hang glass, a new kind of it, or both. The next
+room is certain to have the newcomers of the pane that was begun last. Where a full room has no place for both a newcomer and its pegs, it comes in
+the room after. Nothing announces it.
 
 After that, a third of the rooms have a way to hang that a pane brought. With two of those it is half, and with three or more, two in
-three. Which one is an even choice. A new kind of glass is dealt like the rest.
+three. Which one is an even choice. As many rooms are sure of a kind of glass that a pane brought. One that hung in the last room rests while another
+fits, and so does one that needs more pieces than the room has, or thick glass before there is any.
 
 A way to hang and a kind of glass can come with the same pane, and share its first room where both fit:
 
@@ -180,6 +179,12 @@ They are data on Hanging and Breaking, like those there now. One that needs a ru
 exception made on purpose: its one field, `snaps`, is for any glass made of joined parts. So is the nest, whose field `holds` is for any glass that
 stands whole inside another.
 
+**Colours come with the panes too.** A new game has three plain ones: pale sea blue, bottle green and straw. Each pane that is begun adds its own, on two
+pieces in the next room, so the rooms go from plain bottles to jewels as the window fills.
+
+- Neighbours never have the same colour, and none hangs twice while another that the player has could hang there.
+- The big one never hangs in a plain colour.
+
 ### Where this order comes from
 
 Reviews, guides and developer posts for about a dozen short upgrade games and smashing games. **It is thin:** a few top-rated reviews
@@ -189,8 +194,10 @@ a game, and no full list of first upgrades for any of them. So it gives hints, a
   panes are big steps, and few.
 - Players like the start and tire later, once their own power or the automation leaves them watching (Nodebuster, Digseum, Keep on
   Mining, To The Core). So traps earn under half and can be taken down.
-- One player of Keep on Mining asked for new abilities to be spread out more. So the two things found inside glass are five panes apart.
-- Nothing found supports dropping any of the ten.
+- One player of Keep on Mining asked for new abilities to be spread out more. So the two things found inside glass are in different parts of the window.
+- Nothing found supports dropping any of them.
+
+The sections below give the numbers of a pane's second part.
 
 ## Steel balls
 
@@ -215,7 +222,7 @@ a game, and no full list of first upgrades for any of them. So it gives hints, a
 - They save a brisk player few hammer blows, because only about a tenth of those go to thick glass that hangs over the strip. A slower player saves more.
 - **A paperweight loses one blow for each hard landing,** and none for lying there.
 - What lives lies on the points as it would on the floor, in reach of the hammer. Glass driven into their side is hit as hard.
-- **They sink into the floor when the run ends,** and let down what lies on them without a knock, so the sweep meets a flat floor.
+- **They sink into the floor when the run ends,** and let down what lies on them without a knock, before the glass flies to the heap.
 - With pegs up, the two traps break about a fifth of a quick player's glass, by worth, and about a third of a beginner's. They do nothing until a rope is parted.
 
 ## Piercing bolt
@@ -253,18 +260,17 @@ The big one is meant to be different every time (`docs/decisions.md`), and so fa
 
 ## Prices
 
-**The first pane is the same for everybody, and after it the panes that can come next cost about the same.** So the player takes what they want,
-and not what they can pay for first.
+**The very first part is the same for everybody, and after it all that can come next costs about the same.** So the player takes what they want, and not
+what they can pay for first.
 
-- **A price goes by how many panes are set,** not by which pane it is: the runs in the table's row of that number, times what a run earns by
-  then. So all prices go up a step with each pane that is set.
-- A pane can cost up to a tenth less or more than that. The two smaller panes cost less, and the outer ring more.
-- Prices are worked out from bot runs and never typed in by hand. Changing the pace means changing the table.
-- The first pane costs what four small pieces are worth.
+- **A price goes by how much glass is in the window already,** not by which pane it is. So all prices go up a step with each part that is bought.
+- **The parts of one pane cost 3 : 4 : 5.** More hooks and Big glass cost a fifth more than the others, because they fill the rooms.
+- A part takes about 0.7 runs to earn.
+- Prices are worked out from bot runs and never typed in by hand. Changing the pace means changing that number.
 
 ## Saving
 
-Panes, glass on the floor and glass melted are kept in the browser after every run, by name. Nobody should lose 20 minutes to a closed
+Panes and their parts, which traps are down, and the glass to spend are kept in the browser after every run, by name. Nobody should lose 20 minutes to a closed
 tab. The first save format is thrown away without regret if it has to change
 before the game is shared.
 
@@ -275,7 +281,7 @@ It never leaves the browser, and time with the page hidden isn't counted.
 
 1. **A toy of the window:** ten panes, prices that don't matter, and two or three ways for a pane to click home. It answers whether
    choosing and setting a pane feels good, which nothing has tested yet.
-2. Earning, the sweep and the save.
+2. Earning, the way from broken glass to the window, and the save.
 3. The window in the room, with the first three panes. **The owner plays it here,** before the rest is built.
 4. The giant sheet, then the other seven panes, one at a time.
 
@@ -284,6 +290,6 @@ It never leaves the browser, and time with the page hidden isn't counted.
 - **By the owner, three times:** the toy, the first three panes, and all ten. After the last: did you stop because you were done, or
   because we asked?
 - **By the bot:** the pace against the table; that a quick player who often misses, with about half a second between shots, stands idle
-  (no bolt ready, and nothing in the hammer's reach) for no more than about a fifth of a run at the start; that each part of the
+  (no bolt ready, and nothing in the hammer's reach) for no more than about a fifth of a run; that each part of the
   hotter fire makes that clearly less; that a quick run and a full one earn about the same a minute, within a tenth; that traps
-  alone earn under half of what a player does; and that neither the fireball nor the piercing bolt is always the better one.
+  take under half of the glass by worth with every pane full; and that neither the fireball nor the piercing bolt is always the better one.
