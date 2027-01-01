@@ -167,8 +167,9 @@ just that, with a bang. The blast shatters the window, and then three more are h
 "window" above "milk" on the note. The hole where the window was begins to turn, and pulls everything in. That takes about six seconds, a press skips it, and
 only a new game has it.
 
-**Going from place to place.** A finished window lights up and turns, and pulls the player through to the next. It is always the same effect, about a second
-and a half, without a white flash. With reduced motion one place fades into the other.
+**Going from place to place.** Every place has the same round window. A finished one lights up and turns, and the room is pulled into it. The window itself
+stays where it is on the screen, empty again, and the next place comes out around it. It is always the same effect, about a second and a half, without a
+white flash. With reduced motion one room fades into the other, and the window stands still.
 
 - **The milk:** every place hangs a bottle of milk among the glass. It breaks like the rest and goes splat, and nothing ever remarks on it.
 - **The clock** on the wall says ten to six at the start, and a few minutes later in each place.

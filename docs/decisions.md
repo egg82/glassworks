@@ -206,7 +206,11 @@ address. So the address is settled before the game is shared widely: `glassworks
 The panes go into the big round window in the back wall. The player looks at it in every run, so it fills with colour where they can
 see it.
 
+**It is the same window in every place,** in the same spot on the screen. Its frame may be of other stuff, and its size or shape a little different. So the
+player always knows it, and a trip is seamless: the room changes, and the window stays.
+
 - **Rejected:** a separate window above the room, which the view tilts up to.
+- **Rejected:** a window of its own kind for each place, such as the stern windows of the ship. It would break the trip in two.
 
 ## A pane fills with pieces of glass
 
