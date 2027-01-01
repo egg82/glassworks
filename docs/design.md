@@ -79,7 +79,7 @@ different, and an upgrade you'd half forgotten becomes the one you need.
 | **Glass** | Bottles, bulbs, jars, flasks | Panes, cloches, terrariums, watering cans | Goblets on trays, mirrors, decanters, baubles | Lenses, floats, storm lamps, glass bricks |
 | **New traps** | Pegs, spikes, crossbow | Fan, trampoline, saw on a rail | Swinging hammer, spring fist, rolling press | Tesla coil, pendulum blade |
 | **What's inside** | Steel balls, and oil in lamps that fire lights | Fireflies, a bell | Hourglass sand, quicksilver | Lightning |
-| **The big ones** | A giant still, a giant sheet of window glass, a rack of flasks | An aquarium, the roof itself, pane by pane | A chandelier, a grandfather clock, a glass piano | The lighthouse lens in its crate, ring by ring |
+| **The big ones** | A giant still, a giant sheet of window glass, a rack of flasks | An aquarium, the roof itself, pane by pane | A chandelier, a grandfather clock, a glass piano | A huge lens in its crate, ring by ring |
 | **Look** | Brick, embers, night | Wet green, morning mist | Gold, candles, dust | A tall ship's stern: black timber, rain, lightning far off |
 | **Panes** | 20 | 24 | 26 | 24 |
 
@@ -157,16 +157,26 @@ A new trap places itself in a good spot. Moving it is worth a little and never n
 - **Sound:** ambience always, its own for each place. No music during a run. Between runs, a few notes that grow with the
   window. One full piece when it is finished. Everything drops quiet just before the big one falls.
 
+## The story
+
+Small, silly, and told by the rooms. **The player is a mage who has broken their spouse's window,** and raids other centuries for glass to mend it before
+the spouse is home. A note on the wall says: "Back at six. Please get milk."
+
+- **The milk:** every place hangs a bottle of milk among the glass. It breaks like the rest and goes splat, and nothing ever remarks on it.
+- **The clock** on the wall says ten to six at the start, and a few minutes later in each place.
+- **The next window:** the last pane goes in, it rings, it is perfect, and the window beside it falls out. So there are four.
+- **Signs** of a few words: "Please don't tap the glass" in the greenhouse, "Fragile. This way up" on a crate that hangs upside down in the ship. In
+  later places there are notices with a bad drawing of a pointed hat and a hammer.
+- **Glass from the wrong time** turns up in the workshop as panes are begun: a lava lamp, a soda bottle, a light bulb, a snow globe.
+
+Nothing explains a joke, stops play or has to be noticed. All of it is background, and comes as the panes do. **No people are drawn.** The mage is a hat
+left on a chair, and the spouse is handwriting.
+
 ## The ending
 
-The ship is carrying a new lens through the storm to a lighthouse that has gone dark. You see it through the unfinished window, a
-black shape getting nearer. The last pane goes in, the ship arrives, and the lamp lights for the first time. The beam sweeps across
-all four windows, each ringing its chord. Then one last run with no clock, everything you've unlocked and every twist at once, with
-glass as far up as you can see. When it's over, the
-credits, then the places stay open to play in as you like.
-
-**A light story, with nothing to read:** each window is a picture, and you only learn what it shows as you fill it. The four
-together say who made all this glass, and why it had to be broken. The pictures are still to be designed.
+The last pane of the last window goes in, and all four ring. Then one last run with no clock, everything you've unlocked and every twist at once, with glass
+as far up as you can see. The clock strikes six. A door opens out of sight, its light falls across the floor, and large words ask: "Where's the milk?"
+Then the credits, and the places stay open to play in as you like.
 
 ## Screens, saving and devices
 
@@ -220,7 +230,7 @@ Build in slices, and stop to play after each one. Slice 1 is specified in `docs/
 - Would a room taller than the screen, with the view following the glass, feel better? Aiming gets harder. A toy could answer it.
 - Does choosing a pane feel good? `toys/window` tests setting one, with nothing to pay. The first three panes in slice 2 will show the rest.
 - Which clicks and breaks sound right? Make a page of several to choose by ear, before slice 3.
-- What do the four pictures show?
+- Do the four windows show pictures, and of what?
 - Where is it released: its own site, itch.io, Steam?
 
 ## What the toys taught
