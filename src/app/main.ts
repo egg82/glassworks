@@ -134,7 +134,8 @@ function advance(stage: Stage, now: number): number {
     draught?.begin(world);
     sound.scene(toolDown);
   }
-  for (const seen of [broken, spills, tool, fires, flash, jolt, sound]) seen.hear(world.events);
+  for (const seen of [broken, spills, tool, fires, flash]) seen.hear(world.events);
+  for (const struck of [jolt, sound]) struck.hear(world.events, world.kit.head);
   steel.hear(world);
   if (!calm.matches && world.events.some(e => e.type === 'over' && e.how === 'cleared')) stage.pile.jump(14);
   world.events = [];
@@ -197,7 +198,7 @@ const screen = openScreen((stage: Stage, now) => {
   steel.draw(stage.props);
   stage.splash(spills);
   tale?.drawNear(stage.props);
-  tool.draw(stage.props, visit?.here || !inRun ? null : hand?.hammerAt ?? null);
+  tool.draw(stage.props, visit?.here || !inRun ? null : hand?.hammerAt ?? null, world.kit.head);
   flash.draw(stage.props);
   fires.draw(stage.props, world, part, flame, calm.matches);
   visit?.drawHand();

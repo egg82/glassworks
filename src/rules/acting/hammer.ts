@@ -1,7 +1,7 @@
 import { GLASS } from '../../data/glass.ts';
 import { AIM, ALSO_WITHIN, BETWEEN_BLOWS, BLOW, HOLDS_AFTER, LOOKS, SEEN, THROWN } from '../../data/hammer.ts';
-import { DT } from '../../data/motion.ts';
-import { HAMMER_LINE } from '../../data/room.ts';
+import { DT, GRAVITY } from '../../data/motion.ts';
+import { BEAM, HAMMER_LINE } from '../../data/room.ts';
 import { glassNear } from '../breaking/flat.ts';
 import { hit } from '../breaking/hit.ts';
 import { holds, place } from '../moving/outline.ts';
@@ -43,7 +43,7 @@ function aimed(world: World, x: number, y: number, glass = true): Aimed[] {
 
 /** Hits one piece, and throws it up and away from the pointer if it survives, unless it is flat, or along the floor if its kind is driven. Returns where the hammer met it. */
 function strike(world: World, { glass: g, inside, x, y }: Aimed): Point {
-  const { top, foot, halfWidth } = SHAPES[g.kind], kind = GLASS[g.kind];
+  const { top, foot, halfWidth, reach } = SHAPES[g.kind], kind = GLASS[g.kind], { throws, onThick } = world.kit;
   if (kind.flat) {
     const at = glassNear(g, x, y) ?? { x, y };
     hit(world, g, { speed: inside ? BLOW.full : BLOW.clip, x: at.x, y: at.y, by: 'hammer' });
@@ -56,10 +56,13 @@ function strike(world: World, { glass: g, inside, x, y }: Aimed): Point {
   };
   // The pause after a crack is there so one touch isn't counted twice. A swing is never that.
   g.spared = 0;
-  if (hit(world, g, { speed: inside ? BLOW.full : BLOW.clip, ...at, by: 'hammer' })) return [at.x, at.y];
+  const speed = (inside ? BLOW.full : BLOW.clip) * (kind.class === 'thick' ? onThick : 1);
+  if (hit(world, g, { speed, ...at, by: 'hammer' })) return [at.x, at.y];
   const thrown = THROWN[kind.class], { along, up } = kind.driven ? { along: Math.sign(side || 1) * kind.driven.along, up: -kind.driven.up } : { along: ux * thrown, up: uy * thrown };
-  g.vx = g.vx * 0.2 + along;
-  g.vy = Math.min(0, g.vy) * 0.2 + up;
+  const keeps = Math.min(0, g.vy) * 0.2, highest = -Math.sqrt(2 * GRAVITY * Math.max(0, g.y - reach - BEAM));
+  g.vx = g.vx * 0.2 + along * throws;
+  // what is thrown harder than usual goes no higher than the beam, which it would pass
+  g.vy = Math.max(Math.min(keeps + up, highest), keeps + up * throws);
   g.w = ux * 5 + between(world.dice, -2.5, 2.5);
   g.hops = Math.min(g.hops, 1);
   return [at.x, at.y];
