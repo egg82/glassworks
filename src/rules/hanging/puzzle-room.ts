@@ -1,6 +1,7 @@
 import { GLASS, type GlassClass, type KindName } from '../../data/glass.ts';
 import type { Kit } from '../../data/kit.ts';
 import { HAMMER_LINE, PLAY } from '../../data/room.ts';
+import { PEGS } from '../../data/pegs.ts';
 import { ROOM } from '../../data/rooms.ts';
 import { SHAPES } from '../moving/shape.ts';
 import { move } from '../moving/step.ts';
@@ -133,17 +134,17 @@ function rig(w: World, choices: SetName[][], kit: Kit, owed: readonly Newcomer[]
 }
 
 /** Whether the pegs have places as things hang now. Settling is slow, and seldom finds places where there were none. */
-function mayHavePegs(w: World, noPegs: [number, number][]): boolean {
-  const may = placePegs(w, noPegs);
+function mayHavePegs(w: World, noPegs: [number, number][], least: number): boolean {
+  const may = placePegs(w, noPegs, least);
   w.pegs = [];
   return may;
 }
 
 /** Nothing touches, nothing snaps, and nothing hangs in reach of the hammer. Gives up early once the pegs have lost their places. */
-function hangsWell(w: World, noPegs: [number, number][], needsPegs: boolean): boolean {
+function hangsWell(w: World, noPegs: [number, number][], leastPegs: number): boolean {
   for (let i = 0; i < SETTLE_STEPS; i++) {
     move(w);
-    if (needsPegs && i % LOOK_EVERY === LOOK_EVERY - 1 && !mayHavePegs(w, noPegs)) return false;
+    if (leastPegs && i % LOOK_EVERY === LOOK_EVERY - 1 && !mayHavePegs(w, noPegs, leastPegs)) return false;
     if (w.touching.length || w.glass.some(g => g.free || g.y + Math.cos(g.a) * SHAPES[g.kind].foot > HAMMER_LINE - ROOM.aboveLine)) return false;
   }
   return true;
@@ -161,7 +162,8 @@ export function puzzleRoom(seed: number, kit: Kit, clockRuns = false, { owes, se
   const w = emptyWorld(seed, kit), hangs = owes.includes('still') ? { ...kit, ...ROOM.firstBig } : kit;
   let owed = owes, without: readonly Newcomer[] = [], choices = choicesFor(w.dice, hangs, owed, last);
   for (let i = 0; i < 4 * TRIES; i++) {
-    const needsPegs = i < 3 * TRIES;
+    // one peg will do in a room that owes something, rather than that it hangs late
+    const needsPegs = i < 3 * TRIES, leastPegs = !needsPegs ? 0 : i >= TRIES / 3 && i < TRIES && owes.some(n => n in SET_PIECES) ? 1 : PEGS.least;
     if (i && i % TRIES === 0) {
       without = i === TRIES ? owes.filter(n => n in SET_PIECES) : owes.filter(n => n !== 'jar');
       owed = owed.filter(n => !without.includes(n));
@@ -169,7 +171,7 @@ export function puzzleRoom(seed: number, kit: Kit, clockRuns = false, { owes, se
     }
     Object.assign(w, { glass: [], ropes: [], joints: [], knots: [], racks: [], pegs: [] });
     const noPegs = rig(w, choices, hangs, owed, without, hung);
-    if (noPegs && (!needsPegs || mayHavePegs(w, noPegs)) && hangsWell(w, noPegs, needsPegs) && (placePegs(w, noPegs) || !needsPegs)) break;
+    if (noPegs && mayHavePegs(w, noPegs, leastPegs) && hangsWell(w, noPegs, leastPegs) && placePegs(w, noPegs, leastPegs)) break;
   }
   dealColours(w, owes);
   fillJars(w, owes.includes('balls'));

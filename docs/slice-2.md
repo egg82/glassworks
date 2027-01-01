@@ -132,8 +132,8 @@ buys something, and the player chooses between going wide, for something new, an
 ### More to smash with every pane
 
 **Each pane that is begun also lets something new into the rooms:** its own colour, and a new way to hang glass, a new kind of it, or both. The next
-room is certain to have the newcomers of the pane that was begun last. Where a full room has no place for both a newcomer and its pegs, it comes in
-the room after. Nothing announces it.
+room is certain to have the newcomers of the pane that was begun last. Where two new ways to hang wait, one of them comes in
+the room after. A small room that has to show one may make do with a single peg. Nothing announces it.
 
 After that, a third of the rooms have a way to hang that a pane brought. With two of those it is half, and with three or more, two in
 three. Which one is an even choice. As many rooms are sure of a kind of glass that a pane brought. One that hung in the last room rests while another
