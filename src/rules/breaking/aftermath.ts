@@ -3,6 +3,7 @@ import { FLAKES } from '../../data/flakes.ts';
 import { GLASS } from '../../data/glass.ts';
 import { DT } from '../../data/motion.ts';
 import { spill } from '../acting/balls.ts';
+import { launch } from '../acting/rockets.ts';
 import { endAt, takeAway } from '../hanging/ropes.ts';
 import { SHAPES } from '../moving/shape.ts';
 import { chainOf } from '../paying/heat.ts';
@@ -69,6 +70,7 @@ export function aftermath(world: World): void {
     if (counts) world.run.smashed++;
     world.run.earned += worthOf(world, g, counts);
     spill(world, g);
+    launch(world, g);
     world.events.push({ type: 'shattered', glass: g, blow, chain: chainOf(world), into, counts });
     if (GLASS[g.kind].goesOff) blast(world, g.x, g.y, FLAKES.reach, FLAKES.hits, 'flake');
   }

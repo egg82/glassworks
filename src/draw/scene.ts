@@ -11,6 +11,7 @@ import { drawFlake } from './flakes.ts';
 import { drawOil } from './lamps.ts';
 import { placeOn, poseOf, ropePath, type Pose } from './pose.ts';
 import { drawPegs } from './pegs.ts';
+import { drawBundles, drawShade } from './rockets.ts';
 import { drawSpikes } from './spikes.ts';
 import { COLOUR, type Props } from './props.ts';
 import type { Broken } from './broken.ts';
@@ -155,6 +156,7 @@ export function drawInside({ props, wet }: Stage, world: World, part: number, br
   const glass = wholeOf(world, part, broken).map(([g, at]) => [g, g.free ? at : { ...at, y: at.y - lift }] as const);
   drawHeaps(props, glass);
   drawOil(props, glass);
+  drawShade(props, glass);
   spills.drawIn(wet, glass);
 }
 
@@ -189,6 +191,7 @@ function drawThings(stage: Stage, world: World, part: number, broken: Broken, fi
   poses.filter(([g]) => !LET_OUT.has(g.kind) && !GLASS[g.kind].sixArms).forEach(glass);
   stage.layer();
   if (loose) stage.wet.drawSnow();
+  drawBundles(props, poses);
   for (const [g, at] of poses) if (GLASS[g.kind].sixArms) drawFlake(props, g, at, world.step + part, fires?.sparks.calm());
   for (const [g, at] of poses) if (NECKED.has(g.kind)) collar(props, g, at);
   wound(props, world, part);
