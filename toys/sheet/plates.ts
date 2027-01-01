@@ -1,8 +1,8 @@
 import { GRAVITY } from '../../src/data/motion.ts';
 import { FLOOR } from '../../src/data/room.ts';
 import { bitsOf } from '../../src/draw/bits.ts';
-import { middleOf, type Look, type Shard, type Shards } from '../../src/draw/shards.ts';
-import { areaOf } from '../../src/rules/breaking/sheet.ts';
+import { type Look, type Shard, type Shards } from '../../src/draw/shards.ts';
+import { areaOf, middleOf } from '../../src/rules/breaking/sheet.ts';
 import { outlineOf, type Mesh } from '../../src/rules/breaking/mesh.ts';
 import type { Point } from '../../src/rules/world.ts';
 import type { Lie, Slab, Slabs } from './slabs.ts';

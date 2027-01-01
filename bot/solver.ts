@@ -1,3 +1,4 @@
+import { GLASS } from '../src/data/glass.ts';
 import { STEPS_PER_SECOND } from '../src/data/motion.ts';
 import { stands, take } from '../src/rules/acting/bolt.ts';
 import { burns, pathOf } from '../src/rules/hanging/ropes.ts';
@@ -16,7 +17,7 @@ export interface Solved {
 const WATCHES = 1.6, SETTLES = 8;
 
 const targets = (world: World): Target[] => [...world.knots.map((knot): Target => ({ knot, rope: null })), ...world.ropes.filter(burns).map((rope): Target => ({ knot: null, rope }))];
-const isBig = (g: Glass) => g.kind === 'belly';
+const isBig = (g: Glass) => !!GLASS[g.kind].big;
 const holdsBig = ({ rope }: Target) => !!rope && 'kind' in (rope.b.on ?? {}) && isBig(rope.b.on as Glass);
 const hanging = (world: World) => new Set(world.glass.filter(g => g.piece !== null && !isBig(g) && !g.free).map(g => g.piece));
 

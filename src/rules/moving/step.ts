@@ -1,9 +1,11 @@
+import { GLASS } from '../../data/glass.ts';
 import { DRAG, DT, GRAVITY, SWAY } from '../../data/motion.ts';
 import { heldJoints, holdOn, snapJoints } from '../hanging/joints.ts';
 import { pullIn, takeUp, tautRopes } from '../hanging/ropes.ts';
 import type { Glass, Mass, World } from '../world.ts';
 import { meetBalls, restBalls } from './balls.ts';
 import { easeApart, meet, pushApart, type Contact } from './contacts.ts';
+import { meetFlat } from './flat.ts';
 import { meetFloor, meetWalls } from './floor.ts';
 import { meetPegs, restPegs } from './pegs.ts';
 import { place } from './outline.ts';
@@ -33,8 +35,13 @@ function fall(world: World, b: Mass): void {
 function meetEachOther(world: World, list: Contact[], a: Glass, b: Glass): void {
   if (a.going || b.going) return;
   if ((a.x - b.x) ** 2 + (a.y - b.y) ** 2 > (SHAPES[a.kind].reach + SHAPES[b.kind].reach) ** 2) return;
+  const flat = GLASS[a.kind].flat ? a : GLASS[b.kind].flat ? b : null;
   for (const p of a.placed) for (const q of b.placed) {
     const t = !a.going && !b.going && touch(p, q);
+    if (t && flat) {
+      world.touching.push([a, b]);
+      return meetFlat(world, flat, flat === a ? b : a);
+    }
     if (t) meet(world, list, a, b, t, 'glass');
   }
 }

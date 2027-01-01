@@ -1,4 +1,4 @@
-import type { KindName } from './glass.ts';
+import { GLASS, type KindName } from './glass.ts';
 
 /** A glass joint. It snaps when a hit or a jerk changes the speed between its two sides by more than `snaps`. */
 export const JOINT = {
@@ -16,7 +16,7 @@ const RINGS = [[2, 0], [1, 6], [0, 7], [3, 6], [4, 9], [5, 10]] as const;
 /** The still, from the middle of its belly. `to` counts parts from 1, and 0 is the belly. */
 export const STILL = {
   /** Where the middle of the belly hangs, and how much of the room's width it all takes. */
-  y: 432, left: 222, right: 296,
+  y: 432, ...GLASS.belly.big!,
   /** Where on the belly each rope is tied, how far to the side it meets the beam, and how far it slips when the one beside it goes. */
   ropes: [[-112, -81, -48, 120], [0, -135, 158, 120], [111, -82, -248, 120]],
   parts: [

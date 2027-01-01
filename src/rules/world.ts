@@ -1,5 +1,7 @@
-import type { KindName } from '../data/glass.ts';
+import type { GlassClass, KindName } from '../data/glass.ts';
 import { KIT, type Kit } from '../data/kit.ts';
+import type { HeldSheet } from './breaking/held.ts';
+import type { Mesh } from './breaking/mesh.ts';
 import { fullHeat } from './paying/heat.ts';
 import type { Outline } from './moving/outline.ts';
 import type { Dice } from './random.ts';
@@ -59,6 +61,8 @@ export interface Glass extends Body {
   burnt?: true;
   /** A jar with steel balls in it. */
   balls?: true;
+  /** The glass that stands in its frame, if it is flat. */
+  sheet?: HeldSheet;
   /** A ring along the floor has thrown it up, and it hasn't landed since. */
   thrown?: true;
 }
@@ -70,14 +74,33 @@ export interface Ball extends Body {
   coming: number; at: number[];
   /** Steps until it is gone, and whether it has met the floor. */
   left: number; landed: boolean;
+  /** It has gone through flat glass, and is behind any from then on. */
+  behind?: true;
 }
 
 /** A bar that hangs on ropes and has glass tied under it, reaching `half` to each side. */
-export interface Rack extends Mass { half: number }
+export interface Rack extends Mass {
+  half: number;
+  /** It is an iron frame with nothing in it, reaching this far up and down, and not a bar. */
+  tall?: number;
+}
+
+/** A piece of flat glass on its way down. It is no longer part of anything hung, and breaks what it meets until it bursts on the ground. */
+export interface Plate extends Mass {
+  hue: number;
+  /** What it was cut from: the mesh, which of its cells, and where its own middle was on that. */
+  mesh: Mesh; cells: number[]; middle: Point;
+  /** In its own frame. */
+  outline: Point[]; area: number;
+  /** Seconds until it comes loose, and the ids of the glass it has hit. */
+  waits: number; met: number[];
+}
 
 export type HitBy = 'floor' | 'wall' | 'spikes' | 'peg' | 'glass' | 'wheel' | 'jam' | 'hammer' | 'ball' | 'shock' | 'flake';
 /** `speed` is the change of speed it forced on the glass, in units per second. */
-export interface Blow { speed: number; x: number; y: number; by: HitBy }
+export interface Blow { speed: number; x: number; y: number; by: HitBy;
+  /** The class of the glass that struck, where flat glass is hit by some. */
+  of?: GlassClass }
 
 /**
  * A hit as the glass remembers it: when, where in its own profile's units, and how hard as a share of its toughness. The
@@ -176,6 +199,12 @@ export type RuleEvent =
   | { type: 'snapped'; joint: Joint; x: number; y: number }
   /** Nothing holds a rack any more. Everything tied to it has let go, and it is only seen from here on. */
   | { type: 'rackFell'; rack: Rack }
+  /** A blow has broken flat glass here, in the sheet's own frame, and knocked these cells of its mesh `out`. Its cracks are in `glass.sheet`. */
+  | { type: 'struck'; glass: Glass; blow: Blow; at: Point; out: number[] }
+  /** Plates have come out of a sheet: after a blow, or all of it as it lands. */
+  | { type: 'loosed'; glass: Glass; plates: Plate[] }
+  /** A plate has met the ground here. These cells of it are `crushed`, and the rest goes on as other plates. */
+  | { type: 'plateBurst'; plate: Plate; x: number; y: number; crushed: number[]; into: Plate[] }
   /** Nothing holds this up any more. */
   | { type: 'freed'; glass: Glass }
   | { type: 'land'; body: Glass; speed: number; x: number; y: number }
@@ -215,6 +244,7 @@ export interface World {
   /** Points where several ropes meet. One with no weight is a ring fixed in place. */
   knots: Mass[];
   racks: Rack[];
+  plates: Plate[];
   ropes: Rope[];
   /** Iron pegs in the wall. They never move. */
   pegs: Peg[];
@@ -247,7 +277,7 @@ export interface World {
 export const emptyWorld = (seed: number, kit = KIT): World =>
   ({
     kit,
-    dice: { state: seed >>> 0 }, step: 0, glass: [], knots: [], racks: [], pegs: [], spikes: null, ropes: [], joints: [], bolts: [], fire: 'bolt', stroke: null, balls: [], steel: { left: 0, rest: 0, kept: null }, heat: fullHeat(kit),
+    dice: { state: seed >>> 0 }, step: 0, glass: [], knots: [], racks: [], plates: [], pegs: [], spikes: null, ropes: [], joints: [], bolts: [], fire: 'bolt', stroke: null, balls: [], steel: { left: 0, rest: 0, kept: null }, heat: fullHeat(kit),
     run: { begun: null, hung: 0, smashed: 0, earned: 0, out: false, quiet: 0, over: null }, hammer: { rest: 0, kept: null, holds: 0 },
     events: [], touching: [], nextId: 0, sets: [],
   });

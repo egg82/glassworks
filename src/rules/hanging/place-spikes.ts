@@ -12,7 +12,7 @@ import type { World } from '../world.ts';
 export function placeSpikes(world: World): void {
   const half = world.kit.spikes / 2, least = half + SPIKES.fromWall, { glass } = world;
   if (!half) return;
-  const big = glass.find(g => g.kind === 'belly'), off = half + SHAPES.belly.halfWidth + SPIKES.fromBig;
+  const big = glass.find(g => GLASS[g.kind].big), off = half + (big ? SHAPES[big.kind].halfWidth : 0) + SPIKES.fromBig;
   const clear = (x: number) => (big && Math.abs(x - big.x) < off ? big.x + (x < big.x ? -off : off) : x), fromLeft = (x: number) => (x >= least ? x : x < half + SPIKES.fromWall / 2 ? half : least);
   const inside = (x: number) => (x < PLAY.width / 2 ? fromLeft(x) : PLAY.width - fromLeft(PLAY.width - x));
   const under = glass.filter(g => g !== big).map(g => ({ g, x: inside(clear(g.x)) })).filter(({ g, x }) => clear(x) === x && Math.abs(x - g.x) <= half - SPIKES.within);

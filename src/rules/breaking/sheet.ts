@@ -36,6 +36,13 @@ export function areaOf(outline: Point[]): number {
   return Math.abs(a / 2);
 }
 
+/** The middle of an outline's corners. */
+export function middleOf(outline: Point[]): Point {
+  let x = 0, y = 0;
+  for (const p of outline) { x += p[0]; y += p[1]; }
+  return [x / outline.length, y / outline.length];
+}
+
 function regionOf(kind: KindName): Region {
   const p = PROFILES[kind], { cut, scale } = GLASS[kind];
   if (cut) {

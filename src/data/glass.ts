@@ -87,6 +87,10 @@ export interface GlassKind {
    * Where the arm has a tie as well, the rope is on the last of them.
    */
   arm?: { kind: string; at: readonly [number, number]; turn: number; joint: readonly [number, number]; tie?: number };
+  /** It is a flat sheet in an iron frame: how wide and high the glass is, how big the cells of its mesh are, and how wide the iron round it. It breaks where it is hit, and the rest hangs on. */
+  flat?: { width: number; height: number; spacing: number; frame: number };
+  /** It is the big one in a room, and this far to its left and right belongs to it. */
+  big?: { left: number; right: number };
   /** Snapped off something longer: the stretch of its profile that is left, from lip to foot. */
   keeps?: readonly [number, number];
   /** One of the like parts that a piece snaps into. Each counts towards it, and the piece pays when the last of them breaks. */
@@ -96,7 +100,7 @@ export interface GlassKind {
   /** While it is joined to other glass, a blow that would crack or break it snaps the nearest joint instead of breaking it, unless it is one that `BREAKS_JOINED`. Nothing else snaps one. */
   snaps?: true;
   /** Flat, with six arms, and drawn that way. The profile is only what it breaks and meets things as. */
-  flat?: true;
+  sixArms?: true;
   /** It goes off when it breaks, and what would crack other glass breaks it. */
   goesOff?: true;
 }
@@ -251,7 +255,9 @@ const kinds = {
   tubeLast: length([-100, -50]),
   stopper: { class: 'thin', weight: 0.2, toughness: 200, scale: 1, profile: DECANTER, part: true, keeps: [-70, -46] },
   decanterBody: { class: 'middle', weight: 1, toughness: 550, scale: 1, profile: DECANTER, part: true, keeps: [-45, 60] },
-  belly: { class: 'thick', weight: 40, worth: 40, toughness: 420, scale: 1.9, profile: BELLY, part: true, into: ['crown', 'brow', 'hip', 'keel', 'cheek'] },
+  belly: { class: 'thick', weight: 40, worth: 40, toughness: 420, scale: 1.9, profile: BELLY, part: true, big: { left: 222, right: 296 }, into: ['crown', 'brow', 'hip', 'keel', 'cheek'] },
+  /** Window glass. It is as wide as it can be and still find a place in every room. */
+  sheet: { class: 'thick', weight: 70, worth: 40, toughness: 420, scale: 1, part: true, big: { left: 369, right: 369 }, flat: { width: 720, height: 440, spacing: 15, frame: 9 }, profile: [[-229, 369], [229, 369]] },
   crown: chunk([[-4, -8], [26, -14], [46, -60], [22, -88], [20, -92], [-20, -92], [-22, -88], [-46, -60]]),
   brow: chunk([[26, -14], [46, -60], [64, -40], [74, -10], [74, 12]]),
   hip: chunk([[-14, 22], [-4, -8], [26, -14], [74, 12], [73, 20], [60, 45], [38, 62], [14, 71]]),
@@ -262,7 +268,7 @@ const kinds = {
   arm: { class: 'thin', weight: 0.5, toughness: 340, scale: 1, part: true, profile: [[-72, 0], [-70, 6], [-64, 9], [-58, 6], [62, 6], [68, 9], [72, 7]] },
   ring: { class: 'thin', weight: 0.4, toughness: 340, scale: 1, part: true, runsOn: true, profile: [[-11, 0], [-10, 14], [-6, 27], [0, 31], [6, 27], [10, 14], [11, 0]] },
   // a touch is enough: twice what a slow swing gives it
-  flake: { class: 'thin', weight: 0.06, toughness: 55, scale: 1, part: true, goesOff: true, flat: true, ball: 23, profile: [[-23, 0], [-21.7, 6.4], [-18, 14], [-11.5, 20], [0, 23], [11.5, 20], [18, 14], [21.7, 6.4], [23, 0]] },
+  flake: { class: 'thin', weight: 0.06, toughness: 55, scale: 1, part: true, goesOff: true, sixArms: true, ball: 23, profile: [[-23, 0], [-21.7, 6.4], [-18, 14], [-11.5, 20], [0, 23], [11.5, 20], [18, 14], [21.7, 6.4], [23, 0]] },
 } satisfies Record<string, GlassKind>;
 
 export type KindName = keyof typeof kinds;

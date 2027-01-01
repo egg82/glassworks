@@ -10,6 +10,7 @@ import { worthOf } from '../paying/worth.ts';
 import type { Glass, World } from '../world.ts';
 import { comeApart, letOut, runOn, shed } from './apart.ts';
 import { blast } from './blast.ts';
+import { foresee, leaveFlat } from './flat.ts';
 import { hit } from './hit.ts';
 
 /** Glass snatched up into a wheel is bitten by it. */
@@ -50,6 +51,7 @@ function jams(world: World, g: Glass, down: Set<Glass>): void {
 /** What follows from a step: wheels bite, stuck glass gives way, and finished glass flies apart. */
 export function aftermath(world: World): void {
   wheels(world);
+  foresee(world);
   const down = grounded(world);
   for (const g of world.glass) {
     g.spared -= DT;
@@ -60,6 +62,7 @@ export function aftermath(world: World): void {
     if (!g.going || (g.going.left -= DT) > 0) continue;
     const { blow } = g.going;
     runOn(world, g, blow);
+    leaveFlat(world, g);
     takeAway(world, g);
     letOut(world, g);
     const into = comeApart(world, g, blow), counts = g.piece !== null && !world.glass.some(q => q.piece === g.piece);

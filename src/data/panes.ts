@@ -69,7 +69,7 @@ const TABLE: readonly (Omit<Pane, 'share'> & { share?: number })[] = [
     parts: [
       { gives: 'Thick jars and demijohns', now: 'Jars and demijohns hang now', changes: { thick: 0.2, thickKinds: ['jar', 'demijohn', 'paperweight'] } },
       { gives: 'More of them, and glass bricks', now: 'There are bricks too now', changes: { thick: 0.27, thickKinds: ['jar', 'demijohn', 'paperweight', 'brick'] }, hangsMore: 1 },
-      { gives: 'A giant still in every room', now: '', changes: { big: true }, hangsMore: 2 },
+      { gives: 'Something giant in every room', now: '', changes: { big: true }, hangsMore: 2 },
     ],
   },
   {

@@ -1,8 +1,10 @@
 import { BALL } from '../../data/balls.ts';
+import { GLASS } from '../../data/glass.ts';
 import { STEPS_PER_SECOND } from '../../data/motion.ts';
 import { BEAM, FLOOR, PLAY } from '../../data/room.ts';
 import type { Ball, Point, World } from '../world.ts';
 import { meet, press as pressOn, room, type Contact } from './contacts.ts';
+import { meetFlat } from './flat.ts';
 import { place } from './outline.ts';
 import { SHAPES } from './shape.ts';
 import { groundAt } from './spikes.ts';
@@ -38,7 +40,8 @@ export function meetBalls(world: World, list: Contact[]): void {
       if ((b.coming && !b.at.includes(g.id)) || Math.hypot(g.x - b.x, g.y - b.y) > SHAPES[g.kind].reach + BALL.r) continue;
       for (const o of g.placed) {
         const t = !g.going && touch(o, b.placed[0]!);
-        if (t) meet(world, list, g, b, t, 'ball');
+        if (t && GLASS[g.kind].flat) meetFlat(world, g, b);
+        else if (t) meet(world, list, g, b, t, 'ball');
       }
     }
   }

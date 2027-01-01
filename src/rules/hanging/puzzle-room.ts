@@ -3,21 +3,22 @@ import type { Kit } from '../../data/kit.ts';
 import { HAMMER_LINE, PLAY } from '../../data/room.ts';
 import { PEGS } from '../../data/pegs.ts';
 import { ROOM } from '../../data/rooms.ts';
+import { sheetOf } from '../breaking/flat.ts';
 import { SHAPES } from '../moving/shape.ts';
 import { move } from '../moving/step.ts';
 import { pick, roll, shuffled, type Dice } from '../random.ts';
 import { hang } from '../run.ts';
 import { emptyWorld, type World } from '../world.ts';
 import { dealColours } from './colours.ts';
-import { broughtKinds, count, hasThick, kindsFor, setsFor, type Newcomer } from './newcomers.ts';
+import { BIG, broughtKinds, count, hasThick, kindsFor, setsFor, type Newcomer } from './newcomers.ts';
 import { placeFlakes } from './place-flakes.ts';
 import { placeMilk } from './place-milk.ts';
 import { placePegs } from './place-pegs.ts';
 import { placeSpikes } from './place-spikes.ts';
 import { SET_PIECES, type SetName, type Slot } from './sets.ts';
 
-/** What the rooms before this one leave to it: what they still owe the player, the set pieces that the last was hung from, and all that hung in it. */
-export interface Before { owes: readonly Newcomer[]; sets: readonly string[]; hung?: readonly string[] }
+/** What the rooms before this one leave to it: what they still owe the player, the set pieces that the last was hung from, all that hung in it, and the big ones of the last rooms that had one, latest first. */
+export interface Before { owes: readonly Newcomer[]; sets: readonly string[]; hung?: readonly string[]; bigs?: readonly string[] }
 const NOTHING: Before = { owes: [], sets: [] };
 
 /** A room is tried this often with a way to hang that is owed, then as often with only the glass that is, then without any of it, and in the end with fewer pegs than there should be. */
@@ -28,10 +29,10 @@ const SETTLE_STEPS = 225;
 const LOOK_EVERY = 50;
 
 /** Every choice of these set pieces with the right number of pieces, the big one and the two beside it among them if it hangs. */
-function mixes(kit: Kit, puzzles: SetName[], from = 0, so: SetName[] = []): SetName[][] {
-  const { sets, pieces } = kit, all = kit.big ? [...so, 'still' as const] : so, n = count(all), here = so.length >= sets[0] && n >= pieces[0] && n <= pieces[1] ? [all] : [];
+function mixes(kit: Kit, big: SetName | null, puzzles: SetName[], from = 0, so: SetName[] = []): SetName[][] {
+  const { sets, pieces } = kit, all = big ? [...so, big] : so, n = count(all), here = so.length >= sets[0] && n >= pieces[0] && n <= pieces[1] ? [all] : [];
   if (so.length === sets[1]) return here;
-  return [...here, ...puzzles.flatMap((s, i) => (i < from || !hasPlaceFor(so, s) ? [] : mixes(kit, puzzles, i, [...so, s])))];
+  return [...here, ...puzzles.flatMap((s, i) => (i < from || !hasPlaceFor(so, s) ? [] : mixes(kit, big, puzzles, i, [...so, s])))];
 }
 
 /** Not too many of one, and none that keeps pegs off beside one that must be the only such. */
@@ -48,9 +49,9 @@ const alike = (a: readonly string[], b: readonly string[]) => [...a].sort().join
 const bringsOne = (dice: Dice, many: number): boolean => many > 0 && roll(dice) < ROOM.oftenBrought[Math.min(many, ROOM.oftenBrought.length) - 1]!;
 
 /** What a room is chosen from: never what the last one was hung from, if there is anything else. One of the set pieces that are `owed` is in it. If none can be, whether something that a pane brought hangs there is rolled first. */
-function choicesFor(dice: Dice, kit: Kit, owed: readonly Newcomer[], last: readonly string[], without: readonly Newcomer[] = []): SetName[][] {
-  const here = setsFor(kit).filter(s => !without.includes(s)), every = mixes(kit, here).filter(m => !hasThick(kit) || m.some(takesThick)), others = every.filter(m => !alike(m, last)), all = others.length ? others : every;
-  const brought = here.filter(s => SET_PIECES[s].after), owing = all.filter(m => m.some(s => s !== 'still' && owed.includes(s)));
+function choicesFor(dice: Dice, kit: Kit, big: SetName | null, owed: readonly Newcomer[], last: readonly string[], without: readonly Newcomer[] = []): SetName[][] {
+  const here = setsFor(kit).filter(s => !without.includes(s)), every = mixes(kit, big, here).filter(m => !hasThick(kit) || m.some(takesThick)), others = every.filter(m => !alike(m, last)), all = others.length ? others : every;
+  const brought = here.filter(s => SET_PIECES[s].after), owing = all.filter(m => m.some(s => s !== big && owed.includes(s)));
   if (owing.length) return owing;
   if (!brought.length) return all;
   const has = bringsOne(dice, brought.length), one = pick(dice, brought);
@@ -160,17 +161,24 @@ function fillJars({ glass, dice, kit }: World, owed: boolean): void {
   for (const jar of (owed || !kit.thick) && jars.length && !some.length ? [pick(dice, jars)] : some) jar.balls = true;
 }
 
-/** A room of puzzles from a seed. `clockRuns` starts the run at once, as every room but the first does. The first with the big one has little else in it. */
-export function puzzleRoom(seed: number, kit: Kit, clockRuns = false, { owes, sets: last, hung = [] }: Before = NOTHING): World {
-  const w = emptyWorld(seed, kit), hangs = owes.includes('still') ? { ...kit, ...ROOM.firstBig } : kit;
-  let owed = owes, without: readonly Newcomer[] = [], choices = choicesFor(w.dice, hangs, owed, last);
+/** Which big one a room has: the first of all if the room owes that, and after that any, but never the same three times running. It is drawn apart from the room's own dice, so that nothing else in the room hangs on it. */
+function bigOne(seed: number, owes: readonly Newcomer[], [last, before]: readonly string[]): SetName {
+  const first = BIG[0]!;
+  return owes.includes(first) ? first : pick({ state: seed ^ 0x51ed270b }, BIG.filter(b => b !== last || b !== before));
+}
+
+/** A room of puzzles from a seed. `clockRuns` starts the run at once, as every room but the first does. The first with each of the big ones has little else in it. */
+export function puzzleRoom(seed: number, kit: Kit, clockRuns = false, { owes: all, sets: last, hung = [], bigs = [] }: Before = NOTHING): World {
+  const big = kit.big ? bigOne(seed, all, bigs) : null, owes = all.filter(n => n === big || !BIG.some(b => b === n));
+  const w = emptyWorld(seed, kit), hangs = big && owes.includes(big) ? { ...kit, ...ROOM.firstBig } : kit;
+  let owed = owes, without: readonly Newcomer[] = [], choices = choicesFor(w.dice, hangs, big, owed, last);
   for (let i = 0; i < 4 * TRIES; i++) {
     // one peg will do in a room that owes something, rather than that it hangs late
     const needsPegs = i < 3 * TRIES, leastPegs = !needsPegs ? 0 : i >= TRIES / 3 && i < TRIES && owes.some(n => n in SET_PIECES) ? 1 : PEGS.least;
     if (i && i % TRIES === 0) {
       without = i === TRIES ? owes.filter(n => n in SET_PIECES) : owes.filter(n => n !== 'jar');
       owed = owed.filter(n => !without.includes(n));
-      choices = needsPegs ? choicesFor(w.dice, hangs, owed, last, without) : mixes(hangs, setsFor(hangs)).filter(m => !hasThick(hangs) || m.some(takesThick));
+      choices = needsPegs ? choicesFor(w.dice, hangs, big, owed, last, without) : mixes(hangs, big, setsFor(hangs)).filter(m => !hasThick(hangs) || m.some(takesThick));
     }
     Object.assign(w, { glass: [], ropes: [], joints: [], knots: [], racks: [], pegs: [] });
     const noPegs = rig(w, choices, hangs, owed, without, hung);
@@ -181,6 +189,7 @@ export function puzzleRoom(seed: number, kit: Kit, clockRuns = false, { owes, se
   placeSpikes(w);
   placeMilk(w, seed, owes, hung);
   placeFlakes(w, seed, owes.includes('flake'));
+  for (const g of w.glass) if (GLASS[g.kind].flat) sheetOf(g);
   for (const m of [...w.glass, ...w.racks]) m.vx = m.vy = m.w = 0;
   w.step = 0;
   hang(w, clockRuns);

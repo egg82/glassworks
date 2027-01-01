@@ -13,7 +13,7 @@ import { hangStill } from './still.ts';
 /** One piece that a set piece needs: what glass may go there and what never does, and whether it can hang low. The room fills in the rest. */
 export interface Slot { takes: 'thick' | 'small' | 'thin' | 'any'; mayHangLow: boolean; without: readonly KindName[]; kind: KindName; low: boolean }
 
-export type SetName = 'one' | 'pair' | 'chain' | 'knot' | 'counterweight' | 'rack' | 'swing' | 'still' | 'garland' | 'racks' | 'clash' | 'mobile' | 'level' | 'ladder' | 'curtain';
+export type SetName = 'one' | 'pair' | 'chain' | 'knot' | 'counterweight' | 'rack' | 'swing' | 'still' | 'sheet' | 'garland' | 'racks' | 'clash' | 'mobile' | 'level' | 'ladder' | 'curtain';
 /** `noPegs` is a stretch, counted from its left, that it swings through. */
 interface Hung { width: number; noPegs?: readonly [number, number]; hang(w: World, left: number): void }
 interface SetPiece {
@@ -21,6 +21,7 @@ interface SetPiece {
   /** Glass it has besides what the room deals it. */ rungs?: number;
   /** The most of it in one room, where that is fewer than of other kinds. */ most?: number;
   /** Only for rooms with few pieces. */ small?: true;
+  /** It is the big one, and a room that has one has only that. */ big?: true;
   /** Glass that never hangs in it. */ without?: readonly KindName[];
   /** It keeps pegs off so long a stretch that, where there are any, it hangs at an end of the row. `only` never shares a room with another like that. */ pegsBesideIt?: true | 'only';
   slots: readonly (readonly [takes: Slot['takes'], mayHangLow: boolean])[]; bolts: number; lay(dice: Dice, slots: Slot[]): Hung
@@ -138,7 +139,7 @@ export const SET_PIECES: Record<SetName, SetPiece> = {
   },
   /** The big one, with a single thin piece in its reach on each side. */
   still: {
-    slots: [['thin', false], ['thin', false]], bolts: 5,
+    big: true, slots: [['thin', false], ['thin', false]], bolts: 5,
     lay(dice, slots) {
       const [a, b] = slots as [Slot, Slot], { off, y, clear } = SETS.still, ys = slots.map(() => between(dice, ...y)), before = 2 * half(a) + off + STILL.left;
       const width = before + STILL.right + off + 2 * half(b);
@@ -146,6 +147,22 @@ export const SET_PIECES: Record<SetName, SetPiece> = {
         hangStill(w, left + before);
         toBeam(w, addGlass(w, a.kind, left + half(a), ys[0]!));
         toBeam(w, addGlass(w, b.kind, left + width - half(b), ys[1]!));
+      } };
+    },
+  },
+  /** The great sheet, with a thick piece on two ropes that swings into it, and a thin one in its reach on the other side. */
+  sheet: {
+    big: true, slots: [['thick', false], ['thin', false]], bolts: 4,
+    lay(dice, slots) {
+      const s = SETS.sheet, [heavy, light] = slots as [Slot, Slot], facing = roll(dice) < 0.5 ? -1 : 1, wide = SHAPES.sheet.halfWidth, middle = 2 * half(heavy) + s.off + wide, width = middle + wide + s.off + 2 * half(light);
+      const foot = between(dice, ...s.heavyFoot), y = between(dice, ...s.thinY), from = (far: number) => (facing > 0 ? far : width - far), at = from(middle);
+      // none under the thick one either, which would meet it on its way to the glass
+      return { width, noPegs: [facing > 0 ? 0 : at - wide - s.clear, facing > 0 ? at + wide + s.clear : width], hang(w, left) {
+        const sheet = addGlass(w, 'sheet', left + at, s.y), h = put(w, heavy, left + from(half(heavy)), foot);
+        for (const side of [-1, 1]) tie(w, { on: null, x: sheet.x + side * wide * s.beam, y: BEAM }, { on: sheet, x: side * wide * s.tied, y: SHAPES.sheet.top });
+        toBeam(w, h, -facing * s.tiedAside);
+        toBeam(w, h, facing * s.anchor);
+        toBeam(w, addGlass(w, light.kind, left + from(width - half(light)), y));
       } };
     },
   },

@@ -1,3 +1,4 @@
+import { FLAT } from '../../data/flat.ts';
 import { COLOURS, GLASS, KNOT_WEIGHT, type KindName } from '../../data/glass.ts';
 import { BEAM } from '../../data/room.ts';
 import { SETS } from '../../data/rooms.ts';
@@ -51,6 +52,12 @@ export function addRack(world: World, x: number, y: number, half: number, weight
   const rack: Rack = { id: world.nextId++, x, y, a: 0, vx: 0, vy: 0, w: 0, ox: x, oy: y, oa: 0, im: 1 / weight, ii: 3 / (weight * half * half), free: false, half };
   world.racks.push(rack);
   return rack;
+}
+
+/** Puts an empty iron frame, this far to each side and up and down, in the place of the glass it held, on the same ropes. */
+export function addFrame(world: World, g: Glass, half: number, tall: number): void {
+  const { x, y, a, vx, vy, w, ox, oy, oa } = g, rack = Object.assign(addRack(world, x, y, half, FLAT.frame), { a, vx, vy, w, ox, oy, oa, tall });
+  for (const e of world.ropes.flatMap(r => [r.a, r.b])) if (e.on === g) e.on = rack;
 }
 
 /** A ring fixed to the wall just under the beam, for ropes that fan out from it. */

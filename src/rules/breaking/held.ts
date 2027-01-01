@@ -20,6 +20,8 @@ export interface Breaks {
 }
 
 interface Tip { corner: number; heading: number }
+/** The plates a sheet parts into, as groups of cells of a mesh of their own. */
+export interface Parted { mesh: Mesh; groups: number[][] }
 const TURN = Math.PI * 2;
 /** Glass is held while the edge the frame grips is this long against the size of the piece: a blade three times as tall as its foot still stands. */
 const GRIPS = 0.55;
@@ -29,7 +31,7 @@ const RUNS = 4200;
 const FELLS = { left: 0.75, least: 0.08, cracks: 0.32 } as const;
 
 /** Whether a place lies inside a closed line. */
-const within = (line: Point[], x: number, y: number): boolean => line.reduce((inside, [ax, ay], i) => {
+export const within = (line: Point[], x: number, y: number): boolean => line.reduce((inside, [ax, ay], i) => {
   const [bx, by] = line[(i + 1) % line.length]!;
   return ay > y !== by > y && x < ax + ((y - ay) * (bx - ax)) / (by - ay) ? !inside : inside;
 }, false);
@@ -42,7 +44,7 @@ function onLine(line: Point[], x: number, y: number): Point {
   return places.reduce((a, b) => (Math.hypot(b[0] - x, b[1] - y) < Math.hypot(a[0] - x, a[1] - y) ? b : a));
 }
 
-/** A flat sheet in a frame. It stays one mesh with holes in it, and knows which of its glass the frame still holds. */
+/** A flat sheet in a frame. It stays one mesh with holes in it, and knows which of its glass the frame still holds. All it keeps is plain data, and `revive` makes a copy of that a sheet again. */
 export class HeldSheet {
   readonly mesh: Mesh;
   /** When a crack reached each side, in seconds after the blow that cut it, and the number of that blow. */
@@ -59,11 +61,13 @@ export class HeldSheet {
   private shaken = new Set<number>();
   /** The cells that the last blow tore away. */
   private torn = new Set<number>();
+  /** What it parts into if it lands as it is, once somebody has asked. */
+  private due?: Parted;
 
   constructor(seed: number, width: number, height: number, spacing: number) {
     const w = this.halfWidth = width / 2, h = this.halfHeight = height / 2;
     this.dice = { state: seed };
-    this.mesh = buildMesh(this.dice, { left: -w, right: w, top: -h, bottom: h, inside: this.inside }, spacing);
+    this.mesh = buildMesh(this.dice, { left: -w, right: w, top: -h, bottom: h, inside: (x, y) => this.inside(x, y) }, spacing);
     // the glass ends where the frame does, not where its outer cells would
     for (const c of this.mesh.corners) {
       c.x = c.homeX = Math.max(-w, Math.min(w, c.x));
@@ -77,7 +81,23 @@ export class HeldSheet {
     });
   }
 
-  inside = (x: number, y: number): boolean => Math.abs(x) < this.halfWidth && Math.abs(y) < this.halfHeight;
+  static revive = (data: HeldSheet): HeldSheet => (data instanceof HeldSheet ? data : Object.setPrototypeOf(data, HeldSheet.prototype));
+
+  inside(x: number, y: number): boolean { return Math.abs(x) < this.halfWidth && Math.abs(y) < this.halfHeight; }
+
+  /** The share of its glass that is left. */
+  get left(): number { return this.mesh.cells.reduce((n, c) => n + Number(c.inside), 0) / this.whole; }
+
+  /** Where the standing glass nearest to a place is, and how far off: the place itself where there is glass. Null once there is none. */
+  nearest([x, y]: Point): { at: Point; off: number } | null {
+    let least = Infinity, best: Point | null = null;
+    for (const c of this.mesh.cells) {
+      const d = c.inside ? (c.x - x) ** 2 + (c.y - y) ** 2 : Infinity;
+      if (d < least) { least = d; best = [c.x, c.y]; }
+    }
+    if (!best) return null;
+    return least < this.mesh.spacing ** 2 && this.inside(x, y) ? { at: [x, y], off: 0 } : { at: best, off: Math.sqrt(least) };
+  }
 
   /** Breaks it at a place. Returns the cells that are knocked out at once, and leaves the cracks in the mesh. */
   hit(at: Point, by: Breaks): number[] {
@@ -85,6 +105,7 @@ export class HeldSheet {
     const radius = (angle: number) => { const f = (((angle / TURN) % 1 + 1) % 1) * 9, i = Math.floor(f); return how.hole * (wave[i % 9]! + (wave[(i + 1) % 9]! - wave[i % 9]!) * (f - i)); };
     const out = mesh.cells.flatMap((c, i) => (c.inside && Math.hypot(c.x - at[0], c.y - at[1]) < radius(Math.atan2(c.y - at[1], c.x - at[0])) ? [i] : []));
     this.blows++;
+    this.due = undefined;
     this.torn = new Set();
     this.takeOut(out);
     const rim = [...new Set(out.flatMap(i => mesh.cells[i]!.corners))].filter(c => isOpen(mesh, c));
@@ -110,15 +131,19 @@ export class HeldSheet {
   }
 
   /** The plates it would part into if it landed on its lower edge as it is now, on a mesh of their own. */
-  parted(): { mesh: Mesh; groups: number[][] } {
+  parted(): Parted {
+    return this.due ??= this.part();
+  }
+
+  private part(): Parted {
     const { spacing, cells, corners, sides } = this.mesh, mesh: Mesh = { spacing, cells: cells.map(c => ({ ...c })), corners: corners.map(c => ({ ...c })), sides: sides.map(s => ({ ...s })) };
     const twin: HeldSheet = Object.assign(Object.create(HeldSheet.prototype), this, { mesh, dice: { ...this.dice }, tips: [], reached: new Map() });
-    twin.part();
+    twin.partHere();
     return { mesh: twin.mesh, groups: connected(twin.mesh) };
   }
 
   /** Cuts a few long cracks: two that rise across it from its sides, and others up from the floor and from those. */
-  private part(): void {
+  private partHere(): void {
     const { dice, halfWidth: w, halfHeight: h } = this, side = roll(dice) < 0.5 ? -1 : 1, up = -Math.PI / 2, lean = () => between(dice, -0.35, 0.35);
     const rise = (from: number, above: number, slope: number) => this.through([from * w, h - above], from < 0 ? -slope : Math.PI + slope, 0.16);
     const long = rise(-side, between(dice, 50, 90), between(dice, 0.3, 0.42)), back = rise(side, between(dice, 60, 130), between(dice, 0.1, 0.35));
@@ -161,8 +186,8 @@ export class HeldSheet {
   }
 
   /** Groups of cells that nothing joins to the frame any more, or by too little to stand. */
-  fallen = (): number[][] => connected(this.mesh).filter(group => !this.holds(group));
-  all = (): number[][] => connected(this.mesh);
+  fallen(): number[][] { return connected(this.mesh).filter(group => !this.holds(group)); }
+  all(): number[][] { return connected(this.mesh); }
 
   private holds(group: number[]): boolean {
     if (this.torn.has(group[0]!)) return false;

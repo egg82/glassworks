@@ -2,6 +2,7 @@ import { GLASS } from '../../data/glass.ts';
 import { AIM, ALSO_WITHIN, BETWEEN_BLOWS, BLOW, HOLDS_AFTER, LOOKS, SEEN, THROWN } from '../../data/hammer.ts';
 import { DT } from '../../data/motion.ts';
 import { HAMMER_LINE } from '../../data/room.ts';
+import { glassNear } from '../breaking/flat.ts';
 import { hit } from '../breaking/hit.ts';
 import { holds, place } from '../moving/outline.ts';
 import { SHAPES } from '../moving/shape.ts';
@@ -14,6 +15,7 @@ const within = (v: number, least: number, most: number) => Math.max(least, Math.
 
 /** How far a place is from a piece, at its nearest within a tenth of a second either way. Less than 0 is over it. */
 function distance(g: Glass, x: number, y: number): number {
+  if (GLASS[g.kind].flat) return glassNear(g, x, y)?.off ?? Infinity;
   const { top, foot, halfWidth } = SHAPES[g.kind], c = Math.cos(g.a), s = Math.sin(g.a);
   let least = Infinity;
   for (const t of LOOKS) for (const v of [top * 0.6, 0, foot * 0.55]) {
@@ -33,15 +35,20 @@ function aimed(world: World, x: number, y: number, glass = true): Aimed[] {
     place(SHAPES[g.kind].outline, g.placed, g);
     const still = g.free && Math.hypot(g.vx, g.vy) < AIM.stillBelow, ago = still ? [0] : SEEN;
     const seen = ago.map((t): Point => [x + g.vx * t, y + g.vy * t]).find(p => g.placed.some(o => holds(o, ...p)));
-    const off = seen ? -Infinity : distance(g, x, y), [ax, ay] = seen ?? [x, y];
-    if (off < (still ? AIM.still : AIM.moving)) found.push({ glass: g, inside: !!seen, off, x: ax, y: ay });
+    const flat = !!GLASS[g.kind].flat, over = flat ? distance(g, x, y) === 0 : !!seen, off = over ? -Infinity : distance(g, x, y), [ax, ay] = (!flat && seen) || [x, y];
+    if (off < (still ? AIM.still : AIM.moving)) found.push({ glass: g, inside: over, off, x: ax, y: ay });
   }
   return found.sort((a, b) => a.off - b.off).filter((a, i) => i === 0 || a.off <= ALSO_WITHIN);
 }
 
-/** Hits one piece, and throws it up and away from the pointer if it survives, or along the floor if its kind is driven. Returns where the hammer met it. */
+/** Hits one piece, and throws it up and away from the pointer if it survives, unless it is flat, or along the floor if its kind is driven. Returns where the hammer met it. */
 function strike(world: World, { glass: g, inside, x, y }: Aimed): Point {
   const { top, foot, halfWidth } = SHAPES[g.kind], kind = GLASS[g.kind];
+  if (kind.flat) {
+    const at = glassNear(g, x, y) ?? { x, y };
+    hit(world, g, { speed: inside ? BLOW.full : BLOW.clip, x: at.x, y: at.y, by: 'hammer' });
+    return [at.x, at.y];
+  }
   const side = within((g.x - x) / halfWidth, -1, 1) * 0.8, long = Math.hypot(side, 1.3), ux = side / long, uy = -1.3 / long;
   const at = {
     x: within(x, g.x - halfWidth * 0.8, g.x + halfWidth * 0.8),
