@@ -2,6 +2,9 @@ import { COLOURS, KIND_NAMES } from '../../data/glass.ts';
 import { MOST_FLAMES } from '../../data/light.ts';
 import { NOT_GLASS, STUFF } from './stuff.ts';
 
+/** How far a thin wall bends what is behind it outward, for how far out the wall is. */
+export const BENDS = '(7.+26.*u*u)';
+
 /**
  * One vertex: the piece's middle, this corner from it, where the middle lay in the whole vessel, then turn, size, how brightly it
  * is lit up and how many walls of glass it stands behind, its look, and the heights between which it is left: where it was snapped off above, and below.
@@ -83,7 +86,7 @@ void main(){
   n=normalize(normalize(n)+vec3(wb*.17,0.));vec3 N=vec3(M*n.xy,n.z),at=vec3(P,nz*r*sc);
   float ch=2.*r*nz,ri=pr.y,cav=ri>ax?2.*sqrt(ri*ri-ax*ax):0.,g=(ch-cav)*sc,sol=1.-cav/ch; // sol: 0 thin wall, 1 solid glass
   float bub=0.;{vec2 b=l/9.+se,i=floor(b);if(h1(i)>.80){vec2 c=fract(b)-.5-(vec2(h1(i+1.),h1(i+2.))-.5)*.5;c.y*=.7;float R=.05+.10*h1(i+5.),d=length(c)/R;if(d<1.)bub=(d>.62?-.35:.0)+step(length(c/R-vec2(-.3,-.35)),.32)*1.1;}}
-  vec3 T=exp(-s*(g/31.+.06));vec2 off=mix(N.xy*(7.+26.*u*u),-N.xy*r*sc*1.7,sol*sol);
+  vec3 T=exp(-s*(g/31.+.06));vec2 off=mix(N.xy*${BENDS},-N.xy*r*sc*1.7,sol*sol);
   vec3 c=behind(off,.05+.10*sol,1.1)*T*2.0;
   c+=carried(s,g,1.-nz,sol,at,N);
   float fr=.045+.75*pow(1.-clamp(N.z,0.,1.),4.),run=l.y*sc*.0095;
