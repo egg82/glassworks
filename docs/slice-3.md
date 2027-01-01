@@ -46,11 +46,12 @@ shockwave was kept. One that isn't fun is dropped and not mended, and its openin
 
 ## The glass drops in
 
-Every load of glass comes down fast out of the dark and is caught by its ropes, which stretch, bounce once or twice and settle. So do the first load of
+Every load of glass comes down fast out of the dark and is caught by its ropes, with a small bounce and a little swing
+to the side, and settles. So do the first load of
 a run and the second helping. Agreed, provided that no glass is harmed by it.
 
-- **Each piece by its weight:** small glass bobs quickly, a heavy jar sinks deep and comes back slowly, and something giant comes last, with a groan of the
-  beam and a little dust.
+- **It is rope and not rubber.** The bounce is short and stiff, once and a bit, and most of what is seen is the swing: a long rope swings slowly, a short one
+  quickly. Neighbours swing the same way, so they keep apart. Something giant comes last and hardly bounces, with a groan of the beam and a little dust.
 - **Nothing cracks, breaks or touches on the way.** A piece can be hit, and its rope burnt, once it has settled. It hangs then exactly where it would have hung.
 - **It is no slower than now:** about a second, one after another from one side to the other. A press skips it and never costs a shot, and the clock waits for the first load.
 - With reduced motion the glass comes down without a bounce.
