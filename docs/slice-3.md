@@ -21,10 +21,10 @@ window becomes an upgrade, so more panes follow these five, and those are not ag
 
 Agreed: nothing in the window fills by itself, and each opening is something the player buys. The window has 37: the middle, twelve petals, twelve
 rounds outside them, and twelve small ones between the rounds. Eleven are built and five more are agreed, in the table below. The other 21
-are still to be found, and come after these five.
+are under The other 21, and come after these five.
 
-**Proposed:** the middle, the petals and the rounds are 25 full panes in three parts, so nine more are needed. The twelve small openings take one
-press each, and give a new trick to something the player has already, never only a bigger number.
+The middle, the petals and the rounds are 25 full panes in three parts. The twelve small openings take one press each, and give a new trick to
+something the player has already, never only a bigger number.
 
 | Pane | What it does | First part | Second | Third | Fits into |
 |---|---|---|---|---|---|
@@ -46,6 +46,42 @@ press each, and give a new trick to something the player has already, never only
 **Rejected:** Follow-through, a hammer that sweeps on sideways, to wear in place of the shockwave. It went off in directions the player
 hadn't meant. **What goes on from a press goes where the player can see beforehand, or to all sides.** What isn't fun on a page with switches is
 dropped and not mended, as the longer handle was.
+
+## The other 21
+
+**Proposed, for the owner to pick from.** They go the way of the first five: rough, on a page with switches, a handful at a time, and what isn't fun
+is dropped. New kinds of glass are wanted, so four of the nine full panes are things to smash that behave in a way of their own.
+
+| Full pane | What it does | The three parts | Fits into |
+|---|---|---|---|
+| **Fine china** | Breaks at the slightest touch, a splinter's too. Plates hang in stacks, and go one after the other | teacups; stacks of plates; a whole tea set on a tray | Breaking: very low toughness; Hanging |
+| **Crystal** | Rings when it breaks, and all other crystal in the room breaks with it, wherever it hangs | two in a room; four; thin glass close to a ringing piece goes too | Acting: it breaks; everywhere; hits crystal |
+| **Fizz** | A corked bottle. Crack it, and it shoots about the room on its own foam and into other glass | one; two; it lasts twice as long | Moving: a push while it lasts |
+| **Crate** | A wooden crate of bottles packed in straw. It bursts on the floor, and they roll out whole for the hammer | four bottles; six; something rare among them | Breaking: `holds` |
+| **Anvil** | Hangs among the glass. Burn its rope, and it takes along all that hangs below | one; whatever lies near hops when it lands; two | Hanging, Moving: a heavy body |
+| **Jumping fire** | The bolt jumps from the rope it parts to the next one. That rope glows before the press. A third fire to wear | one jump; two; three | Acting: a hop; frees rope |
+| **Hot glass** | Aim fire at glass and it glows. Glowing glass bursts when it lands, and breaks thin glass around it | a small burst; a wider one; it cracks thick glass too | a change on a piece; circle; hits |
+| **Gilded** | One piece has a gold rim. Break it in the air, and it pays five times as much | one; two; a blow that breaks it gilds another | Paying |
+| **Showpieces** | Other giants take turns with the still and the sheet | a rack of flasks; a tower of glasses; now and then two at once | Hanging: several supports |
+
+| Small opening | The trick |
+|---|---|
+| Pegs | One that goes off also parts the nearest rope |
+| Spikes | They toss thick glass that lands on them back up |
+| Steady arm | Every fifth blow in a row is a huge one |
+| Fireball | It pushes what hangs near, so that it swings |
+| Steel balls | They come back off the walls once |
+| Shockwave | The ring comes back from the side walls |
+| Fireworks | The last rocket bursts into five small ones |
+| Second helping | Something giant comes with it |
+| Hotter fire | In the last few seconds before the fire goes out, shots cost nothing |
+| Snowflakes | One big one sets off all the others in the room |
+| Nest | The innermost bottle holds a rocket |
+| Snow globe | Its storm gets out, and all the glass swings for a few seconds |
+
+- **No new trap among them,** since the traps have to stay under half. Pegs and spikes are counted again with their tricks.
+- **To watch:** Crystal and Fizz may clear too much by themselves, and a room holds only so many kinds of thing at once. So no more than two or three
+  of them hang in one room.
 
 ## The glass drops in
 
@@ -114,4 +150,4 @@ to be more to see and do, or the workshop is a shorter place and the hour is the
 
 ## For the owner to argue with
 
-- Full panes for the 25 larger openings, and one-press tricks for the twelve small ones?
+- Which of the other 21 sound fun, and which don't?
