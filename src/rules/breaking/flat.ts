@@ -1,5 +1,6 @@
 import { FLAT, FLAT_BURSTS, FLAT_GLASS_WAYS, FLAT_WAYS, PLATES } from '../../data/flat.ts';
 import { GLASS } from '../../data/glass.ts';
+import { isComing } from '../hanging/coming.ts';
 import { addFrame } from '../hanging/hang.ts';
 import { letGo } from '../hanging/ropes.ts';
 import { between, roll } from '../random.ts';
@@ -35,7 +36,7 @@ function finish(world: World, g: Glass, blow: Blow): void {
 
 /** What a blow does to flat glass: it breaks where it was hit, and what the frame no longer holds comes down in plates. Returns whether any of it broke. */
 export function breakFlat(world: World, g: Glass, blow: Blow): boolean {
-  if (g.going || world.coming) return false;
+  if (g.going || isComing(world, g)) return false;
   if (FLAT_BURSTS.includes(blow.by)) {
     finish(world, g, blow);
     return true;

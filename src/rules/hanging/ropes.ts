@@ -60,6 +60,12 @@ export function untie(world: World, g: Glass, top = Infinity, foot = Infinity): 
   }
 }
 
+/** Takes down every rope, from the top, with what still hangs on them. */
+export function strip(world: World): void {
+  for (const r of world.ropes) drop(world, r, 1, ...endAt(r.a), false);
+  letGo(world);
+}
+
 /** Takes a piece out of the room. Its ropes fall slack from where it was. */
 export function takeAway(world: World, gone: Glass): void {
   world.glass = world.glass.filter(g => g !== gone);

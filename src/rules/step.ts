@@ -7,6 +7,7 @@ import { runShocks } from './acting/shock.ts';
 import { aftermath } from './breaking/aftermath.ts';
 import { goAlone } from './breaking/blast.ts';
 import { movePlates } from './breaking/plates.ts';
+import { helpOn, holdBack } from './hanging/helping.ts';
 import { move } from './moving/step.ts';
 import { relight } from './paying/heat.ts';
 import { fireLit, takePress, tend } from './run.ts';
@@ -20,7 +21,7 @@ export function step(world: World, press?: Point | null, drawn: readonly Point[]
   if (fireLit(world)) relight(world);
   swingOn(world);
   throwOn(world);
-  const at = takePress(world, press);
+  const at = holdBack(world, takePress(world, press));
   if (at) (at[1] >= HAMMER_LINE ? swingAt : world.steel.left ? throwAt : world.fire === 'bolt' ? fire : begin)(world, ...at);
   if (held && world.run.begun !== null && !world.run.over) holdAt(world, held);
   for (const to of drawn) draw(world, to);
@@ -29,7 +30,7 @@ export function step(world: World, press?: Point | null, drawn: readonly Point[]
   movePlates(world);
   aftermath(world);
   fly(world);
-  tend(world);
+  if (!helpOn(world)) tend(world);
   goAlone(world);
   if (world.coming && !--world.coming.left) delete world.coming;
   if (world.settles && !--world.settles) delete world.settles;

@@ -125,6 +125,7 @@ function advance(stage: Stage, now: number): number {
   const part = clock.tick(now, () => game.step(calm.matches, loop.phase === 'run' ? held() : null), jolt.frozen, calm.matches ? 0 : jolt.slow), { passed, real } = clock, { world } = game;
   const run = stopwatch.tick(now, game.begun && !game.world.run.over);
   if (run) game.timed(run);
+  if (calm.matches && world.events.some(e => e.type === 'helped')) game.comeToRest();
   jolt.advance(real);
   flash.advance(real);
   guide.hear(world.events);
@@ -189,7 +190,7 @@ const screen = openScreen((stage: Stage, now) => {
   const ring = calm.matches ? undefined : world.shocks?.at(-1);
   stage.pile.ring = ring ? [ring.x, ring.far, 22 * (1 - ring.far / ring.reach)] : [0, 0, 0];
   fittings(stage.props, Math.max(stirs, gathers, furnace.height * blaze) + fed * 0.5, loop.phase === 'start' && tale ? -1 : Math.min(loop.flames, stirs ? world.heat.lit * (1 - stirs / STIRS) : world.heat.lit), world.kit.burners, steel.inPlace, loop.door, START.relight / world.kit.relight);
-  drawWorld(stage, world, part, broken, fires, flash, visit?.lift, draught?.carried.poses(), world.coming ? pegsOut(world.coming) : loop.pegs);
+  drawWorld(stage, world, part, broken, fires, flash, visit?.lift, draught?.carried.poses(), pegsOut(world) ?? loop.pegs);
   guide.draw(stage.props, loop, part, now / 1000, calm.matches);
   draught?.draw(stage.vessels);
   stage.layer();
