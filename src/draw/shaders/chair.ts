@@ -7,6 +7,8 @@ import { f } from './sides.ts';
 const PAST = { side: 0.15, down: 0.06 } as const;
 /** How far out from the wall it stands, for the light. */
 const OUT = 45;
+/** How far down the picture the hat ends, and how much more moonlight falls on it than on what is under it. */
+const HAT = { ends: 0.55, more: 1.35 } as const;
 const TOP = CHAIR.foot - CHAIR.height;
 
 export const CHAIR_VERTEX = `out vec2 P,T;void main(){T=vec2(gl_VertexID&1,gl_VertexID>>1)*vec2(${f(1 + 2 * PAST.side)},${f(1 + PAST.down)})-vec2(${f(PAST.side)},0);
@@ -19,6 +21,6 @@ float under(vec2 middle,vec2 size){return smoothstep(1.,.2,length((T-middle)/siz
 void main(){
   vec4 c=texture(picture,T);vec3 al=c.rgb*c.rgb/max(c.a,.004);al=mix(vec3(dot(al,vec3(.3,.6,.1))),al,.72)*.8;
   float lit=moon(vec3(P,${f(OUT)}),7.);vec3 N=normalize(vec3((T.x-.5)*1.3,-.2,1.));
-  al*=lightOn(vec3(P,${f(WALL_Z + OUT)}),N,.18+.67*lit)*mix(1.,.75,smoothstep(.6,1.,T.y));
+  al*=lightOn(vec3(P,${f(WALL_Z + OUT)}),N,(.18+.67*lit)*mix(1.,${f(HAT.more)},smoothstep(${f(HAT.ends + 0.05)},${f(HAT.ends)},T.y)))*mix(1.,.75,smoothstep(.6,1.,T.y));
   float shade=max(under(vec2(.46,.95),vec2(.6,.075))*.7,max(under(vec2(.08,.985),vec2(.13,.025)),max(under(vec2(.16,.908),vec2(.12,.02)),under(vec2(.76,.975),vec2(.33,.04))))*.85)*smoothstep(${f(SIDE.foot - 8)},${f(SIDE.foot + 4)},P.y);
   o=vec4(al,c.a+shade*(1.-c.a))*there;}`;
