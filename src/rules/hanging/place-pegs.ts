@@ -33,7 +33,7 @@ function under(world: World, from: Glass, others: Glass[]): { x: number; y: numb
 }
 
 /** Puts up as many pegs as the kit says, or as many as find a place, none within a stretch of `noPegs`. Returns whether that is enough. */
-export function placePegs(world: World, noPegs: readonly (readonly [number, number])[] = []): boolean {
+export function placePegs(world: World, noPegs: readonly (readonly [number, number])[] = [], least: number = PEGS.least): boolean {
   const { pegs } = world.kit;
   if (!pegs) return true;
   const whole = world.glass.filter(g => g.piece !== null), found = whole.flatMap(g => under(world, g, whole) ?? []).sort((a, b) => b.worth - a.worth);
@@ -42,5 +42,5 @@ export function placePegs(world: World, noPegs: readonly (readonly [number, numb
     if (world.pegs.length >= pegs) break;
     if (world.pegs.every(p => Math.hypot(p.x - x, p.y - y) >= PEGS.apart)) world.pegs.push({ round: true, x, y, r: PEGS.r, rests: 0 });
   }
-  return world.pegs.length >= Math.min(PEGS.least, pegs);
+  return world.pegs.length >= Math.min(least, pegs);
 }
