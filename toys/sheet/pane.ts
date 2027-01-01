@@ -132,7 +132,7 @@ export class Pane {
     this.topples = { by: 0.02, speed: 0.5 };
   }
 
-  drawGlass(part: number, behind: WebGLTexture): void { if (this.slab?.count) this.slabs.draw(this.slab, this.lie(part), this.now, this.hue, behind); }
+  drawGlass(part: number, behind: WebGLTexture): void { if (this.slab) this.slabs.draw(this.slab, this.lie(part), this.now, this.hue, behind); }
 
   drawFrame(props: Props, part: number): void {
     const lie = this.lie(part), f = SHEET.frame, at = (x: number, y: number) => seenAt(lie, x, y).slice(0, 2) as Point, w = W + f * 0.6, h = H + f * 0.6;
