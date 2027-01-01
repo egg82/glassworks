@@ -42,7 +42,8 @@ they bring takes the place of other glass. Small openings never add any.
 - **Fireworks are agreed,** with one bottle to a room. They turn the hammer round: until now it only tidies up below. With rockets a blow on the floor brings glass down from above, and a
   mage with fireworks needs no explaining.
 - **Second helping is agreed.** It mends a fault of the later workshop: the stronger the player gets, the sooner a run is over. It comes once in a run, the clock
-  isn't wound up for it, and whoever wants a short run can stop as always.
+  isn't wound up for it, and whoever wants a short run can stop as always. All of the second load together is worth 8 glass more than the same
+  glass is otherwise, at every part, so that a run with it earns about as much a minute as one without.
 - **It drops in from above, on ropes that give a little** (see The glass drops in).
 - **The crossbow is built last.** It is fun, but was the least interesting of the five. So its bolt now also cuts every rope that it crosses, with
   a small spark, and one shot can bring down more. It is the one to cut if the slice gets too long.
