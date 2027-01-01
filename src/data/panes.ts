@@ -163,9 +163,9 @@ const TABLE: readonly (Omit<Pane, 'share'> & { share?: number })[] = [
   {
     name: 'Crystal', line: 'Crystal rings when it breaks, and that breaks all other crystal', ring: 1, part: 7, hue: 6,
     parts: [
-      { gives: 'Two pieces of crystal', now: 'It is two now', changes: { crystal: 2 } },
-      { gives: 'Four pieces of crystal', now: 'It is four now', changes: { crystal: 4 } },
-      { gives: 'Thin glass near a ringing piece breaks too', now: '', changes: { hums: 300 } },
+      { gives: 'Two pieces of crystal', now: 'There are two now', changes: { crystal: 2 } },
+      { gives: 'Four pieces of crystal', now: 'There are four now', changes: { crystal: 4 } },
+      { gives: 'Thin glass near crystal breaks too', now: '', changes: { hums: 300 } },
     ],
   },
 ];
