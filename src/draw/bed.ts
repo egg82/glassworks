@@ -11,16 +11,11 @@ const MOST = Float32Array.from({ length: ALL }, (_, i) => deepest(placeOf(i)));
 export class Bed {
   /** With what lies past the sides of the play area. */
   readonly all = new Float32Array(ALL);
-  /** The same numbers, for the columns that hold worth. */
-  readonly depths = this.all.subarray(EDGE, EDGE + COLUMNS);
 
   at(x: number): number {
     const f = Math.max(0, Math.min(ALL - 1.001, indexOf(x))), i = Math.floor(f);
     return this.all[i]! + (this.all[i + 1]! - this.all[i]!) * (f - i);
   }
-
-  /** Makes it this full all along, from 0 to 1 for as deep as it gets. */
-  fill(share: number): void { MOST.forEach((most, i) => { this.all[i] = most * share; }); }
 
   /** Glass of this area comes to lie around `x`. The nearer the pile is to its deepest, the less it grows. */
   add(x: number, area: number): void {

@@ -6,8 +6,8 @@ import { middleOf } from '../../rules/unlocking/places.ts';
 
 /** A corner of a triangle: its place in the room, its place in the pane, and how far it is from the nearest cut, all but the first in window units. */
 export type Tip = [x: number, y: number, side: number, out: number, edge: number];
-/** A piece of a pane: its middle in the room, how much of the pane it is, and its triangles, three tips each. */
-export interface Piece { x: number; y: number; share: number; tips: Tip[] }
+/** A piece of a pane: its middle in the room, how much of the pane it is, which of the pane's parts it comes with, from 0, and its triangles, three tips each. */
+export interface Piece { x: number; y: number; share: number; part: number; tips: Tip[] }
 
 /** By ring: about how many pieces a pane is cut into, and where its middle is, outward, and how far it reaches from there. */
 const CUTS = [{ pieces: 30, middle: 0, reach: 0.19 }, { pieces: 26, middle: 0.46, reach: 0.29 }, { pieces: 13, middle: 0.842, reach: 0.085 }] as const;
@@ -74,7 +74,7 @@ function cutPane(pane: Pane, i: number): Piece[] {
   const [mx, my] = middleOf(pane), r = hypot(mx, my), dx = r ? mx / r : 0, dy = r ? my / r : -1;
   const tip = ([side, up]: readonly [number, number], edge: number): Tip => [ROSE.x + ROSE.r * (dx * up - dy * side), ROSE.y + ROSE.r * (dy * up + dx * side), side, up, edge];
   for (const [cell, whose] of of) {
-    const piece = out.get(whose) ?? { x: 0, y: 0, share: 0, tips: [] }, { corners, sides } = mesh.cells[cell]!, site = sites[cell]!, [x, y] = tip(site, 0), n = glass[cell]! / all.length;
+    const piece = out.get(whose) ?? { x: 0, y: 0, share: 0, part: 0, tips: [] }, { corners, sides } = mesh.cells[cell]!, site = sites[cell]!, [x, y] = tip(site, 0), n = glass[cell]! / all.length;
     out.set(whose, piece);
     piece.x += x * n; piece.y += y * n; piece.share += n;
     sides.forEach((k, j) => {
@@ -84,7 +84,18 @@ function cutPane(pane: Pane, i: number): Piece[] {
       piece.tips.push(tip(site, cut ? high : 1), tip(p, cut ? 0 : 1), tip(q, cut ? 0 : 1));
     });
   }
-  return [...out.values()].map(p => ({ ...p, x: p.x / p.share, y: p.y / p.share }));
+  return inParts([...out.values()].map(p => ({ ...p, x: p.x / p.share, y: p.y / p.share })), pane, [dx, dy]);
+}
+
+/** Shares a pane's pieces out among its parts, about the same glass to each. They are laid as a glazier would, from the lead at one end to the other: outward in a petal, and up from the foot in the round ones. */
+function inParts(pieces: Piece[], { ring, parts }: Pane, [dx, dy]: readonly [number, number]): Piece[] {
+  const up = (p: Piece) => (ring === 1 ? p.x * dx + p.y * dy : -p.y);
+  let laid = 0;
+  return pieces.sort((a, b) => up(a) - up(b)).map(p => {
+    const part = min(parts.length - 1, Math.floor((laid + p.share / 2) * parts.length));
+    laid += p.share;
+    return { ...p, part };
+  });
 }
 
 const cut: Piece[][] = [];

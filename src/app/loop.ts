@@ -53,7 +53,7 @@ export class Loop {
     this.to('opening');
     this.up = 1;
     this.caught = 0;
-    this.heard.doorOpens();
+    if (this.door === 0) this.heard.doorOpens();
     this.heard.lowers(LOWERS.by - LOWERS.from);
   }
 
@@ -82,12 +82,12 @@ export class Loop {
     return this.phase === 'over' ? Math.max(0, 5 - this.since / 0.09) : 0;
   }
 
-  /** `pushes` is while glass is pushed into the furnace, which needs the door open, and `near` is how close the view is to the window. */
-  advance(seconds: number, pushes: boolean, burners: number, near: number, calm: boolean): void {
+  /** `draws` is while the furnace draws glass in, which needs the door open, and `near` is how close the view is to the window. */
+  advance(seconds: number, draws: boolean, burners: number, near: number, calm: boolean): void {
     this.since += seconds;
     if (this.phase === 'opening') this.pegs = calm ? Number(this.since > PEGS.from) : Math.max(0, Math.min(1, (this.since - PEGS.from) / PEGS.for));
     else this.pegs = Math.min(this.pegs, calm ? Number(near === 0) : 1 - Math.min(1, near * 2.5));
-    this.swing(seconds, this.phase === 'opening' || this.phase === 'run' || pushes, calm);
+    this.swing(seconds, this.phase === 'opening' || this.phase === 'run' || draws, calm);
     if (this.phase === 'leaving') {
       this.up = Math.min(1, this.up + seconds / HOISTS.hurried);
       if (this.up === 1 || calm) this.open();

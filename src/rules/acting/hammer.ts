@@ -7,6 +7,7 @@ import { holds, place } from '../moving/outline.ts';
 import { SHAPES } from '../moving/shape.ts';
 import { between } from '../random.ts';
 import type { Glass, Hold, Point, World } from '../world.ts';
+import { sendShock } from './shock.ts';
 
 const REST_STEPS = Math.ceil(BETWEEN_BLOWS / DT);
 const within = (v: number, least: number, most: number) => Math.max(least, Math.min(most, v));
@@ -60,6 +61,7 @@ function strike(world: World, { glass: g, inside, x, y }: Aimed): Point {
 function swing(world: World, x: number, y: number, again = HOLDS_AFTER): void {
   const struck = aimed(world, x, y), [met = [x, y]] = struck.map(a => strike(world, a));
   world.hammer = { rest: REST_STEPS, kept: null, holds: Math.ceil(again / DT) };
+  if (world.kit.shock) sendShock(world, ...met, world.kit.shock, struck.map(a => a.glass.id));
   world.events.push({ type: 'swung', x: met[0], y: met[1], struck: struck.map(a => a.glass) });
 }
 

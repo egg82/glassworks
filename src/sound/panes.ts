@@ -1,7 +1,7 @@
 import type { Voices } from './voices.ts';
 
-/** When the pieces of a pane land, in seconds from its press, with how many land together, and when it snaps home. */
-export interface Landings { clinks: readonly { at: number; many: number }[]; home: number }
+/** When the pieces of a pane land, in seconds from its press, with how many land together, when it snaps home, and whether it does, which only the last part of it brings. */
+export interface Landings { clinks: readonly { at: number; many: number }[]; home: number; whole: boolean }
 
 const SCALE = [0, 2, 4, 7, 9];
 /** Each pane has a note of its own, up two octaves of the scale that the breaking glass climbs. Below 0 the scale carries on down. */
@@ -51,11 +51,11 @@ export class PaneSounds {
     this.voices.hiss(0, 0.30, 0.09, 160, 0.8, 'bandpass', 0.02);
   }
 
-  /** A pane that can't be set yet, or a trap that is taken down or put back. */
+  /** A pane that can't be set yet, a full one that is pressed, or a sign that is turned. */
   knock(): void { this.voices.play('thud', 0.2, 1.6, 0); }
 
   /** Plays what is due soon in a filling pane, `age` seconds after its press. */
-  fill(pane: number, pan: number, age: number, { clinks, home }: Landings): void {
+  fill(pane: number, pan: number, age: number, { clinks, home, whole }: Landings): void {
     const { voices } = this, last = clinks.length - 1;
     let heard = this.heard.get(pane) ?? Infinity;
     for (; heard <= last && clinks[heard]!.at < age + AHEAD; heard++) {
@@ -64,7 +64,7 @@ export class PaneSounds {
     }
     if (heard === clinks.length && home < age + AHEAD) {
       heard = Infinity;
-      if (home - age > -AHEAD) { snap(voices, pan, Math.max(0, home - age)); ring(voices, pane, Math.max(0, home - age)); }
+      if (whole && home - age > -AHEAD) { snap(voices, pan, Math.max(0, home - age)); ring(voices, pane, Math.max(0, home - age)); }
     }
     this.heard.set(pane, heard);
   }

@@ -15,5 +15,3 @@ export const BALL = {
   /** Seconds it is there for at most, and once it has met the floor. From then on it meets no glass, so nothing ever lies on one. */
   lasts: 3, lies: 0.7,
 } as const;
-/** How many of the jars hold balls. */
-export const JARS_WITH_BALLS = 0.5;
