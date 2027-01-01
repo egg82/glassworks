@@ -1,5 +1,5 @@
 import { NOTE } from '../../data/story.ts';
-import { compile, texture, use, type GL, type Program } from '../gl.ts';
+import { compile, square, texture, type GL, type Program } from '../gl.ts';
 import { LIBRARY } from '../shaders/library.ts';
 import { NOTE_FRAGMENT, NOTE_VERTEX } from '../shaders/note.ts';
 import { write, type Hand } from './hand.ts';
@@ -41,13 +41,5 @@ export class Note {
     gl.generateMipmap(gl.TEXTURE_2D);
   }
 
-  draw(): void {
-    const { gl } = this;
-    gl.bindVertexArray(null);
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    use(gl, this.program, { ink: this.ink });
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    gl.disable(gl.BLEND);
-  }
+  draw(): void { square(this.gl, this.program, { ink: this.ink }); }
 }

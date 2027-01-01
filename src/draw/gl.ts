@@ -93,6 +93,16 @@ export function pass(gl: GL, p: Program, to: Target | null, values: Record<strin
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
 
+/** Lays a square whose vertex shader knows its four corners over the target. Colours come multiplied by their cover. */
+export function square(gl: GL, p: Program, values: Record<string, Value>): void {
+  gl.bindVertexArray(null);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  use(gl, p, values);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  gl.disable(gl.BLEND);
+}
+
 /** Triangles gathered through a frame and drawn together. Each vertex is one row of numbers, split into attributes by `sizes`. */
 export class Batch {
   readonly rows: Float32Array;
