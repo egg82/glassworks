@@ -26,9 +26,10 @@ function fall(world: World, b: Mass): void {
   const coming = !b.free && !!world.coming, drag = b.free ? DRAG.loose : DRAG.hung;
   b.ox = b.x; b.oy = b.y; b.oa = b.a;
   b.vy += GRAVITY * DT;
-  if (!b.free) b.vx += air(world, b.x) * DT;
+  // what falls in would be caught aslant, and thrown to the side
+  if (!b.free && !coming) b.vx += air(world, b.x) * DT;
   const slows = (!b.free && !coming && b.drag) || drag.move;
-  b.vx *= 1 - (coming ? COMES.calms.swing : slows) * DT;
+  b.vx *= 1 - (!b.free && world.settles ? Math.max(slows, COMES.calms.swing) : slows) * DT;
   b.vy *= 1 - slows * DT;
   b.w *= 1 - (coming ? COMES.calms.turn : drag.turn) * DT;
 }

@@ -32,4 +32,5 @@ export function step(world: World, press?: Point | null, drawn: readonly Point[]
   tend(world);
   goAlone(world);
   if (world.coming && !--world.coming.left) delete world.coming;
+  if (world.settles && !--world.settles) delete world.settles;
 }
