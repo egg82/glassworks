@@ -85,6 +85,16 @@ fun is dropped. Crystal, Fizz, Anvil and Fine china come first, with the crossbo
 | Nest | The innermost bottle holds a rocket |
 | Snow globe | Its storm gets out, and all the glass swings for a few seconds |
 
+**Each new kind of glass brings a room of its own:** a way to hang that shows what it is good at. As in slice 2, the room after the pane is sure to
+have it, and it takes turns with the others from then on. Agreed; which ones is proposed:
+
+| With | Way to hang | What parting a rope does |
+|---|---|---|
+| **Fine china** | **Plate shelf:** a plank on two ropes with plates and cups standing on it | Part one, and the plank tips and all of it slides off, one after the other |
+| **Crystal** | **Far apart:** a piece in each corner of the room, each close above or beside other glass | The first one to break sets off the rest, so the choice is which goes first |
+| **Fizz** | **Bottle rack:** three corked bottles side by side in a wooden rack | The rack lands, and they go off in three directions |
+| **Anvil** | **Tower:** the anvil over a ladder or a stack of glass | It goes down through all of it |
+
 - **No new trap among them,** since the traps have to stay under half. Pegs and spikes are counted again with their tricks.
 - **To watch:** Crystal and Fizz may clear too much by themselves, and a room holds only so many kinds of thing at once. So no more than two or three
   of them hang in one room.
