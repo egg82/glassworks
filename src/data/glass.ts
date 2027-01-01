@@ -13,10 +13,13 @@ export const COLOURS: readonly { glass: Rgb; fleck: Rgb }[] = [
   { glass: [0.33, 0.47, 0.22], fleck: [0.55, 0.72, 0.4] }, // bottle green
   { glass: [0.89, 0.81, 0.5], fleck: [1, 0.92, 0.64] }, // straw
   { glass: [0.5, 0.71, 0.74], fleck: [0.68, 0.88, 0.92] }, // pale sea blue
+  { glass: [0.88, 0.92, 0.91], fleck: [0.86, 0.94, 1] }, // clear
 ];
+/** Glass with no colour of its own. No room is dealt it: it is for what has a liquid in it. */
+export const CLEAR_GLASS = 11;
 
 /** The colour of the glass that stands inside glass of each colour, by number. Going in twice gives three colours, all different. */
-export const COLOUR_INSIDE: readonly number[] = [5, 3, 6, 7, 1, 1, 5, 4, 1, 3, 0];
+export const COLOUR_INSIDE: readonly number[] = [5, 3, 6, 7, 1, 1, 5, 4, 1, 3, 0, 10];
 
 export type GlassClass = 'thin' | 'middle' | 'thick';
 
@@ -38,6 +41,8 @@ export interface GlassKind {
   profile: readonly (readonly [number, number])[];
   /** Fire that is aimed at it lights the oil in it. The rooms are dealt these by themselves. */
   oil?: true;
+  /** What is in it, only for looks: its colour, and the height on its profile that it is filled up to. The rooms are never dealt these. */
+  liquid?: { colour: Rgb; upTo: number };
   /** A ball meets things as a ball, whatever its profile. */
   ball?: number;
   /** It hangs on its side, with a rope round it near each end. */
@@ -93,6 +98,10 @@ const half = (keeps: GlassKind['keeps']) => ({ class: 'thick', weight: 3, toughn
 const bulbOf = (keeps: GlassKind['keeps']) => ({ class: 'middle', weight: 0.6, toughness: 480, scale: 1, profile: HOURGLASS, part: true, alike: true, keeps }) as const;
 const chunk = (cut: GlassKind['cut']) => ({ class: 'thick', weight: 8, toughness: 900, scale: 1.9, profile: BELLY, part: true, cut }) as const;
 
+const bottle = { class: 'middle', weight: 1.2, toughness: 550, scale: 1, profile: BOTTLE, sheds: { off: 'bottleNeck', leaves: 'bottleBody', push: [160, 300] } } as const;
+const bottleBody = { class: 'middle', weight: 1, toughness: 550, scale: 1, profile: BOTTLE, part: true, keeps: [-31, 61] } as const;
+const MILK = { colour: [0.86, 0.84, 0.78], upTo: -27 } as const;
+
 const kinds = {
   bulb: {
     class: 'thin', weight: 0.8, toughness: 340, scale: 1,
@@ -110,10 +119,8 @@ const kinds = {
     class: 'thin', weight: 0.8, toughness: 340, scale: 1, ball: 40,
     profile: [[-41, 0], [-40, 8], [-36, 17], [-28, 28], [-16, 37], [0, 41], [16, 37], [28, 28], [36, 17], [40, 8], [41, 0]],
   },
-  bottle: {
-    class: 'middle', weight: 1.2, toughness: 550, scale: 1, profile: BOTTLE,
-    sheds: { off: 'bottleNeck', leaves: 'bottleBody', push: [160, 300] },
-  },
+  bottle,
+  milk: { ...bottle, liquid: MILK, sheds: { ...bottle.sheds, leaves: 'milkBody' } },
   decanter: {
     class: 'middle', weight: 1.2, toughness: 550, scale: 1, profile: DECANTER,
     sheds: { off: 'stopper', leaves: 'decanterBody', push: [380, 560] },
@@ -174,7 +181,8 @@ const kinds = {
   hourglassTop: bulbOf([-68, 0]),
   hourglassFoot: bulbOf([0, 68]),
   bottleNeck: { class: 'thin', weight: 0.2, toughness: 200, scale: 1, profile: BOTTLE, part: true, keeps: [-60, -31] },
-  bottleBody: { class: 'middle', weight: 1, toughness: 550, scale: 1, profile: BOTTLE, part: true, keeps: [-31, 61] },
+  bottleBody,
+  milkBody: { ...bottleBody, liquid: MILK },
   chimneyRing: { class: 'thin', weight: 0.2, toughness: 200, scale: 1, profile: CHIMNEY, part: true, keeps: [-76, -44] },
   chimneyBody: { class: 'middle', weight: 1, toughness: 550, scale: 1, profile: CHIMNEY, part: true, keeps: [-44, 74] },
   spout: { class: 'thin', weight: 0.2, toughness: 200, scale: 1, part: true, profile: [[-75, 26], [-60, 27], [-42, 24], [-22, 17], [12, 9.5], [70, 5], [75, 6]] },
@@ -214,8 +222,8 @@ export const GLASS: Record<KindName, Kind> = kinds as Record<KindName, Kind>;
 export const KIND_NAMES = Object.keys(kinds) as KindName[];
 /** A knot is a point where ropes meet. Much lighter than this, and a jar under it stretches its ropes. */
 export const KNOT_WEIGHT = 2;
-/** What can hang by itself. */
-export const WHOLE = KIND_NAMES.filter(k => !GLASS[k].part);
+/** What can hang by itself, and a room can be dealt. */
+export const WHOLE = KIND_NAMES.filter(k => !GLASS[k].part && !GLASS[k].liquid);
 export const SMALL = WHOLE.filter(k => GLASS[k].class !== 'thick');
 export const THICK = WHOLE.filter(k => GLASS[k].class === 'thick');
 /** How far above its lip the rope is tied. */
