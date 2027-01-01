@@ -14,12 +14,14 @@ export const COLOURS: readonly { glass: Rgb; fleck: Rgb }[] = [
   { glass: [0.89, 0.81, 0.5], fleck: [1, 0.92, 0.64] }, // straw
   { glass: [0.5, 0.71, 0.74], fleck: [0.68, 0.88, 0.92] }, // pale sea blue
   { glass: [0.7, 0.75, 0.76], fleck: [0.86, 0.94, 1] }, // clear
+  { glass: [0.38, 0.78, 0.46], fleck: [0.62, 0.98, 0.72] }, // soda green
 ];
-/** Glass with no colour of its own. No room is dealt it: it is for what has a liquid in it. */
-export const CLEAR_GLASS = 11;
+/** Glass with no colour of its own, and the pale green of a soda bottle. No room is dealt these: they are for kinds with a colour of their `own`. */
+export const CLEAR_GLASS = 11, SODA_GREEN = 12;
+export const UNDEALT: readonly number[] = [CLEAR_GLASS, SODA_GREEN];
 
 /** The colour of the glass that stands inside glass of each colour, by number. Going in twice gives three colours, all different. */
-export const COLOUR_INSIDE: readonly number[] = [5, 3, 6, 7, 1, 1, 5, 4, 1, 3, 0, 10];
+export const COLOUR_INSIDE: readonly number[] = [5, 3, 6, 7, 1, 1, 5, 4, 1, 3, 0, 10, 11];
 
 export type GlassClass = 'thin' | 'middle' | 'thick';
 
@@ -41,8 +43,12 @@ export interface GlassKind {
   profile: readonly (readonly [number, number])[];
   /** Fire that is aimed at it lights the oil in it. The rooms are dealt these by themselves. */
   oil?: true;
-  /** What is in it, only for looks: its colour, and the height on its profile that it is filled up to. The rooms are never dealt these. */
+  /** What is in it, only for looks: its colour, and the height on its profile that it is filled up to. */
   liquid?: { colour: Rgb; upTo: number };
+  /** The only colour it comes in, by number. */
+  own?: number;
+  /** The rooms are never dealt it: it is hung in the place of another kind. */
+  placed?: true;
   /** A ball meets things as a ball, whatever its profile. */
   ball?: number;
   /** It hangs on its side, with a rope round it near each end. */
@@ -55,8 +61,8 @@ export interface GlassKind {
   into?: readonly string[];
   /** What stands whole inside it, in a colour of its own, and how far below its middle. When it breaks, that is let out as it was. */
   holds?: { kind: string; at: number };
-  /** What the first crack does to it: this part comes off, thrown at a speed between these two, and the rest carries on as another kind. */
-  sheds?: { off: string; leaves: string; push: readonly [number, number] };
+  /** What the first crack does to it: this part comes off, thrown at a speed between these two, and `aside` as well to its left or right, and the rest carries on as another kind. */
+  sheds?: { off: string; leaves: string; push: readonly [number, number]; aside?: readonly [number, number] };
   /**
    * Glass drawn out of its side, held by a glass joint: where its middle is, its turn, and where it is joined. The first crack takes it off.
    * With a `tie` the piece hangs by its arm, from this height straight above its own middle, and the arm keeps the rope.
@@ -100,6 +106,11 @@ const chunk = (cut: GlassKind['cut']) => ({ class: 'thick', weight: 8, toughness
 
 const bottle = { class: 'middle', weight: 1.2, toughness: 550, scale: 1, profile: BOTTLE, sheds: { off: 'bottleNeck', leaves: 'bottleBody', push: [160, 300] } } as const;
 const bottleBody = { class: 'middle', weight: 1, toughness: 550, scale: 1, profile: BOTTLE, part: true, keeps: [-31, 61] } as const;
+/** A ribbed bottle with a waist, from its lip down. Its cap sits on that. */
+const SODA = [[-66, 9], [-64, 10.5], [-60, 10.5], [-57, 8.5], [-46, 9], [-32, 13], [-14, 22], [2, 25], [20, 19], [38, 24], [54, 25], [64, 22], [70, 23.5], [72, 21], [73, 0]] as const;
+const soda = { class: 'thin', weight: 0.8, toughness: 340, scale: 1, profile: SODA } as const;
+/** What isn't glass stands no blow of the hammer and every fall, so it rolls or lies where it ends up. */
+const tough = { class: 'thin', toughness: 340, stands: 0, scale: 1, part: true } as const;
 const MILK = { colour: [0.86, 0.84, 0.78], upTo: -27 } as const;
 
 const kinds = {
@@ -120,7 +131,7 @@ const kinds = {
     profile: [[-41, 0], [-40, 8], [-36, 17], [-28, 28], [-16, 37], [0, 41], [16, 37], [28, 28], [36, 17], [40, 8], [41, 0]],
   },
   bottle,
-  milk: { ...bottle, liquid: MILK, sheds: { ...bottle.sheds, leaves: 'milkBody' } },
+  milk: { ...bottle, placed: true, liquid: MILK, sheds: { ...bottle.sheds, leaves: 'milkBody' } },
   decanter: {
     class: 'middle', weight: 1.2, toughness: 550, scale: 1, profile: DECANTER,
     sheds: { off: 'stopper', leaves: 'decanterBody', push: [380, 560] },
@@ -137,6 +148,10 @@ const kinds = {
   vials: {
     class: 'thin', weight: 0.8, toughness: 340, scale: 1,
     profile: [[-82, 7], [-79, 9], [-74, 6], [-68, 14], [-36, 15], [-30, 5], [-25, 5], [-19, 14], [13, 15], [19, 5], [24, 5], [30, 14], [62, 15], [68, 10], [70, 0]],
+  },
+  sodaBottle: {
+    ...soda, after: 2, own: SODA_GREEN, profile: [[-76, 0], [-75.5, 9], [-73, 12.5], [-67, 14], [-66.2, 14], ...SODA.slice(1)],
+    sheds: { off: 'sodaCap', leaves: 'sodaOpen', push: [320, 460], aside: [260, 460] },
   },
   hourglass: {
     class: 'middle', after: 2, weight: 1.2, toughness: 700, scale: 1, profile: HOURGLASS,
@@ -186,6 +201,8 @@ const kinds = {
   chimneyRing: { class: 'thin', weight: 0.2, toughness: 200, scale: 1, profile: CHIMNEY, part: true, keeps: [-76, -44] },
   chimneyBody: { class: 'middle', weight: 1, toughness: 550, scale: 1, profile: CHIMNEY, part: true, keeps: [-44, 74] },
   spout: { class: 'thin', weight: 0.2, toughness: 200, scale: 1, part: true, profile: [[-75, 26], [-60, 27], [-42, 24], [-22, 17], [12, 9.5], [70, 5], [75, 6]] },
+  sodaOpen: { ...soda, part: true },
+  sodaCap: { ...tough, weight: 0.1, ball: 14, profile: [[-84, 0], [-83, 5.2], [-80, 9.8], [-75, 13.1], [-70, 14], [-65, 13.1], [-60, 9.8], [-57, 5.2], [-56, 0]], keeps: [-84, -56] },
   lampChimney: { class: 'thin', weight: 0.2, toughness: 200, scale: 1, profile: LAMP, part: true, keeps: [-86, -14] },
   lampFoot: { class: 'middle', weight: 1.2, toughness: 550, scale: 1, profile: LAMP, part: true, keeps: [-14, 68] },
   lanternGrip: { ...rod(25, 0.1), arm: { kind: 'lanternLeft', at: [-28, 43], turn: 0.2, joint: [-20, 0] } },
@@ -217,13 +234,13 @@ const kinds = {
 } satisfies Record<string, GlassKind>;
 
 export type KindName = keyof typeof kinds;
-type Kind = Omit<GlassKind, 'into' | 'sheds' | 'arm' | 'holds'> & { holds?: { kind: KindName; at: number }; arm?: Omit<NonNullable<GlassKind['arm']>, 'kind'> & { kind: KindName }; into?: readonly KindName[]; sheds?: { off: KindName; leaves: KindName; push: readonly [number, number] } };
+type Kind = Omit<GlassKind, 'into' | 'sheds' | 'arm' | 'holds'> & { holds?: { kind: KindName; at: number }; arm?: Omit<NonNullable<GlassKind['arm']>, 'kind'> & { kind: KindName }; into?: readonly KindName[]; sheds?: { off: KindName; leaves: KindName; push: readonly [number, number]; aside?: readonly [number, number] } };
 export const GLASS: Record<KindName, Kind> = kinds as Record<KindName, Kind>;
 export const KIND_NAMES = Object.keys(kinds) as KindName[];
 /** A knot is a point where ropes meet. Much lighter than this, and a jar under it stretches its ropes. */
 export const KNOT_WEIGHT = 2;
 /** What can hang by itself, and a room can be dealt. */
-export const WHOLE = KIND_NAMES.filter(k => !GLASS[k].part && !GLASS[k].liquid);
+export const WHOLE = KIND_NAMES.filter(k => !GLASS[k].part && !GLASS[k].placed);
 export const SMALL = WHOLE.filter(k => GLASS[k].class !== 'thick');
 export const THICK = WHOLE.filter(k => GLASS[k].class === 'thick');
 /** How far above its lip the rope is tied. */
