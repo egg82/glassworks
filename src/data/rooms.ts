@@ -4,8 +4,6 @@ export const ROOM = {
   alike: 2,
   /** A room that can hang more pieces than this has none of the set pieces that are for small rooms. */
   small: 8,
-  /** The first room with the big one: how many set pieces and pieces hang in it, the two beside the big one among them. */
-  firstBig: { sets: [0, 1], pieces: [2, 5] },
   /** How many rooms have a way to hang that a pane brought, and how many are sure of a kind of glass that one did, once there is one of those, two, and three or more. */
   oftenBrought: [1 / 3, 1 / 2, 2 / 3],
   /** How many of the pieces are middle. How many are thick is in the kit, and the rest are thin. */

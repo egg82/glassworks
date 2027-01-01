@@ -174,21 +174,21 @@ function bigOne(seed: number, owes: readonly Newcomer[], [last, before]: readonl
   return owes.includes(first) ? first : pick({ state: seed ^ 0x51ed270b }, BIG.filter(b => b !== last || b !== before));
 }
 
-/** A room of puzzles from a seed. `clockRuns` starts the run at once, as every room but the first does. The first with each of the big ones has little else in it. */
+/** A room of puzzles from a seed. `clockRuns` starts the run at once, as every room but the first does. */
 export function puzzleRoom(seed: number, kit: Kit, clockRuns = false, { owes: all, sets: last, hung = [], bigs = [] }: Before = NOTHING): World {
   const big = kit.big ? bigOne(seed, all, bigs) : null, owes = all.filter(n => n === big || !BIG.some(b => b === n));
-  const w = emptyWorld(seed, kit), hangs = big && owes.includes(big) ? { ...kit, ...ROOM.firstBig } : kit;
-  let owed = owes, without: readonly Newcomer[] = [], choices = choicesFor(w.dice, hangs, big, owed, last);
+  const w = emptyWorld(seed, kit);
+  let owed = owes, without: readonly Newcomer[] = [], choices = choicesFor(w.dice, kit, big, owed, last);
   for (let i = 0; i < 4 * TRIES; i++) {
     // one peg will do in a room that owes something, rather than that it hangs late
     const needsPegs = i < 3 * TRIES, leastPegs = !needsPegs ? 0 : i >= TRIES / 3 && i < TRIES && owes.some(n => n in SET_PIECES) ? 1 : PEGS.least;
     if (i && i % TRIES === 0) {
       without = i === TRIES ? owes.filter(n => n in SET_PIECES) : owes.filter(n => n !== 'jar');
       owed = owed.filter(n => !without.includes(n));
-      choices = needsPegs ? choicesFor(w.dice, hangs, big, owed, last, without) : fitting(hangs, mixes(hangs, big, setsFor(hangs)));
+      choices = needsPegs ? choicesFor(w.dice, kit, big, owed, last, without) : fitting(kit, mixes(kit, big, setsFor(kit)));
     }
     Object.assign(w, { glass: [], ropes: [], joints: [], knots: [], racks: [], pegs: [] });
-    const noPegs = rig(w, choices, hangs, owed, without, hung);
+    const noPegs = rig(w, choices, kit, owed, without, hung);
     if (noPegs && mayHavePegs(w, noPegs, leastPegs) && hangsWell(w, noPegs, leastPegs) && placePegs(w, noPegs, leastPegs)) break;
   }
   dealColours(w, owes);
