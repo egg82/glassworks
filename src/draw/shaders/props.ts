@@ -53,7 +53,7 @@ vec4 door(vec2 L,float d,float e,float high){
   vec3 N=normalize(vec3(-.75+.35*(ns(L*9.)-.5),(strap*(1.-strap)*2.+rivet*.5+grip*.4)*sign(L.y-.1),.62));
   vec3 c=al*(lightOn(vec3(P,60.),N,.35)+vec3(.05,.042,.04))+shineOn(vec3(P,60.),N,14.,.8)*.10;
   // heat comes round its edges and glows in the iron low down
-  float leak=smoothstep(-.035,0.,d)*.45+smoothstep(.06,0.,e)*1.6;c+=vec3(1.,.27,.05)*(leak*(.34+.5*high)+.11*exp(-e*2.6)*(.3+1.3*rough));
+  float leak=smoothstep(-.035,0.,d)*.45+smoothstep(.06,0.,e)*1.6;c+=step(.001,high)*vec3(1.,.27,.05)*(leak*(.34+.5*high)+.11*exp(-e*2.6)*(.3+1.3*rough));
   return vec4(c,1);}
 vec4 fire(){ // the furnace mouth. K.z: how high it burns, and 8 for each thousandth that its door is shut
   float shut=floor(K.z/8.)/1000.,high=K.z-8.*floor(K.z/8.);vec2 L=opening();float d=mouth(L,K.y);if(d>0.)discard;float e=-1.+2.*shut-L.y;return e>0.?door(L,d,e,high):vec4(inside(L,K.y,high),1);}

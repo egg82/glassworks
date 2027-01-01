@@ -1,4 +1,6 @@
 import { KIT, START } from '../data/kit.ts';
+import { FURNACE } from '../data/light.ts';
+import { PLAY } from '../data/room.ts';
 import { Broken } from '../draw/broken.ts';
 import { Draught } from '../draw/draught.ts';
 import { Fires } from '../draw/fires.ts';
@@ -8,6 +10,7 @@ import { drawInside, drawWorld, fittings } from '../draw/scene.ts';
 import { Sledge } from '../draw/sledge.ts';
 import { Sparks } from '../draw/sparks.ts';
 import type { Stage } from '../draw/stage.ts';
+import { Note } from '../draw/story/note.ts';
 import { Steel } from '../draw/steel.ts';
 import { fireAt } from '../rules/paying/fire.ts';
 import { canTurn } from '../rules/unlocking/panes.ts';
@@ -24,6 +27,7 @@ import { openScreen } from './screen.ts';
 import { Signs } from './signs.ts';
 import { arrives, counts, doorOpens, doorShuts, flameCatches, platePressed, ropesRun, toolDown } from '../sound/scenes.ts';
 import { Stopwatch } from './stopwatch.ts';
+import { Tale } from './tale.ts';
 import { Visit } from './visit.ts';
 
 const asked = new URLSearchParams(location.search), seed = asked.get('seed'), streak = asked.has('streak');
@@ -32,10 +36,12 @@ const keep = new Keep(), game = new Game(seed === null ? null : Number(seed), st
 const STIRS = 0.45;
 /** How bright it is in there until the glass of a run has reached the heap. */
 const GATHERS = 0.5;
+/** Where the picture is thrown from when the fire catches with a bang. */
+const FURNACE_AT = [PLAY.width, FURNACE.foot] as const;
 const room = document.querySelector<HTMLCanvasElement>('#room')!, calm = matchMedia('(prefers-reduced-motion: reduce)');
 const clock = new Clock(), stopwatch = new Stopwatch(), guide = new Guide(game), broken = new Broken(), tool = new Sledge(), jolt = new Jolt(), flash = new Flash(() => calm.matches), fires = new Fires(new Sparks(() => calm.matches)), steel = new Steel(() => calm.matches), sound = new Sound();
 const save = () => { if (!game.isNew) keep.save(game.kept); };
-let draught: Draught | null = null, hand: Hand | null = null, visit: Visit | null = null;
+let draught: Draught | null = null, hand: Hand | null = null, visit: Visit | null = null, note: Note | null = null, tale: Tale | null = null;
 
 const loop = new Loop({
   doorOpens: () => sound.scene(doorOpens),
@@ -69,7 +75,7 @@ function goIn(): void {
   sound.scene(platePressed);
   visit?.turn(false);
   if (loop.phase === 'start') game.coming = true;
-  loop.goIn(game.world.glass.some(g => !g.free));
+  loop.goIn(game.world.glass.some(g => !g.free), tale !== null);
 }
 
 const signs = new Signs(game.kept.swings, {
@@ -126,11 +132,14 @@ function advance(stage: Stage, now: number): number {
   const away = visit?.here ?? false;
   loop.advance(real, draught?.on ?? false, world.kit.burners, visit?.approach.near ?? 0, calm.matches);
   if (visit) visit.up = loop.up;
+  tale?.advance(real, loop);
+  if (tale?.over) tale = null;
+  note?.write(tale?.written ?? 1);
   broken.advance(passed, world.glass);
   draught?.advance(real);
   sound.shardsLanded(broken.shards.rested, broken.shards.restedX);
   sound.frame(passed);
-  sound.roar(loop.phase === 'opening' || loop.phase === 'run' ? fireAt(game.clock(part)).light * loop.door : STIRS * (visit?.approach.near ?? 0));
+  sound.roar(loop.phase === 'telling' || loop.phase === 'opening' || loop.phase === 'run' ? fireAt(game.clock(part)).light * loop.door : STIRS * (visit?.approach.near ?? 0));
   tool.advance(real);
   fires.advance(passed, world, part, hand?.flameAt ?? null);
   steel.advance(passed, world, part);
@@ -149,29 +158,33 @@ function advance(stage: Stage, now: number): number {
 
 const screen = openScreen((stage: Stage, now) => {
   const part = advance(stage, now), { world } = game, inRun = loop.phase === 'run', flame = visit?.here || !inRun ? null : hand?.flameAt ?? null, stirs = STIRS * (visit?.approach.near ?? 0);
-  const burning = fireAt(game.clock(part), calm.matches), coals = loop.between || loop.phase === 'leaving', furnace = coals ? { light: 0.4 * loop.door, height: 0.3, thrown: 0 } : { ...burning, light: burning.light * loop.door, thrown: burning.thrown * loop.door }, blaze = 1 + 0.5 * fires.flare(calm.matches), fed = draught?.heap.burns ?? 0, gathers = loop.phase === 'over' ? GATHERS * loop.door : 0, light = Math.max(loop.phase === 'over' ? 0.17 : 0.06, stirs, gathers, furnace.light * blaze) + fed * 0.7;
+  const burning = fireAt(game.clock(part), calm.matches), coals = loop.between || loop.phase === 'leaving', told = tale?.fire(burning), furnace = told ? { ...told, light: told.light * loop.door } : coals ? { light: 0.4 * loop.door, height: 0.3, thrown: 0 } : { ...burning, light: burning.light * loop.door, thrown: burning.thrown * loop.door }, blaze = 1 + 0.5 * fires.flare(calm.matches), fed = draught?.heap.burns ?? 0, gathers = loop.phase === 'over' ? GATHERS * loop.door : 0, light = told ? furnace.light : Math.max(loop.phase === 'over' ? 0.17 : 0.06, stirs, gathers, furnace.light * blaze) + fed * 0.7;
   draught?.heap.paint();
-  stage.begin({ seconds: now / 1000, furnace: light, thrown: Math.max(furnace.thrown, fed * 0.5), flames: fires.lights(world, part, flame, clock.passed).slice(0, 8) }, () => {
+  stage.begin({ seconds: now / 1000, furnace: light, thrown: Math.max(furnace.thrown, fed * 0.5), flames: fires.lights(world, part, flame, clock.passed).slice(0, 8), day: tale?.day ?? 0 }, () => {
     visit?.drawFar();
+    tale?.drawFar();
+    note?.draw();
     draught?.heap.draw(false);
   }, () => drawInside(stage.props, world, part, broken, visit?.lift));
+  note?.draw();
   draught?.heap.draw(true);
   visit?.drawNear();
   const ring = calm.matches ? undefined : world.shocks?.at(-1);
   stage.pile.ring = ring ? [ring.x, ring.far, 22 * (1 - ring.far / ring.reach)] : [0, 0, 0];
-  fittings(stage.props, Math.max(stirs, gathers, furnace.height * blaze) + fed * 0.5, Math.min(loop.flames, stirs ? world.heat.lit * (1 - stirs / STIRS) : world.heat.lit), world.kit.burners, steel.inPlace, loop.door, START.relight / world.kit.relight);
+  fittings(stage.props, Math.max(stirs, gathers, furnace.height * blaze) + fed * 0.5, loop.phase === 'start' && tale ? -1 : Math.min(loop.flames, stirs ? world.heat.lit * (1 - stirs / STIRS) : world.heat.lit), world.kit.burners, steel.inPlace, loop.door, START.relight / world.kit.relight);
   drawWorld(stage, world, part, broken, fires, flash, visit?.lift, draught?.carried.poses(), loop.pegs);
   guide.draw(stage.props, loop, part, now / 1000, calm.matches);
   draught?.draw(stage.vessels);
   stage.layer();
   steel.draw(stage.props);
+  tale?.drawNear(stage.props);
   tool.draw(stage.props, visit?.here || !inRun ? null : hand?.hammerAt ?? null);
   flash.draw(stage.props);
   fires.draw(stage.props, world, part, flame, calm.matches);
   visit?.drawHand();
   stage.layer();
   const thrown = jolt.view(calm.matches);
-  stage.finish(visit?.jolt(thrown) ?? thrown);
+  stage.finish(visit?.jolt(thrown) ?? thrown, tale?.bent);
 }, () => paceOf(game.kept));
 if (screen) {
   const { bed } = broken.shards;
@@ -182,6 +195,8 @@ if (screen) {
     if (loop.phase === 'start') return goIn();
     game.press(at);
   };
+  note = new Note(gl);
+  if (game.isNew) tale = new Tale(gl, () => calm.matches, play => sound.scene(play), () => jolt.bang(...FURNACE_AT));
   visit = new Visit(screen, gl, game, sound.panes, () => calm.matches);
   hand = new Hand(screen, press, streak ? at => game.draw(at) : null, () => visit!.here);
 }

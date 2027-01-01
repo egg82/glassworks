@@ -51,6 +51,13 @@ export class Jolt {
     }
   }
 
+  /** A bang that isn't the rules' doing, as hard as a large piece that breaks. */
+  bang(x: number, y: number): void {
+    this.throw(9, 14);
+    this.lurch = Math.min(1, this.lurch + 0.55);
+    this.waves.push({ x, y, size: 17, age: 0 });
+  }
+
   private throw(by: number, most: number): void { this.shake = Math.max(this.shake, Math.min(most, this.shake + by)); }
 
   /** A new room is hung, which may be slowed again. */

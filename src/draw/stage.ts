@@ -2,7 +2,8 @@ import { MOST_PIXELS, ROOM_SCALE } from '../data/light.ts';
 import { compile, discard, FULL, into, pass, target, type GL, type Program, type Target } from './gl.ts';
 import { Pile } from './pile.ts';
 import { Props } from './props.ts';
-import { BLUR, COPY, GRADE } from './shaders/finish.ts';
+import type { Bent } from './pull.ts';
+import { BLUR, COPY, GRADE, PULLED } from './shaders/finish.ts';
 import { LIBRARY } from './shaders/library.ts';
 import { LIGHT, PAINT } from './shaders/room.ts';
 import { Shared, type Glow } from './shared.ts';
@@ -25,6 +26,8 @@ export class Stage {
   private gl: GL;
   private shared: Shared;
   private programs: Record<'paint' | 'light' | 'blur' | 'copy' | 'grade', Program>;
+  /** Made when something is first pulled. */
+  private pulled: Program | null = null;
   private targets: Targets | null = null;
   private glow: Glow = { seconds: 0, furnace: 0, flames: [] };
 
@@ -99,8 +102,8 @@ export class Stage {
     this.vessels.flush(this.targets!.room.textures[0]!);
   }
 
-  /** Puts the picture on the screen. `jolt` moves it and ripples it, in play units. */
-  finish(jolt: { zoom: number; shake: [number, number]; waves?: number[] } = { zoom: 1, shake: [0, 0] }): void {
+  /** Puts the picture on the screen. `jolt` moves it and ripples it, in play units, and `bent` draws it into a hole. */
+  finish(jolt: { zoom: number; shake: [number, number]; waves?: number[] } = { zoom: 1, shake: [0, 0] }, bent: Bent | null = null): void {
     const { gl, programs: p } = this, t = this.targets!, picture = t.main.textures[0]!, { scale: u, width, height } = this.view;
     const blur = (from: Target, [a, b]: [Target, Target], cut: number) => {
       pass(gl, p.blur, a, { s: from.textures[0]!, d: [1 / a.width, 0], cut });
@@ -108,6 +111,7 @@ export class Stage {
     };
     blur(t.main, t.near, 0.8);
     blur(t.near[1], t.wide, 0);
-    pass(gl, p.grade, null, { s: picture, near: t.near[1].textures[0]!, wide: t.wide[1].textures[0]!, zoom: jolt.zoom, shake: [jolt.shake[0] * u / width, jolt.shake[1] * u / height], wave: jolt.waves ?? NO_WAVES });
+    const last = bent ? (this.pulled ??= compile(gl, LIBRARY, FULL, PULLED)) : p.grade;
+    pass(gl, last, null, { ...bent, s: picture, near: t.near[1].textures[0]!, wide: t.wide[1].textures[0]!, zoom: jolt.zoom, shake: [jolt.shake[0] * u / width, jolt.shake[1] * u / height], wave: jolt.waves ?? NO_WAVES });
   }
 }

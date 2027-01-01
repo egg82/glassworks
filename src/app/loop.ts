@@ -1,8 +1,10 @@
-/** Where the player is in the loop: before the first run, on the way in, in a run, or after one. */
-export type Phase = 'start' | 'leaving' | 'opening' | 'run' | 'over';
+import { START } from '../data/story.ts';
 
-/** Seconds the furnace door takes to open, when the flames on the wall start to catch and how far apart, and when the glass starts down and has arrived. */
-const OPENS = 0.34, CATCHES = { from: 0.18, apart: 0.1 } as const, LOWERS = { from: 0.12, by: 0.85 } as const;
+/** Where the player is in the loop: before the first run, seeing how a new game starts, on the way in, in a run, or after one. */
+export type Phase = 'start' | 'telling' | 'leaving' | 'opening' | 'run' | 'over';
+
+/** Seconds the furnace door takes to open, and when the fire is first lit, when the flames on the wall start to catch and how far apart, and when the glass starts down and has arrived. */
+const OPENS = 0.34, FLIES_OPEN = 0.1, CATCHES = { from: 0.18, apart: 0.1 } as const, LOWERS = { from: 0.12, by: 0.85 } as const;
 /** Seconds after a run until what still hangs starts up, and how long it takes. In a hurry it goes at once and faster. */
 const HOISTS = { after: 0.9, for: 0.45, hurried: 0.12 } as const;
 /** Seconds until the pegs start out of the wall, and how long they take. */
@@ -34,14 +36,15 @@ export class Loop {
     this.on = on;
   }
 
-  get moving(): boolean { return this.phase === 'leaving' || this.phase === 'opening'; }
+  get moving(): boolean { return this.phase === 'telling' || this.phase === 'leaving' || this.phase === 'opening'; }
   get between(): boolean { return this.phase === 'start' || this.phase === 'over'; }
 
   private to(phase: Phase): void { this.phase = phase; this.since = 0; }
 
-  /** The player goes in. `hangs` is while something of the last room still has to go up first. */
-  goIn(hangs: boolean): void {
+  /** The player goes in. `hangs` is while something of the last room still has to go up first, and `tells` is when the start of a new game is shown before. */
+  goIn(hangs: boolean, tells = false): void {
     if (!this.between) return;
+    if (tells) return this.to('telling');
     if (this.phase === 'over' && hangs && this.up < 1) {
       this.heard.hoists();
       this.to('leaving');
@@ -49,7 +52,7 @@ export class Loop {
   }
 
   private open(): void {
-    if (this.phase !== 'start') this.on.swap();
+    if (this.phase !== 'start' && this.phase !== 'telling') this.on.swap();
     this.to('opening');
     this.up = 1;
     this.caught = 0;
@@ -59,7 +62,7 @@ export class Loop {
 
   /** A press while something moves: it is there at once. */
   skip(): void {
-    if (this.phase === 'leaving') this.open();
+    if (this.phase === 'leaving' || this.phase === 'telling') this.open();
     if (this.phase === 'opening') this.arrive();
   }
 
@@ -87,8 +90,10 @@ export class Loop {
     this.since += seconds;
     if (this.phase === 'opening') this.pegs = calm ? Number(this.since > PEGS.from) : Math.max(0, Math.min(1, (this.since - PEGS.from) / PEGS.for));
     else this.pegs = Math.min(this.pegs, calm ? Number(near === 0) : 1 - Math.min(1, near * 2.5));
-    this.swing(seconds, this.phase === 'opening' || this.phase === 'run' || draws, calm);
-    if (this.phase === 'leaving') {
+    this.swing(seconds, this.phase === 'telling' || this.phase === 'opening' || this.phase === 'run' || draws, calm);
+    if (this.phase === 'telling') {
+      if (this.since >= START.ends) this.open();
+    } else if (this.phase === 'leaving') {
       this.up = Math.min(1, this.up + seconds / HOISTS.hurried);
       if (this.up === 1 || calm) this.open();
     } else if (this.phase === 'opening') {
@@ -107,7 +112,7 @@ export class Loop {
     if (open) {
       if (this.door === 0 && this.phase !== 'opening') this.heard.doorOpens();
       this.speed = 0;
-      this.door = calm ? 1 : Math.min(1, this.door + seconds / OPENS);
+      this.door = calm ? 1 : Math.min(1, this.door + seconds / (this.phase === 'telling' ? FLIES_OPEN : OPENS));
     } else if (this.door > 0 || this.speed > 0) {
       this.speed -= FALLS * seconds;
       this.door += this.speed * seconds;
