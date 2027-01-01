@@ -26,6 +26,11 @@ are under The other 21, and come after these five.
 The middle, the petals and the rounds are 25 full panes in three parts. The twelve small openings take one press each, and give a new trick to
 something the player has already, never only a bigger number.
 
+**A room is full at eleven panes.** Each pane up to the eleventh that is begun hangs one more piece in every room, as in slice 2. Later ones hang none: what
+they bring takes the place of other glass. Small openings never add any.
+
+**By touch** a press takes the nearest opening. The first one shows what it is, and only a second buys it.
+
 | Pane | What it does | First part | Second | Third | Fits into |
 |---|---|---|---|---|---|
 | **Crossbow** | A trap at the side wall. It waits, and shoots at glass that falls past it | a shot every 4 s | every 2 s | its bolt goes through thick glass (a second crossbow would take the traps over half) | Acting: glass crosses its line; line; hits |
@@ -39,8 +44,8 @@ something the player has already, never only a bigger number.
 - **Second helping is agreed.** It mends a fault of the later workshop: the stronger the player gets, the sooner a run is over. It comes once in a run, the clock
   isn't wound up for it, and whoever wants a short run can stop as always.
 - **It drops in from above, on ropes that give a little** (see The glass drops in).
-- **The crossbow is built last.** It is fun, but the least interesting of the five. First a rough try at making it more so: its bolt also parts a
-  rope that it crosses, so that one shot can bring down more. It is the one to cut if the slice gets too long.
+- **The crossbow is built last.** It is fun, but was the least interesting of the five. So its bolt now also cuts every rope that it crosses, with
+  a small spark, and one shot can bring down more. It is the one to cut if the slice gets too long.
 - Traps still earn under half with every pane full, and the crossbow never shoots before a rope is parted.
 
 **Rejected:** Follow-through, a hammer that sweeps on sideways, to wear in place of the shockwave. It went off in directions the player
