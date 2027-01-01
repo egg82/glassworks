@@ -43,7 +43,7 @@ export class Shared {
     light(4, { ...FIRELIGHT, reach: FIRELIGHT.reach + (THROWN_REACH - FIRELIGHT.reach) * (glow.thrown ?? 0) }, glow.furnace);
     n.set([...FLAMELIGHT.tint, FLAMELIGHT.reach], 24);
     n.set(AIR, 28);
-    glow.flames.slice(0, MOST_FLAMES).forEach((f, i) => n.set([f.x, f.y, FLAMELIGHT.z, f.strength * FLAMELIGHT.strength], 32 + i * 4));
+    glow.flames.filter(f => f.strength > 0).slice(0, MOST_FLAMES).forEach((f, i) => n.set([f.x, f.y, FLAMELIGHT.z, f.strength * FLAMELIGHT.strength], 32 + i * 4));
     this.gl.bindBuffer(this.gl.UNIFORM_BUFFER, this.buffer);
     this.gl.bufferSubData(this.gl.UNIFORM_BUFFER, 0, n);
   }

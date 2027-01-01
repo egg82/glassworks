@@ -65,7 +65,7 @@ vec3 mirror(vec3 at,vec3 N,float run){
   vec2 w=a-slope(L);w.y+=run;w.x+=w.y*.10;vec2 s=smoothstep(vec2(.15,.27),vec2(.125,.24),abs(w));float bars=smoothstep(.006,.016,abs(w.x))*smoothstep(.006,.018,abs(fract(w.y/.16+.5)-.5)*.16);
   vec3 c=uDayTint.rgb*1.5*p*5.4*s.x*s.y*(.25+.75*bars);
   L=toLight(uFire,at,uFireTint.a,p);w=a-slope(L);w.y+=run*.5;c+=uFireTint.rgb*p*2.6*exp(-dot(w*vec2(3.2,1.7),w*vec2(3.2,1.7)));
-  for(int i=0;i<${MOST_FLAMES};i++){if(uFlame[i].w<=0.)continue;L=toLight(uFlame[i],at,uFlameTint.a,p);w=a-slope(L);c+=uFlameTint.rgb*p*(6.*exp(-dot(w,w)*90.)+.7*exp(-dot(w,w)*7.));}
+  for(int i=0;i<${MOST_FLAMES};i++){if(uFlame[i].w<=0.)break;L=toLight(uFlame[i],at,uFlameTint.a,p);w=a-slope(L);c+=uFlameTint.rgb*p*(6.*exp(-dot(w,w)*90.)+.7*exp(-dot(w,w)*7.));}
   return c+uAir.rgb*1.1*max(0.,.6-a.y);}
 `;
 
