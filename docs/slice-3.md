@@ -87,7 +87,7 @@ glass, Gilded and Showpieces, then the small ones. New kinds of glass are wanted
 | Snow globe | Its storm gets out, and all the glass swings for a few seconds |
 
 **Each new kind of glass brings a room of its own:** a way to hang that shows what it is good at. As in slice 2, the room after the pane is sure to
-have it, and it takes turns with the others from then on. Agreed; which ones is proposed:
+have it, and it takes turns with the others from then on (Taking turns, below):
 
 | With | Way to hang | What parting a rope does |
 |---|---|---|
@@ -112,8 +112,17 @@ Furniture is background: on the floor at the back, dim, with no glass on it, and
 - **Where the agreed ones go:** the crossbow in the petal at 1 o'clock and Crystal in the one at 7. Fizz is the round outside Fireworks, Anvil the one outside
   Heavy head, and Fine china the one outside Second helping.
 - **No new trap among them,** since the traps have to stay under half. Pegs and spikes are counted again with their tricks.
-- **To watch:** Crystal and Fizz may clear too much by themselves, and a room holds only so many kinds of thing at once. So no more than two or three
-  of them hang in one room.
+- **To watch:** Crystal and Fizz may clear too much by themselves.
+
+**Taking turns.** Every room has one look, and new glass is spread over the rooms instead of crowding into some of them.
+
+- **The rooms go round:** one for each new kind of glass that is begun, and the workshop as it always was, with none of them. The order is shuffled each round,
+  and no room comes twice in a row. The room after a new pane is begun is its own.
+- **The kind whose room it is leads.** It brings its way to hang, and the walls and the furniture are its own.
+- **From three kinds on a led room has one guest:** one other new kind, drawn at random, which brings its pieces but neither its way to hang nor its look. New glass
+  is most fun together, such as an anvil through china. If the guest doesn't fit, it stays away.
+- So no room has more than two new kinds, and each hangs in a third to a half of the rooms however many there are. Buying a pane doesn't push the
+  earlier ones out.
 
 ## The glass drops in
 
