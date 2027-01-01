@@ -66,6 +66,9 @@ export class Sound {
     for (let i = 0; i < count; i++) this.pile.land(panAt(x));
   }
 
+  /** What was in a piece of glass splashed down at `x`, or null for nothing. */
+  spilt(x: number | null): void { if (x !== null) splat(this.voices, panAt(x)); }
+
   /** `cupped` steel balls dropped into the burners' places this frame. The burners are heard when they come back, if the fire still burns. */
   balls({ steel, run }: World, cupped: number): void {
     const pan = panAt(BURNERS.x);
@@ -92,7 +95,6 @@ export class Sound {
         if (GLASS[event.glass.kind].goesOff) pop(voices, event.chain, panAt(event.glass.x));
         else this.smashes.play(GLASS[event.glass.kind].weight, event.chain, panAt(event.glass.x), event.blow.speed);
         if (event.glass.balls) spill(voices, panAt(event.glass.x));
-        if (GLASS[event.glass.kind].liquid) splat(voices, panAt(event.glass.x));
         break;
       case 'land':
         thump(voices, Math.min(1, event.speed / 1900), panAt(event.x));

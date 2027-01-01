@@ -19,12 +19,13 @@ export const WET_FRAGMENT = `
 in vec2 P,l;flat in vec4 K;flat in vec3 C;uniform sampler2D F;out vec4 o;
 ${HELD}
 void inGlass(){
-  float r=texture(F,vec2((l.y+110.)/220.,(K.y+.5)/${KIND_NAMES.length}.)).y,u=l.x/max(r,1.),under=P.y-K.z;
-  float a=clamp((r-abs(l.x))*.8,0.,1.)*clamp(under*.6+.5,0.,1.);if(a<=0.)discard;
-  float z=sqrt(max(0.,1.-u*u)),s=sin(K.w),t=cos(K.w);vec3 N=normalize(vec3(u*t,u*s,z+.15)),at=vec3(P,z*r);
+  float r=texture(F,vec2((l.y+110.)/220.,(K.y+.5)/${KIND_NAMES.length}.)).y,u=clamp(l.x/max(r,1.),-1.,1.),under=P.y-K.z;
+  // the glass bends what is behind it outward, so this goes on past the glass, where nothing shows it
+  float a=step(1.,r)*clamp((r*1.7-abs(l.x))*.8,0.,1.)*clamp(under*.6+.5,0.,1.);if(a<=0.)discard;
+  float z=sqrt(max(0.,1.-u*u)),s=sin(K.w),t=cos(K.w);vec3 N=normalize(vec3(u*t*.7,u*s*.7,z+.4)),at=vec3(P,z*r);
   // light goes some way into it, so its dark side is never as dark as a stone's would be
-  vec3 c=C*(lightOn(at,N,1.)*.85+lightAround(at)*.15);
-  c*=1.+.3*smoothstep(5.,1.,under);o=vec4(held(c)*.44*a,a);}
+  vec3 c=C*(lightOn(at,N,1.)*.8+lightAround(at)*.25);
+  c*=1.+.3*smoothstep(5.,1.,under);o=vec4(held(c)*.54*a,a);}
 void main(){
   if(K.x<.5){inGlass();return;}
   // the edge wanders by where it is in the room, so that it is the same for all that overlap there
@@ -45,7 +46,7 @@ in vec2 v;uniform sampler2D S;uniform vec3 uColour;out vec4 o;
 ${HELD}
 float deep(vec2 q){float f=texture(S,q).r;return f/(f+.7);}
 void main(){
-  float f=texture(S,v).r;if(f<.05)discard;float a=clamp((f-.3)/max(fwidth(f),.02)+.5,0.,1.);if(a<=0.)discard;
+  float f=texture(S,v).r;if(f<.05)discard;float a=clamp((f-.22)/max(fwidth(f),.02)+.5,0.,1.);if(a<=0.)discard;
   vec2 e=1.5/vec2(textureSize(S,0)),P=((v*2.-1.)-uMap.zw)/uMap.xy;
-  vec3 N=normalize(vec3(deep(v-vec2(e.x,0))-deep(v+vec2(e.x,0)),deep(v+vec2(0,e.y))-deep(v-vec2(0,e.y)),.32)),at=vec3(P,10.);
+  vec3 N=normalize(vec3(deep(v-vec2(e.x,0))-deep(v+vec2(e.x,0)),deep(v+vec2(0,e.y))-deep(v-vec2(0,e.y)),.45)),at=vec3(P,10.);
   vec3 c=uColour*(lightOn(at,N,1.)*.7+lightAround(at)*.28);o=vec4(held(c)*.72*a,a);}`;
