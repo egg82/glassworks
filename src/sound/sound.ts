@@ -8,6 +8,7 @@ import { breath, cough, lastBreath, splash, whoomp } from './flame.ts';
 import { PaneSounds } from './panes.ts';
 import { Pile } from './pile.ts';
 import { panAt } from './place.ts';
+import { groans } from './scenes.ts';
 import { Smashes } from './smashes.ts';
 import { cup, hurl, onGlass, onStone, relit, spill } from './steel.ts';
 import { Voices } from './voices.ts';
@@ -133,6 +134,7 @@ export class Sound {
       case 'shed':
         snapGlass(voices, panAt(event.off.x));
         break;
+      case 'strained': return groans(voices, panAt(event.x));
       case 'freed':
         if (GLASS[event.glass.kind].into) voices.hush(.2, .4);
         break;

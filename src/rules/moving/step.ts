@@ -1,3 +1,4 @@
+import { COMES } from '../../data/coming.ts';
 import { GLASS } from '../../data/glass.ts';
 import { DRAG, DT, GRAVITY, SWAY } from '../../data/motion.ts';
 import { heldJoints, holdOn, snapJoints } from '../hanging/joints.ts';
@@ -22,14 +23,14 @@ function air(world: World, x: number): number {
 }
 
 function fall(world: World, b: Mass): void {
-  const drag = b.free ? DRAG.loose : DRAG.hung;
+  const coming = !b.free && !!world.coming, drag = b.free ? DRAG.loose : DRAG.hung;
   b.ox = b.x; b.oy = b.y; b.oa = b.a;
   b.vy += GRAVITY * DT;
   if (!b.free) b.vx += air(world, b.x) * DT;
-  const slows = (!b.free && b.drag) || drag.move;
-  b.vx *= 1 - slows * DT;
+  const slows = (!b.free && !coming && b.drag) || drag.move;
+  b.vx *= 1 - (coming ? COMES.calms.swing : slows) * DT;
   b.vy *= 1 - slows * DT;
-  b.w *= 1 - drag.turn * DT;
+  b.w *= 1 - (coming ? COMES.calms.turn : drag.turn) * DT;
 }
 
 function meetEachOther(world: World, list: Contact[], a: Glass, b: Glass): void {
@@ -68,7 +69,7 @@ export function move(world: World): void {
   meetBalls(world, contacts);
   const taut = tautRopes(world), held = heldJoints(world);
   for (let i = 0; i < PASSES; i++) {
-    for (const t of taut) pullIn(t, DT);
+    for (const t of taut) pullIn(t);
     for (const h of held) holdOn(h);
     for (const c of contacts) pushApart(c);
   }

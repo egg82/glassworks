@@ -35,6 +35,12 @@ export function ropesRun(voices: Voices, seconds: number, down: boolean): void {
   }
 }
 
+/** The beam takes the weight of something giant. */
+export function groans(voices: Voices, pan: number): void {
+  voices.play('thud', .4, .5, pan);
+  ropesRun(voices, .2, true);
+}
+
 /** The glass has come down: the ropes take its weight, and here and there two pieces touch. */
 export function arrives(voices: Voices): void {
   voices.play('thud', .20, .85, 0);

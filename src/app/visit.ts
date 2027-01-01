@@ -154,7 +154,10 @@ export class Visit {
   }
 
   /** How far up what still hangs is, in play units. */
-  get lift(): number { return Approach.lift(this.up > 0 ? Math.max(this.hoisted, this.up) : this.up || this.hoisted); }
+  get lift(): number { return this.falls ? 0 : Approach.lift(this.up > 0 ? Math.max(this.hoisted, this.up) : this.up || this.hoisted); }
+
+  /** The glass falls in by the rules, which have it where it is. */
+  falls = false;
 
   /** How far up the glass is for the change of rooms, from 0 to 1. */
   up = 0;

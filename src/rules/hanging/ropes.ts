@@ -1,3 +1,6 @@
+import { COMES } from '../../data/coming.ts';
+import { GLASS } from '../../data/glass.ts';
+import { DT } from '../../data/motion.ts';
 import type { End, Glass, Joint, Mass, Point, Rope, World } from '../world.ts';
 
 /** Where a rope's end is in the room. */
@@ -134,15 +137,41 @@ export function letGo(world: World): void {
   }
 }
 
+/** A rope throws nothing back that meets it slower than this. */
+const CATCHES = COMES.ends / 2;
+
 interface Pull { on: Mass; ux: number; uy: number; turn: number }
-/** A rope that is taut this step. */
-export interface Taut { rope: Rope; length: number; pulls: Pull[]; mass: number; j: number }
+/** A rope that is taut this step, or that runs out. `back` is how fast its ends must near each other, or may still part if it is less than nothing. */
+export interface Taut { rope: Rope; length: number; pulls: Pull[]; mass: number; j: number; back: number }
+
+/** It comes from the beam or from a ring, so it runs out as glass falls in. Glass tied under glass falls with it. */
+const runsOut = ({ a, b, over }: Rope): boolean => over.length > 0 || !a.on?.im || !b.on?.im;
+
+/** What falls in and is still above where its rope comes from has no rope to hold it yet. */
+export function isOut(r: Rope): boolean {
+  const path = pathOf(r), fixed = (e: End) => !e.on?.im, n = path.length;
+  return ([[r.b, r.a, path[n - 1]!, path[n - 2]!], [r.a, r.b, path[0]!, path[1]!]] as const).some(([e, other, at, from]) => !fixed(e) && (r.over.length > 0 || fixed(other)) && at[1] < from[1]);
+}
+
+/** How fast a rope may still run out with so much of it left, while the glass is coming in. */
+export const mayPayOut = (left: number): number => Math.min(left / DT, Math.sqrt(COMES.ends ** 2 + ((COMES.speed ** 2 - COMES.ends ** 2) * left) / COMES.slows));
+
+/** How fast the rope throws back what it catches in this step, if it does. */
+function throwsBack(world: World, rope: Rope, pulls: Pull[], slack: number): number {
+  const speed = pulls.reduce((v, { on, ux, uy, turn }) => v + on.vx * ux + on.vy * uy + on.w * turn, 0);
+  if (speed < CATCHES || speed * DT < slack) return 0;
+  // a short rope had no room to slow it
+  const keeps = Math.min(speed, COMES.ends);
+  if (!GLASS[(rope.b.on as Glass).kind]?.big) return keeps * COMES.back;
+  world.events.push({ type: 'strained', x: rope.a.x, y: rope.a.y });
+  return keeps * COMES.giantBack;
+}
 
 export function tautRopes(world: World): Taut[] {
   const out: Taut[] = [];
   for (const rope of world.ropes) {
     const path = pathOf(rope), length = lengthOf(path), n = path.length;
-    if (length < rope.length - 0.3) continue;
+    if (length < rope.length - (world.coming ? COMES.slows + COMES.speed * DT : 0.3) || (world.coming && isOut(rope))) continue;
     const pulls: Pull[] = [];
     for (const [e, at, next] of [[rope.a, path[0]!, path[1]!], [rope.b, path[n - 1]!, path[n - 2]!]] as const) {
       if (!e.on) continue;
@@ -150,14 +179,14 @@ export function tautRopes(world: World): Taut[] {
       pulls.push({ on: e.on, ux, uy, turn: (at[0] - e.on.x) * uy - (at[1] - e.on.y) * ux });
     }
     const give = pulls.reduce((s, p) => s + p.on.im + p.on.ii * p.turn * p.turn, 0);
-    out.push({ rope, length, pulls, mass: 1 / give, j: 0 });
+    out.push({ rope, length, pulls, mass: 1 / give, j: 0, back: world.coming && length < rope.length && runsOut(rope) ? throwsBack(world, rope, pulls, rope.length - length) || -mayPayOut(rope.length - length) : Math.min(0, length - rope.length) / DT });
   }
   return out;
 }
 
-/** One pass: no taut rope may get longer. */
-export function pullIn(t: Taut, dt: number): void {
-  let v = Math.min(0, t.length - t.rope.length) / dt;
+/** One pass: no taut rope may get longer, and one that catches something gets shorter. */
+export function pullIn(t: Taut): void {
+  let v = t.back;
   for (const p of t.pulls) v += p.on.vx * p.ux + p.on.vy * p.uy + p.on.w * p.turn;
   const j = Math.max(0, t.j + v * t.mass), d = j - t.j;
   t.j = j;

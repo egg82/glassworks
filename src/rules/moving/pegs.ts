@@ -13,8 +13,9 @@ function bang(world: World, peg: Peg): void {
   blast(world, peg.x, peg.y, world.kit.blast, BANG.hits, 'peg');
 }
 
-/** Glass that touches a peg glances off it, and sets it off, unless it goes off itself. */
+/** Glass that touches a peg glances off it, and sets it off, unless it goes off itself. They are in the wall while the glass is coming in. */
 export function meetPegs(world: World, list: Contact[], g: Glass): void {
+  if (world.coming) return;
   for (const peg of world.pegs) {
     if (Math.hypot(g.x - peg.x, g.y - peg.y) > SHAPES[g.kind].reach + peg.r) continue;
     for (const o of g.placed) {
