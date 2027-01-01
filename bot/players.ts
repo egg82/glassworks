@@ -1,5 +1,6 @@
 import { STEPS_PER_SECOND } from '../src/data/motion.ts';
 import { STREAK } from '../src/data/bolt.ts';
+import { GLASS } from '../src/data/glass.ts';
 import { HAMMER_LINE, PLAY } from '../src/data/room.ts';
 import { burns, pathOf } from '../src/rules/hanging/ropes.ts';
 import { ready } from '../src/rules/paying/heat.ts';
@@ -38,7 +39,7 @@ export function withHammer(hand: Hand, seed: number, { every, off, often }: Swin
     const { steady } = world.kit, falls = (seconds: number) => world.step % Math.round(seconds * STEPS_PER_SECOND) === 0;
     if (shot) return shot;
     if (!falls(every) || roll(dice) > often) return held && steady && falls(steady) ? [held] : null;
-    const low = world.glass.filter(g => g.free && g.y > HAMMER_LINE).sort((a, b) => b.y - a.y)[0];
+    const low = world.glass.filter(g => g.free && !GLASS[g.kind].notGlass && g.y > HAMMER_LINE).sort((a, b) => b.y - a.y)[0];
     held = low ? [low.x + between(dice, -off, off), Math.max(HAMMER_LINE, Math.min(PLAY.height, low.y + between(dice, -off, off)))] : null;
     return held && [held];
   };
