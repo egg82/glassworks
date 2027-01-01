@@ -3,32 +3,32 @@
 The third playable piece. It answers one question: **would you play for an hour?** The workshop's window can be finished, the finish is worth
 working for, and around it there is a real game: a menu, settings, sounds chosen by ear and a save that can be kept.
 
-**Status: partly agreed.** Fireworks, Second helping and the way the glass drops in are agreed. The rest is proposed, and no
-game code is written for it until the owner has tried the page with the switches. What is settled for the whole game is in
+**Status: partly agreed.** The owner has played every pane below on a page with switches, and finds them fun. That five are enough, and
+everything after the panes, is proposed, and no game code is written before it is agreed. What is settled for the whole game is in
 `docs/decisions.md`, and how panes, parts and prices work is in `docs/slice-2.md`. Numbers are guesses.
 
 ## In and out
 
 | In | Out, and where it goes |
 |---|---|
-| Six more panes, each in three parts | Small panes that only fill a gap: nowhere |
+| Five more panes, each in three parts | Small panes that only fill a gap: nowhere |
 | The last pane, and the window that is whole | The trip to the next place, and the place: slice 4 |
 | A main menu and settings | Accounts, sync: nowhere |
 | Every sound checked by ear, ambience, a little music | Recordings, unless a sound can't be made in code |
 | A save file to download and load | Moving traps by hand: when somebody misses it |
 
-## Six panes and not nine
+## Five panes and not nine
 
-`docs/design.md` plans twenty panes for the workshop. This proposes seventeen: the eleven there are, and one for each petal that is still empty.
-Every one of them changes what the player does. Nine would mean three that only make a number bigger, and those are what players of
+`docs/design.md` plans twenty panes for the workshop. This proposes sixteen: the eleven there are, and five of the six petals that are still empty.
+Every one of them changes what the player does. Nine would mean some that only make a number bigger, and those are what players of
 such games call filler.
 
-**The small openings are never for sale.** They fill by themselves at the end (see The last pane), so the window still becomes whole.
+**The sixth petal and the small openings are never for sale.** They fill by themselves at the end (see The last pane), so the window still
+becomes whole.
 
 | Pane | What it does | First part | Second | Third | Fits into |
 |---|---|---|---|---|---|
 | **Crossbow** | A trap at the side wall. It waits, and shoots at glass that falls past it | a shot every 4 s | every 2 s | its bolt goes through thick glass (a second crossbow would take the traps over half) | Acting: glass crosses its line; line; hits |
-| **Follow-through** | The blow goes on sideways and takes what falls beside it. Wear this or the shockwave | 300 units | 500 | 700 | Acting: sweep; hits |
 | **Heavy head** | The hammer hits harder | what survives a blow flies half as fast again, into other glass | a paperweight goes in two blows | all other thick glass goes in one | a change to the hammer |
 | **Fireworks** | Some bottles hold rockets. Break one, and they shoot up into what still hangs | 2 rockets | 4 | 6 | Acting: it breaks; a few points; hits |
 | **More burners** | More shots before you wait | a fourth | a fifth | a sixth | a change to heat |
@@ -39,11 +39,12 @@ such games call filler.
 - **Second helping is agreed.** It mends a fault of the later workshop: the stronger the player gets, the sooner a run is over. It comes once in a run, the clock
   isn't wound up for it, and whoever wants a short run can stop as always.
 - **It drops in from above, on ropes that give a little** (see The glass drops in).
-- **Two hammers to wear,** as there are two fires. So late in the workshop the player picks a fire and a hammer that go together.
+- **The crossbow is built last.** It is fun, but the least interesting of the five. First a rough try at making it more so: its bolt also parts a
+  rope that it crosses, so that one shot can bring down more. It is the one to cut if the slice gets too long.
 - Traps still earn under half with every pane full, and the crossbow never shoots before a rope is parted.
 
-**First a page with a switch for each of the six, rough, for the owner to try.** That is how the longer handle was dropped and the
-shockwave was kept. One that isn't fun is dropped and not mended, and its opening fills at the end with the small ones.
+**Rejected:** Follow-through, a hammer that sweeps on sideways, to wear in place of the shockwave. It felt odd in play. What isn't fun on a
+page with switches is dropped and not mended, as the longer handle was.
 
 ## The glass drops in
 
@@ -89,8 +90,9 @@ No music during a run.
 
 ## Build order
 
-1. The page with the six switches. **The owner plays it,** and the list above is cut to what is fun.
-2. Those panes, one at a time, each with its own new thing in the rooms as in slice 2. Prices are worked out again.
+1. Second helping, because it mends the short runs and its pay has to be right before the other prices.
+2. Fireworks, More burners, Heavy head and the crossbow, one at a time, each with its own new thing in the rooms as in slice 2. Prices are
+   worked out again.
 3. The last pane.
 4. Settings, the menu and the save file.
 5. Sound beside all of it, whenever the owner has ten minutes.
@@ -100,15 +102,15 @@ No music during a run.
 - **By the owner:** from a new game to the whole window, in as many sittings as they like. When did you stop, and did you come back by yourself?
 - **By one person who has never seen it,** watched and not helped.
 - **By the bot:** traps under half of the glass by worth with every pane full; a quick run and a full one within a tenth a minute, with Second helping
-  too; neither hammer always the better one; every pane can be bought in any order that the window allows.
+  too; every pane can be bought in any order that the window allows.
 - **On the target laptop:** it holds 60 frames a second, and the owner says whether it runs hot.
 
 ## Not known yet
 
 **How long the workshop lasts.** A bot fills the eleven panes of slice 2 in 27 to 34 runs, and only 5 to 7 minutes of that are play. A person takes longer, and
-nobody has timed one. The save knows it, and P shows it. If a person is far from an hour with seventeen panes, more runs at the same pay are not the answer: there has
+nobody has timed one. The save knows it, and P shows it. If a person is far from an hour with sixteen panes, more runs at the same pay are not the answer: there has
 to be more to see and do, or the workshop is a shorter place and the hour is the first two places together.
 
 ## For the owner to argue with
 
-- Six panes that all do something, or the full nine with some small ones among them?
+- Are these five enough, or should there be more?

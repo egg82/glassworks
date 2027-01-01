@@ -64,7 +64,6 @@ pair and wear one, swapping between runs:
 | | One | Or the other |
 |---|---|---|
 | Fire | **Fireball:** a circle, for ropes bunched together | **Piercing bolt:** a line, for ropes in a row |
-| Hammer | **Shockwave:** a ring, for glass landing together | **Follow-through:** a sweep, for glass falling side by side |
 
 ## The four places
 
@@ -115,9 +114,7 @@ That is about 4.7 hours for a brisk player and nearer 6 for a relaxed one (*gues
 |---|---|
 | 0 min | Three bolts, a small hammer, three small pieces in plain glass. The first shot must already be a joy |
 | 1 to 20 min | The first eleven panes, in parts (`docs/slice-2.md`): more glass after the first run, then in the order the player likes |
-| 31 min | The follow-through hammer, to wear in place of the shockwave |
-| 37 min | The crossbow |
-| 43 min | A fourth burner: one more shot before you wait |
+| after that | The panes of slice 3, in parts (`docs/slice-3.md`) |
 | 48 min | The last pane. The slow pour, the sun, the music |
 
 ## What things cost
