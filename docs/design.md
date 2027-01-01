@@ -174,9 +174,16 @@ left on a chair, and the spouse is handwriting.
 
 ## The ending
 
-The last pane of the last window goes in, and all four ring. Then one last run with no clock, everything you've unlocked and every twist at once, with glass
-as far up as you can see. The clock strikes six. A door opens out of sight, its light falls across the floor, and large words ask: "Where's the milk?"
-Then the credits, and the places stay open to play in as you like.
+The big payoff comes first, and the joke last.
+
+1. **The window.** The last pane of the last window gets the full slow pour. All four windows light up, the sun comes through them, and each rings its
+   chord.
+2. **The last run.** The window is mended, and the place is still full of glass from every century. It has to go before the spouse is home. No clock, every
+   upgrade and every twist at once, and glass as far up as you can see. It is the biggest smash in the game, and it ends when the player has had enough or
+   nothing is left.
+3. **Quiet.** The clock strikes six. A door opens out of sight, its light falls across the floor, and large words ask: "Where's the milk?"
+
+Then the credits, and the places stay open to play in as you like. So does the last run.
 
 ## Screens, saving and devices
 
