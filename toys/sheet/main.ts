@@ -2,6 +2,7 @@ import { WINDOW_HUE } from './tint.ts';
 import { Clock } from '../../src/app/clock.ts';
 import { openScreen, playPlace } from '../../src/app/screen.ts';
 import { Broken } from '../../src/draw/broken.ts';
+import { Slabs } from '../../src/draw/flat/slabs.ts';
 import { drawWorld, fittings } from '../../src/draw/scene.ts';
 import { Sledge } from '../../src/draw/sledge.ts';
 import type { Stage } from '../../src/draw/stage.ts';
@@ -13,7 +14,6 @@ import { emptyWorld, type Glass, type RuleEvent } from '../../src/rules/world.ts
 import { Sound } from '../../src/sound/sound.ts';
 import { Pane } from './pane.ts';
 import { Plates } from './plates.ts';
-import { Slabs } from './slabs.ts';
 import { Throws } from './throws.ts';
 import type { Tool } from './ways.ts';
 

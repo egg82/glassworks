@@ -1,13 +1,16 @@
 import { BEAM, FLOOR } from '../../src/data/room.ts';
 import { DT, GRAVITY } from '../../src/data/motion.ts';
-import { COLOUR, type Props } from '../../src/draw/props.ts';
+import { burst } from '../../src/draw/flat/burst.ts';
+import { drawFrame } from '../../src/draw/flat/frame.ts';
+import { seenAt, type Lie } from '../../src/draw/flat/lie.ts';
+import type { Slab, Slabs } from '../../src/draw/flat/slabs.ts';
+import type { Props } from '../../src/draw/props.ts';
 import { poseOf } from '../../src/draw/pose.ts';
 import { tie } from '../../src/rules/hanging/ropes.ts';
 import { outlineOf, type Mesh } from '../../src/rules/breaking/mesh.ts';
 import type { Point, Rack, World } from '../../src/rules/world.ts';
 import { HeldSheet } from '../../src/rules/breaking/held.ts';
-import { burst, seenAt, type Cut, type Plates } from './plates.ts';
-import type { Lie, Slab, Slabs } from './slabs.ts';
+import type { Cut, Plates } from './plates.ts';
 import { SHEET, WAYS, type Tool } from './ways.ts';
 
 const W = SHEET.width / 2, H = SHEET.height / 2;
@@ -134,11 +137,5 @@ export class Pane {
 
   drawGlass(part: number, behind: WebGLTexture): void { if (this.slab) this.slabs.draw(this.slab, this.lie(part), this.now, this.hue, behind); }
 
-  drawFrame(props: Props, part: number): void {
-    const lie = this.lie(part), f = SHEET.frame, at = (x: number, y: number) => seenAt(lie, x, y).slice(0, 2) as Point, w = W + f * 0.6, h = H + f * 0.6;
-    const corners = [[-w, -h], [w, -h], [w, h], [-w, h]] as const;
-    corners.forEach(([x, y], i) => { const [u, v] = corners[(i + 1) % 4]!; props.bar(...at(x, y), ...at(u, v), f, COLOUR.iron); });
-    for (const [x, y] of corners) props.disc(...at(x, y), f * 1.5, COLOUR.iron);
-    if (!this.fallen) for (const side of [-1, 1]) props.disc(...at(side * W * 0.72, -H - f), 9, COLOUR.brass, 1);
-  }
+  drawFrame(props: Props, part: number): void { drawFrame(props, this.lie(part), SHEET, !this.fallen); }
 }
