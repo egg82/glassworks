@@ -19,11 +19,20 @@ const NUT = -45, KICK = 22;
 const DRAWS = [0.16, 0.78] as const, SLIDES = 0.82;
 /** Seconds that the string trembles and the stock comes forward again after a shot, and that a stopped bolt is seen for, in the wall and off glass. */
 const TREMBLES = 0.3, STAYS = 1.2, DROPS = 0.5;
+/** How light it is between runs, against 1 in one: as dark as the bracket it stands on. */
+const IN_THE_DARK = 0.3;
 /** Seconds of its flight that a bolt is smeared over. */
 const SMEAR = 0.045;
 
+type Draws = Pick<Props, 'bar' | 'disc'>;
+/** Draws every colour so much darker. */
+const shaded = (props: Props, lit: number): Draws => {
+  const dark = (c: Rgb): Rgb => [c[0] * lit, c[1] * lit, c[2] * lit];
+  return { bar: (x0, y0, x1, y1, r, c, kind, cover) => props.bar(x0, y0, x1, y1, r, dark(c), kind, cover), disc: (x, y, r, c, dished) => props.disc(x, y, r, dark(c), dished) };
+};
+
 /** A bolt with its point at a place, `c`, `s` the way it points. */
-function bolt(props: Props, x: number, y: number, c: number, s: number, cover = 1): void {
+function bolt(props: Draws, x: number, y: number, c: number, s: number, cover = 1): void {
   const at = (back: number, off = 0): Point => [x - c * back - s * off, y - s * back + c * off];
   props.bar(...at(TIP), ...at(LONG), 6, SHAFT, 'bar', cover);
   for (const side of [-1, 1]) props.bar(...at(LONG - 39, side * 3), ...at(LONG + 4, side * 13), 5.4, FEATHER, 'bar', cover);
@@ -33,8 +42,9 @@ function bolt(props: Props, x: number, y: number, c: number, s: number, cover = 
 /** From 0 to 1, slow at both ends. */
 const ease = (t: number) => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
 
-/** The crossbow on its bracket, `part` of the way to the next step. It takes `loads` seconds to load. It lies on its side, so that its bow is seen from the front of the room. */
-export function drawCrossbow(props: Props, bow: Crossbow, loads: number, part: number, calm: boolean): void {
+/** The crossbow on its bracket, `part` of the way to the next step. It takes `loads` seconds to load. It lies on its side, so that its bow is seen from the front of the room. It is as light as the furnace's `door` is open. */
+export function drawCrossbow(on: Props, bow: Crossbow, loads: number, part: number, calm: boolean, door = 1): void {
+  const props = shaded(on, IN_THE_DARK + (1 - IN_THE_DARK) * door);
   const full = loads * STEPS_PER_SECOND, left = Math.max(0, bow.rests - part), loaded = bow.rests ? 1 - left / full : 1, since = bow.rests ? (full - left) / STEPS_PER_SECOND : Infinity;
   const way = bow.was + (bow.way - bow.was) * part, c = Math.cos(way), s = Math.sin(way), pull = ease((loaded - DRAWS[0]) / (DRAWS[1] - DRAWS[0]));
   const shakes = calm ? 0 : Math.max(0, 1 - since / TREMBLES), kick = KICK * shakes ** 2, { x, y } = CROSSBOW;
@@ -47,12 +57,12 @@ export function drawCrossbow(props: Props, bow: Crossbow, loads: number, part: n
   props.bar(...at(-75, 3), ...at(AT + 18, 0), 15, WOOD, 'wood');
   props.bar(...at(NUT, -3), ...at(AT + 18, -3), 5, DARK, 'wood');
   // the bow
-  const endAlong = AT - BACK - BENDS[1] * pull, endOff = HALF - BENDS[0] * pull, on = (k: number): Point => at(AT - (AT - endAlong) * k * k, endOff * k);
-  for (const side of [-1, 1]) for (let i = 0; i < 6; i++) props.bar(...on((side * i) / 6), ...on((side * (i + 1)) / 6), 12 - i * 1.2, BOW);
+  const endAlong = AT - BACK - BENDS[1] * pull, endOff = HALF - BENDS[0] * pull, bent = (k: number): Point => at(AT - (AT - endAlong) * k * k, endOff * k);
+  for (const side of [-1, 1]) for (let i = 0; i < 6; i++) props.bar(...bent((side * i) / 6), ...bent((side * (i + 1)) / 6), 12 - i * 1.2, BOW);
   props.bar(...at(AT - 7, -22), ...at(AT - 7, 22), 9, COLOUR.brass);
   // the string, which runs on a little past where it rests, and back
   const rest = endAlong + (shakes && 8 * shakes * Math.sin(since * 95)), middle = at(rest + (NUT - rest) * pull, 0);
-  for (const side of [-1, 1]) props.bar(...on(side), ...middle, 3.4, CORD, 'rope');
+  for (const side of [-1, 1]) props.bar(...bent(side), ...middle, 3.4, CORD, 'rope');
   if (loaded > SLIDES) {
     const slid = ease((loaded - SLIDES) / (1 - SLIDES)), [px, py] = at(CROSSBOW.point - 51 * (1 - slid), -3);
     bolt(props, px, py, c, s, slid);
