@@ -71,6 +71,10 @@ The `Dockerfile` serves that file with static-web-server, set up in `serve/sws.t
 nothing written. CI publishes `ghcr.io/egg82/glassworks` from main, tagged `main-<commit>-<commit time>`. Browsers keep
 no copy of the page, so to go back a version, run the older image.
 
+Pictures of furniture are in neither git nor the image. Each site serves them at `art/` from a volume of its own, and the game draws
+nothing where one is missing. A file's name carries a hash of its content, so a new picture goes in beside the old one, on
+every site, **before** the code that asks for it is merged. The design session makes the pictures and puts them there.
+
 ## Structural gates
 
 `gates/structure.test.ts` checks file size (300 lines), function size (80 lines), the import table above, and that paths named in
