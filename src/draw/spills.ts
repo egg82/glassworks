@@ -23,8 +23,8 @@ const SPREADS = 0.16, RUNS = 1.1;
 const RIMS = [2.5, 0, -5] as const;
 /** Seconds after the run until it starts to dry, and that it takes. */
 const LIES = 1.4, DRIES = 1.3;
-/** Seconds until half of what stands above a crack has leaked, and how many drops that is in a second. */
-const LEAKS = 2.6, DRIPS = 22;
+/** Seconds that a cracked bottle leaks, how much stays in it for the splash, and in how many drops the rest comes out. */
+const LEAKS = 2.2, KEEPS = 0.55, DRIPS = 48;
 
 interface Drop {
   x: number; y: number; d: number; vx: number; vy: number; vd: number; r: number; colour: Rgb;
@@ -118,15 +118,18 @@ export class Spills {
   }
 
   private leak(g: Glass, dt: number): void {
-    const { liquid, scale } = GLASS[g.kind], p = PROFILES[g.kind], [mx, my] = SHAPES[g.kind].middle, mark = g.marks[0], left = this.leftIn(g);
+    const share = (this.leftIn(g) - KEEPS) / (1 - KEEPS);
+    if (share <= 0) return;
+    // it runs slower as less stands above the crack
+    const next = Math.max(0, Math.sqrt(share) - dt / LEAKS) ** 2;
+    this.left.set(g, KEEPS + (1 - KEEPS) * next);
+    const { liquid, scale } = GLASS[g.kind], { colour } = liquid!, p = PROFILES[g.kind], [mx, my] = SHAPES[g.kind].middle, mark = g.marks[0];
     // from where it was struck, or as low down as makes it worth seeing
-    const y = Math.min(p.foot - 14, Math.max(mark?.y ?? 0, 16)), least = (p.foot - y) / (p.foot - liquid!.upTo);
-    if (left - least < 0.02) return;
-    this.left.set(g, least + (left - least) * 0.5 ** (dt / LEAKS));
-    for (this.owed += dt * DRIPS * ((left - least) / (1 - least)); this.owed >= 1; this.owed--) {
-      const side = (mark?.x ?? 1) < 0 ? -1 : 1, [x, y0] = placeOn(poseOf(g, 1), (side * p.radius(y) - mx) * scale, (y - my) * scale), r = between(3, 5.5);
-      if (this.calm()) this.stain({ x: g.x + between(-26, 26), y: 0, d: between(-26, 0), r: r * 2.6, runs: 0, age: 0, slow: 0.9, colour: liquid!.colour });
-      else this.drops.push({ x, y: y0, d: 0, vx: g.vx + side * between(10, 46), vy: g.vy + between(0, 30), vd: between(-34, 6), r, colour: liquid!.colour, pools: false, small: true });
+    const y = Math.min(p.foot - 14, Math.max(mark?.y ?? 0, 16)), side = (mark?.x ?? 1) < 0 ? -1 : 1;
+    for (this.owed += (share - next) * DRIPS; this.owed >= 1; this.owed--) {
+      const [x, y0] = placeOn(poseOf(g, 1), (side * p.radius(y) - mx) * scale, (y - my) * scale), r = between(3.5, 5.5);
+      if (this.calm()) this.stain({ x: g.x + between(-40, 40), y: 0, d: between(-26, 4), r: r * 3.6, runs: 0, age: 0, slow: 0.9, colour });
+      else this.drops.push({ x, y: y0, d: 0, vx: g.vx + side * between(10, 150), vy: g.vy + between(0, 30), vd: between(-150, 60), r, colour, pools: true, small: true });
     }
   }
 
