@@ -1,4 +1,5 @@
 import { KIT, START } from '../data/kit.ts';
+import { CHAIR } from '../data/furniture.ts';
 import { FURNACE } from '../data/light.ts';
 import { PLAY } from '../data/room.ts';
 import { drawBalls } from '../draw/balls.ts';
@@ -12,7 +13,7 @@ import { Sledge } from '../draw/sledge.ts';
 import { Sparks } from '../draw/sparks.ts';
 import { Spills } from '../draw/spills.ts';
 import type { Stage } from '../draw/stage.ts';
-import { Chair } from '../draw/story/chair.ts';
+import { Furniture, furnitureProgram } from '../draw/story/furniture.ts';
 import { Note } from '../draw/story/note.ts';
 import { WallClock } from '../draw/story/wall-clock.ts';
 import { Steel } from '../draw/steel.ts';
@@ -50,7 +51,7 @@ const room = document.querySelector<HTMLCanvasElement>('#room')!, calm = new Cho
 const LIGHTER = 0.66;
 const clock = new Clock(), stopwatch = new Stopwatch(), guide = new Guide(game), broken = new Broken(), tool = new Sledge(), jolt = new Jolt(), flash = new Flash(() => calm.matches), fires = new Fires(new Sparks(() => calm.matches)), steel = new Steel(() => calm.matches), spills = new Spills(() => calm.matches), sound = new Sound();
 const save = () => { if (!game.isNew) keep.save(game.kept); };
-let draught: Draught | null = null, hand: Hand | null = null, visit: Visit | null = null, note: Note | null = null, wallClock: WallClock | null = null, chair: Chair | null = null, tale: Tale | null = null;
+let draught: Draught | null = null, hand: Hand | null = null, visit: Visit | null = null, note: Note | null = null, wallClock: WallClock | null = null, chair: Furniture | null = null, tale: Tale | null = null;
 
 const loop = new Loop({
   doorOpens: () => sound.scene(doorOpens),
@@ -244,5 +245,5 @@ if (screen) {
   if (game.isNew) tale = new Tale(gl, () => calm.matches, play => sound.scene(play), () => jolt.bang(...FURNACE_AT));
   visit = new Visit(screen, gl, game, sound.panes, () => calm.matches);
   hand = new Hand(screen, press, streak ? at => game.draw(at) : null, () => visit!.here);
-  chair = new Chair(gl);
+  chair = new Furniture(gl, furnitureProgram(gl), CHAIR);
 }
