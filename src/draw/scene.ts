@@ -149,10 +149,11 @@ const wholeOf = (world: World, part: number, broken: Broken): (readonly [Glass, 
   [...world.glass.map(g => [g, poseOf(g, part)] as const), ...broken.waiting().map(g => [g, poseOf(g, 1)] as const)];
 
 /** What the glass has in it. What still hangs is drawn `lift` play units up from its place. */
-export function drawInside(props: Props, world: World, part: number, broken: Broken, lift = 0): void {
+export function drawInside({ props, wet }: Stage, world: World, part: number, broken: Broken, lift = 0): void {
   const glass = wholeOf(world, part, broken).map(([g, at]) => [g, g.free ? at : { ...at, y: at.y - lift }] as const);
   drawHeaps(props, glass);
   drawOil(props, glass);
+  for (const [g, at] of glass) wet.fill(g, at, 1);
 }
 
 /** Everything that hangs or lies in the room, `part` of the way to the next step. What still hangs is drawn `lift` play units up from its place. */

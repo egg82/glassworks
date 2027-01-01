@@ -165,7 +165,7 @@ const screen = openScreen((stage: Stage, now) => {
     tale?.drawFar();
     note?.draw();
     draught?.heap.draw(false);
-  }, () => drawInside(stage.props, world, part, broken, visit?.lift));
+  }, () => drawInside(stage, world, part, broken, visit?.lift));
   note?.draw();
   draught?.heap.draw(true);
   visit?.drawNear();
