@@ -46,7 +46,7 @@ they bring takes the place of other glass. Small openings never add any.
   glass is otherwise, at every part, so that a run with it earns about as much a minute as one without.
 - **It drops in from above, on ropes that give a little** (see The glass drops in).
 - **The crossbow is built last.** It is fun, but was the least interesting of the five. So its bolt now also cuts every rope that it crosses, with
-  a small spark, and one shot can bring down more. It is the one to cut if the slice gets too long.
+  a small spark, and one shot can bring down more. The owner has played that, and it stays.
 - Traps still earn under half with every pane full, and the crossbow never shoots before a rope is parted.
 
 **Rejected:** Follow-through, a hammer that sweeps on sideways, to wear in place of the shockwave. It went off in directions the player
