@@ -283,11 +283,11 @@ It never leaves the browser, and time with the page hidden isn't counted.
    choosing and setting a pane feels good, which nothing has tested yet.
 2. Earning, the way from broken glass to the window, and the save.
 3. The window in the room, with the first three panes. **The owner plays it here,** before the rest is built.
-4. The giant sheet, then the other seven panes, one at a time.
+4. The other panes, one at a time, and the giant sheet.
 
 ## How it's checked
 
-- **By the owner, three times:** the toy, the first three panes, and all ten. After the last: did you stop because you were done, or
+- **By the owner, three times:** the toy, the first three panes, and all eleven. After the last: did you stop because you were done, or
   because we asked?
 - **By the bot:** the pace against the table; that a quick player who often misses, with about half a second between shots, stands idle
   (no bolt ready, and nothing in the hammer's reach) for no more than about a fifth of a run; that each part of the
