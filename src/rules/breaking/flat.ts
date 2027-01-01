@@ -64,9 +64,9 @@ export function breakFlat(world: World, g: Glass, blow: Blow): boolean {
   return true;
 }
 
-/** Works out what flat glass parts into when it lands while it is still falling, so that the landing itself is quick. */
+/** Works out what flat glass parts into when it lands while it is still falling, a little each step, so that the landing itself is quick. */
 export function foresee(world: World): void {
-  for (const g of world.glass) if (g.free && !g.going && GLASS[g.kind].flat) sheetOf(g).parted();
+  for (const g of world.glass) if (g.free && !g.going && GLASS[g.kind].flat) sheetOf(g).foresee();
 }
 
 /**

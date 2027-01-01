@@ -108,15 +108,15 @@ export function nearestCorner(m: Mesh, x: number, y: number): number {
 
 /** Groups of cells that nothing parts any more. */
 export function connected(m: Mesh): number[][] {
-  const seen = new Set<number>(), out: number[][] = [];
+  const seen = new Uint8Array(m.cells.length), out: number[][] = [];
   m.cells.forEach((cell, first) => {
-    if (!cell.inside || seen.has(first)) return;
+    if (!cell.inside || seen[first]) return;
     const group = [first];
-    seen.add(first);
+    seen[first] = 1;
     for (const i of group) for (const k of m.cells[i]!.sides) {
       const s = m.sides[k]!, next = s.cells[0] === i ? s.cells[1] : s.cells[0];
-      if (s.cut || seen.has(next) || !m.cells[next]?.inside) continue;
-      seen.add(next);
+      if (s.cut || seen[next] || !m.cells[next]?.inside) continue;
+      seen[next] = 1;
       group.push(next);
     }
     out.push(group);
