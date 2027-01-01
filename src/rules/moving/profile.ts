@@ -39,3 +39,9 @@ function spun({ profile: points, keeps }: { profile: readonly (readonly [number,
 
 export const PROFILES = Object.fromEntries(
   KIND_NAMES.map(k => [k, spun(GLASS[k])])) as Record<KindName, Profile>;
+
+/** Whether a kind that sheds a part keeps its lip, and with it the rope it hangs by. */
+export function keepsLip(kind: KindName): boolean {
+  const { sheds } = GLASS[kind];
+  return !!sheds && PROFILES[sheds.leaves].top <= PROFILES[kind].top;
+}

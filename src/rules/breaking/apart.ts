@@ -4,6 +4,7 @@ import { addGlass } from '../hanging/hang.ts';
 import { snap } from '../hanging/joints.ts';
 import { letGo, untie } from '../hanging/ropes.ts';
 import { copyOutline } from '../moving/outline.ts';
+import { keepsLip } from '../moving/profile.ts';
 import { SHAPES } from '../moving/shape.ts';
 import { between, roll } from '../random.ts';
 import type { Blow, Glass, Point, World } from '../world.ts';
@@ -78,8 +79,9 @@ export function shed(world: World, g: Glass): void {
   const off = takeOff(world, g, sheds.off, sheds.push);
   if (sheds.aside) off.vx += between(world.dice, ...sheds.aside) * (roll(world.dice) < 0.5 ? -1 : 1);
   off.piece = GLASS[off.kind].alike ? g.piece : null;
+  const hangs = keepsLip(g.kind);
   become(world, g, sheds.leaves);
-  untie(world, g, SHAPES[g.kind].top);
+  untie(world, g, hangs ? -Infinity : SHAPES[g.kind].top, SHAPES[g.kind].foot);
   letGo(world);
   world.events.push({ type: 'shed', glass: g, off });
 }

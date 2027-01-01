@@ -2,7 +2,7 @@ import { KIT } from '../data/kit.ts';
 import { GLASS, KIND_NAMES } from '../data/glass.ts';
 import { PILE } from '../data/pile.ts';
 import { BEAM, BURNERS, FLOOR, HAMMER_LINE, PLAY } from '../data/room.ts';
-import { PROFILES } from '../rules/moving/profile.ts';
+import { keepsLip, PROFILES } from '../rules/moving/profile.ts';
 import { SHAPES } from '../rules/moving/shape.ts';
 import { endAt } from '../rules/hanging/ropes.ts';
 import type { Glass, Mass, World } from '../rules/world.ts';
@@ -102,8 +102,8 @@ function yoke(props: Props, g: Glass, at: Pose): void {
   props.disc(...tie, weightOf(g) ? 6 : 3.8, COLOUR.rope);
 }
 
-/** Kinds that hang by their own neck, and those that a rope is tied round: a handle, and glass that snaps, which has no neck. */
-const NECKED = new Set(KIND_NAMES.filter(k => !GLASS[k].part && GLASS[k].arm?.tie === undefined)), HANDLES = new Set(KIND_NAMES.flatMap(k => (GLASS[k].snaps || GLASS[k].lies ? [k] : GLASS[k].arm?.tie === undefined ? [] : [GLASS[k].arm!.kind])));
+/** Kinds that hang by their own neck, whole or without the part they shed, and those that a rope is tied round: a handle, and glass that snaps, which has no neck. */
+const NECKED = new Set(KIND_NAMES.filter(k => !GLASS[k].part && GLASS[k].arm?.tie === undefined).flatMap(k => (keepsLip(k) ? [k, GLASS[k].sheds!.leaves] : [k]))), HANDLES = new Set(KIND_NAMES.flatMap(k => (GLASS[k].snaps || GLASS[k].lies ? [k] : GLASS[k].arm?.tie === undefined ? [] : [GLASS[k].arm!.kind])));
 
 /** Kinds that stood inside another. The pieces of that one fly off behind them, so that they are seen whole from the first. */
 const LET_OUT = new Set(KIND_NAMES.flatMap(k => GLASS[k].holds?.kind ?? []));
@@ -123,8 +123,8 @@ function wound(props: Props, world: World, part: number): void {
 function collar(props: Props, g: Glass, at: Pose): void {
   if (GLASS[g.kind].ball) return;
   const p = PROFILES[g.kind], k = GLASS[g.kind].scale, r = weightOf(g) ? 2.6 : 1.6, y = (p.top + (weightOf(g) ? 19 : 12.5)) * k;
-  const w = p.radius(y / k) * k + 1;
-  for (const e of [0, r * 1.7]) props.rope([placeOn(at, -w, y + e), placeOn(at, w, y + e)], r);
+  const w = p.radius(y / k) * k + 1, to = y - SHAPES[g.kind].middle[1] * k;
+  for (const e of [0, r * 1.7]) props.rope([placeOn(at, -w, to + e), placeOn(at, w, to + e)], r);
   if (g.kind === 'brick') props.rope([placeOn(at, 0, p.top * k), placeOn(at, 0, p.foot * k)], r);
 }
 
