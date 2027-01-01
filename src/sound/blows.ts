@@ -27,6 +27,13 @@ export function pop(voices: Voices, chain: number, pan: number): void {
   voices.play('small', .3, (1.5 + Math.min(14, chain) * .04) * jitter(.06), pan);
 }
 
+/** What was in broken glass landing: a wet slap, then the drops after it. */
+export function splat(voices: Voices, pan: number): void {
+  voices.tone(210 * jitter(.15), 0, .10, .16, pan, 'sine', 70);
+  voices.hiss(0, .15, .15, 950 * jitter(.2), .8, 'bandpass', .006);
+  voices.hiss(.05, .26, .06, 2100 * jitter(.2), 1.2, 'bandpass', .03);
+}
+
 export function swish(voices: Voices): void {
   voices.hiss(0, .12, .05, 700, 1.1, 'bandpass', .03);
 }
