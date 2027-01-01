@@ -28,6 +28,8 @@ const TRIES = 150;
 const SETTLE_STEPS = 225;
 /** How often in that time the pegs' places are looked for again. */
 const LOOK_EVERY = 50;
+/** How many of those steps are one bit of the work. */
+const BIT = 5;
 
 /** Every choice of these set pieces with the right number of pieces, the big one and the two beside it among them if it hangs. */
 function mixes(kit: Kit, big: SetName | null, puzzles: SetName[], from = 0, so: SetName[] = []): SetName[][] {
@@ -152,8 +154,9 @@ function mayHavePegs(w: World, noPegs: [number, number][], least: number): boole
 }
 
 /** Nothing touches, nothing snaps, and nothing hangs in reach of the hammer. Gives up early once the pegs have lost their places. */
-function hangsWell(w: World, noPegs: [number, number][], leastPegs: number): boolean {
+function* hangsWell(w: World, noPegs: [number, number][], leastPegs: number): Generator<void, boolean> {
   for (let i = 0; i < SETTLE_STEPS; i++) {
+    if (i % BIT === 0) yield;
     move(w);
     if (leastPegs && i % LOOK_EVERY === LOOK_EVERY - 1 && !mayHavePegs(w, noPegs, leastPegs)) return false;
     if (w.touching.length || w.glass.some(g => g.free || g.y + Math.cos(g.a) * SHAPES[g.kind].foot > HAMMER_LINE - ROOM.aboveLine)) return false;
@@ -175,13 +178,23 @@ function bigOne(seed: number, owes: readonly Newcomer[], [last, before]: readonl
 }
 
 /** A room of puzzles from a seed. `clockRuns` starts the run at once, as every room but the first does. */
-export function puzzleRoom(seed: number, kit: Kit, clockRuns = false, { owes: all, sets: last, hung = [], bigs = [] }: Before = NOTHING): World {
+export function puzzleRoom(seed: number, kit: Kit, clockRuns = false, before = NOTHING): World {
+  const bits = roomInBits(seed, kit, clockRuns, before);
+  for (;;) {
+    const bit = bits.next();
+    if (bit.done) return bit.value;
+  }
+}
+
+/** The same room, hung a bit at a time. */
+export function* roomInBits(seed: number, kit: Kit, clockRuns = false, { owes: all, sets: last, hung = [], bigs = [] }: Before = NOTHING): Generator<void, World> {
   const big = kit.big ? bigOne(seed, all, bigs) : null, owes = all.filter(n => n === big || !BIG.some(b => b === n));
   const w = emptyWorld(seed, kit);
   let owed = owes, without: readonly Newcomer[] = [], choices = choicesFor(w.dice, kit, big, owed, last);
   for (let i = 0; i < 4 * TRIES; i++) {
     // one peg will do in a room that owes something, rather than that it hangs late
     const needsPegs = i < 3 * TRIES, leastPegs = !needsPegs ? 0 : i >= TRIES / 3 && i < TRIES && owes.some(n => n in SET_PIECES) ? 1 : PEGS.least;
+    yield;
     if (i && i % TRIES === 0) {
       without = i === TRIES ? owes.filter(n => n in SET_PIECES) : owes.filter(n => n !== 'jar');
       owed = owed.filter(n => !without.includes(n));
@@ -189,7 +202,7 @@ export function puzzleRoom(seed: number, kit: Kit, clockRuns = false, { owes: al
     }
     Object.assign(w, { glass: [], ropes: [], joints: [], knots: [], racks: [], pegs: [] });
     const noPegs = rig(w, choices, kit, owed, without, hung);
-    if (noPegs && mayHavePegs(w, noPegs, leastPegs) && hangsWell(w, noPegs, leastPegs) && placePegs(w, noPegs, leastPegs)) break;
+    if (noPegs && mayHavePegs(w, noPegs, leastPegs) && (yield* hangsWell(w, noPegs, leastPegs)) && placePegs(w, noPegs, leastPegs)) break;
   }
   dealColours(w, owes);
   fillJars(w, owes.includes('balls'));
