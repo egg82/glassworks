@@ -95,6 +95,19 @@ have it, and it takes turns with the others from then on. Agreed; which ones is 
 | **Fizz** | **Bottle rack:** three corked bottles side by side in a wooden rack | The rack lands, and they go off in three directions |
 | **Anvil** | **Tower:** the anvil over a ladder or a stack of glass | It goes down through all of it |
 
+**Agreed: the new glass also brings rooms that look different.** How far that goes is proposed: rooms of the same house, which the plate has called
+"Next room" all along. The round window, the furnace, the beam and the note stay where they are; the walls and the furniture change. The furniture
+shows where the glass was taken from, so all of it is empty.
+
+| With | The room | What stands in it |
+|---|---|---|
+| **Fine china** | the pantry: whitewash and blue tiles | a dresser with empty plate shelves |
+| **Crystal** | the parlour: dark panelling | a cabinet lined with velvet, with only the marks of what stood there |
+| **Fizz** | the cellar: rough stone | barrels, loose corks and an empty bottle rack |
+| **Anvil** | the smithy: bricks black with soot | the stump that the anvil stood on |
+
+Furniture is background: on the floor at the back, dim, with no glass on it, and behind all that can be hit.
+
 - **No new trap among them,** since the traps have to stay under half. Pegs and spikes are counted again with their tricks.
 - **To watch:** Crystal and Fizz may clear too much by themselves, and a room holds only so many kinds of thing at once. So no more than two or three
   of them hang in one room.
