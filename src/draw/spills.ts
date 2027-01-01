@@ -175,7 +175,7 @@ export class Spills {
       if (s.d !== null) wet.ellipse(s.x, y, r, r * SLANT, 0, 1, r, s.colour);
       else {
         wet.ellipse(s.x, y, r, r, 0, 2, r, s.colour);
-        wet.ellipse(s.x, y + down / 2, r * 0.3, r * 0.4 + down / 2, 0, 2, r, s.colour);
+        wet.ellipse(s.x, y + down / 2, r * 0.3, r * 0.4 + down / 2, 0, 2, r * 0.4 + down / 2, s.colour);
         wet.ellipse(s.x, y + down, r * 0.38, r * 0.5, 0, 2, r, s.colour);
       }
     }
