@@ -145,7 +145,7 @@ const TABLE: readonly (Omit<Pane, 'share'> & { share?: number })[] = [
     ],
   },
   {
-    name: 'Heavy head', line: 'The hammer hits harder', ring: 1, part: 9, hue: 6,
+    name: 'Heavy head', line: 'The hammer hits harder', ring: 1, part: 9, hue: 7,
     parts: [
       { gives: 'What survives a blow flies faster', now: 'What survives flies faster now', changes: { head: 1.3, throws: 1.5 } },
       { gives: 'A paperweight breaks in two blows', now: 'A paperweight breaks in two now', changes: { wears: 2 } },
