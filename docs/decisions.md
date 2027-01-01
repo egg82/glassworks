@@ -162,7 +162,7 @@ A mage has broken their spouse's window and raids other centuries for glass to m
 It ends with the milk that was forgotten. What belongs to it is in `docs/design.md`.
 
 - **Rejected:** a serious story that gives a reason for everything.
-- **Rejected:** drawn people. Everything in a room is drawn by the game itself, and a painted figure would look stuck on. Handwriting and a hat are enough.
+- **Rejected:** drawn people. Handwriting and a hat are enough, and funnier.
 
 ## Automation takes over what the hand was doing
 
