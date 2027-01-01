@@ -50,6 +50,9 @@ export class Furniture {
     if (this.picture && (may || this.there > 0)) this.there = Math.min(1, this.there + seconds / COMES);
   }
 
+  /** It is there at once, or not at all if its picture hasn't come. */
+  stand(): void { this.there = this.picture ? 1 : 0; }
+
   draw(): void {
     if (this.picture && this.there > 0) square(this.gl, this.program, { ...this.numbers, picture: this.picture, there: this.there });
   }

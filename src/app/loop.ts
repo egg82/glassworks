@@ -28,10 +28,14 @@ export class Loop {
   pegs = 0;
   private speed = 0;
   private caught = 0;
+  /** A press came while the room was changing its look: the glass hangs as soon as that is done. */
+  private hurried = false;
+  /** The room is changing its look, and its glass waits. */
+  private changes = false;
   private heard: Heard;
-  private on: { swap(): void; lower(): void; rest(): void; begin(): void };
+  private on: { swap(): void; look(): number; lower(): void; rest(): void; begin(): void };
 
-  /** `swap` hangs the next room out of sight, `lower` lets it fall in, `rest` puts it where it hangs at once, and `begin` starts the clock once it has come down. */
+  /** `swap` hangs the next room out of sight, `look` says how many seconds its glass waits while the room changes, `lower` lets it fall in, `rest` puts it where it hangs at once, and `begin` starts the clock once it has come down. */
   constructor(heard: Heard, on: Loop['on']) {
     this.heard = heard;
     this.on = on;
@@ -55,6 +59,10 @@ export class Loop {
   /** The glass starts down after `waits` seconds, and until then it is out of sight. */
   private open(waits = 0): void {
     if (this.phase !== 'start' && this.phase !== 'telling') this.on.swap();
+    const changing = this.on.look();
+    this.changes = changing > 0;
+    this.hurried = false;
+    waits = Math.max(waits, changing);
     this.to('opening');
     this.since = -waits;
     this.up = 1;
@@ -68,11 +76,16 @@ export class Loop {
     this.heard.lowers(LOWERS.by - LOWERS.from);
   }
 
-  /** A press while something moves: it is there at once. */
+  /** A press while something moves: it is there at once, or once the room has changed. */
   skip(): void {
     if (this.phase === 'telling' && this.since < START.deaf) return;
     if (this.phase === 'leaving' || this.phase === 'telling') this.open();
     if (this.phase !== 'opening') return;
+    if (this.changes && this.since < 0) this.hurried = true;
+    else this.hang();
+  }
+
+  private hang(): void {
     this.on.rest();
     this.arrive();
   }
@@ -110,7 +123,10 @@ export class Loop {
       this.up = Math.min(1, this.up + seconds / HOISTS.hurried);
       if (this.up === 1 || calm) this.open();
     } else if (this.phase === 'opening') {
-      if (waited && this.since >= 0) this.lower();
+      if (waited && this.since >= 0) {
+        if (this.hurried) return this.hang();
+        this.lower();
+      }
       const k = Math.max(0, Math.min(1, (this.since - LOWERS.from) / (LOWERS.by - LOWERS.from)));
       // with reduced motion it is there at once. Otherwise the rules let it fall, and this is only how much of the way is left
       this.up = calm ? Number(k < 0.5) : (1 - k) ** 3;

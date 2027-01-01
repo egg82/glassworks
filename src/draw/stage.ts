@@ -70,8 +70,16 @@ export class Stage {
     this.paint();
   }
 
-  private paint(): void {
-    if (this.targets) pass(this.gl, this.programs.paint, this.targets.painted, { R: this.span(), stuff: this.wall.stuff });
+  /** Paints the room, with walls of this from now on, or one of several strips of it, from the foot up. */
+  paint(wall = this.wall, strip = 0, of = 1): void {
+    const { gl, targets } = this;
+    this.wall = wall;
+    if (!targets) return;
+    const { painted } = targets, at = (k: number) => Math.round((painted.height * k) / of);
+    gl.enable(gl.SCISSOR_TEST);
+    gl.scissor(0, at(strip), painted.width, at(strip + 1) - at(strip));
+    pass(gl, this.programs.paint, painted, { R: this.span(), stuff: wall.stuff });
+    gl.disable(gl.SCISSOR_TEST);
   }
 
   /** What the picture covers, in play units: its size, then its top left corner. */

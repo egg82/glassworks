@@ -15,6 +15,8 @@ export interface Glow {
   flames: Flame[];
   /** 1 by full daylight. It is evening in the game, and 0. */
   day?: number;
+  /** The share of their light that all lamps give, down to 0 where nothing of the room can be seen. */
+  lamps?: number;
 }
 
 const mix = (a: Rgb, b: Rgb, k: number): Rgb => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
@@ -36,9 +38,9 @@ export class Shared {
   }
 
   send(view: View, glow: Glow): void {
-    const n = this.numbers, { day = 0 } = glow;
+    const n = this.numbers, { day = 0, lamps = 1 } = glow;
     const light = (row: number, l: Light, share: number) => {
-      n.set([...l.at, l.strength * share], row * 4);
+      n.set([...l.at, l.strength * share * lamps], row * 4);
       n.set([...l.tint, l.reach], row * 4 + 4);
     };
     n.fill(0);
@@ -47,8 +49,8 @@ export class Shared {
     light(2, { ...DAYLIGHT, tint: mix(DAYLIGHT.tint, SUNLIGHT.tint, day), strength: DAYLIGHT.strength + (SUNLIGHT.strength - DAYLIGHT.strength) * day }, 1);
     light(4, { ...FIRELIGHT, reach: FIRELIGHT.reach + (THROWN_REACH - FIRELIGHT.reach) * (glow.thrown ?? 0) }, glow.furnace);
     n.set([...FLAMELIGHT.tint, FLAMELIGHT.reach], 24);
-    n.set(mix(AIR, DAY_AIR, day), 28);
-    glow.flames.filter(f => f.strength > 0).slice(0, MOST_FLAMES).forEach((f, i) => n.set([f.x, f.y, FLAMELIGHT.z, f.strength * FLAMELIGHT.strength], 32 + i * 4));
+    n.set(mix(AIR, DAY_AIR, day).map(c => c * lamps), 28);
+    glow.flames.filter(f => f.strength > 0).slice(0, MOST_FLAMES).forEach((f, i) => n.set([f.x, f.y, FLAMELIGHT.z, f.strength * FLAMELIGHT.strength * lamps], 32 + i * 4));
     this.gl.bindBuffer(this.gl.UNIFORM_BUFFER, this.buffer);
     this.gl.bufferSubData(this.gl.UNIFORM_BUFFER, 0, n);
   }
