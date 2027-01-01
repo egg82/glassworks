@@ -17,7 +17,7 @@ void wall(vec2 p,out vec3 N,out vec3 base){
   base=mix(vec3(.15,.125,.11),mix(vec3(.23,.115,.08),vec3(.15,.10,.09),h1(id+3.)),m)*(.45+.9*h1(id))*(.45+.8*fbm(p*.012+4.))*mix(1.,.45,dirt);}
 `;
 
-const ARCHWAY = `
+export const ARCHWAY = `
 float archway(vec2 p,vec2 foot,float w,float h){vec2 q=p-foot;float top=-(h-w);return q.y<top?length(q-vec2(0,top))-w:max(abs(q.x)-w,q.y);}
 `;
 
@@ -31,7 +31,7 @@ void arch(vec2 p,float d,float a,float count,inout vec3 N,inout vec3 base){
 /** How far into the side walls the beam goes: they are nearer than it from there on. */
 const BEAM_ENDS = 96;
 
-const MOON = `
+export const MOON = `
 // the window's shape at a place on its wall, soft by a few units, with the shadows of its bars
 float pane(vec2 w,float soft){vec2 q=w-vec2(${f(WINDOW.far)},${f(WINDOW.bottom)});float bars=smoothstep(0.,soft*.5,abs(q.x)+1.)*smoothstep(0.,soft*.6,abs(fract(q.y/54.)-.5)*54.+1.);
   return smoothstep(soft,-soft,archway(w,vec2(${f(WINDOW.far)},${f(WINDOW.bottom)}),${f(WINDOW.halfWidth)},${f(WINDOW.bottom - WINDOW.top)}))*mix(1.,bars,.6);}
