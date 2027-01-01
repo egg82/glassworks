@@ -1,4 +1,4 @@
-import { CLEAR_GLASS } from '../../data/glass.ts';
+import { CLEAR_GLASS } from '../../data/colours.ts';
 import type { World } from '../world.ts';
 import { colourOf, type Newcomer } from './newcomers.ts';
 

@@ -1,4 +1,4 @@
-import { COLOURS } from '../../data/glass.ts';
+import { COLOURS } from '../../data/colours.ts';
 import type { Rgb } from '../../data/light.ts';
 import { OLD_GLASS } from '../../data/story.ts';
 import { buildMesh } from '../../rules/breaking/mesh.ts';

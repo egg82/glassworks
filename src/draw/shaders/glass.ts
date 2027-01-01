@@ -1,4 +1,5 @@
-import { COLOURS, KIND_NAMES } from '../../data/glass.ts';
+import { COLOURS } from '../../data/colours.ts';
+import { KIND_NAMES } from '../../data/glass.ts';
 import { MOST_FLAMES } from '../../data/light.ts';
 import { f } from './sides.ts';
 import { CUT, NOT_GLASS, STUFF } from './stuff.ts';

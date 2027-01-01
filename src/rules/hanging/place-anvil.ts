@@ -1,5 +1,5 @@
 import { ANVIL } from '../../data/anvil.ts';
-import { CLEAR_GLASS } from '../../data/glass.ts';
+import { CLEAR_GLASS } from '../../data/colours.ts';
 import { BEAM, PLAY } from '../../data/room.ts';
 import { SHAPES } from '../moving/shape.ts';
 import { shuffled, type Dice } from '../random.ts';

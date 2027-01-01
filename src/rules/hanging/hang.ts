@@ -1,5 +1,6 @@
 import { FLAT } from '../../data/flat.ts';
-import { COLOURS, GLASS, KNOT_WEIGHT, type KindName } from '../../data/glass.ts';
+import { COLOURS } from '../../data/colours.ts';
+import { GLASS, KNOT_WEIGHT, type KindName } from '../../data/glass.ts';
 import { BEAM } from '../../data/room.ts';
 import { SETS } from '../../data/rooms.ts';
 import { copyOutline } from '../moving/outline.ts';

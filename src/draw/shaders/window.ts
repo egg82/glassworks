@@ -1,4 +1,4 @@
-import { COLOURS } from '../../data/glass.ts';
+import { COLOURS } from '../../data/colours.ts';
 import { WALL_Z } from '../../data/light.ts';
 import { PANES } from '../../data/panes.ts';
 import { PLAY, ROSE } from '../../data/room.ts';

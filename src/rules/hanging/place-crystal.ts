@@ -1,5 +1,6 @@
 import { AS_CRYSTAL, CRYSTAL } from '../../data/crystal.ts';
-import { GLASS, PALE_GLASS } from '../../data/glass.ts';
+import { PALE_GLASS } from '../../data/colours.ts';
+import { GLASS } from '../../data/glass.ts';
 import { isFrail } from '../breaking/ring.ts';
 import type { Glass, World } from '../world.ts';
 import { joinedTo } from './ropes.ts';
