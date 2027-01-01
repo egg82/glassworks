@@ -1,4 +1,5 @@
-import { COLOURS, GLASS } from '../data/glass.ts';
+import { COLOURS } from '../data/colours.ts';
+import { GLASS } from '../data/glass.ts';
 import { SHAPES } from '../rules/moving/shape.ts';
 import type { RuleEvent } from '../rules/events.ts';
 import type { Glass } from '../rules/world.ts';

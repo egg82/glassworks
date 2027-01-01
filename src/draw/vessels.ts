@@ -1,4 +1,5 @@
-import { COLOUR_INSIDE, GLASS, KIND_NAMES } from '../data/glass.ts';
+import { COLOUR_INSIDE } from '../data/colours.ts';
+import { GLASS, KIND_NAMES } from '../data/glass.ts';
 import { STEPS_PER_SECOND } from '../data/motion.ts';
 import { PROFILES } from '../rules/moving/profile.ts';
 import { SHAPES } from '../rules/moving/shape.ts';

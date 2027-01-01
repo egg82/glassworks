@@ -1,4 +1,5 @@
-import { COLOURS, WHOLE } from '../data/glass.ts';
+import { COLOURS } from '../data/colours.ts';
+import { WHOLE } from '../data/glass.ts';
 import { COLOUR } from '../draw/props.ts';
 import { Broken } from '../draw/broken.ts';
 import { drawWorld, fittings } from '../draw/scene.ts';

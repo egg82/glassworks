@@ -1,4 +1,4 @@
-import { COLOURS, UNDEALT } from '../data/glass.ts';
+import { COLOURS, UNDEALT } from '../data/colours.ts';
 import { HEAP, HEAP_BED } from '../data/pile.ts';
 import { between, pick, roll, type Dice } from '../rules/random.ts';
 import type { Point } from '../rules/world.ts';

@@ -1,5 +1,6 @@
 import { APART, CRACKED_KEEPS, SPARED } from '../../data/breaking.ts';
-import { COLOUR_INSIDE, GLASS, type KindName } from '../../data/glass.ts';
+import { COLOUR_INSIDE } from '../../data/colours.ts';
+import { GLASS, type KindName } from '../../data/glass.ts';
 import { addGlass } from '../hanging/hang.ts';
 import { snap } from '../hanging/joints.ts';
 import { letGo, untie } from '../hanging/ropes.ts';
