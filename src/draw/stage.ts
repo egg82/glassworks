@@ -1,4 +1,5 @@
 import { MOST_PIXELS, ROOM_SCALE } from '../data/light.ts';
+import { BRICKS, type Wall } from '../data/walls.ts';
 import { compile, discard, FULL, into, pass, target, type GL, type Program, type Target } from './gl.ts';
 import type { Lie } from './flat/lie.ts';
 import { Slabs, type Slab } from './flat/slabs.ts';
@@ -35,6 +36,7 @@ export class Stage {
   /** Made when something is first pulled. */
   private pulled: Program | null = null;
   private targets: Targets | null = null;
+  private wall: Wall = BRICKS;
   private glow: Glow = { seconds: 0, furnace: 0, flames: [] };
 
   constructor(gl: GL) {
@@ -65,7 +67,11 @@ export class Stage {
       near: [target(gl, w / 4, h / 4, light), target(gl, w / 4, h / 4, light)],
       wide: [target(gl, w / 16, h / 16, light), target(gl, w / 16, h / 16, light)],
     };
-    pass(gl, this.programs.paint, this.targets.painted, { R: this.span() });
+    this.paint();
+  }
+
+  private paint(): void {
+    if (this.targets) pass(this.gl, this.programs.paint, this.targets.painted, { R: this.span(), stuff: this.wall.stuff });
   }
 
   /** What the picture covers, in play units: its size, then its top left corner. */
@@ -80,7 +86,7 @@ export class Stage {
     if (!t) throw new Error('resize the stage before drawing');
     this.glow = glow;
     this.shared.send(this.view, glow);
-    pass(gl, p.light, t.room, { A: t.painted.textures[0]!, B: t.painted.textures[1]!, R: this.span() });
+    pass(gl, p.light, t.room, { A: t.painted.textures[0]!, B: t.painted.textures[1]!, R: this.span(), dulls: this.wall.dulls });
     far();
     into(gl, t.room);
     this.props.flush();

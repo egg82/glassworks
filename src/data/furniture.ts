@@ -1,0 +1,21 @@
+/** Something dark on the floor under a piece, or on the piece: its middle and its size, as shares of the picture, and how dark it is, from 0 to 1. */
+export interface Shade { at: readonly [number, number]; size: readonly [number, number]; dark: number }
+
+/** A piece of furniture at the back wall. `picture` is a file in the folder `art` beside the page, and without it the piece isn't there. `x` is its middle, and `foot` is where its picture ends. */
+export interface Piece {
+  picture: string; x: number; foot: number; width: number; height: number;
+  /** How far down the picture its top part ends, and how much more moonlight falls on that than on what is under it. */
+  top: { ends: number; more: number };
+  /** How much of the window it sees outside the moonbeam. */
+  sees: number;
+  /** How far its dark parts are lifted, from 0. */
+  lift: number;
+  /** At most four. */
+  shades: readonly Shade[];
+}
+
+/** The chair with the hat on it, which is its top part. */
+export const CHAIR: Piece = {
+  picture: 'chair-34d01861.webp', x: 464, foot: 1148, width: 263, height: 434, top: { ends: 0.55, more: 1.35 }, sees: 0.18, lift: 0,
+  shades: [{ at: [0.46, 0.95], size: [0.6, 0.075], dark: 0.7 }, { at: [0.08, 0.985], size: [0.13, 0.025], dark: 0.85 }, { at: [0.16, 0.908], size: [0.12, 0.02], dark: 0.85 }, { at: [0.76, 0.975], size: [0.33, 0.04], dark: 0.85 }],
+};

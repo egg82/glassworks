@@ -23,14 +23,18 @@ float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*ns(p);p=mat2(1.6,1.2
 
 vec3 toLight(vec4 l,vec3 P,float reach,out float power){vec3 d=l.xyz-P;float q=dot(d,d);power=l.w/(1.+q/(reach*reach));return d*inversesqrt(max(q,1.));}
 
-// Light falling on a surface at P that faces N. day: how much of the window it can see.
-vec3 lightOn(vec3 P,vec3 N,float day){
+// Light falling on a surface at P that faces N, but for the flames'. day: how much of the window it can see.
+vec3 lampsOn(vec3 P,vec3 N,float day){
   float p;vec3 L=toLight(uDay,P,uDayTint.a,p),c=uAir.rgb*(.7+.3*N.z);
   c+=uDayTint.rgb*p*day*max(0.,dot(N,L));
   L=toLight(uFire,P,uFireTint.a,p);c+=uFireTint.rgb*p*max(0.,dot(N,L)*.92+.08);
-  float f=0.;for(int i=0;i<${MOST_FLAMES};i++){if(uFlame[i].w<=0.)break;L=toLight(uFlame[i],P,uFlameTint.a,p);f+=p*max(0.,dot(N,L)*.88+.12);}
-  return c+uFlameTint.rgb*f;
+  return c;
 }
+vec3 flamesOn(vec3 P,vec3 N){
+  vec3 L;float p,f=0.;for(int i=0;i<${MOST_FLAMES};i++){if(uFlame[i].w<=0.)break;L=toLight(uFlame[i],P,uFlameTint.a,p);f+=p*max(0.,dot(N,L)*.88+.12);}
+  return uFlameTint.rgb*f;
+}
+vec3 lightOn(vec3 P,vec3 N,float day){return lampsOn(P,N,day)+flamesOn(P,N);}
 
 // All the light that reaches a place, whichever way it comes: what glass gathers and carries inside it.
 vec3 lightAround(vec3 P){

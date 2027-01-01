@@ -46,6 +46,8 @@ float moon(vec3 at,float soft){float t=at.x/${f(MOONBEAM.across)};return t<=0.?0
 export const PAINT = `
 in vec2 v;uniform vec4 R;layout(location=0)out vec4 A;layout(location=1)out vec4 B;
 ${SIDES}${BRICKS}${STONE}${ROSE}${MOON}
+// the wall at p, whatever it is made of
+void surface(vec2 p,out vec3 N,out vec3 base){wall(p,N,base);}
 void main(){
   vec2 p=vec2(v.x,1.-v.y)*R.xy+R.zw;vec3 N=vec3(0,0,1),base;float day,back=1.,open=0.,side=p.x<${f(PLAY.width / 2)}?-1.:1.;
   // courses don't quite meet in the corner
@@ -60,9 +62,9 @@ void main(){
   }else if(w.y<${f(SIDE.foot)}){
     float corner=smoothstep(0.,110.,abs(d)+18.*(fbm(p*.03)-.5));
     if(w.x<0.){
-      wall(p,N,base);roseAt(p,fwidth(p.x),N,base,open);float lit=moon(vec3(p,0.),6.+p.x*.03);day=.18+.67*lit;base*=mix(vec3(1.),vec3(.95,1.15,1.5),lit);if(p.y<${f(BEAM + 16)})base*=mix(.35,1.,smoothstep(${f(BEAM)},${f(BEAM + 16)},p.y));
+      surface(p,N,base);roseAt(p,fwidth(p.x),N,base,open);float lit=moon(vec3(p,0.),6.+p.x*.03);day=.18+.67*lit;base*=mix(vec3(1.),vec3(.95,1.15,1.5),lit);if(p.y<${f(BEAM + 16)})base*=mix(.35,1.,smoothstep(${f(BEAM)},${f(BEAM + 16)},p.y));
     }else{
-      vec2 q=vec2(w.x*side,w.y);wall(q+vec2(26.,0.),N,base);back=clamp(1.-w.x/140.,0.,1.);
+      vec2 q=vec2(w.x*side,w.y);surface(q+vec2(26.,0.),N,base);back=clamp(1.-w.x/140.,0.,1.);
       vec2 hole=side<0.?vec2(${f(WINDOW.far)},${f(WINDOW.bottom)}):vec2(${f(FURNACE.far)},${f(FURNACE.foot)}),size=side<0.?vec2(${f(WINDOW.halfWidth)},${f(WINDOW.bottom - WINDOW.top)}):vec2(${f(FURNACE.halfWidth)},${f(FURNACE.height)});
       float o=archway(w.xy,hole,size.x,size.y)+(side<0.?0.:7.);arch(w.xy,o,atan(w.x-hole.x,w.y-(hole.y-size.y+size.x))/6.2832,side<0.?18.:22.,N,base); // the furnace's reach in a little behind the fire, or their dark inner joint shows as a gap beside it
       if(side>0.&&o>0.&&o<70.)base*=mix(.35,1.,smoothstep(0.,70.,o+20.*fbm(q*.03))); // soot
@@ -80,14 +82,14 @@ void main(){
   }
   A=vec4(sqrt(base),day);B=vec4(N.xy*.5+.5,back,open);}`;
 
-/** The painted room under this moment's lights. */
+/** The painted room under this moment's lights. `dulls` is how much of the flames' light the walls lose. */
 export const LIGHT = `
-in vec2 v;uniform sampler2D A,B;uniform vec4 R;out vec4 o;
+in vec2 v;uniform sampler2D A,B;uniform vec4 R;uniform float dulls;out vec4 o;
 ${ARCHWAY}${MOON}
 void main(){
   vec4 a=texture(A,v),b=texture(B,v);vec3 base=a.rgb*a.rgb;vec2 n=b.xy*2.-1.;vec3 N=vec3(n,sqrt(max(.02,1.-dot(n,n))));
   vec3 P=vec3(vec2(v.x,1.-v.y)*R.xy+R.zw,mix(${f(NEAR_Z)},${f(WALL_Z)},b.z));
-  vec3 c=base*lightOn(P,N,a.a);if(b.a>.02)c+=(shineOn(P,N,30.,a.a*.5)*.035+vec3(.016,.027,.052))*b.a;
+  vec3 c=base*(lampsOn(P,N,a.a)+flamesOn(P,N)*(1.-dulls*smoothstep(${f(BEAM - 10)},${f(BEAM + 10)},P.y)*smoothstep(${f(SIDE.foot + 30)},${f(SIDE.foot - 30)},P.y)));if(b.a>.02)c+=(shineOn(P,N,30.,a.a*.5)*.035+vec3(.016,.027,.052))*b.a;
   // dust in the beam, thinner as it goes
   if(P.x>0.&&P.x<900.&&P.y<${f(SIDE.foot)}){float s=0.;for(int i=0;i<3;i++)s+=moon(vec3(P.xy,20.+float(i)*50.),60.);c+=uDayTint.rgb*.009*s*exp(-P.x/500.)*(.55+.7*fbm(P.xy*.006+uPicture.w*.01));}
   o=vec4(c,1);}`;
