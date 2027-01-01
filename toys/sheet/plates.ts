@@ -1,14 +1,13 @@
 import { GRAVITY } from '../../src/data/motion.ts';
 import { FLOOR } from '../../src/data/room.ts';
-import { bitsOf } from '../../src/draw/bits.ts';
-import { type Look, type Shard, type Shards } from '../../src/draw/shards.ts';
+import { burst } from '../../src/draw/flat/burst.ts';
+import { seenAt, type Lie } from '../../src/draw/flat/lie.ts';
+import type { Slab, Slabs } from '../../src/draw/flat/slabs.ts';
+import type { Shards } from '../../src/draw/shards.ts';
 import { areaOf, middleOf } from '../../src/rules/breaking/sheet.ts';
 import { outlineOf, type Mesh } from '../../src/rules/breaking/mesh.ts';
 import type { Point } from '../../src/rules/world.ts';
-import type { Lie, Slab, Slabs } from './slabs.ts';
 
-/** Bits are the game's own shards, cut from flat pressed glass. Its size there is 0.92, which `near` undoes. */
-const KIND = 'brick', NEAR = 1 / 0.92, EYE = 420;
 /** A plate whose lowest corner is this near the floor has landed: the frame's lower bar lies between them. */
 const TOUCHES = 12;
 const swing = (by: number) => (Math.random() - 0.5) * 2 * by;
@@ -20,22 +19,6 @@ export interface Plate extends Lie, Omit<Cut, 'middle'> {
   vx: number; vy: number; spin: number; tumble: number;
   /** Seconds until it comes loose. */
   wait: number;
-}
-
-/** Where a place on the sheet is seen, for a piece that lies like this. The shaders do the same. */
-export function seenAt(p: Lie, x: number, y: number): readonly [number, number, number] {
-  const dx = x - p.middle[0], dy = y - p.middle[1], ax = Math.cos(p.axis), ay = Math.sin(p.axis), a = dx * ax + dy * ay, b = dy * ax - dx * ay;
-  const over = b * Math.cos(p.tilt), nearer = 1 + (b * Math.sin(p.tilt)) / EYE, px = ax * a - ay * over, py = ay * a + ax * over, c = Math.cos(p.turn), s = Math.sin(p.turn);
-  return [p.x + (px * c - py * s) * nearer, p.y + (px * s + py * c) * nearer, nearer];
-}
-
-/** A plate's bits are this small where it met the floor, against the usual, and grow by as much again every so far from there, up to a most. The break runs through it this fast. */
-const GROWS = { from: 0.45, every: 110, most: 4 } as const, BREAKS = 3600;
-function platesBits(outline: Point[], usual: number, lie: Lie, from: Point): Point[][] {
-  return bitsOf(outline, usual * GROWS.most).flatMap(part => {
-    const [x, y] = seenAt(lie, ...middleOf(part));
-    return bitsOf(part, usual * Math.min(GROWS.most, GROWS.from + Math.hypot(x - from[0], y - from[1]) / GROWS.every));
-  });
 }
 
 /** A plate bigger than this is crushed only at its foot when it lands. The rest breaks into plates of about this size, which keep this share of its speed and land in turn. */
@@ -55,22 +38,6 @@ function pieces(mesh: Mesh, cells: number[], many: number): number[][] {
     }
   }
   return out;
-}
-
-/** Bursts an outline of the sheet into bits of about the `usual` area, thrown from a place in the room as hard as `push`. A plate goes from there outward. */
-export function burst(shards: Shards, hue: number, lie: Lie, moves: readonly [number, number], outline: Point[], usual: number, from: Point, push: number, plate = false): void {
-  const glass: Look = { id: Math.floor(Math.random() * 1e4), kind: KIND, hue };
-  for (const bit of plate ? platesBits(outline, usual, lie, from) : bitsOf(outline, usual)) {
-    const middle = middleOf(bit), area = areaOf(bit), [x, y, nearer] = seenAt(lie, ...middle), dx = x - from[0], dy = y - from[1], d = Math.hypot(dx, dy) + 16;
-    const f = push * (0.3 + Math.random() ** 2 * 1.3) * Math.min(1.7, Math.max(0.6, (usual / area) ** 0.4));
-    const shard: Shard = {
-      glass, outline: bit.map(([u, v]): Point => [(u - middle[0]), (v - middle[1])]), middle: [0, 0], x, y,
-      vx: moves[0] + (dx / d) * f + swing(60), vy: moves[1] + (dy / d) * f - Math.random() * 0.35 * push,
-      turn: lie.turn, spin: swing(6), axis: lie.axis, tilt: lie.tilt, tumble: swing(13), wait: plate ? d / BREAKS : 0, resting: 0, flown: 0, near: NEAR * nearer,
-      nearing: Math.random() < 0.03 ? 1 + Math.random() * 1.6 : 0, lane: Math.random() ** 1.7, sunk: Math.min(24, Math.sqrt(area) * 0.5), lies: [0, 0], laid: false,
-    };
-    shards.all.push(shard);
-  }
 }
 
 export class Plates {

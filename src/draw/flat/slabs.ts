@@ -1,10 +1,9 @@
-import { compile, use, type GL, type Program } from '../../src/draw/gl.ts';
-import { LIBRARY } from '../../src/draw/shaders/library.ts';
-import type { Mesh } from '../../src/rules/breaking/mesh.ts';
-import { BROKEN, CRACK, FACE, FACE_VERTEX, RIM, RIM_VERTEX, VERTEX } from './shaders.ts';
+import type { Mesh } from '../../rules/breaking/mesh.ts';
+import { compile, use, type GL, type Program } from '../gl.ts';
+import { BROKEN, CRACK, FACE, FACE_VERTEX, RIM, RIM_VERTEX, VERTEX } from '../shaders/flat.ts';
+import { LIBRARY } from '../shaders/library.ts';
+import type { Lie } from './lie.ts';
 
-/** How a flat piece lies: where the place `middle` of the sheet is, its turn, and how far it has tipped over about an axis. */
-export interface Lie { x: number; y: number; turn: number; axis: number; tilt: number; middle: readonly [number, number] }
 /** Some of a piece's triangles, for one program. */
 interface Part { array: WebGLVertexArrayObject; buffers: WebGLBuffer[]; count: number }
 /** A piece of the sheet on the graphics card. Its corners keep their places on the sheet, so nothing moves when it comes loose. */

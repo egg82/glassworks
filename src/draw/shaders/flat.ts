@@ -1,5 +1,5 @@
-import { MOST_FLAMES } from '../../src/data/light.ts';
-import { CARRIES, OPTICS } from '../../src/draw/shaders/glass.ts';
+import { MOST_FLAMES } from '../../data/light.ts';
+import { CARRIES, OPTICS } from './glass.ts';
 
 const THICK = 8;
 /** Where a place on the sheet is seen. `e.z` is 1 at the back of a broken edge. */
