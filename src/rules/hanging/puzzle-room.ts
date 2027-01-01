@@ -20,10 +20,11 @@ import { placePegs } from './place-pegs.ts';
 import { placeRockets } from './place-rockets.ts';
 import { placeSpikes } from './place-spikes.ts';
 import { SET_PIECES, type SetName, type Slot } from './sets.ts';
+import { leadOf, ledBy, type Lead } from './turns.ts';
 import { roomFor } from './widths.ts';
 
-/** What the rooms before this one leave to it: what they still owe the player, the set pieces that the last was hung from, all that hung in it, and the big ones of the last rooms that had one, latest first. */
-export interface Before { owes: readonly Newcomer[]; sets: readonly string[]; hung?: readonly string[]; bigs?: readonly string[] }
+/** What the rooms before this one leave to it: what they still owe the player, the set pieces that the last was hung from, all that hung in it, the big ones of the last rooms that had one, latest first, and who has led in this round, latest first. */
+export interface Before { owes: readonly Newcomer[]; sets: readonly string[]; hung?: readonly string[]; bigs?: readonly string[]; led?: readonly Lead[] }
 const NOTHING: Before = { owes: [], sets: [] };
 
 /** A room is tried this often with a way to hang that is owed, then as often with only the glass that is, then without any of it, and in the end with fewer pegs than there should be. */
@@ -202,11 +203,11 @@ export function puzzleRoom(seed: number, kit: Kit, clockRuns = false, before = N
 }
 
 /** The same room, hung a bit at a time. */
-export function* roomInBits(seed: number, kit: Kit, clockRuns = false, { owes: all, sets: last, hung = [], bigs = [] }: Before = NOTHING): Generator<void, World> {
+export function* roomInBits(seed: number, kit: Kit, clockRuns = false, { owes: all, sets: last, hung = [], bigs = [], led = [] }: Before = NOTHING): Generator<void, World> {
   const big = kit.big ? bigOne(seed, all, bigs) : null, owes = all.filter(n => n === big || !BIG.some(b => b === n));
   const w = emptyWorld(seed, kit);
-  // crystal rests in the room after one that had it
-  const crystal = owes.includes('crystal') || !hung.includes('crystal') ? kit.crystal : 0;
+  w.leads = leadOf(seed, kit, owes, led);
+  const here = ledBy(kit, w.leads);
   let owed = owes, without: readonly Newcomer[] = [], choices = choicesFor(w.dice, kit, big, owed, last);
   for (let i = 0; i < 4 * TRIES; i++) {
     // one peg will do in a room that owes something, rather than that it hangs late
@@ -218,10 +219,10 @@ export function* roomInBits(seed: number, kit: Kit, clockRuns = false, { owes: a
       choices = needsPegs ? choicesFor(w.dice, kit, big, owed, last, without) : fitting(kit, mixes(kit, big, setsFor(kit)));
     }
     Object.assign(w, { glass: [], ropes: [], joints: [], knots: [], racks: [], pegs: [] });
-    const noPegs = rig(w, choices, { ...kit, crystal: needsPegs ? crystal : 0 }, owed, without, hung);
+    const noPegs = rig(w, choices, needsPegs ? here : { ...here, crystal: 0 }, owed, without, hung);
     if (noPegs && mayHavePegs(w, noPegs, leastPegs) && (yield* hangsWell(w, noPegs, leastPegs)) && placePegs(w, noPegs, leastPegs)) break;
   }
-  const rings = placeCrystal(w, crystal);
+  const rings = placeCrystal(w, here.crystal);
   dealColours(w, owes);
   fillJars(w, owes.includes('balls'));
   placeSpikes(w);

@@ -7,6 +7,7 @@ import { firstRoom } from '../rules/hanging/first-room.ts';
 import { lookOf, looksWith } from '../rules/hanging/looks.ts';
 import { BIG, hangsIn, newcomersOf } from '../rules/hanging/newcomers.ts';
 import { puzzleRoom } from '../rules/hanging/puzzle-room.ts';
+import { ledAfter, type Lead } from '../rules/hanging/turns.ts';
 import { NEW_GAME, timed, type Saved } from '../rules/paying/saved.ts';
 import { clockOf, stop } from '../rules/run.ts';
 import { step } from '../rules/step.ts';
@@ -36,6 +37,8 @@ export class Game {
   private lastHung: readonly string[] = [];
   /** The big ones of the last two rooms that had one, latest first. */
   private bigs: readonly string[] = [];
+  /** Whose the rooms of this round were, latest first. */
+  private led: readonly Lead[] = [];
   /** How much of what this run has earned is in `before` already. */
   private counted = 0;
   /** Nothing has been pressed since the page opened. */
@@ -57,7 +60,7 @@ export class Game {
   /** What the next room is hung with. */
   private get kit(): Kit { return this.fixed ?? kitFrom(this.before); }
 
-  private hung(clockRuns: boolean): World { return puzzleRoom(this.seed, this.kit, clockRuns, { owes: newcomersOf(this.kit).filter(n => !this.seen.has(n)), sets: this.last, hung: this.lastHung, bigs: this.bigs }); }
+  private hung(clockRuns: boolean): World { return puzzleRoom(this.seed, this.kit, clockRuns, { owes: newcomersOf(this.kit).filter(n => !this.seen.has(n)), sets: this.last, hung: this.lastHung, bigs: this.bigs, led: this.led }); }
 
   press(at: Point): void { this.acts.push({ press: at, drawn: [] }); }
 
@@ -144,6 +147,7 @@ export class Game {
     this.last = this.world.sets;
     this.lastHung = this.hangs;
     this.bigs = [...this.last.filter(s => BIG.some(b => b === s)), ...this.bigs].slice(0, 2);
+    this.led = ledAfter(this.world.leads, this.led);
     this.hang();
   }
 
