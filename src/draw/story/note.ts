@@ -1,11 +1,12 @@
+import { NOTE } from '../../data/story.ts';
 import { compile, texture, use, type GL, type Program } from '../gl.ts';
 import { LIBRARY } from '../shaders/library.ts';
 import { NOTE_FRAGMENT, NOTE_VERTEX } from '../shaders/note.ts';
 import { write, type Hand } from './hand.ts';
 
-const SIZE = 512;
-const SPOUSE: Hand = { size: 44, leans: 0.24, climbs: -0.012, pen: 8, uneven: 1, ink: '#000' };
-const MAGE: Hand = { size: 50, leans: 0.42, climbs: -0.075, pen: 11, uneven: 5, ink: '#000' };
+const WIDTH = 512, HEIGHT = Math.round((WIDTH * NOTE.height) / NOTE.width);
+const SPOUSE: Hand = { size: 33, leans: 0.24, climbs: -0.012, pen: 8, uneven: 1, ink: '#000' };
+const MAGE: Hand = { size: 29, leans: 0.42, climbs: -0.07, pen: 7, uneven: 5, ink: '#000' };
 
 /** The note from the one who is out, and what has been written in on it since. */
 export class Note {
@@ -18,9 +19,10 @@ export class Note {
   constructor(gl: GL) {
     this.gl = gl;
     this.program = compile(gl, LIBRARY, NOTE_VERTEX, NOTE_FRAGMENT);
-    this.ink = texture(gl, SIZE, SIZE, gl.RGBA8, true);
+    this.ink = texture(gl, WIDTH, HEIGHT, gl.RGBA8, true);
     const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = SIZE;
+    canvas.width = WIDTH;
+    canvas.height = HEIGHT;
     this.paper = canvas.getContext('2d')!;
   }
 
@@ -29,11 +31,11 @@ export class Note {
     if (part === this.written) return;
     this.written = part;
     const { gl, paper } = this;
-    paper.clearRect(0, 0, SIZE, SIZE);
-    write(paper, 'Back at six.', 34, 118, SPOUSE);
-    write(paper, 'Please get', 34, 228, SPOUSE);
-    write(paper, 'milk.', 52, 450, SPOUSE);
-    write(paper, 'window +', 62, 356, MAGE, part);
+    paper.clearRect(0, 0, WIDTH, HEIGHT);
+    write(paper, 'Back at six.', 28, 118, SPOUSE);
+    write(paper, 'Please get milk.', 28, 278, SPOUSE);
+    write(paper, '^', 309, 303, MAGE, part * 8);
+    write(paper, 'window +', 200, 219, MAGE, (part * 8 - 1) / 7);
     gl.bindTexture(gl.TEXTURE_2D, this.ink);
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, paper.canvas);
     gl.generateMipmap(gl.TEXTURE_2D);

@@ -62,6 +62,7 @@ export class Loop {
 
   /** A press while something moves: it is there at once. */
   skip(): void {
+    if (this.phase === 'telling' && this.since < START.deaf) return;
     if (this.phase === 'leaving' || this.phase === 'telling') this.open();
     if (this.phase === 'opening') this.arrive();
   }
