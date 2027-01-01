@@ -228,7 +228,7 @@ const screen = openScreen((stage: Stage, at) => {
   tale?.drawNear(stage.props);
   tool.draw(stage.props, visit?.here || !inRun ? null : hand?.hammerAt ?? null, world.kit.head);
   flash.draw(stage.props);
-  fires.draw(stage.props, world, part, flame, calm.matches);
+  fires.draw(stage.props, world, part, flame, calm.matches, !!visit?.lift);
   visit?.drawHand();
   stage.layer();
   const thrown = jolt.view(calm.matches, calm.now.shake / 100);

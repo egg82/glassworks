@@ -200,10 +200,11 @@ export class Sound {
   }
 
   private shattered({ glass, chain, blow }: Extract<RuleEvent, { type: 'shattered' }>): void {
-    const { goesOff, weight } = GLASS[glass.kind], pan = panAt(glass.x);
+    const { goesOff, weight, rings } = GLASS[glass.kind], pan = panAt(glass.x);
     if (goesOff) pop(this.voices, chain, pan);
     else this.smashes.play(weight, chain, pan, blow.speed);
     if (glass.balls) spill(this.voices, pan);
+    if (rings) for (const [i, high] of [2093, 3136].entries()) this.voices.chime(high, i * .05, 1.8, .05);
   }
 
   private snapped(x: number): void {

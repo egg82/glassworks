@@ -5,8 +5,8 @@ import { ROOM } from '../../data/rooms.ts';
 import type { World } from '../world.ts';
 import { SET_PIECES, type SetName } from './sets.ts';
 
-/** Something that panes bring into the rooms: a way to hang, a kind of glass, a jar with balls in it, a bottle of rockets, or a colour. */
-export type Newcomer = SetName | KindName | 'balls' | 'rockets' | Colour;
+/** Something that panes bring into the rooms: a way to hang, a kind of glass, a jar with balls in it, a bottle of rockets, crystal, or a colour. */
+export type Newcomer = SetName | KindName | 'balls' | 'rockets' | 'crystal' | Colour;
 type Colour = `colour ${number}`;
 export const colourOf = (hue: number): Colour => `colour ${hue}`;
 
@@ -41,9 +41,9 @@ export const broughtKinds = (kit: Kit): KindName[] => kindsFor(kit).filter(k => 
 /** Everything a pane brings that this kit can hang. */
 export const newcomersOf = (kit: Kit): Newcomer[] => [
   ...setsFor(kit).filter(s => SET_PIECES[s].after), ...broughtKinds(kit),
-  ...(kit.big ? BIG : []), ...(kit.flares ? ['oilLamp' as const] : []), ...(kit.balls ? ['balls' as const] : []), ...(kit.rockets ? ['rockets' as const] : []), ...(kit.panes >= FLAKES.after ? ['flake' as const] : []),
+  ...(kit.big ? BIG : []), ...(kit.flares ? ['oilLamp' as const] : []), ...(kit.balls ? ['balls' as const] : []), ...(kit.rockets ? ['rockets' as const] : []), ...(kit.crystal ? ['crystal' as const] : []), ...(kit.panes >= FLAKES.after ? ['flake' as const] : []),
   ...kit.colours.filter(c => !START.colours.includes(c)).map(colourOf),
 ];
 
 /** What hangs in a room, by the same names. */
-export const hangsIn = ({ sets, glass }: World): string[] => [...sets, ...glass.map(g => g.kind), ...(glass.some(g => g.balls) ? ['balls'] : []), ...(glass.some(g => g.rockets) ? ['rockets'] : []), ...glass.map(g => colourOf(g.hue))];
+export const hangsIn = ({ sets, glass }: World): string[] => [...sets, ...glass.map(g => g.kind), ...(glass.some(g => g.balls) ? ['balls'] : []), ...(glass.some(g => g.rockets) ? ['rockets'] : []), ...(glass.some(g => GLASS[g.kind].rings) ? ['crystal'] : []), ...glass.map(g => colourOf(g.hue))];

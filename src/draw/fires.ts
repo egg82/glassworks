@@ -10,6 +10,7 @@ import { Planks } from './planks.ts';
 import { drawAhead, drawPointer, lightAbove } from './pointer.ts';
 import { poseOf, ropePath } from './pose.ts';
 import { COLOUR, type Props } from './props.ts';
+import { drawRinging } from './ringing.ts';
 import { circle, Rings } from './rings.ts';
 import { Shots } from './crossbow.ts';
 import { Rockets } from './rockets.ts';
@@ -158,7 +159,8 @@ export class Fires {
     }
   }
 
-  draw(props: Props, world: World, part: number, pointer: Point | null, calm: boolean): void {
+  /** `away` is while the glass that hangs is lifted out of sight. */
+  draw(props: Props, world: World, part: number, pointer: Point | null, calm: boolean, away: boolean): void {
     const flare = this.flare(calm);
     if (flare > 0) burnerGlow(props, flare, world.kit.burners);
     if (pointer && world.fire === 'bolt' && !world.run.over && !world.steel.left) this.target(props, world, part, pointer, calm);
@@ -166,6 +168,7 @@ export class Fires {
     this.trail.draw(props);
     this.rounds.draw(props, calm);
     drawShocks(props, world, part, calm);
+    drawRinging(props, world, part, calm, away);
     this.flares.draw(props, part);
     this.rockets.draw(props, world, part);
     this.shots.draw(props, world, part);

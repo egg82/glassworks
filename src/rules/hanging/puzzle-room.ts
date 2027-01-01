@@ -1,3 +1,4 @@
+import { AS_CRYSTAL, CRYSTAL } from '../../data/crystal.ts';
 import { GLASS, type GlassClass, type KindName } from '../../data/glass.ts';
 import type { Kit } from '../../data/kit.ts';
 import { HAMMER_LINE, PLAY } from '../../data/room.ts';
@@ -12,6 +13,7 @@ import { hang } from '../run.ts';
 import { emptyWorld, type World } from '../world.ts';
 import { dealColours } from './colours.ts';
 import { BIG, broughtKinds, count, hasThick, kindsFor, setsFor, type Newcomer } from './newcomers.ts';
+import { colourPale, placeCrystal } from './place-crystal.ts';
 import { placeFlakes } from './place-flakes.ts';
 import { placeMilk } from './place-milk.ts';
 import { placePegs } from './place-pegs.ts';
@@ -111,7 +113,17 @@ function deal(dice: Dice, sets: readonly SetName[], kit: Kit, owed: readonly New
   const fresh = brought.filter(k => kinds.includes(k));
   if (!come.length && fresh.length && bringsOne(dice, brought.length)) promise(pick(dice, fresh));
   if (kit.flares && !hangLamps(dice, all.filter(s => fits('oilLamp', s) && !promised.has(s)), owed.includes('oilLamp'))) return null;
-  return slots;
+  return !kit.crystal || keepPlain(dice, kit.crystal, all.filter(s => !promised.has(s)), fits) ? slots : null;
+}
+
+/** Deals plain glass, which can be hung as crystal, to more of the places that are promised to nothing, until so many have it. Whether enough do. */
+function keepPlain(dice: Dice, many: number, places: Slot[], fits: (k: KindName, s: Slot) => boolean): boolean {
+  const plain = Object.keys(AS_CRYSTAL) as KindName[], has = () => places.filter(s => AS_CRYSTAL[s.kind]).length;
+  for (const s of places.filter(p => !AS_CRYSTAL[p.kind])) {
+    const may = plain.filter(k => fits(k, s));
+    if (may.length && has() < many) s.kind = pick(dice, may);
+  }
+  return has() >= CRYSTAL.fewest;
 }
 
 /** Puts oil lamps in some of the places for them: at least one if that is owed, and never more than two. Whether what is owed is there. */
@@ -193,6 +205,8 @@ export function puzzleRoom(seed: number, kit: Kit, clockRuns = false, before = N
 export function* roomInBits(seed: number, kit: Kit, clockRuns = false, { owes: all, sets: last, hung = [], bigs = [] }: Before = NOTHING): Generator<void, World> {
   const big = kit.big ? bigOne(seed, all, bigs) : null, owes = all.filter(n => n === big || !BIG.some(b => b === n));
   const w = emptyWorld(seed, kit);
+  // crystal rests in the room after one that had it
+  const crystal = owes.includes('crystal') || !hung.includes('crystal') ? kit.crystal : 0;
   let owed = owes, without: readonly Newcomer[] = [], choices = choicesFor(w.dice, kit, big, owed, last);
   for (let i = 0; i < 4 * TRIES; i++) {
     // one peg will do in a room that owes something, rather than that it hangs late
@@ -204,14 +218,16 @@ export function* roomInBits(seed: number, kit: Kit, clockRuns = false, { owes: a
       choices = needsPegs ? choicesFor(w.dice, kit, big, owed, last, without) : fitting(kit, mixes(kit, big, setsFor(kit)));
     }
     Object.assign(w, { glass: [], ropes: [], joints: [], knots: [], racks: [], pegs: [] });
-    const noPegs = rig(w, choices, kit, owed, without, hung);
+    const noPegs = rig(w, choices, { ...kit, crystal: needsPegs ? crystal : 0 }, owed, without, hung);
     if (noPegs && mayHavePegs(w, noPegs, leastPegs) && (yield* hangsWell(w, noPegs, leastPegs)) && placePegs(w, noPegs, leastPegs)) break;
   }
+  const rings = placeCrystal(w, crystal);
   dealColours(w, owes);
   fillJars(w, owes.includes('balls'));
   placeSpikes(w);
   placeRockets(w, owes);
-  placeMilk(w, seed, owes, hung);
+  if (rings) colourPale(w);
+  else placeMilk(w, seed, owes, hung);
   placeFlakes(w, seed, owes.includes('flake'));
   // last, as it counts all the ropes there are
   placeCrossbow(w);

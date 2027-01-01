@@ -19,6 +19,8 @@ export const COLOURS: readonly { glass: Rgb; fleck: Rgb }[] = [
 ];
 /** Glass with no colour of its own, the pale green of a soda bottle and the rose of a lava lamp. No room is dealt these: they are for kinds with a colour of their `own`. */
 export const CLEAR_GLASS = 11, SODA_GREEN = 12, LAMP_ROSE = 13;
+/** What has next to no colour: straw, pale sea blue and clear. In a room with crystal only that is clear. */
+export const PALE_GLASS: readonly number[] = [9, 10, CLEAR_GLASS];
 export const UNDEALT: readonly number[] = [CLEAR_GLASS, SODA_GREEN, LAMP_ROSE];
 
 /** The colour of the glass that stands inside glass of each colour, by number. Going in twice gives three colours, all different. */
@@ -65,6 +67,8 @@ export interface GlassKind {
   liquid?: Liquid;
   /** The only colour it comes in, by number. */
   own?: number;
+  /** It is crystal: breaking, it rings, and that breaks all other such glass. */
+  rings?: true;
   /** The rooms are never dealt it: it is hung in the place of another kind. */
   placed?: true;
   /** A ball meets things as a ball, whatever its profile. */
@@ -271,10 +275,14 @@ const kinds = {
   flake: { class: 'thin', weight: 0.06, toughness: 55, scale: 1, part: true, goesOff: true, sixArms: true, ball: 23, profile: [[-23, 0], [-21.7, 6.4], [-18, 14], [-11.5, 20], [0, 23], [11.5, 20], [18, 14], [21.7, 6.4], [23, 0]] },
 } satisfies Record<string, GlassKind>;
 
-export type KindName = keyof typeof kinds;
+/** The same glass as crystal. It sheds nothing, so that what is left of it is never anything else. */
+const crystal = <K extends object>(kind: K) => ({ ...kind, placed: true, own: CLEAR_GLASS, rings: true, sheds: undefined }) as const;
+const all = { ...kinds, crystalBulb: crystal(kinds.bulb), crystalFlask: crystal(kinds.flask), crystalWine: crystal(kinds.wine), crystalFloat: crystal(kinds.float), crystalBottle: crystal(kinds.bottle) };
+
+export type KindName = keyof typeof all;
 type Kind = Omit<GlassKind, 'into' | 'sheds' | 'arm' | 'holds'> & { holds?: { kind: KindName; at: number }; arm?: Omit<NonNullable<GlassKind['arm']>, 'kind'> & { kind: KindName }; into?: readonly KindName[]; sheds?: { off: KindName; leaves: KindName; push: readonly [number, number]; aside?: readonly [number, number] } };
-export const GLASS: Record<KindName, Kind> = kinds as Record<KindName, Kind>;
-export const KIND_NAMES = Object.keys(kinds) as KindName[];
+export const GLASS: Record<KindName, Kind> = all as Record<KindName, Kind>;
+export const KIND_NAMES = Object.keys(all) as KindName[];
 /** A knot is a point where ropes meet. Much lighter than this, and a jar under it stretches its ropes. */
 export const KNOT_WEIGHT = 2;
 /** What can hang by itself, and a room can be dealt. */
