@@ -26,14 +26,14 @@ such games call filler.
 
 | Pane | What it does | First part | Second | Third | Fits into |
 |---|---|---|---|---|---|
-| **Crossbow** | A trap at the side wall. It waits, and shoots at glass that falls past it | a shot every 4 s | every 2 s | a second one on the other side | Acting: glass crosses its line; line; hits |
+| **Crossbow** | A trap at the side wall. It waits, and shoots at glass that falls past it | a shot every 4 s | every 2 s | its bolt goes through thick glass (a second crossbow would take the traps over half) | Acting: glass crosses its line; line; hits |
 | **Follow-through** | The blow goes on sideways and takes what falls beside it. Wear this or the shockwave | 300 units | 500 | 700 | Acting: sweep; hits |
 | **Heavy head** | The hammer hits harder | what survives a blow flies half as fast again, into other glass | a paperweight goes in two blows | all other thick glass goes in one | a change to the hammer |
 | **Fireworks** | Some bottles hold rockets. Break one, and they shoot up into what still hangs | 2 rockets | 4 | 6 | Acting: it breaks; a few points; hits |
 | **More burners** | More shots before you wait | a fourth | a fifth | a sixth | a change to heat |
 | **Second helping** | Clear the room while the fire still burns, and more glass comes down | 4 pieces | 7 | 10 | Hanging, and the end of a run |
 
-- **Fireworks turn the hammer round.** Until now it only tidies up below. With rockets a blow on the floor brings glass down from above, and a
+- **Fireworks are agreed,** with one bottle to a room. They turn the hammer round: until now it only tidies up below. With rockets a blow on the floor brings glass down from above, and a
   mage with fireworks needs no explaining.
 - **Second helping is agreed.** It mends a fault of the later workshop:** the stronger the player gets, the sooner a run is over. It comes once in a run, the clock
   isn't wound up for it, and whoever wants a short run can stop as always.
@@ -46,7 +46,7 @@ shockwave was kept. One that isn't fun is dropped and not mended, and its openin
 
 ## The glass drops in
 
-Every load of glass falls fast out of the dark and is caught by its ropes, the first load of a run and the second helping alike. **It is real:** the
+Agreed, and built for the first load of a run. Every load of glass falls fast out of the dark and is caught by its ropes, the first load of a run and the second helping alike. **It is real:** the
 glass falls, pulls its rope tight, bounces a little and swings by the same rules as everything else in the room.
 
 - **It is rope and not rubber.** The bounce is short and stiff, and most of what is seen is a little swing to the side that dies away. A piece with
