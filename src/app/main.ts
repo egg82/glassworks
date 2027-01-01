@@ -9,6 +9,7 @@ import { Jolt } from '../draw/jolt.ts';
 import { drawInside, drawWorld, fittings } from '../draw/scene.ts';
 import { Sledge } from '../draw/sledge.ts';
 import { Sparks } from '../draw/sparks.ts';
+import { Spills } from '../draw/spills.ts';
 import type { Stage } from '../draw/stage.ts';
 import { Note } from '../draw/story/note.ts';
 import { Steel } from '../draw/steel.ts';
@@ -39,7 +40,7 @@ const GATHERS = 0.5;
 /** Where the picture is thrown from when the fire catches with a bang. */
 const FURNACE_AT = [PLAY.width, FURNACE.foot] as const;
 const room = document.querySelector<HTMLCanvasElement>('#room')!, calm = matchMedia('(prefers-reduced-motion: reduce)');
-const clock = new Clock(), stopwatch = new Stopwatch(), guide = new Guide(game), broken = new Broken(), tool = new Sledge(), jolt = new Jolt(), flash = new Flash(() => calm.matches), fires = new Fires(new Sparks(() => calm.matches)), steel = new Steel(() => calm.matches), sound = new Sound();
+const clock = new Clock(), stopwatch = new Stopwatch(), guide = new Guide(game), broken = new Broken(), tool = new Sledge(), jolt = new Jolt(), flash = new Flash(() => calm.matches), fires = new Fires(new Sparks(() => calm.matches)), steel = new Steel(() => calm.matches), spills = new Spills(() => calm.matches), sound = new Sound();
 const save = () => { if (!game.isNew) keep.save(game.kept); };
 let draught: Draught | null = null, hand: Hand | null = null, visit: Visit | null = null, note: Note | null = null, tale: Tale | null = null;
 
@@ -57,6 +58,7 @@ const loop = new Loop({
     game.coming = true;
     visit?.hang();
     broken.clear();
+    spills.clear();
     fires.clear();
     steel.clear();
     jolt.hang();
@@ -125,7 +127,7 @@ function advance(stage: Stage, now: number): number {
     draught?.begin(world);
     sound.scene(toolDown);
   }
-  for (const seen of [broken, tool, fires, flash, jolt, sound]) seen.hear(world.events);
+  for (const seen of [broken, spills, tool, fires, flash, jolt, sound]) seen.hear(world.events);
   steel.hear(world);
   if (!calm.matches && world.events.some(e => e.type === 'over' && e.how === 'cleared')) stage.pile.jump(14);
   world.events = [];
@@ -136,6 +138,7 @@ function advance(stage: Stage, now: number): number {
   if (tale?.over) tale = null;
   note?.write(tale?.written ?? 1);
   broken.advance(passed, world.glass);
+  spills.advance(passed, world.glass, loop.phase === 'over', loop.phase === 'leaving');
   draught?.advance(real);
   sound.shardsLanded(broken.shards.rested, broken.shards.restedX);
   sound.frame(passed);
@@ -165,7 +168,9 @@ const screen = openScreen((stage: Stage, now) => {
     tale?.drawFar();
     note?.draw();
     draught?.heap.draw(false);
-  }, () => drawInside(stage, world, part, broken, visit?.lift));
+    spills.drawFlat(stage.wet);
+    stage.wet.flush();
+  }, () => drawInside(stage, world, part, broken, spills, visit?.lift));
   note?.draw();
   draught?.heap.draw(true);
   visit?.drawNear();
@@ -177,6 +182,7 @@ const screen = openScreen((stage: Stage, now) => {
   draught?.draw(stage.vessels);
   stage.layer();
   steel.draw(stage.props);
+  stage.splash(spills);
   tale?.drawNear(stage.props);
   tool.draw(stage.props, visit?.here || !inRun ? null : hand?.hammerAt ?? null);
   flash.draw(stage.props);

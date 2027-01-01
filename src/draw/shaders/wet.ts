@@ -8,11 +8,16 @@ export const WET_VERTEX = `
 in vec2 p,q;in vec4 k;in vec3 c;out vec2 P,l;flat out vec4 K;flat out vec3 C;
 void main(){P=p;l=q;K=k;C=c;gl_Position=vec4(P*uMap.xy+uMap.zw,0,1);}`;
 
-/** K in glass: 0, its kind, how high in the room the liquid stands, and its turn. */
+/** Bright places are held down, so that it is never what shines most in the room. */
+const HELD = 'vec3 held(vec3 c){return c/(1.+.9*max(c.r,max(c.g,c.b)));}';
+
+/**
+ * K in glass: 0, its kind, how high in the room the liquid stands, and its turn. In a splash: what it is on, as in `Wet.ellipse`, its layer, and how near
+ * the player it is. In the air it only adds to how much there is at a place, in red.
+ */
 export const WET_FRAGMENT = `
 in vec2 P,l;flat in vec4 K;flat in vec3 C;uniform sampler2D F;out vec4 o;
-// Bright places are held down, so that it is never what shines most in the room.
-vec3 held(vec3 c){return c/(1.+.9*max(c.r,max(c.g,c.b)));}
+${HELD}
 void inGlass(){
   float r=texture(F,vec2((l.y+110.)/220.,(K.y+.5)/${KIND_NAMES.length}.)).y,u=l.x/max(r,1.),under=P.y-K.z;
   float a=clamp((r-abs(l.x))*.8,0.,1.)*clamp(under*.6+.5,0.,1.);if(a<=0.)discard;
@@ -20,4 +25,27 @@ void inGlass(){
   // light goes some way into it, so its dark side is never as dark as a stone's would be
   vec3 c=C*(lightOn(at,N,1.)*.85+lightAround(at)*.15);
   c*=1.+.3*smoothstep(5.,1.,under);o=vec4(held(c)*.44*a,a);}
-void main(){inGlass();}`;
+void main(){
+  if(K.x<.5){inGlass();return;}
+  // the edge wanders by where it is in the room, so that it is the same for all that overlap there
+  float d=length(l);
+  if(K.x>2.5){float k=max(0.,1.-d*d/1.5625);o=vec4(k*k,0,0,0);return;}
+  d+=((ns(P*vec2(.04,.085))-.5)*.36+(ns(P*vec2(.1,.2)+7.)-.5)*.1)*smoothstep(.3,1.,d);
+  float a=clamp((1.-d)/max(fwidth(d),1e-3)+.5,0.,1.);if(a<=0.)discard;
+  vec2 w=vec2(ns(P*vec2(.02,.045)),ns(P*vec2(.02,.045)+40.))-.5;vec3 N=vec3(w*.3,1.),at=vec3(P,K.z);
+  if(K.x<1.5)N=vec3(w.x*.3,-1.,.45);
+  N=normalize(N);vec3 c=C*(lightOn(at,N,1.)*.75+lightAround(at)*.2);
+  // it shines a little, in long soft patches
+  if(K.x<1.5)c+=lightAround(at)*.3*smoothstep(-.15,.45,w.y);
+  o=vec4(held(c)*(K.y<.5?.3:K.y<1.5?.62:.72)*a,a);}`;
+
+/** What is in the air, where drops that are near each other run into one. S: how much there is at each place. */
+export const AIR_FRAGMENT = `
+in vec2 v;uniform sampler2D S;uniform vec3 uColour;out vec4 o;
+${HELD}
+float deep(vec2 q){float f=texture(S,q).r;return f/(f+.7);}
+void main(){
+  float f=texture(S,v).r;if(f<.05)discard;float a=clamp((f-.3)/max(fwidth(f),.02)+.5,0.,1.);if(a<=0.)discard;
+  vec2 e=1.5/vec2(textureSize(S,0)),P=((v*2.-1.)-uMap.zw)/uMap.xy;
+  vec3 N=normalize(vec3(deep(v-vec2(e.x,0))-deep(v+vec2(e.x,0)),deep(v+vec2(0,e.y))-deep(v-vec2(0,e.y)),.32)),at=vec3(P,10.);
+  vec3 c=uColour*(lightOn(at,N,1.)*.7+lightAround(at)*.28);o=vec4(held(c)*.72*a,a);}`;

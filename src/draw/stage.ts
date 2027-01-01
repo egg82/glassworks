@@ -8,6 +8,7 @@ import { LIBRARY } from './shaders/library.ts';
 import { LIGHT, PAINT } from './shaders/room.ts';
 import { Shared, type Glow } from './shared.ts';
 import type { Shards } from './shards.ts';
+import type { Spills } from './spills.ts';
 import { Vessels } from './vessels.ts';
 import { viewFor, type View } from './view.ts';
 import { Wet } from './wet.ts';
@@ -104,6 +105,12 @@ export class Stage {
   layer(): void {
     this.props.flush();
     this.vessels.flush(this.targets!.room.textures[0]!);
+  }
+
+  /** What flies out of broken glass that had a liquid in it. */
+  splash(spills: Spills): void {
+    const colour = spills.drawDrops(this.wet);
+    if (colour) this.wet.splash(this.targets!.main, colour);
   }
 
   /** Puts the picture on the screen. `jolt` moves it and ripples it, in play units, and `bent` draws it into a hole. */
