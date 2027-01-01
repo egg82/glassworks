@@ -29,14 +29,14 @@ float hollow(float y){return texture(F,vec2((y+110.)/220.,(K.y+.5)/${KIND_NAMES.
 vec3 lumps(float r){
   float u=l.x/(r+14.);for(int i=0;i<4;i++)u=l.x/(r+${BENDS});
   vec2 q=vec2(u*r,l.y);float t=uPicture.w,d;
-  d=min(20.-q.y+2.*sin(q.x*.13+t*.3),60.);
+  d=min(19.-q.y+2.*sin(q.x*.13+t*.3),60.);
   for(int i=0;i<4;i++){
-    float n=float(i),y=mix(16.,-54.,.5+.5*sin(t*(.16+.03*n)+E.w*3.+n*1.7)),R=(.44+.2*h1(vec2(n,E.w)))*hollow(y),s=.06*sin(t*.5+n*2.);
+    float n=float(i),y=mix(16.,-54.,.5+.5*sin(t*(.16+.03*n)+E.w*3.+n*1.6)),R=(.4+.17*h1(vec2(n,E.w)))*hollow(y),s=.06*sin(t*.5+n*2.);
     vec2 v=q-vec2((hollow(y)-R)*.75*sin(t*(.11+.02*n)+n*2.1+E.w),y);float e=length(v*vec2(1.+s,1.-s-.12))-R,h=clamp(.5+.5*(d-e)/3.,0.,1.);
     d=mix(d,e,h)-3.*h*(1.-h);
   }
   float low=smoothstep(-64.,25.,q.y),in_=smoothstep(.7,-.7,d),deep=smoothstep(0.,-9.,d);
-  return mix(E.rgb*(.25+.9*low),mix(C,vec3(1.,.6,.1),deep*(.2+.6*low))*(.75+.35*low),in_);
+  return mix(E.rgb*(.25+.9*low),mix(C,vec3(1.,.6,.1),deep*(.1+.55*low))*(.75+.35*low),in_);
 }
 void inGlass(){
   float r=hollow(l.y),u=clamp(l.x/max(r,1.),-1.,1.),under=P.y-K.z;
@@ -46,7 +46,7 @@ void inGlass(){
   // light goes some way into it, so its dark side is never as dark as a stone's would be
   vec3 c=C*(lightOn(at,N,1.)*.8+lightAround(at)*.25);
   c*=1.+.3*smoothstep(5.,1.,under);
-  if(E.w>0.)c=lumps(r)*.95;
+  if(E.w>0.)c=lumps(r)*1.1;
   // The glass is brightest at its outline and doubles what is behind it, so what shows there is held down, or the two together would glow.
   c/=1.+.7*max(c.r,max(c.g,c.b));o=vec4(c*.46*(1.-.8*smoothstep(.75,1.25,abs(l.x)/max(r,1.)))*a,a);}
 void main(){
@@ -68,11 +68,11 @@ void main(){
   vec2 m=texture(S,v).rg*${SPAN}-${LOW},e=max(fwidth(m),.05);bool low=m.r>=m.g;float deep=low?m.r:m.g,w=low?e.r:e.g;
   vec3 a=clamp((deep-vec3(-2.5,0,5))/w+.5,0.,1.);if(a.x<=0.)discard;
   vec2 k=vec2(ns(P*vec2(.02,.045)),ns(P*vec2(.02,.045)+40.))-.5;vec3 N=normalize(low?vec3(k.x*.3,-1.,.45):vec3(k*.3,1.)),at=vec3(P,low?(P.y-${f(FLOOR)})*.72:-168.);
-  vec3 c=uColour*(lightOn(at,N,1.)*.75+lightAround(at)*.2);
+  vec3 c=uColour*(lightOn(at,N,1.)*.75+lightAround(at)*.2);float white=smoothstep(0.,.9,min(uColour.r,min(uColour.g,uColour.b))/max(uColour.r,max(uColour.g,uColour.b)));
   // it shines a little, in long soft patches
-  if(low)c+=lightAround(at)*.3*smoothstep(-.15,.45,k.y);
+  if(low)c+=lightAround(at)*.3*mix(uColour,vec3(1),.15+.85*white)*smoothstep(-.15,.45,k.y);
   // white takes a strong colour less than the floor round it does
-  c=mix(c,vec3(dot(c,vec3(.3,.5,.2))),.35);o=vec4(held(c)*mix(mix(.25*a.x,.5,a.y),.58,a.z),a.x);}`;
+  c=mix(c,vec3(dot(c,vec3(.3,.5,.2))),.35*white);o=vec4(held(c)*mix(mix(.25*a.x,.5,a.y),.58,a.z),a.x);}`;
 
 /** What is in the air, where drops that are near each other run into one. S: how much there is at each place. */
 export const AIR_FRAGMENT = `
