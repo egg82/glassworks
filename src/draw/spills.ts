@@ -6,6 +6,7 @@ import { PROFILES } from '../rules/moving/profile.ts';
 import { SHAPES } from '../rules/moving/shape.ts';
 import type { Blow, Glass, RuleEvent } from '../rules/world.ts';
 import { between } from './drift.ts';
+import type { Target } from './gl.ts';
 import { placeOn, poseOf, type Pose } from './pose.ts';
 import type { Wet } from './wet.ts';
 
@@ -19,8 +20,8 @@ const TONGUES = 15, DROPS = 9;
 const MOST = 260;
 /** Seconds a splash takes to spread, and then to run on. */
 const SPREADS = 0.16, RUNS = 1.1;
-/** How far past its size each layer of a splash goes: the shade round it, its rim, and what lies inside that. */
-const RIMS = [2.5, 0, -5] as const;
+/** After this many seconds what still creeps can't be seen. */
+const STILL = 5;
 /** Seconds after the run until it starts to dry, and that it takes. */
 const LIES = 1.4, DRIES = 1.3;
 /** Seconds that a cracked bottle leaks, how much stays in it for the splash, and in how many drops the rest comes out. */
@@ -47,6 +48,8 @@ export class Spills {
   private splat: number | null = null;
   private dry = 0;
   private over = 0;
+  /** What lies there looks different from when it was last laid. */
+  private changed = false;
   private calm: () => boolean;
 
   constructor(calm: () => boolean) { this.calm = calm; }
@@ -102,6 +105,7 @@ export class Spills {
   }
 
   private stain(s: Stain): void {
+    this.changed = true;
     const near = this.stains.find(o => o.d !== null && s.d !== null && Math.hypot(o.x - s.x, (o.d - s.d) / SLANT) < (this.stains.length < MOST ? o.r * 0.55 : 200));
     if (near && (s.r < near.r * 0.5 || this.stains.length >= MOST)) near.r = Math.min(90, Math.hypot(near.r, s.r * 0.7));
     else if (this.stains.length < MOST) this.stains.push(s);
@@ -110,6 +114,7 @@ export class Spills {
   /** `over` is while the run is, and `hurried` when the next room can't wait. */
   advance(dt: number, glass: readonly Glass[], over: boolean, hurried: boolean): void {
     for (const g of glass) if (g.cracked && GLASS[g.kind].liquid) this.leak(g, dt);
+    this.changed ||= this.dry > 0 || this.stains.some(s => s.age < STILL);
     for (const s of this.stains) s.age += dt;
     this.drops = this.drops.filter(s => this.fly(s, dt));
     this.over = over ? this.over + dt : 0;
@@ -155,29 +160,33 @@ export class Spills {
   }
 
   /** What lies on the floor and the walls, behind all that hangs. */
-  drawFlat(wet: Wet): void {
+  drawFlat(wet: Wet, to: Target): void {
     if (!this.stains.length) return;
-    const size = (s: Stain) => s.r * (0.35 + 0.65 * (1 - Math.exp(-s.age / (SPREADS * 0.5)))) * (1 + s.slow * (1 - Math.exp(-s.age / RUNS))) * Math.sqrt(1 - this.dry);
-    for (const layer of [0, 1, 2]) {
-      for (const s of this.stains) {
-        const r = size(s) + RIMS[layer]!;
-        if (r <= 0) continue;
-        if (s.d !== null) wet.ellipse(s.x, FLOOR + s.d, r, r * SLANT + (layer ? 0 : 1), 0, 1, layer, s.d * 0.72, s.colour);
-        else {
-          const down = s.runs * (1 - Math.exp(-s.age / RUNS));
-          wet.ellipse(s.x, s.y, r, r, 0, 2, layer, -168, s.colour);
-          wet.ellipse(s.x, s.y + down / 2, r * 0.3, r * 0.4 + down / 2, 0, 2, layer, -168, s.colour);
-          wet.ellipse(s.x, s.y + down, r * 0.38, r * 0.5, 0, 2, layer, -168, s.colour);
-        }
+    if (this.changed || !wet.lies) this.lay(wet);
+    this.changed = false;
+    wet.drawLaid(to, this.stains[0]!.colour);
+  }
+
+  private lay(wet: Wet): void {
+    const box = [Infinity, Infinity, -Infinity, -Infinity], dries = Math.sqrt(1 - this.dry);
+    for (const s of this.stains) {
+      const r = s.r * (0.35 + 0.65 * (1 - Math.exp(-s.age / (SPREADS * 0.5)))) * (1 + s.slow * (1 - Math.exp(-s.age / RUNS))) * dries, y = s.d === null ? s.y : FLOOR + s.d, down = s.runs * (1 - Math.exp(-s.age / RUNS)), far = r * 1.25 + 4;
+      box[0] = Math.min(box[0]!, s.x - far); box[1] = Math.min(box[1]!, y - far); box[2] = Math.max(box[2]!, s.x + far); box[3] = Math.max(box[3]!, y + down + far);
+      if (s.d !== null) wet.ellipse(s.x, y, r, r * SLANT, 0, 1, r, s.colour);
+      else {
+        wet.ellipse(s.x, y, r, r, 0, 2, r, s.colour);
+        wet.ellipse(s.x, y + down / 2, r * 0.3, r * 0.4 + down / 2, 0, 2, r, s.colour);
+        wet.ellipse(s.x, y + down, r * 0.38, r * 0.5, 0, 2, r, s.colour);
       }
     }
+    wet.lay(box);
   }
 
   /** What is in the air, the longer the faster it goes. Its colour, or null if there is nothing. */
   drawDrops(wet: Wet): Rgb | null {
     for (const s of this.drops) {
       const long = 1 + Math.min(0.9, Math.hypot(s.vx, s.vy) / 1000);
-      wet.ellipse(s.x, s.y, s.r * long, s.r / Math.sqrt(long), Math.atan2(s.vy, s.vx), 3, 0, 0, s.colour);
+      wet.ellipse(s.x, s.y, s.r * long, s.r / Math.sqrt(long), Math.atan2(s.vy, s.vx), 3, s.r, s.colour);
     }
     return this.drops[0]?.colour ?? null;
   }
