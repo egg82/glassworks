@@ -73,6 +73,7 @@ export class Signs {
     const start = loop.phase === 'start', over = loop.phase === 'over' && loop.since > SAYS, pays = PANES.some(p => canSet(kept, p));
     document.body.classList.toggle('aside', atWindow || !start);
     shows(find('title'), start && !atWindow);
+    find('title').classList.toggle('bright', isNew);
     shows(find('fresh'), start && !isNew && !atWindow);
     shows(this.stop, loop.phase === 'run');
     this.stop.classList.toggle('asks', performance.now() < this.asks);

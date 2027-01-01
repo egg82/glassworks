@@ -16,6 +16,8 @@ canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: non
   position: fixed; left: 0; right: 0; top: 24%; margin: 0; text-align: center; font-size: clamp(48px, 9vw, 150px); font-weight: 500; line-height: 1;
   letter-spacing: 0.02em; text-shadow: 0 2px 18px #000c; pointer-events: none;
 }
+/* over the whole window of a new game */
+#title.bright { text-shadow: 0 0 4px #000, 0 0 9px #000, 0 0 16px #000, 0 0 26px #000, 0 0 40px #000; }
 #end {
   position: fixed; left: 0; right: 0; top: 23%; display: grid; justify-items: center; gap: .15em; text-align: center; font-size: clamp(20px, 2.5vw, 40px); line-height: 1.15;
   text-shadow: 0 0 6px #000, 0 2px 20px #000; pointer-events: none; opacity: 0; transition: opacity .3s;
