@@ -27,7 +27,7 @@ void main(){
     seen=smoothstep(px,-px,max(opening(K.x,across(before(q,RIBS),dir)),opening(K.x,across(before(q,RIBS*.5),dir))));
     c*=(.10+1.05*day)*(.75+.5*smoothstep(.9,-.9,q.y));c=mix(c,vec3(.02)+.03*day,leadAt(d,thin,px));
   }else{ // loose: it gathers the light of the room, and its broken edge catches it
-    vec3 at=vec3(P,0.);float rim=smoothstep(.012,0.,K.y);vec3 light=lightAround(at);light/=1.+.5*max(light.r,light.b);c=c*light*.9+(T*.6+.4)*rim*light*.35+T*.05;
+    vec3 at=vec3(P,0.);float rim=smoothstep(.012,0.,K.y);vec3 light=lightAround(at);light*=0.42/(1.+.5*max(light.r,light.b));c=c*light*.9+(T*.6+.4)*rim*light*.35+T*.05;
     c=mix(c,vec3(.03),.7*smoothstep(.0052+px,.0052-px,thin));seen=.94;}
   o=vec4(c,1)*seen*K.w*smoothstep(0.,-px,d);}`;
 
