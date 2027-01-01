@@ -42,7 +42,9 @@ export class Signs {
   constructor(swings: boolean, on: { next(): void; stop(): void; steady(): boolean; turn(pane: Pane): void; mute(): boolean; fresh(): void; tick(share: number): void }) {
     this.tick = on.tick;
     this.next.onclick = () => on.next();
-    find('fresh').onclick = () => on.fresh();
+    const fresh = find('fresh');
+    // it can't be undone, so the first press only asks
+    fresh.onclick = () => { if (fresh.dataset.asked) on.fresh(); else fresh.textContent = fresh.dataset.asked = 'Lose the window and start over?'; };
     let touched = false;
     this.stop.onpointerdown = e => { touched = e.pointerType === 'touch'; };
     this.stop.onclick = e => {
