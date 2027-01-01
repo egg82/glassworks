@@ -4,7 +4,7 @@ import { NOTE_FRAGMENT, NOTE_VERTEX } from '../shaders/note.ts';
 import { write, type Hand } from './hand.ts';
 
 const SIZE = 512;
-const SPOUSE: Hand = { size: 46, leans: 0.24, climbs: -0.012, pen: 8, uneven: 1, ink: '#000' };
+const SPOUSE: Hand = { size: 44, leans: 0.24, climbs: -0.012, pen: 8, uneven: 1, ink: '#000' };
 const MAGE: Hand = { size: 50, leans: 0.42, climbs: -0.075, pen: 11, uneven: 5, ink: '#000' };
 
 /** The note from the one who is out, and what has been written in on it since. */
