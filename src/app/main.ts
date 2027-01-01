@@ -167,7 +167,7 @@ const screen = openScreen((stage: Stage, now) => {
   const part = advance(stage, now), { world } = game, inRun = loop.phase === 'run', flame = visit?.here || !inRun ? null : hand?.flameAt ?? null, stirs = STIRS * (visit?.approach.near ?? 0);
   const burning = fireAt(game.clock(part), calm.matches), coals = loop.between || loop.phase === 'leaving', told = tale?.fire(burning), furnace = told ? { ...told, light: told.light * loop.door } : coals ? { light: 0.4 * loop.door, height: 0.3, thrown: 0 } : { ...burning, light: burning.light * loop.door, thrown: burning.thrown * loop.door }, blaze = 1 + 0.5 * fires.flare(calm.matches), fed = draught?.heap.burns ?? 0, gathers = loop.phase === 'over' ? GATHERS * loop.door : 0, light = told ? furnace.light : Math.max(loop.phase === 'over' ? 0.17 : 0.06, stirs, gathers, furnace.light * blaze) + fed * 0.7;
   draught?.heap.paint();
-  stage.begin({ seconds: now / 1000, furnace: light, thrown: Math.max(furnace.thrown, fed * 0.5), flames: fires.lights(world, part, flame, clock.passed).slice(0, 8), day: tale?.day ?? 0 }, () => {
+  stage.begin({ seconds: now / 1000, furnace: light, thrown: Math.max(furnace.thrown, fed * 0.5), flames: [...(tale ? [tale.lamp] : []), ...fires.lights(world, part, flame, clock.passed)].slice(0, 8), day: tale?.day ?? 0 }, () => {
     visit?.drawFar();
     tale?.drawFar();
     wallClock?.draw();

@@ -1,7 +1,8 @@
-import { PULL, START } from '../data/story.ts';
+import { LAMP, PULL, START } from '../data/story.ts';
 import type { GL } from '../draw/gl.ts';
 import type { Props } from '../draw/props.ts';
 import { Pull, type Bent } from '../draw/pull.ts';
+import type { Flame } from '../draw/shared.ts';
 import { OldWindow } from '../draw/story/old-window.ts';
 import type { Fire } from '../rules/paying/fire.ts';
 import { breaksAway, fireBangs, penScratches, pulls, windowBreaks } from '../sound/story.ts';
@@ -23,6 +24,8 @@ const smooth = (t: number) => { const k = Math.max(0, Math.min(1, t)); return k 
 export class Tale {
   /** Nothing of it is left to see. */
   over = false;
+  /** How strongly the lamp burns by the note. */
+  private lit: number = LAMP.day;
   private pull = new Pull();
   private window: OldWindow | null;
   /** Seconds since the press, or less than nothing before it. */
@@ -44,12 +47,14 @@ export class Tale {
 
   advance(seconds: number, loop: Loop): void {
     if (loop.phase === 'start') return;
+    const lit = loop.phase === 'telling' ? LAMP.day + (LAMP.dusk - LAMP.day) * smooth((loop.since - START.breaks) / (START.writes - START.breaks)) : loop.phase === 'opening' ? LAMP.dusk * loop.up : 0;
+    this.lit += (lit - this.lit) * (1 - Math.exp(-seconds * LAMP.follows));
     this.pull.advance(seconds);
     if (loop.phase !== 'telling') {
       // the other side opens out of the dark at the end of a whole pull, and after a press it is there at once
       if (loop.phase === 'run') this.pull.stop();
       this.window = null;
-      this.over = this.pull.at === null;
+      this.over = this.pull.at === null && this.lit < 0.01;
       return;
     }
     this.at = loop.since;
@@ -62,6 +67,9 @@ export class Tale {
 
   /** How much of what was written in on the note is there. */
   get written(): number { return this.window ? Math.max(0, Math.min(1, (this.at - START.writes) / START.writesFor)) : 1; }
+
+  /** A small lamp out of sight, which makes the note easy to see until the first glass has come down. It never flickers: that would ask for a press. */
+  get lamp(): Flame { return { x: LAMP.x, y: LAMP.y, strength: this.lit }; }
 
   /** How the furnace burns, or null once it is the game's own fire. It is cold before the press. */
   fire({ light, height, thrown }: Fire): Fire | null {

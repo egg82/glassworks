@@ -13,9 +13,13 @@ canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: non
 }
 [hidden] { display: none !important; }
 #title {
-  position: fixed; left: 0; right: 0; top: 24%; margin: 0; text-align: center; font-size: clamp(48px, 9vw, 150px); font-weight: 500; line-height: 1;
+  /* --u: a play unit, as view.ts fits the room. It stands on top of the round window's stones, or where there is no room for that, clear of the glass in it */
+  --u: min(100vw / 2860, 100vh / 1383); --above: calc(100vh - 1322 * var(--u)); --size: min(max(48px, 6.5vw), max(168 * var(--u), var(--above)));
+  position: fixed; left: 0; right: 0; top: max(0px, var(--above) - var(--size)); margin: 0; text-align: center; font-size: var(--size); font-weight: 500; line-height: 1;
   letter-spacing: 0.02em; text-shadow: 0 2px 18px #000c; pointer-events: none;
 }
+/* on an upright phone the plate lies right above the room, so the title goes higher */
+@media (max-aspect-ratio: 7/10) { #title { top: 24%; } }
 /* over the whole window of a new game */
 #title.bright { text-shadow: 0 0 4px #000, 0 0 9px #000, 0 0 16px #000, 0 0 26px #000, 0 0 40px #000; }
 #end {
@@ -79,7 +83,6 @@ nav #steady[aria-pressed="true"], nav .works[aria-pressed="true"] { background: 
 /* a phone on its side */
 @media (max-height: 480px) {
   #end { top: 5%; gap: 0; font-size: 18px; } #end b { font-size: 46px; }
-  #title { top: 20%; font-size: 64px; }
   #low { bottom: 25.5vh; gap: 5px; } #low #next { min-height: 48px; min-width: 240px; padding: 4px 30px 6px; font-size: 23px; }
   #word { font-size: 17px; padding: 4px 14px 5px; }
 }
