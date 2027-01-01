@@ -153,7 +153,7 @@ more of what they like.
 
 ## It stays fresh: shapes, sizes and colours come as you play
 
-Each pane brings its own colour of glass into the rooms, and most bring a new shape or a new way to hang. Each new place has shapes, sizes and colours of its
+Most panes bring a colour of glass, a new shape or a new way to hang into the rooms. Each new place has shapes, sizes and colours of its
 own.
 
 ## Automation takes over what the hand was doing

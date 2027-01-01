@@ -106,7 +106,7 @@ buys something, and the player chooses between going wide, for something new, an
 | Pane | Where | What it does | First part | Second | Third |
 |---|---|---|---|---|---|
 | **More hooks** | the middle | More glass hangs in each room | 2 pieces more | 4 | 6 |
-| **Pegs** | petal | Iron pegs in the wall. One goes off when glass touches it, with a small bang that breaks thin glass close by and cracks more | 3 pegs | up to 6 | a wider bang |
+| **Pegs** | petal | Iron pegs in the wall. One goes off when glass touches it, with a small bang that breaks thin glass close by and cracks more | up to 3 pegs | up to 6 | a wider bang |
 | **Steady arm** | petal | Hold to keep swinging the hammer | a blow every 0.3 s | 0.2 s | 0.12 s |
 | **Fireball** | petal | A bolt that parts every rope in a small circle, round the place it is aimed at | 60 units | 90 | 120 |
 | **Big glass** | petal | Thick glass hangs in the rooms | jars and demijohns | more of them, bricks too, and a piece more | the giant still in every room, and 2 pieces more |
@@ -131,7 +131,7 @@ buys something, and the player chooses between going wide, for something new, an
 
 ### More to smash with every pane
 
-**Each pane that is begun also lets something new into the rooms:** its own colour, and a new way to hang glass, a new kind of it, or both. The next
+**Each pane that is begun also lets something new into the rooms:** a new way to hang glass, a new kind of it, or both, and most bring a colour. The next
 room is certain to have the newcomers of the pane that was begun last. Where two new ways to hang wait, one of them comes in
 the room after. A small room that has to show one may make do with a single peg. Nothing announces it.
 
@@ -179,8 +179,8 @@ They are data on Hanging and Breaking, like those there now. One that needs a ru
 exception made on purpose: its one field, `snaps`, is for any glass made of joined parts. So is the nest, whose field `holds` is for any glass that
 stands whole inside another.
 
-**Colours come with the panes too.** A new game has three plain ones: pale sea blue, bottle green and straw. Each pane that is begun adds its own, on two
-pieces in the next room, so the rooms go from plain bottles to jewels as the window fills.
+**Colours come with the panes too.** A new game has three plain ones: pale sea blue, bottle green and straw. The eleven panes
+share eight more. A pane that is begun adds its colour, unless it is there already, on two pieces in the next room, so the rooms go from plain bottles to jewels as the window fills.
 
 - Neighbours never have the same colour, and none hangs twice while another that the player has could hang there.
 - The big one never hangs in a plain colour.
