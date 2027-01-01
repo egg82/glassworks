@@ -18,8 +18,8 @@ round window in its back wall. It's a one-person project, made mostly with Claud
 - **Hammer the rest.** Click in the lower part of the room to swing at whatever reached the floor.
 - **Watch it pile up.** When the run is over, the broken glass flies to a heap beside the furnace. That heap is what you spend.
 - **Fill the window.** Between runs, click the window to go there. Each pane fills in three parts, and every part changes how you smash: iron pegs that go off when
-  glass touches them, a fireball, a strip of spikes, jars full of steel balls. Each pane also brings its own colour of glass into
-  the rooms, and often a new shape or a new way to hang it.
+  glass touches them, a fireball, a strip of spikes, jars full of steel balls. Most panes also bring a new colour of glass into
+  the rooms, a new shape, or a new way to hang it.
 
 A run is over when all the glass is broken or the fire has burnt out. The Stop button or the space bar ends it sooner. Next room
 starts another.
