@@ -49,12 +49,12 @@ shockwave was kept. One that isn't fun is dropped and not mended, and its openin
 Every load of glass falls fast out of the dark and is caught by its ropes, the first load of a run and the second helping alike. **It is real:** the
 glass falls, pulls its rope tight, bounces a little and swings by the same rules as everything else in the room.
 
-- **It is rope and not rubber.** The bounce is short and stiff, and most of what is seen is a little swing to the side that dies away. Something giant
-  comes last, with a groan of the beam and a little dust.
+- **It is rope and not rubber.** The bounce is short and stiff, and most of what is seen is a little swing to the side that dies away. A piece with
+  space around it swings about its own width, and a crowded one less. Something giant comes last, with a groan of the beam and a little dust.
 - **Nothing can be harmed for about the first second.** No glass cracks or breaks, no joint snaps, no snowflake goes off, and the pegs are still in
   the wall. So a nest or an hourglass arrives whole. After that all is as always, and what still swings is too slow to break anything.
 - **It costs no time.** The first rope can be burnt as soon as the glass is caught. A press before that skips to the room at rest, and the clock waits for it.
-- With reduced motion the glass is let down without a bounce or a swing.
+- With reduced motion the glass is simply there, as it hangs at rest.
 
 ## The last pane
 
