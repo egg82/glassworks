@@ -1,6 +1,6 @@
 /** Handwriting, one pen stroke after another. A letter stands on the line at 0 and is about 50 high, or 100 with its stem. */
 const LETTERS: Record<string, readonly [wide: number, strokes: string]> = {
-  ' ': [24, ''], '.': [16, 'M4 -4 L7 -1'], '+': [50, 'M22 -46 L19 -4 M2 -24 L40 -27'],
+  ' ': [24, ''], '.': [16, 'M4 -4 L7 -1'], '+': [50, 'M22 -46 L19 -4 M2 -24 L40 -27'], '^': [40, 'M3 2 L21 -40 L36 0'],
   B: [60, 'M10 -92 C8 -60 8 -30 6 0 M0 -86 C30 -106 54 -88 44 -68 C38 -54 20 -52 12 -52 C44 -56 60 -34 45 -12 C34 3 12 2 2 -4'],
   P: [54, 'M10 -92 C8 -60 8 -30 6 0 M0 -84 C30 -108 58 -88 48 -64 C42 -48 22 -44 10 -46'],
   a: [50, 'M38 -40 C30 -52 4 -50 4 -22 C4 4 28 4 38 -20 M40 -48 C37 -30 34 -2 47 -3'],

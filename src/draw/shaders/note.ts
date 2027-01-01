@@ -15,6 +15,6 @@ void main(){
   float a=sheet(L,.8),shade=sheet(L-vec2(-.05,.05),7.)*.6;float curl=smoothstep(.45,1.,L.y);
   vec3 at=vec3(P,${f(WALL_Z + 6)}),N=normalize(vec3((fbm(L*3.)-.5)*.5-.06*L.x,(fbm(L*3.+5.)-.5)*.5+curl*.55,1.));
   vec3 al=vec3(.27,.235,.175)*(.72+.5*fbm(L*2.6+2.))*(1.-.25*curl)*mix(.7,1.,smoothstep(1.,.86,max(abs(L.x),abs(L.y))));
-  al*=mix(vec3(1),vec3(.10,.085,.09),texture(ink,L*.5+.5).a*step(max(abs(L.x),abs(L.y)),1.));
+  al*=mix(vec3(1),vec3(.10,.085,.09),texture(ink,L*.5+.5,-.7).a*step(max(abs(L.x),abs(L.y)),1.));
   float nail=length((L-vec2(0,-.88))*vec2(${f(NOTE.width / 2)},${f(NOTE.height / 2)}));al=mix(al,vec3(.05),smoothstep(4.5,3.,nail));
   o=vec4(al*lightOn(at,N,.3)*a,max(a,shade));}`;
