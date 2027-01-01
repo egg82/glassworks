@@ -11,8 +11,10 @@ export function snap(voices: Voices, count: number, pan: number): void {
   voices.hiss(.01, .5, .05, 900, .6, 'bandpass', .03);
 }
 
-export function hit(voices: Voices, pan: number): void {
-  voices.play('thud', .5, jitter(.12), pan);
+/** The hammer meets glass. A bigger head than the plain one lands deeper: borrowed from thick glass coming down. */
+export function hit(voices: Voices, pan: number, head: number): void {
+  const heavy = head > 1;
+  voices.play('thud', heavy ? .65 : .5, (heavy ? .62 : 1) * jitter(.12), pan);
 }
 
 /** A peg going off: a short dull bang, quieter than any break, so that the glass it breaks is what is heard. */

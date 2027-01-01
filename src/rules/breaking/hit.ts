@@ -15,7 +15,7 @@ export function hit(world: World, g: Glass, blow: Blow): boolean {
   const { scale, stands, snaps, goesOff, notGlass } = GLASS[g.kind], hard = blow.speed >= g.toughness * CRACKS_FROM;
   const marked = stands === undefined ? hard : WEARS.some(by => by === blow.by) || (hard && WEARS_IF_HARD.some(by => by === blow.by));
   if (notGlass || g.going || (g.spared > 0 && blow.speed <= g.struck) || !marked) return false;
-  if (stands !== undefined) g.stood = (g.stood ?? 0) + 1;
+  if (stands !== undefined) g.stood = Math.min(stands + 1, (g.stood ?? 0) + (blow.by === 'hammer' ? world.kit.wears : 1));
   const force = stands === undefined ? blow.speed / g.toughness : CRACKS_FROM + (1 - CRACKS_FROM) * g.stood! / (stands + 1);
   const goes = (stands === undefined ? force >= 1 || !!goesOff : g.stood! > stands) && !(snaps && !BREAKS_JOINED.some(by => by === blow.by) && world.joints.some(j => j.a.on === g || j.b.on === g));
   const dx = (blow.x - g.x) / scale, dy = (blow.y - g.y) / scale, c = Math.cos(g.a), s = Math.sin(g.a);

@@ -11,6 +11,9 @@ const MOST_WAVES = 4;
 /** The room slows when this many hung pieces have gone in one chain, and for how many seconds. Parts and debris don't count. */
 const SLOW_AT = 5, SLOW_FOR = 0.42;
 
+/** How far a blow of the hammer throws the picture, and the seconds it freezes the room, with the plain head and with a bigger one. */
+const BLOW = { plain: { throws: 1.8, freezes: 0.02 }, heavy: { throws: 3.4, freezes: 0.035 } } as const;
+
 /** What a hard hit does to the picture itself: a moment's freeze, a shake, a small lurch toward the player and a ripple. A long chain slows the room. */
 export class Jolt {
   /** Seconds the room still stands frozen. */
@@ -26,11 +29,13 @@ export class Jolt {
   private lurch = 0;
   private waves: Wave[] = [];
 
-  hear(events: RuleEvent[]): void {
+  /** `head` is how big the hammer's head is, from the kit. */
+  hear(events: RuleEvent[], head: number): void {
+    const { throws, freezes } = head > 1 ? BLOW.heavy : BLOW.plain;
     for (const e of events) {
       if (e.type === 'swung' && e.struck.length) {
-        this.throw(1.8, 11);
-        this.frozen = Math.max(this.frozen, 0.02);
+        this.throw(throws, 11);
+        this.frozen = Math.max(this.frozen, freezes);
       } else if (e.type === 'land') this.throw(4.9 * Math.min(1, e.speed / 1900), 11);
       else if (e.type === 'shattered') {
         // a snowflake is too small to move the picture: a shake says that something heavy came down

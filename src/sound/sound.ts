@@ -45,9 +45,10 @@ export class Sound {
 
   get muted(): boolean { return this.voices.muted; }
 
-  hear(events: RuleEvent[]): void {
+  /** `head` is how big the hammer's head is, from the kit. */
+  hear(events: RuleEvent[], head = 1): void {
     for (const event of events) {
-      this.one(event);
+      this.one(event, head);
       if (event.type === 'helped') ropesRun(this.voices, .7, true);
       if (event.type === 'caught') arrives(this.voices);
       if (event.type === 'rocketUp' || event.type === 'rocketBurst') this.rocket(event.type === 'rocketUp', panAt(event.rocket.x));
@@ -95,14 +96,14 @@ export class Sound {
     this.steel = steel.left > 0;
   }
 
-  private one(event: RuleEvent): void {
+  private one(event: RuleEvent, head: number): void {
     const voices = this.voices;
     switch (event.type) {
       case 'parted':
         if (event.burnt) this.snapped(event.x);
         break;
       case 'swung':
-        if (event.struck.length) hit(voices, panAt(event.x));
+        if (event.struck.length) hit(voices, panAt(event.x), head);
         else swish(voices);
         break;
       case 'cracked':
