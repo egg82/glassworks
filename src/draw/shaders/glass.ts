@@ -47,32 +47,38 @@ const colour = (c: readonly number[]) => `vec3(${c.map(v => v.toFixed(3)).join()
 /** The colours glass comes in, by number. */
 export const TINT = `const vec3 TINTS[${COLOURS.length}]=vec3[](${COLOURS.map(c => colour(c.glass)).join()});vec3 tintOf(float h){return TINTS[int(h+.5)];}`;
 
-/** What glass does with light: how it bends, colours and mirrors. */
+/** What glass does with light, for a program that has a place `l` in the glass and its look `K`: how it colours and mirrors. */
+export const CARRIES = `${TINT}
+vec3 soaks(){vec3 c=tintOf(K.x);c=mix(c,c.gbr,.07*(h1(vec2(K.w,3.))-.3));return -log(clamp(c,.02,.97));}
+// Light carried inside the glass, coloured by it. It goes in on the side that faces a light and pools on the far side, and some
+// comes from everywhere. edge: 0 where the glass is seen flat on, 1 where it turns away. sol: 0 a thin wall, 1 solid glass.
+// far, near, all: the light on its far side, on this side, and from everywhere.
+vec3 carries(vec3 s,float g,float edge,float sol,vec3 far,vec3 near,vec3 all){
+  return exp(-s*(.5+g/60.))*(far*(.07+.65*pow(edge,1.4))*(.35+.65*sol)+near*(.04+.14*sol))
+    +exp(-s*(.95+g/60.))*all*(.045+.33*pow(edge,1.3)+.20*sol)*(.45+1.1*ns(l*vec2(.03,.05)+K.w));}
+vec3 carried(vec3 s,float g,float edge,float sol,vec3 at,vec3 N){return carries(s,g,edge,sol,lightOn(at,vec3(-N.xy,N.z*.35),1.),lightOn(at,N,1.),lightAround(at));}
+vec2 slope(vec3 L){vec3 H=normalize(L+vec3(0,0,1));return H.xy/max(H.z,.15);} // which way the glass must face to mirror a light
+// How bright the barred window is in a mirror, this far from its middle.
+float panes(vec2 w){w.x+=w.y*.10;vec2 s=smoothstep(vec2(.15,.27),vec2(.125,.24),abs(w));float bars=smoothstep(.006,.016,abs(w.x))*smoothstep(.006,.018,abs(fract(w.y/.16+.5)-.5)*.16);return s.x*s.y*(.25+.75*bars);}
+// The furnace arch and the air, mirrored by glass that leans this way.
+vec3 arch(vec3 at,vec2 a,float run){float p;vec3 L=toLight(uFire,at,uFireTint.a,p);vec2 w=a-slope(L);w.y+=run*.5;return uFireTint.rgb*p*2.6*exp(-dot(w*vec2(3.2,1.7),w*vec2(3.2,1.7)))+uAir.rgb*1.1*max(0.,.6-a.y);}
+// The first few flames, mirrored the same way.
+vec3 flames(vec3 at,vec2 a,int many){
+  vec3 c=vec3(0);for(int i=0;i<many;i++){if(uFlame[i].w<=0.)break;float p;vec3 L=toLight(uFlame[i],at,uFlameTint.a,p);vec2 w=a-slope(L);c+=uFlameTint.rgb*p*(6.*exp(-dot(w,w)*90.)+.7*exp(-dot(w,w)*7.));}
+  return c;}
+// The room's own lights, mirrored: the barred window, the furnace arch, and every flame.
+vec3 mirror(vec3 at,vec3 N,float run){vec2 a=N.xy/max(N.z,.10);float p;vec3 L=toLight(uDay,at,uDayTint.a,p);return uDayTint.rgb*1.5*p*5.4*panes(a-slope(L)+vec2(0,run))+arch(at,a,run)+flames(at,a,${MOST_FLAMES});}
+`;
+
+/** The same for a picture of glass, and how it bends what is behind it. */
 export const OPTICS = `
 in vec2 l,P;flat in vec4 K;in vec2 X;flat in vec2 turn;flat in float sc;uniform sampler2D F,S;out vec4 o; // K: colour, kind, how warm, seed
 vec4 prof(float y){return texture(F,vec2((y+110.)/220.,(K.y+.5)/${KIND_NAMES.length}.));}
-${TINT}
 // How far inside its broken edge a snapped piece is here. The edge has teeth, and they are small where the glass was narrow. Wood comes off clean.
 float fromEnd(float end,float side){if(abs(end)>500.)return 99.;vec4 p=prof(end+side);float a=p.w>${f(CUT.wood - 0.5)}?.01:min(9.,p.x*.35),t=l.x/max(a*.9,1.)+K.w;return (l.y-end)*side-a*mix(h1(vec2(floor(t),7.)),h1(vec2(floor(t)+1.,7.)),fract(t));}
 float fromBreak(){return min(fromEnd(X.x,1.),fromEnd(X.y,-1.));}
-vec3 soaks(){vec3 c=tintOf(K.x);c=mix(c,c.gbr,.07*(h1(vec2(K.w,3.))-.3));return -log(clamp(c,.02,.97));}
 vec3 behind(vec2 d,float split,float blur){vec2 u=gl_FragCoord.xy/uPicture.xy,k=vec2(d.x,-d.y)*uPicture.z/uPicture.xy;return vec3(textureLod(S,u+k*(1.-split),blur).r,textureLod(S,u+k,blur).g,textureLod(S,u+k*(1.+split),blur).b);}
-// Light carried inside the glass, coloured by it. It goes in on the side that faces a light and pools on the far side, and some
-// comes from everywhere. edge: 0 where the glass is seen flat on, 1 where it turns away. sol: 0 a thin wall, 1 solid glass.
-vec3 carried(vec3 s,float g,float edge,float sol,vec3 at,vec3 N){
-  vec3 far=lightOn(at,vec3(-N.xy,N.z*.35),1.),near=lightOn(at,N,1.);
-  return exp(-s*(.5+g/60.))*(far*(.07+.65*pow(edge,1.4))*(.35+.65*sol)+near*(.04+.14*sol))
-    +exp(-s*(.95+g/60.))*lightAround(at)*(.045+.33*pow(edge,1.3)+.20*sol)*(.45+1.1*ns(l*vec2(.03,.05)+K.w));}
-vec2 slope(vec3 L){vec3 H=normalize(L+vec3(0,0,1));return H.xy/max(H.z,.15);} // which way the glass must face to mirror a light
-// The room's own lights, mirrored: the barred window, the furnace arch, and every flame.
-vec3 mirror(vec3 at,vec3 N,float run){
-  vec2 a=N.xy/max(N.z,.10);float p;vec3 L=toLight(uDay,at,uDayTint.a,p);
-  vec2 w=a-slope(L);w.y+=run;w.x+=w.y*.10;vec2 s=smoothstep(vec2(.15,.27),vec2(.125,.24),abs(w));float bars=smoothstep(.006,.016,abs(w.x))*smoothstep(.006,.018,abs(fract(w.y/.16+.5)-.5)*.16);
-  vec3 c=uDayTint.rgb*1.5*p*5.4*s.x*s.y*(.25+.75*bars);
-  L=toLight(uFire,at,uFireTint.a,p);w=a-slope(L);w.y+=run*.5;c+=uFireTint.rgb*p*2.6*exp(-dot(w*vec2(3.2,1.7),w*vec2(3.2,1.7)));
-  for(int i=0;i<${MOST_FLAMES};i++){if(uFlame[i].w<=0.)break;L=toLight(uFlame[i],at,uFlameTint.a,p);w=a-slope(L);c+=uFlameTint.rgb*p*(6.*exp(-dot(w,w)*90.)+.7*exp(-dot(w,w)*7.));}
-  return c+uAir.rgb*1.1*max(0.,.6-a.y);}
-${STUFF}`;
+${CARRIES}${STUFF}`;
 
 export const GLASS_FRAGMENT = `${OPTICS}flat in float lit,walls;
 void main(){
