@@ -9,11 +9,11 @@ import type { Sparks } from './sparks.ts';
 
 interface Bead { x: number; y: number; vx: number; vy: number }
 /** What is left of a rope on one side of where it parted: beads on a string, from what it is tied to out to its loose end. */
-interface Tail { end: End; tied: boolean; beads: Bead[]; age: number; burnt: boolean; thick: boolean; lit: number }
+interface Tail { end: End; tied: boolean; beads: Bead[]; age: number; burnt: boolean; thick: boolean; lit: number; drawn: number }
 
 const BETWEEN = 20, PASSES = 7, LONGEST_STEP = 1 / 120, MOST = 90;
-/** A swept rope falls behind the heap by less than this from frame to frame. */
-const LAGS = 60;
+/** How fast the furnace draws in a rope on the floor at first, and how much faster each second. */
+const DRAWN = { from: 500, more: 6500 } as const;
 /** Seconds a loose end burns for, and how many beads the fire eats its way along. */
 const BURNS = 1.75, EATS = 4.5, EATS_PER_SECOND = 3.6;
 /** Seconds in which an end that has lost its place among the room's lights goes dark, or gains one. */
@@ -38,19 +38,19 @@ function beadsAlong(path: Point[]): Bead[] {
 /** The parted ropes. Their loose ends whip back, burn for a moment, and hang charred. Only for looks. */
 export class Tails {
   private all: Tail[] = [];
-  /** Where the back of the heap was, while a push is on. */
-  private swept: number | null = null;
 
   clear(): void { this.all = []; }
 
-  /** The heap takes along what lies on the floor and hangs from nothing, until it goes into the fire. `back` is null while there is no push. */
-  sweep(back: number | null): void {
-    const was = this.swept;
-    this.swept = back;
-    if (back === null || was === null) return;
-    const lies = (b: Bead) => b.y > FLOOR - 6 && b.x > was - LAGS;
-    for (const t of this.all) if (!t.tied) for (const b of t.beads) if (lies(b)) b.x = Math.max(b.x, back);
-    if (back >= PLAY.width) this.all = this.all.filter(t => t.tied || !t.beads.every(lies));
+  /** The furnace draws in what lies on the floor past `front` and hangs from nothing. With null, all that lies there is gone. */
+  pull(front: number | null, seconds: number): void {
+    const lies = (b: Bead) => b.y > FLOOR - 6;
+    if (front === null) this.all = this.all.filter(t => t.tied || !t.beads.some(lies));
+    else for (const t of this.all) {
+      if (t.tied || !t.beads.some(b => lies(b) && b.x > front)) continue;
+      t.drawn += seconds;
+      for (const b of t.beads) if (lies(b)) b.x = Math.min(PLAY.width + 90, b.x + (DRAWN.from + DRAWN.more * t.drawn) * seconds);
+    }
+    this.all = this.all.filter(t => t.tied || !t.beads.every(b => b.x >= PLAY.width + 90));
   }
 
   hear(events: RuleEvent[]): void {
@@ -71,7 +71,7 @@ export class Tails {
       b.vx = (((before.x - last.x) / long) * 420 + aside) * f;
       b.vy = ((before.y - last.y) / long) * 420 * f;
     });
-    this.all.push({ end, tied: true, beads, age: 0, burnt, thick: isThick(end.on), lit: burnt ? 1 : 0 });
+    this.all.push({ end, tied: true, beads, age: 0, burnt, thick: isThick(end.on), lit: burnt ? 1 : 0, drawn: 0 });
     if (this.all.length > MOST) this.all.shift();
   }
 

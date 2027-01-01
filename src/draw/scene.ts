@@ -19,8 +19,8 @@ import type { Stage } from './stage.ts';
 import { endsOf } from './vessels.ts';
 
 /** What is built into the room: the window's sky, the furnace's fire, and the brackets at the hammer's reach. `row` is what is left of each steel ball that stands in for a burner. */
-export function fittings(props: Props, furnace: number, lit = KIT.burners, burners = KIT.burners, row: readonly number[] | null = null, door = 1): void {
-  drawBurners(props, row ? 0 : lit, burners, row);
+export function fittings(props: Props, furnace: number, lit = KIT.burners, burners = KIT.burners, row: readonly number[] | null = null, door = 1, hot = 1): void {
+  drawBurners(props, row ? 0 : lit, burners, row, hot);
   props.sky();
   props.fire(furnace, door);
   for (const [wall, out] of [[0, -1], [PLAY.width, 1]] as const) {
@@ -30,8 +30,8 @@ export function fittings(props: Props, furnace: number, lit = KIT.burners, burne
   }
 }
 
-/** Small burners up the right wall, on a pipe from the furnace. They light from the bottom, and the next one glows as it comes back. */
-function drawBurners(props: Props, lit: number, burners: number, row: readonly number[] | null): void {
+/** Small burners up the right wall, on a pipe from the furnace. They light from the bottom, and the next one glows as it comes back. The sooner that is, the `hot`ter and higher they burn. */
+function drawBurners(props: Props, lit: number, burners: number, row: readonly number[] | null, hot: number): void {
   const { x, lowest, apart } = BURNERS, at = (i: number) => lowest - i * apart;
   props.bar(x + 26, lowest + 90, x + 26, at(burners - 1) + 14, 5, COLOUR.iron);
   for (let i = 0; i < burners; i++) {
@@ -42,7 +42,7 @@ function drawBurners(props: Props, lit: number, burners: number, row: readonly n
     props.disc(x, y + 11, 12, COLOUR.brass, 1);
     if (share >= 1) {
       props.glow(x, y - 8, 75, COLOUR.flame, 0.5);
-      props.flame(x, y + 8, 27, i * 2.3);
+      props.flame(x, y + 8, 27 * (0.45 + 0.55 * hot), i * 2.3);
     } else if (share > 0) props.glow(x, y + 6, 24 + 16 * share, [1, 0.26, 0.05], 0.4 + 1.1 * share);
   }
 }

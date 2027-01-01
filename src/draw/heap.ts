@@ -1,222 +1,184 @@
-import { BED, COLUMNS, EDGE, HEAP, PILE, SWEEP, underWall } from '../data/pile.ts';
-import { FLOOR, PLAY } from '../data/room.ts';
-import { heapAt, heapOf, slumpAt, stays, type Push } from '../rules/paying/sweep.ts';
-import type { World } from '../rules/world.ts';
-import { indexOf, placeOf, type Bed } from './bed.ts';
-import { Carried } from './carried.ts';
-import type { Pile } from './pile.ts';
-import { between, loose, Pour, STOPS } from './pour.ts';
-import { faded, type Shard } from './shards.ts';
-import type { Sparks } from './sparks.ts';
+import { COLOURS } from '../data/glass.ts';
+import { HEAP, HEAP_BED } from '../data/pile.ts';
+import { between, pick, roll, type Dice } from '../rules/random.ts';
+import type { Point } from '../rules/world.ts';
+import type { Goal } from './drift.ts';
+import { Batch, compile, into, target, use, type GL, type Program, type Target } from './gl.ts';
+import { put } from './pile.ts';
+import { GLASS_NAMES, SHARD_SIZES } from './shaders/glass.ts';
+import { HEAP_FRAGMENT, HEAP_VERTEX, LAY_FRAGMENT, layVertex } from './shaders/pile.ts';
+import { LIBRARY } from './shaders/library.ts';
+import type { Shard } from './shards.ts';
 import type { Vessels } from './vessels.ts';
 
-const { column } = PILE, { width } = PLAY;
-/** Where the pile ends on the left and on the right, past the sides of the play area. */
-const LEFT = BED.left, RIGHT = BED.left + BED.width;
-/** A push from the left end has caught up with the hand after this far. */
-const CATCHES_UP = 400;
-/** Where the heap's back is drawn for a hand here, in a push from the left end. */
-export const backFor = (at: number): number => at + LEFT * Math.max(0, 1 - at / CATCHES_UP);
-/** How fast the heap that is drawn can get to where the hand is, in play units a second. */
-const CATCHING = 2 * SWEEP.fastest;
-/** How tall a heap that was let go still stands, as a share of its height. */
-const SINKS = 0.65;
-/** How much of the heap one painted shard fills, and the most painted in one go. */
-const FILLED_BY = 220, AT_ONCE = 90;
-/** Shards that roll down a heap at its longest. */
-const ROLLING = 70;
-/** A heap goes into the fire in this many seconds, however fast the hand was. */
-const POURS = 0.5;
-/** A hand at the edge clears this far past it, so that no ragged glass is left there. */
-const PAST = 40;
-/** A shard painted into the heap reaches no further behind its back than this. */
-const REACHES = 110;
-/** The heap's back, at the hand: how high it stands there, and how steeply it rises. */
-const BACK = { foot: 25, steep: 2.2 } as const;
-/** A rolling shard is seen this faintly, so that it belongs to the heap under it. As `resting`, see `faded`. */
-const FAINT = 0.44;
+/** How fast it grows and shrinks to its size, as a share a second. */
+const GROWS = 16, SINKS = 8;
+/** How bright it is during a run, so that it isn't taken for glass that can be hit, and about how many seconds the change takes. */
+const IN_RUN = 0.4, CHANGES_IN = 0.3;
+/** A price slides off as so many shards, all of them on their way within so many seconds. One takes this long. */
+const SLIDES = { fewest: 24, most: 90, within: 0.14, lasts: [0.2, 0.32], to: 2450 } as const;
+/** Each layer is this much of the heap at its biggest. */
+const LAYER = 0.06;
+/** This share of its shards lets light through, and this share has a glint. Two of the first few always have one, so that even a small heap stands off the wall. */
+const CLEAR = 0.1, GLINTS = { share: 0.014, first: [5, 19] } as const;
+/** The colours of so many shards are remembered. */
+const REMEMBERS = 150;
 
-interface Roller { shard: Shard; along: number; pace: number; high: number }
+/** A shard of the heap. `out` is how far out of it the shard sticks, from 0 to 1. For `lit` see LAY_FRAGMENT. */
+interface Place extends Shard { out: number; lit: number }
+interface Slider { shard: Shard; from: number; high: number; gone: number; lasts: number }
 
-const sum = (all: Iterable<number>): number => { let t = 0; for (const v of all) t += v; return t; };
+/** How big a heap of so much glass is, from 0 to 1. It always grows, but less and less. */
+const shareOf = (glass: number): number => glass / (glass + HEAP.half);
+const sizeOf = (share: number) => ({ tall: HEAP.tallest * Math.sqrt(share), long: HEAP.longest * Math.sqrt(share), front: HEAP.front * Math.sqrt(share) });
 
-/** The heap of glass in front of the hand, and what falls from it into the furnace. It shapes the pile, and tells nobody what it is worth. */
+/** How far up it reaches at a place, and how far down over the floor. Both are 0 beside it. */
+function reachAt(x: number, share: number): readonly [up: number, down: number] {
+  const { tall, long, front } = sizeOf(share), along = (HEAP.right - x) / (long || 1), off = along < HEAP.peak ? 1 - along / HEAP.peak : (along - HEAP.peak) / (1 - HEAP.peak);
+  return along < 0 || along > 1 ? [0, 0] : [tall * (1 - off ** 1.4) * (0.93 + 0.07 * Math.sin(x * 0.045)), front * Math.sqrt(1 - (along * 2 - 1) ** 2)];
+}
+
+/** A piece of broken glass like any on the heap. */
+export function scrap(dice: Dice, hue: number): Shard {
+  const corners = 3 + Math.floor(roll(dice) * 3), size = 15 + 30 * roll(dice) ** 1.6, flat = between(dice, 0.3, 0.8), first = roll(dice) * 6.3;
+  const outline = Array.from({ length: corners }, (_, i) => first + ((i + between(dice, -0.3, 0.3)) * Math.PI * 2) / corners).map((a): Point => [Math.cos(a) * size, Math.sin(a) * size * flat]);
+  return {
+    glass: { id: Math.floor(roll(dice) * 9999), kind: 'brick', hue }, outline, middle: [0, 0], x: 0, y: 0, vx: 0, vy: 0, turn: between(dice, 0, 6.3), spin: between(dice, -1, 1), axis: between(dice, 0, 6.3),
+    tilt: between(dice, -0.9, 0.9), tumble: between(dice, 0.5, 1), wait: 0, resting: 0, flown: 9, near: 0.8, nearing: 0, lane: 0, sunk: 0, lies: [0, 0], laid: false,
+  };
+}
+
+/** The glass there is to spend, as a heap against the back wall. Its shards are kept from the innermost to the outermost, so that it grows and shrinks by whole shards. */
 export class Heap {
-  readonly carried: Carried;
-  private pour: Pour;
-  private bed: Bed;
-  private pile: Pile;
+  private places: Place[] = [];
+  private dice: Dice = { state: 15984 };
+  /** Colours of the glass that came last. Until any has come, it is a fair mix. */
+  private hues: number[] = COLOURS.map((_, i) => i);
+  /** The glass it is seen to be, or null before the first frame, and all that will be on it once what is on its way has come. */
+  private shown: number | null = null;
+  private whole = 0;
+  private wanted = 0;
+  /** How many of its shards are painted, and whether one of them has changed since. */
+  private many = 0;
+  private stale = false;
+  private bright = 1;
+  private sliders: Slider[] = [];
+  /** How much brighter the furnace burns for the glass that has just gone in, from 0 to 1. */
+  burns = 0;
+  private bed: Target;
+  private batch: Batch;
+  private lay: Program;
+  private light: Program;
+  private nothing: WebGLVertexArrayObject;
   private profiles: WebGLTexture;
   private calm: () => boolean;
-  /** How high the painted glass reaches in each column. */
-  private filled = new Float32Array(COLUMNS + 2 * EDGE);
-  /** Where the hand and the heap's front were when it was last drawn. */
-  private was = { at: 0, front: 0 };
-  /** The push that is drawn, until the heap has got as far as the hand did, and whether the hand has let go. */
-  private push: Push | null = null;
-  private left = false;
-  /** How much glass lay past the left side of the play area when the push began there. The heap is drawn with it. */
-  private beside = 0;
-  private slump: { from: Float32Array; to: Float32Array; lo: number; hi: number; part: number } | null = null;
-  private rollers: Roller[] = [];
-  /** Shards that lie in the pile by now, and fade over their likeness there. */
-  private dimming: Shard[] = [];
+  private gl: GL;
 
-  constructor(bed: Bed, pile: Pile, profiles: WebGLTexture, sparks: Sparks) {
-    this.bed = bed;
-    this.pile = pile;
+  constructor(gl: GL, profiles: WebGLTexture, calm: () => boolean) {
+    this.gl = gl;
     this.profiles = profiles;
-    this.pour = new Pour(pile, sparks);
-    this.calm = sparks.calm;
-    this.carried = new Carried(sparks.calm);
+    this.calm = calm;
+    this.lay = compile(gl, LIBRARY, layVertex(HEAP_BED), LAY_FRAGMENT, GLASS_NAMES);
+    this.light = compile(gl, LIBRARY, HEAP_VERTEX, HEAP_FRAGMENT);
+    this.bed = target(gl, HEAP_BED.width, HEAP_BED.height, [gl.RGBA8, gl.RGBA8]);
+    this.batch = new Batch(gl, SHARD_SIZES, HEAP.shards * 36);
+    this.nothing = gl.createVertexArray();
+    for (let i = 0; i < HEAP.shards; i++) this.places.push(this.placed(i));
   }
 
-  /** How much brighter the furnace burns for the glass that has just gone in, from 0 to 1. */
-  get flare(): number { return this.pour.flare; }
-
-  begin(push: Push): void {
-    const { bed } = this, at = push.from ? push.at : LEFT;
-    if (this.push) this.arrive(this.push);
-    if (this.slump) this.sink(1);
-    this.push = push;
-    this.left = false;
-    this.was = { at, front: at };
-    this.beside = push.from ? 0 : sum(bed.all.subarray(0, EDGE)) * column;
-    this.pour.begin();
-    this.filled.set(bed.all);
-    this.carried.begin(at);
-  }
-
-  /** Where the back of the heap is drawn, or null once no push is. */
-  get back(): number | null { return this.push && this.was.at; }
-
-  /** The hand has let go. What is left runs out flat once the heap has got there. */
-  letGo(): void { this.left = true; }
-
-  /** Draws the heap where the hand is, save that it catches up from the wall on the left, and takes its time to go into the fire. */
-  private chase(push: Push, seconds: number, world: World): void {
-    const { was, left } = this, edge = width - this.size(push).long, last = push.at < width ? push.at : STOPS;
-    const to = left || push.from ? last : last - push.at + backFor(push.at), pours = was.at >= edge;
-    const at = Math.min(to, was.at + (pours ? (STOPS - edge) / POURS : CATCHING) * seconds, pours ? RIGHT : edge);
-    this.follow(push, at);
-    const part = (at - edge) / (STOPS - edge);
-    this.pour.from(push, this.was, part, this.bed, seconds);
-    this.carried.push(world, { at, front: this.was.front, part }, this.bed, seconds);
-    if (left && at === to) this.arrive(push);
-  }
-
-  private arrive(push: Push): void {
-    this.follow(push, push.at < width ? push.at : STOPS);
-    this.push = null;
-    this.carried.stay();
-    this.settle(push);
-  }
-
-  private size(push: Push): { tall: number; long: number } { return heapOf(push.glass + this.beside); }
-
-  private follow(push: Push, at: number): void {
-    const { bed: { all }, filled, was } = this, { tall: full, long: whole } = this.size(push), read = push.next < COLUMNS ? (push.next - 1) * column : RIGHT;
-    const front = Math.max(at, Math.min(read, at + whole)), long = front < RIGHT ? front - at : whole;
-    const edge = width - whole, tall = full * Math.sqrt(1 - Math.max(0, at - edge) / (STOPS - edge));
-    const by = Math.round(at) - Math.round(was.at), moved = was.front + by, before = filled.slice(), ahead = all[Math.min(all.length - 1, Math.ceil(indexOf(front)) + 1)]!;
-    if (at === was.at && front === was.front) return;
-    // what has come down behind the heap since it went by stays there
-    for (let i = Math.max(0, Math.ceil(indexOf(was.at))); i < all.length && placeOf(i) <= front; i++) {
-      const x = placeOf(i), u = (x - at) / (long || 1);
-      all[i] = x < at || at >= STOPS ? 0 : Math.min(underWall(x), Math.max(Math.min(tall * heapAt(u), BACK.foot + (x - at) * BACK.steep), ahead * u * u));
-      filled[i] = Math.min(all[i]!, x < moved ? before[Math.max(0, Math.round(indexOf(x - by)))]! : before[i]!);
+  /** A shard in the layer that the heap has grown by when it has so many. */
+  private placed(i: number): Place {
+    const { dice } = this, glints = (GLINTS.first as readonly number[]).includes(i) || roll(dice) < GLINTS.share, clear = roll(dice) < CLEAR, deep = roll(dice), share = (i + 1) / HEAP.shards, { long, tall, front } = sizeOf(share), shard = scrap(dice, pick(dice, this.hues));
+    for (let tries = 0; tries < 400; tries++) {
+      const x = HEAP.right - long * roll(dice), [up, down] = reachAt(x, share), [was, below] = reachAt(x, Math.max(0, share - LAYER)), y = between(dice, -tall, front);
+      if (y < -up || y > down) continue;
+      Object.assign(shard, { x, y: HEAP.foot + y });
+      if (y < -was || y > below) break;
     }
-    this.pile.plough(this.bed, { bare: Math.max(push.from || LEFT - PAST, was.at - REACHES), at: at < STOPS ? at : RIGHT + PAST, moved, by, end: front });
-    this.fill(at, front, this.calm() || at >= STOPS ? 0 : by * 0.12);
-    this.roll(at, front - at, by);
-    this.was = { at, front };
+    return { ...shard, out: glints ? 1 : clear ? 0.9 : deep * 0.9, lit: glints ? 1.5 : clear ? 1.25 : 0.12 + 0.8 * deep ** 1.5 };
   }
 
-  /** What hasn't gone into the fire runs out flat, down to the pile ahead of it. */
-  private settle(push: Push): void {
-    const { bed: { all }, was: { at, front } } = this, { tall, long } = this.size(push), left = push.glass * stays(push) + this.beside;
-    if (push.at >= width) this.rollers = [];
-    this.pile.lay(this.rollers.map(r => r.shard), this.bed, this.profiles);
-    this.dimming.push(...this.rollers.map(r => r.shard));
-    this.rollers = [];
-    if (push.at >= width || !left) return;
-    const lo = Math.max(LEFT, at - HEAP.back), hi = Math.min(RIGHT, at + long * HEAP.runs), ahead = all[Math.min(all.length - 1, Math.ceil(indexOf(front)) + 1)]!;
-    const shape = Array.from(all, (_, i) => (placeOf(i) >= lo && placeOf(i) <= hi ? slumpAt(push, placeOf(i)) : 0)), high = Math.min(tall * SINKS, left / (sum(shape) * column));
-    const to = all.map((d, i) => {
-      const x = placeOf(i), u = (x - at) / (front - at || 1);
-      return Math.min(underWall(x), Math.max(u > 0 && u <= 1 ? ahead * u * u : d, high * shape[i]!));
+  /** Where the next piece comes down on it. */
+  get top(): readonly [number, number] {
+    const { tall, long } = sizeOf(shareOf(this.whole));
+    return [HEAP.right - long * HEAP.peak, HEAP.foot - tall * 0.7];
+  }
+
+  /** A place on it, as it will be, for a shard to go to. */
+  somewhere(): Goal {
+    const slot = Math.floor(Math.random() ** 0.6 * Math.max(1, Math.round(HEAP.shards * shareOf(this.whole)))), { x, y } = this.places[slot]!;
+    return { x, y, slot };
+  }
+
+  /** Glass of this colour has come down in that place. */
+  land(slot: number, hue: number): void {
+    this.places[slot]!.glass = { ...this.places[slot]!.glass, hue };
+    this.stale ||= slot < this.many;
+    this.hues = [...this.hues.slice(1 - REMEMBERS), hue];
+  }
+
+  /** `whole` is all the glass there is to spend, and `coming` how much of it is still on its way. */
+  advance(seconds: number, whole: number, coming: number, inRun: boolean): void {
+    const wanted = whole - coming, calm = this.calm();
+    if (this.shown === null) this.shown = wanted;
+    else if (wanted < this.wanted && !calm) this.spend(this.wanted, wanted);
+    Object.assign(this, { whole, wanted });
+    this.shown += (wanted - this.shown) * (1 - Math.exp(-seconds * (wanted > this.shown ? GROWS : SINKS)));
+    if (Math.abs(wanted - this.shown) < 0.2) this.shown = wanted;
+    this.bright += ((inRun ? IN_RUN : 1) - this.bright) * (calm ? 1 : 1 - Math.exp(-seconds / CHANGES_IN));
+    this.burns *= Math.exp(-seconds * 5);
+    this.slide(seconds);
+  }
+
+  /** So much of it goes into the fire, from the outside of the heap. */
+  private spend(from: number, to: number): void {
+    const last = Math.round(HEAP.shards * shareOf(from)), first = Math.round(HEAP.shards * shareOf(to)), many = Math.max(SLIDES.fewest, Math.min(SLIDES.most, last - first)), lowest = Math.max(0, Math.min(first, last - many * 2));
+    for (let i = 0; i < many; i++) {
+      const place = this.places[lowest + Math.floor(Math.random() * (last - lowest))]!;
+      this.sliders.push({ shard: { ...place }, from: place.x, high: HEAP.foot - place.y, gone: -SLIDES.within * (i / many), lasts: SLIDES.lasts[0] + Math.random() * (SLIDES.lasts[1] - SLIDES.lasts[0]) });
+    }
+  }
+
+  private slide(seconds: number): void {
+    this.sliders = this.sliders.filter(d => {
+      const { shard: s, from, high } = d, u = Math.max(0, Math.min(1, (d.gone += seconds) / d.lasts)), was = s.x, x = from + (SLIDES.to - from) * u ** 1.6;
+      const slope = reachAt(x, shareOf(this.whole))[0] + 6;
+      s.x = x;
+      // down the slope, and out over the floor
+      s.y = HEAP.foot - high - (slope - high) * Math.min(1, u * 2.5) + 26 * u - 14 * Math.abs(Math.sin(u * 9));
+      s.turn += s.spin * (x - was) * 0.03;
+      s.tilt += s.tumble * (x - was) * 0.03;
+      if (u === 1) this.burns = Math.min(0.5, this.burns + 0.03);
+      return u < 1;
     });
-    this.slump = { from: all.slice(), to, lo, hi, part: 0 };
   }
 
-  private sink(by: number): void {
-    const s = this.slump!, { all } = this.bed, part = (s.part = Math.min(1, s.part + by)), eased = 1 - (1 - part) ** 2;
-    for (let i = Math.ceil(indexOf(s.lo)); i < all.length && placeOf(i) <= s.hi; i++) {
-      all[i] = s.from[i]! + (s.to[i]! - s.from[i]!) * eased;
-      this.filled[i] = Math.min(this.filled[i]!, all[i]!);
+  /** Paints it anew if it has changed. It leaves its own target bound. */
+  paint(): void {
+    const { gl, places } = this, many = Math.min(HEAP.shards, Math.ceil(HEAP.shards * shareOf(this.shown ?? 0)));
+    if (many === this.many && !this.stale) return;
+    this.many = many;
+    this.stale = false;
+    into(gl, this.bed);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    for (const s of places.slice(0, many).sort((a, b) => a.out - b.out)) {
+      put(this.batch, s, s.outline.map(([x, y]): Point => [x * 1.12, y * 1.12]), s.middle, s.x, s.y + 4, s.near, 1);
+      put(this.batch, s, s.outline, s.middle, s.x, s.y, s.near, 0, s.lit);
     }
-    this.pile.plough(this.bed, { bare: s.lo, at: s.lo, moved: s.lo, by: 0, end: s.hi });
-    this.fill(s.lo, s.hi, 0);
-    if (part === 1) this.slump = null;
+    this.batch.flush(this.lay, { F: this.profiles });
   }
 
-  /** Paints glass wherever the heap has grown past what was painted there, and `more` of it anywhere near its top. */
-  private fill(lo: number, hi: number, more: number): void {
-    const { bed: { all: depths }, filled, pile } = this, first = Math.ceil(indexOf(lo)), last = Math.min(depths.length - 1, Math.floor(indexOf(hi)));
-    const gaps: number[] = [], out: Shard[] = [];
-    let all = 0;
-    for (let i = first; i <= last; i++) gaps.push(all += Math.max(0, depths[i]! - filled[i]!) * column);
-    const wanted = all / FILLED_BY, many = Math.min(AT_ONCE, Math.ceil(wanted)), enough = wanted ? Math.min(1, many / wanted) : 0;
-    for (let n = 0; n < many; n++) {
-      const at = Math.random() * all, i = first + gaps.findIndex(g => g >= at);
-      this.paint(out, placeOf(i) + between(-8, 8), between(filled[i]!, depths[i]!));
-    }
-    for (let i = first; i <= last; i++) filled[i]! += Math.max(0, depths[i]! - filled[i]!) * enough;
-    for (let n = Math.min(AT_ONCE, more); n > 0; n--) {
-      const x = between(lo, hi);
-      this.paint(out, x, this.bed.at(x) * between(0.3, 1));
-    }
-    pile.lay(out, this.bed, this.profiles);
+  /** In the room it is part of what lies behind the glass. Between runs it is drawn once more, `sharp`. */
+  draw(sharp: boolean): void {
+    const { gl, bed, bright } = this, share = shareOf(this.shown ?? 0), { tall, long } = sizeOf(share), show = sharp ? Math.max(0, (bright - IN_RUN) / (1 - IN_RUN)) : 1;
+    if (!this.many || !show) return;
+    use(gl, this.light, { A: bed.textures[0]!, B: bed.textures[1]!, uSize: [tall, long], uDim: bright, uShow: show });
+    gl.bindVertexArray(this.nothing);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.disable(gl.BLEND);
   }
 
-  private paint(out: Shard[], x: number, height: number): void {
-    const like = this.pile.some();
-    if (like && x > LEFT && x < RIGHT) out.push({ ...like, x, y: FLOOR - height + like.sunk * 0.8, turn: between(0, 6.3), tilt: between(-0.85, 0.85), axis: between(0, 6.3) });
-  }
-
-  /** Glass rolls over the top of the heap and down its front, as far as the heap moves. With reduced motion none does. */
-  private roll(at: number, long: number, by: number): void {
-    const many = this.calm() ? 0 : Math.round((ROLLING * long) / HEAP.longest);
-    while (this.rollers.length < many) {
-      const shard = loose(this.pile);
-      if (!shard) break;
-      this.rollers.push({ shard, along: Math.random(), pace: between(0.4, 1.3), high: 1 - Math.random() ** 1.5 * 0.8 });
-      Object.assign(shard, { laid: true, resting: FAINT });
-    }
-    this.rollers.length = Math.min(many, this.rollers.length);
-    for (const r of this.rollers) {
-      const { shard: s } = r;
-      r.along += (by * r.pace) / (long || 1);
-      if (r.along > 1) r.along = between(0, 0.3);
-      s.x = at + r.along * long;
-      s.y = FLOOR - this.bed.at(s.x) * r.high + s.sunk * 0.3;
-      s.turn += s.spin * by * 0.03;
-      s.tilt += s.tumble * by * 0.04;
-      s.near = Math.min(1, 0.3 + r.along * 6, 0.3 + (1 - r.along) * 6);
-    }
-  }
-
-  advance(seconds: number, world: World): void {
-    if (this.push) this.chase(this.push, seconds, world);
-    if (this.slump) this.sink(seconds / SWEEP.slumps);
-    for (const s of this.dimming) s.resting += seconds;
-    this.dimming = this.dimming.filter(s => faded(s) < 1);
-    this.pour.advance(seconds, this.carried.advance(seconds));
-  }
-
-  draw(vessels: Vessels): void {
-    for (const { shard } of this.rollers) vessels.shard(shard);
-    for (const shard of this.dimming) vessels.shard(shard);
-    this.pour.draw(vessels);
-  }
+  drawSliders(vessels: Vessels): void { for (const { shard, gone } of this.sliders) if (gone > 0) vessels.shard(shard); }
 }

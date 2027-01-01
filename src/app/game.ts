@@ -2,8 +2,9 @@ import type { Kit } from '../data/kit.ts';
 import { DT } from '../data/motion.ts';
 import type { Pane } from '../data/panes.ts';
 import { firstRoom } from '../rules/hanging/first-room.ts';
+import { hangsIn, newcomersOf } from '../rules/hanging/newcomers.ts';
 import { puzzleRoom } from '../rules/hanging/puzzle-room.ts';
-import { melt, NEW_GAME, timed, type Saved } from '../rules/paying/saved.ts';
+import { NEW_GAME, timed, type Saved } from '../rules/paying/saved.ts';
 import { clockOf, stop } from '../rules/run.ts';
 import { step } from '../rules/step.ts';
 import { kitFrom, setPane, turnPane } from '../rules/unlocking/panes.ts';
@@ -22,8 +23,14 @@ export class Game {
   /** What was kept from the runs before this one. */
   private before: Saved;
   private acts: Act[] = [];
-  /** How many panes had what they brought hung in the last room that was played. */
-  private seen: number;
+  /** What panes brought that has hung in a room that was played. The next rooms owe the rest. */
+  private seen: Set<string>;
+  /** What hung in this room before anything broke. */
+  private hangs: readonly string[];
+  /** The set pieces that the last room was hung from. */
+  private last: readonly string[] = [];
+  /** All that hung in it. */
+  private lastHung: readonly string[] = [];
   /** How much of what this run has earned is in `before` already. */
   private counted = 0;
   /** Nothing has been pressed since the page opened. */
@@ -36,15 +43,16 @@ export class Game {
     this.fixed = fixed;
     this.seed = seed ?? Math.floor(Math.random() * 2 ** 32);
     // a visit's first room shows what the newest pane brought, in case the page was closed before it was seen
-    this.seen = this.before.panes.length - 1;
+    this.seen = new Set(newcomersOf(fixed ?? kitFrom({ ...this.before, panes: this.before.panes.slice(0, -1) })));
     this.world = seed === null && !kept ? firstRoom(this.seed, this.kit) : this.hung(false);
     this.world.fire = fire;
+    this.hangs = hangsIn(this.world);
   }
 
   /** What the next room is hung with. */
   private get kit(): Kit { return this.fixed ?? kitFrom(this.before); }
 
-  private hung(clockRuns: boolean): World { return puzzleRoom(this.seed, this.kit, clockRuns, this.kit.panes > this.seen); }
+  private hung(clockRuns: boolean): World { return puzzleRoom(this.seed, this.kit, clockRuns, { owes: newcomersOf(this.kit).filter(n => !this.seen.has(n)), sets: this.last, hung: this.lastHung }); }
 
   press(at: Point): void { this.acts.push({ press: at, drawn: [] }); }
 
@@ -66,9 +74,6 @@ export class Game {
     step(this.world, act?.press, act?.drawn, held);
   }
 
-  /** What the broken glass on the floor is worth, from every run since it was last burnt. */
-  get floor(): number { return this.before.floor + this.world.run.earned - this.counted; }
-
   /** Between two runs, or before the first. */
   get between(): boolean { return !this.coming && (!this.begun || this.world.run.over !== null); }
 
@@ -84,20 +89,17 @@ export class Game {
 
   stop(): void { stop(this.world); }
 
-  /** Glass of this worth has gone from the floor into the furnace. */
-  burn(worth: number): void {
-    this.before = melt({ ...this.before, floor: this.floor }, worth);
-    this.counted = this.world.run.earned;
-  }
-
   /** What to keep now: everything up to the last run that is over. Its glass can still be falling, and still counts. */
-  get kept(): Saved { return this.world.run.over ? { ...this.before, floor: this.floor } : this.before; }
+  get kept(): Saved {
+    const { run } = this.world;
+    return run.over ? { ...this.before, melted: this.before.melted + run.earned - this.counted } : this.before;
+  }
 
   /** A new game in which nothing has happened worth keeping, so the next visit opens on the first room again. */
   get isNew(): boolean { return this.kept === NEW_GAME; }
 
-  setPane(pane: Pane): void { this.change(setPane(this.before, pane)); }
-  turnPane(pane: Pane): void { this.change(turnPane(this.before, pane)); }
+  setPane(pane: Pane): void { this.change(kept => setPane(kept, pane)); }
+  turnPane(pane: Pane): void { this.change(kept => turnPane(kept, pane)); }
 
   /** The player has done what the words were about. */
   told(word: string): void { if (!this.before.told.includes(word)) this.before = { ...this.before, told: [...this.before.told, word] }; }
@@ -106,12 +108,12 @@ export class Game {
   turnSwings(): void { this.before = { ...this.before, swings: !this.before.swings }; }
 
   /** A room that waits for its first press is hung again, so that the change is in it. */
-  private change(to: Saved): void {
-    if (to === this.before) return;
+  private change(turn: (kept: Saved) => Saved): void {
+    const { kept } = this, to = turn(kept);
+    if (to === kept) return;
     this.before = to;
-    if (this.begun) return;
-    this.world = this.hung(false);
-    this.world.fire = this.fire;
+    if (this.world.run.over) this.counted = this.world.run.earned;
+    if (!this.begun) this.hang();
   }
 
   get begun(): boolean { return this.world.run.begun !== null; }
@@ -122,9 +124,16 @@ export class Game {
     this.acts = [];
     this.before = this.kept;
     this.counted = 0;
-    this.seen = this.world.kit.panes - (this.world.gaveWay ? 1 : 0);
+    for (const name of this.hangs) this.seen.add(name);
+    this.last = this.world.sets;
+    this.lastHung = this.hangs;
+    this.hang();
+  }
+
+  private hang(): void {
     this.world = this.hung(false);
     this.world.fire = this.fire;
+    this.hangs = hangsIn(this.world);
   }
 
   /** Seconds on the run's clock, as far as the frame has got. */

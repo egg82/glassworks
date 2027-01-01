@@ -13,13 +13,14 @@ import { hangStill } from './still.ts';
 /** One piece that a set piece needs: what glass may go there and what never does, and whether it can hang low. The room fills in the rest. */
 export interface Slot { takes: 'thick' | 'small' | 'thin' | 'any'; mayHangLow: boolean; without: readonly KindName[]; kind: KindName; low: boolean }
 
-export type SetName = 'chain' | 'knot' | 'counterweight' | 'rack' | 'swing' | 'still' | 'garland' | 'racks' | 'clash' | 'mobile' | 'level' | 'ladder' | 'curtain';
+export type SetName = 'one' | 'pair' | 'chain' | 'knot' | 'counterweight' | 'rack' | 'swing' | 'still' | 'garland' | 'racks' | 'clash' | 'mobile' | 'level' | 'ladder' | 'curtain';
 /** `noPegs` is a stretch, counted from its left, that it swings through. */
 interface Hung { width: number; noPegs?: readonly [number, number]; hang(w: World, left: number): void }
 interface SetPiece {
   /** How many panes must be set before it turns up in a room. */ after?: number;
   /** Glass it has besides what the room deals it. */ rungs?: number;
   /** The most of it in one room, where that is fewer than of other kinds. */ most?: number;
+  /** Only for rooms with few pieces. */ small?: true;
   /** Glass that never hangs in it. */ without?: readonly KindName[];
   /** It keeps pegs off so long a stretch that, where there are any, it hangs at an end of the row. `only` never shares a room with another like that. */ pegsBesideIt?: true | 'only';
   slots: readonly (readonly [takes: Slot['takes'], mayHangLow: boolean])[]; bolts: number; lay(dice: Dice, slots: Slot[]): Hung
@@ -60,20 +61,27 @@ const long = (kind: KindName): number => (GLASS[kind].arm ? GLASS[kind].arm.at[0
 const weighs = (kind: KindName): number => GLASS[kind].weight + (GLASS[kind].arm ? weighs(GLASS[kind].arm.kind) : 0);
 const weight = ({ kind }: Slot) => weighs(kind);
 
+/** Each tied under the one before, on one rope from the beam. */
+function inLine(dice: Dice, slots: Slot[], gap: readonly [number, number]): Hung {
+  const wide = Math.max(...slots.map(half)), gaps = slots.slice(1).map(() => between(dice, ...gap));
+  const drops = slots.slice(1).map((s, i) => SHAPES[slots[i]!.kind].foot + gaps[i]! - SHAPES[s.kind].tie), last = slots.at(-1)!;
+  const foot = footOf(dice, last, ROOM.feet), top = Math.max(BEAM + ROOM.shortest - SHAPES[slots[0]!.kind].tie, foot - lowest(last) - drops.reduce((a, b) => a + b, 0));
+  return { width: 2 * wide, hang(w, left) {
+    let above = addGlass(w, slots[0]!.kind, left + wide, top);
+    toBeam(w, above);
+    slots.slice(1).forEach((s, i) => { above = under(w, above, s.kind, gaps[i]!); });
+  } };
+}
+
 export const SET_PIECES: Record<SetName, SetPiece> = {
+  /** One on a rope. */
+  one: { small: true, most: 3, slots: [['any', true]], bolts: 1, lay: (dice, slots) => inLine(dice, slots, SETS.pair.gap) },
+  /** Two, one tied under the other: the upper rope drops both, and the lower only one. */
+  pair: { small: true, slots: [['any', false], ['small', true]], bolts: 1, lay: (dice, slots) => inLine(dice, slots, SETS.pair.gap) },
   /** Three, each tied under the one before. */
   chain: {
     slots: [['any', false], ['small', false], ['small', true]], bolts: 1,
-    lay(dice, slots) {
-      const wide = Math.max(...slots.map(half)), gaps = slots.slice(1).map(() => between(dice, ...SETS.chain.gap));
-      const drops = slots.slice(1).map((s, i) => SHAPES[slots[i]!.kind].foot + gaps[i]! - SHAPES[s.kind].tie), last = slots.at(-1)!;
-      const foot = footOf(dice, last, ROOM.feet), top = Math.max(BEAM + ROOM.shortest - SHAPES[slots[0]!.kind].tie, foot - lowest(last) - drops.reduce((a, b) => a + b));
-      return { width: 2 * wide, hang(w, left) {
-        let above = addGlass(w, slots[0]!.kind, left + wide, top);
-        toBeam(w, above);
-        slots.slice(1).forEach((s, i) => { above = under(w, above, s.kind, gaps[i]!); });
-      } };
-    },
+    lay: (dice, slots) => inLine(dice, slots, SETS.chain.gap),
   },
   /** Four on ropes that run over hooks on the beam to one iron ring, at four heights. */
   knot: {
@@ -132,9 +140,9 @@ export const SET_PIECES: Record<SetName, SetPiece> = {
   still: {
     slots: [['thin', false], ['thin', false]], bolts: 5,
     lay(dice, slots) {
-      const [a, b] = slots as [Slot, Slot], { off, y } = SETS.still, ys = slots.map(() => between(dice, ...y)), before = 2 * half(a) + off + STILL.left;
+      const [a, b] = slots as [Slot, Slot], { off, y, clear } = SETS.still, ys = slots.map(() => between(dice, ...y)), before = 2 * half(a) + off + STILL.left;
       const width = before + STILL.right + off + 2 * half(b);
-      return { width, hang(w, left) {
+      return { width, noPegs: [before - STILL.left - clear, before + STILL.right + clear], hang(w, left) {
         hangStill(w, left + before);
         toBeam(w, addGlass(w, a.kind, left + half(a), ys[0]!));
         toBeam(w, addGlass(w, b.kind, left + width - half(b), ys[1]!));

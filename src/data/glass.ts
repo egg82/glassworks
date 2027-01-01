@@ -10,10 +10,13 @@ export const COLOURS: readonly { glass: Rgb; fleck: Rgb }[] = [
   { glass: [0.05, 0.62, 0.72], fleck: [0.2, 0.86, 0.96] }, // turquoise
   { glass: [0.93, 0.3, 0.55], fleck: [1, 0.44, 0.7] }, // rose
   { glass: [0.66, 0.8, 0.07], fleck: [0.8, 0.95, 0.22] }, // lime
+  { glass: [0.33, 0.47, 0.22], fleck: [0.55, 0.72, 0.4] }, // bottle green
+  { glass: [0.89, 0.81, 0.5], fleck: [1, 0.92, 0.64] }, // straw
+  { glass: [0.5, 0.71, 0.74], fleck: [0.68, 0.88, 0.92] }, // pale sea blue
 ];
 
 /** The colour of the glass that stands inside glass of each colour, by number. Going in twice gives three colours, all different. */
-export const COLOUR_INSIDE: readonly number[] = [5, 3, 6, 7, 1, 1, 5, 4];
+export const COLOUR_INSIDE: readonly number[] = [5, 3, 6, 7, 1, 1, 5, 4, 1, 3, 0];
 
 export type GlassClass = 'thin' | 'middle' | 'thick';
 

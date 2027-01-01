@@ -2,7 +2,6 @@
 const WORDS = {
   burn: ['Click a rope to burn it', 'Tap a rope to burn it'],
   swing: ['Click down here to swing the hammer', 'Tap down here to swing the hammer'],
-  sweep: ['Drag the glass into the fire', 'Drag the glass into the fire'],
   window: ['Click the window to choose a pane', 'Tap the window to choose a pane'],
   choose: ['Choose a pane. It changes how you smash', 'Choose a pane. It changes how you smash'],
 } as const;
