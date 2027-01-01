@@ -96,7 +96,7 @@ have it, and it takes turns with the others from then on. Agreed; which ones is 
 | **Fizz** | **Bottle rack:** three corked bottles side by side in a wooden rack | The rack lands, and they go off in three directions |
 | **Anvil** | **Tower:** the anvil over a ladder or a stack of glass | It goes down through all of it |
 
-**Agreed: the new glass also brings rooms that look different.** How far that goes is proposed: rooms of the same house, which the plate has called
+**Agreed: the new glass also brings rooms that look different.** They are rooms of the same house, which the plate has called
 "Next room" all along. The round window, the furnace, the beam and the note stay where they are; the walls and the furniture change. The furniture
 shows where the glass was taken from, so all of it is empty.
 
@@ -139,7 +139,7 @@ It is the payoff of about an hour, so it goes all out, once. About fifteen secon
 
 ## Menu and settings
 
-As `docs/design.md` has them, under Screens, saving and devices. First a sketch in the running game.
+As `docs/design.md` has them, under Screens, saving and devices. Agreed from the sketch in the running game.
 
 - The menu is the room that is there already, with its one plate. Settings and Credits are small beside it.
 - **Settings work at once and are kept:** volume for everything, and for glass, ambience and music; text size; reduced motion; shake of the picture;
