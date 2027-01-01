@@ -3,7 +3,7 @@ import { GLASS } from '../data/glass.ts';
 import { STEPS_PER_SECOND } from '../data/motion.ts';
 import type { Rgb } from '../data/light.ts';
 import { SHAPES } from '../rules/moving/shape.ts';
-import type { Glass, World } from '../rules/world.ts';
+import type { Ball, Glass, World } from '../rules/world.ts';
 import { placeOn, poseOf, type Pose } from './pose.ts';
 import type { Props } from './props.ts';
 
@@ -54,7 +54,7 @@ export function drawAimed(props: Props, { steel }: World, x: number, y: number):
 }
 
 /** The balls that have been thrown, `part` of the way to the next step. */
-export function drawBalls(props: Props, { balls }: World, part: number): void {
+export function drawBalls(props: Props, balls: readonly Ball[], part: number): void {
   for (const b of balls) {
     const { x, y } = poseOf(b, part), comes = b.coming / (BALL.comes * STEPS_PER_SECOND);
     drawMoving(props, x, y, b.vx, b.vy, (1 + NEARER * comes) * Math.min(1, b.left / (GOES * STEPS_PER_SECOND)));

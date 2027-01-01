@@ -14,6 +14,8 @@ import { Voices } from './voices.ts';
 
 /** Ropes that part within this many seconds of the one before climb together. */
 const TOGETHER = 1;
+/** Flat glass is heard as a bottle where it is holed and as a jar where it is torn. So are its plates: from this area up they are heard, and from that one as the jar. */
+const SMALL = GLASS.bottle.weight, GREAT = GLASS.jar.weight, PLATE = { heard: 2500, great: 16000 } as const;
 
 export class Sound {
   /** Plays one of the sounds of a change of scene. */
@@ -69,6 +71,9 @@ export class Sound {
   /** What was in a piece of glass splashed down at `x`, or null for nothing. */
   spilt(x: number | null): void { if (x !== null) splat(this.voices, panAt(x)); }
 
+  /** An empty iron frame met the floor this fast. It is drawing's too. */
+  ironLands(speed: number, x: number): void { if (speed > 90) onStone(this.voices, speed, panAt(x), true); }
+
   /** `cupped` steel balls dropped into the burners' places this frame. The burners are heard when they come back, if the fire still burns. */
   balls({ steel, run }: World, cupped: number): void {
     const pan = panAt(BURNERS.x);
@@ -92,9 +97,13 @@ export class Sound {
         if (!GLASS[event.glass.kind].goesOff) crack(voices, panAt(event.glass.x), GLASS[event.glass.kind].class === 'thick');
         break;
       case 'shattered':
-        if (GLASS[event.glass.kind].goesOff) pop(voices, event.chain, panAt(event.glass.x));
-        else this.smashes.play(GLASS[event.glass.kind].weight, event.chain, panAt(event.glass.x), event.blow.speed);
-        if (event.glass.balls) spill(voices, panAt(event.glass.x));
+        this.shattered(event);
+        break;
+      case 'struck':
+        this.smashes.play(event.blow.of === 'thick' ? GREAT : SMALL, 1, panAt(event.blow.x), event.blow.speed);
+        break;
+      case 'plateBurst':
+        if (event.plate.area > PLATE.heard) this.smashes.play(event.plate.area > PLATE.great ? GREAT : SMALL, 1, panAt(event.x), 500 + event.plate.vy * .4);
         break;
       case 'land':
         thump(voices, Math.min(1, event.speed / 1900), panAt(event.x));
@@ -151,6 +160,13 @@ export class Sound {
       case 'rackFell':
         break;
     }
+  }
+
+  private shattered({ glass, chain, blow }: Extract<RuleEvent, { type: 'shattered' }>): void {
+    const { goesOff, weight } = GLASS[glass.kind], pan = panAt(glass.x);
+    if (goesOff) pop(this.voices, chain, pan);
+    else this.smashes.play(weight, chain, pan, blow.speed);
+    if (glass.balls) spill(this.voices, pan);
   }
 
   private snapped(x: number): void {

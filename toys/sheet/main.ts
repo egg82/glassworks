@@ -84,7 +84,7 @@ function frame(s: Stage, now: number): void {
   broken.hear(world.events);
   sound.hear(world.events);
   world.events = [];
-  broken.advance(dt, world.glass);
+  broken.advance(dt, world);
   plates.advance(dt);
   sound.shardsLanded(broken.shards.rested, broken.shards.restedX);
   sound.frame(dt);

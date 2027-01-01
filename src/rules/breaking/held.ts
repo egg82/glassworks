@@ -135,6 +135,9 @@ export class HeldSheet {
     return this.due ??= this.part();
   }
 
+  /** The same, if somebody has asked since the last blow. */
+  get foreseen(): Parted | undefined { return this.due; }
+
   private part(): Parted {
     const { spacing, cells, corners, sides } = this.mesh, mesh: Mesh = { spacing, cells: cells.map(c => ({ ...c })), corners: corners.map(c => ({ ...c })), sides: sides.map(s => ({ ...s })) };
     const twin: HeldSheet = Object.assign(Object.create(HeldSheet.prototype), this, { mesh, dice: { ...this.dice }, tips: [], reached: new Map() });
