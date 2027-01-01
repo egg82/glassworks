@@ -1,6 +1,7 @@
 import { COLOURS, KIND_NAMES } from '../../data/glass.ts';
 import { MOST_FLAMES } from '../../data/light.ts';
-import { NOT_GLASS, STUFF } from './stuff.ts';
+import { f } from './sides.ts';
+import { CUT, NOT_GLASS, STUFF } from './stuff.ts';
 
 /** How far a thin wall bends what is behind it outward, for how far out the wall is. */
 export const BENDS = '(7.+26.*u*u)';
@@ -51,8 +52,8 @@ export const OPTICS = `
 in vec2 l,P;flat in vec4 K;in vec2 X;flat in vec2 turn;flat in float sc;uniform sampler2D F,S;out vec4 o; // K: colour, kind, how warm, seed
 vec4 prof(float y){return texture(F,vec2((y+110.)/220.,(K.y+.5)/${KIND_NAMES.length}.));}
 ${TINT}
-// How far inside its broken edge a snapped piece is here. The edge has teeth, and they are small where the glass was narrow.
-float fromEnd(float end,float side){if(abs(end)>500.)return 99.;float a=min(9.,prof(end+side).x*.35),t=l.x/max(a*.9,1.)+K.w;return (l.y-end)*side-a*mix(h1(vec2(floor(t),7.)),h1(vec2(floor(t)+1.,7.)),fract(t));}
+// How far inside its broken edge a snapped piece is here. The edge has teeth, and they are small where the glass was narrow. Wood comes off clean.
+float fromEnd(float end,float side){if(abs(end)>500.)return 99.;vec4 p=prof(end+side);float a=p.w>${f(CUT.wood - 0.5)}?.01:min(9.,p.x*.35),t=l.x/max(a*.9,1.)+K.w;return (l.y-end)*side-a*mix(h1(vec2(floor(t),7.)),h1(vec2(floor(t)+1.,7.)),fract(t));}
 float fromBreak(){return min(fromEnd(X.x,1.),fromEnd(X.y,-1.));}
 vec3 soaks(){vec3 c=tintOf(K.x);c=mix(c,c.gbr,.07*(h1(vec2(K.w,3.))-.3));return -log(clamp(c,.02,.97));}
 vec3 behind(vec2 d,float split,float blur){vec2 u=gl_FragCoord.xy/uPicture.xy,k=vec2(d.x,-d.y)*uPicture.z/uPicture.xy;return vec3(textureLod(S,u+k*(1.-split),blur).r,textureLod(S,u+k,blur).g,textureLod(S,u+k*(1.+split),blur).b);}

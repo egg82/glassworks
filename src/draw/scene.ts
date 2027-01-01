@@ -185,6 +185,7 @@ function drawThings(stage: Stage, world: World, part: number, broken: Broken, fi
   };
   poses.filter(([g]) => !LET_OUT.has(g.kind) && !GLASS[g.kind].flat).forEach(glass);
   stage.layer();
+  if (loose) stage.wet.drawSnow();
   for (const [g, at] of poses) if (GLASS[g.kind].flat) drawFlake(props, g, at, world.step + part, fires?.sparks.calm());
   for (const [g, at] of poses) if (NECKED.has(g.kind)) collar(props, g, at);
   wound(props, world, part);

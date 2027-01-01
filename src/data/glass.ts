@@ -34,6 +34,10 @@ export interface Liquid {
   downTo?: number;
   /** In the glass it is big slow lumps, lit from below, that rise and sink among something darker. */
   lumps?: { among: Rgb };
+  /** How much of what is behind it shows through it where it was spilt, from 0 to 1. */
+  clear?: number;
+  /** Snow of this colour lies at the bottom of it and sinks slowly through it. */
+  snow?: Rgb;
 }
 
 export interface GlassKind {
@@ -127,6 +131,10 @@ const MILK: Liquid = { colour: [0.86, 0.84, 0.78], upTo: -27 };
 const LAVA = [[-88, 0], [-87, 9], [-84, 10.5], [-66, 15], [-64, 14.5], [-40, 19], [-10, 25.5], [8, 29], [18, 30], [24, 28.5], [26, 29], [44, 20], [54, 17], [62, 19], [82, 32], [85, 32.5], [86, 0]] as const;
 const WAX: Liquid = { colour: [1, 0.34, 0.04], upTo: -64, downTo: 25, lumps: { among: [0.07, 0.002, 0.012] } };
 const lava = { class: 'middle', toughness: 550, scale: 1, profile: LAVA, own: LAMP_ROSE, liquid: WAX } as const;
+/** A ball on a turned foot. */
+const GLOBE = [[-68, 0], [-67, 10.3], [-63, 22.7], [-56, 33.9], [-46, 43.5], [-34, 50.2], [-21, 53.5], [-7, 53.5], [6, 50.2], [18, 43.5], [27, 35.1], [28, 36], [31, 40], [37, 42], [44, 39], [50, 40], [60, 48], [65, 49], [66, 0]] as const;
+const WATER: Liquid = { colour: [0.1, 0.17, 0.24], upTo: -60, downTo: 27, clear: 0.5, snow: [0.9, 0.94, 1] };
+const globe = { class: 'middle', toughness: 550, scale: 1.15, profile: GLOBE, own: CLEAR_GLASS, liquid: WATER } as const;
 
 const kinds = {
   bulb: {
@@ -169,6 +177,7 @@ const kinds = {
     sheds: { off: 'sodaCap', leaves: 'sodaOpen', push: [320, 460], aside: [260, 460] },
   },
   lavaLamp: { ...lava, after: 5, weight: 1.3, sheds: { off: 'lavaFoot', leaves: 'lavaBody', push: [160, 300] } },
+  snowGlobe: { ...globe, after: 8, weight: 1.3, holds: { kind: 'tinyHouse', at: -5 }, sheds: { off: 'globeFoot', leaves: 'globeBody', push: [160, 300] } },
   hourglass: {
     class: 'middle', after: 2, weight: 1.2, toughness: 700, scale: 1, profile: HOURGLASS,
     sheds: { off: 'hourglassTop', leaves: 'hourglassFoot', push: [240, 380] },
@@ -221,6 +230,9 @@ const kinds = {
   sodaCap: { ...notGlass, weight: 0.1, ball: 14, profile: [[-84, 0], [-83, 5.2], [-80, 9.8], [-75, 13.1], [-70, 14], [-65, 13.1], [-60, 9.8], [-57, 5.2], [-56, 0]], keeps: [-84, -56] },
   lavaBody: { ...lava, weight: 0.9, part: true, keeps: [-88, 26] },
   lavaFoot: { ...notGlass, weight: 0.4, profile: LAVA, keeps: [26, 86] },
+  globeBody: { ...globe, weight: 1, part: true, keeps: [-68, 28], holds: { kind: 'tinyHouse', at: 15 } },
+  globeFoot: { ...notGlass, scale: 1.15, weight: 0.3, profile: GLOBE, keeps: [28, 66] },
+  tinyHouse: { ...notGlass, scale: 1.27, weight: 0.2, profile: [[-28, 0], [-27, 2], [-5, 27], [-4, 20], [17, 20], [18, 26], [23, 28], [24, 0]] },
   lampChimney: { class: 'thin', weight: 0.2, toughness: 200, scale: 1, profile: LAMP, part: true, keeps: [-86, -14] },
   lampFoot: { class: 'middle', weight: 1.2, toughness: 550, scale: 1, profile: LAMP, part: true, keeps: [-14, 68] },
   lanternGrip: { ...rod(25, 0.1), arm: { kind: 'lanternLeft', at: [-28, 43], turn: 0.2, joint: [-20, 0] } },

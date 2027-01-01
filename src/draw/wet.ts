@@ -1,4 +1,5 @@
 import { GLASS, KIND_NAMES, type Liquid } from '../data/glass.ts';
+import type { Rgb } from '../data/light.ts';
 import { PROFILES } from '../rules/moving/profile.ts';
 import { SHAPES } from '../rules/moving/shape.ts';
 import type { Glass } from '../rules/world.ts';
@@ -20,6 +21,8 @@ export class Wet {
   private air: { to: Target; program: Program; nothing: WebGLVertexArrayObject } | null = null;
   /** The shape of all that lies on the floor and the walls of each liquid, and the corners of what it covers. */
   private laid = new Map<Liquid, { to: Target; box: number[] }>();
+  /** The snow in glass, as vertices, until the glass it is seen in has been drawn. */
+  private snow: number[][] = [];
   private lays: Program | null = null;
   private gl: GL;
   private profiles: WebGLTexture;
@@ -39,13 +42,27 @@ export class Wet {
     for (const [i, j] of CORNERS) {
       const x = i * p.widest * 1.7, y = j < 0 ? p.top : p.foot;
       this.batch.add(...placeOn(at, (x - mx) * scale, (y - my) * scale), x, y, 0, KIND_NAMES.indexOf(g.kind), top, at.a, ...liquid.colour, ...(liquid.lumps?.among ?? [0, 0, 0]), liquid.lumps ? 1 + seedOf(g) : 0);
+      if (liquid.snow) this.snow.push([...placeOn(at, (x - mx) * scale, (y - my) * scale), x, y, 4, KIND_NAMES.indexOf(g.kind), top, seedOf(g), ...liquid.snow, 0, 0, 0, 0]);
     }
   }
 
-  /** Part of a splash, for `lay` or `splash`. `on` is 1 for the floor, 2 for a wall and 3 for the air, and `size` how far it is from the middle to its edge, the long way. */
-  ellipse(x: number, y: number, rx: number, ry: number, turn: number, on: 1 | 2 | 3, size: number): void {
+  /** Draws the snow in all that was filled, over the glass. */
+  drawSnow(): void {
+    for (const row of this.snow) this.batch.add(...row);
+    this.snow = [];
+    this.flush();
+  }
+
+  /** Draws the flakes that were added over `to`. */
+  scatter(to: Target): void {
+    into(this.gl, to);
+    this.flush();
+  }
+
+  /** Part of a splash, for `lay` or `splash`. `on` is 1 for the floor, 2 for a wall, 3 for the air, and 5 for a flake of snow of this `colour`, and `size` how far it is from the middle to its edge, the long way. */
+  ellipse(x: number, y: number, rx: number, ry: number, turn: number, on: 1 | 2 | 3 | 5, size: number, colour: Rgb = [0, 0, 0]): void {
     const reach = on < 3 ? WOBBLES + SHADE / size : WOBBLES, c = Math.cos(turn) * reach, s = Math.sin(turn) * reach;
-    for (const [i, j] of CORNERS) this.batch.add(x + i * rx * c - j * ry * s, y + i * rx * s + j * ry * c, i * reach, j * reach, on, size, 0, turn, 0, 0, 0, 0, 0, 0, 0);
+    for (const [i, j] of CORNERS) this.batch.add(x + i * rx * c - j * ry * s, y + i * rx * s + j * ry * c, i * reach, j * reach, on, size, 0, turn, ...colour, 0, 0, 0, 0);
   }
 
   /** Whether what was laid last of a liquid still fits the picture. */
@@ -76,7 +93,7 @@ export class Wet {
     const laid = this.laid.get(of);
     if (!laid) return;
     into(this.gl, to);
-    square(this.gl, (this.lays ??= compile(this.gl, LIBRARY, LAID_VERTEX, LAID_FRAGMENT)), { S: laid.to.textures[0]!, uBox: laid.box, uColour: of.colour });
+    square(this.gl, (this.lays ??= compile(this.gl, LIBRARY, LAID_VERTEX, LAID_FRAGMENT)), { S: laid.to.textures[0]!, uBox: laid.box, uColour: of.colour, uClear: of.clear ?? 0 });
   }
 
   /** Draws what was added for the air over `to`, all of one liquid. */
@@ -91,7 +108,7 @@ export class Wet {
     gl.clear(gl.COLOR_BUFFER_BIT);
     this.flush();
     into(gl, to);
-    use(gl, air.program, { S: air.to.textures[0]!, uColour: of.colour });
+    use(gl, air.program, { S: air.to.textures[0]!, uColour: of.colour, uClear: of.clear ?? 0 });
     gl.bindVertexArray(air.nothing);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);

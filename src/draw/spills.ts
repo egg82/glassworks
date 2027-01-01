@@ -6,6 +6,7 @@ import { PROFILES } from '../rules/moving/profile.ts';
 import { SHAPES } from '../rules/moving/shape.ts';
 import type { Blow, Glass, RuleEvent } from '../rules/world.ts';
 import { between } from './drift.ts';
+import { Flakes } from './globe-snow.ts';
 import type { Target } from './gl.ts';
 import { placeOn, poseOf, type Pose } from './pose.ts';
 import type { Wet } from './wet.ts';
@@ -42,6 +43,7 @@ const liquids = (some: readonly { of: Liquid }[]): Set<Liquid> => new Set(some.m
 export class Spills {
   private drops: Drop[] = [];
   private stains: Stain[] = [];
+  private flakes = new Flakes();
   /** How much is left in glass that leaks. */
   private left = new WeakMap<Glass, number>();
   private owed = 0;
@@ -81,9 +83,10 @@ export class Spills {
     if (!liquid || left <= 0.02) return;
     this.falls = true;
     const at = poseOf(g, 1), p = PROFILES[g.kind], [, my] = SHAPES[g.kind].middle, foot = liquid.downTo ?? p.foot, top = foot - (foot - liquid.upTo) * left;
-    if (this.calm()) return this.pour(g.x, left, liquid);
     // glass that breaks on the floor throws it up and out, and only a hard blow throws it far
     const low = g.y + SHAPES[g.kind].reach > FLOOR - 12, hard = 0.6 + Math.min(1.5, blow.speed / 700);
+    if (liquid.snow) this.flakes.burst(at, g, liquid.snow, left, hard, this.calm());
+    if (this.calm()) return this.pour(g.x, left, liquid);
     for (let i = 0; i < TONGUES * left; i++) {
       const y = between(top, foot - 8), [x, y0] = placeOn(at, between(-0.8, 0.8) * p.radius(y) * scale, (y - my) * scale);
       const dx = x - blow.x + (g.x - blow.x) * 0.4, dy = y0 - blow.y + (g.y - blow.y) * 0.4, long = Math.hypot(dx, dy) + 12, f = between(120, 560) * hard;
@@ -121,6 +124,7 @@ export class Spills {
     this.changed ||= this.dry > 0 || this.stains.some(s => s.age < STILL);
     for (const s of this.stains) s.age += dt;
     this.drops = this.drops.filter(s => this.fly(s, dt));
+    this.flakes.advance(dt);
     this.over = over ? this.over + dt : 0;
     if (hurried || this.over > LIES) this.dry += dt / (hurried ? 0.12 : DRIES);
     if (this.dry >= 1) this.clear();
@@ -170,6 +174,8 @@ export class Spills {
       wet.drawLaid(to, of);
     }
     this.changed = false;
+    this.flakes.add(wet, true, 1 - this.dry);
+    wet.scatter(to);
   }
 
   private lay(wet: Wet, of: Liquid): void {
@@ -198,6 +204,8 @@ export class Spills {
       }
       wet.splash(to, of);
     }
+    this.flakes.add(wet, false, 1 - this.dry);
+    wet.scatter(to);
   }
 
   drawIn(wet: Wet, glass: readonly (readonly [Glass, Pose])[]): void { for (const [g, at] of glass) wet.fill(g, at, this.leftIn(g)); }
@@ -205,6 +213,7 @@ export class Spills {
   clear(): void {
     this.drops = [];
     this.stains = [];
+    this.flakes.clear();
     this.dry = this.owed = 0;
     this.falls = false;
   }
