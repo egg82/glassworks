@@ -39,12 +39,9 @@ export class Signs {
   private ticked = 0;
   private tick: (share: number) => void;
 
-  constructor(swings: boolean, on: { next(): void; stop(): void; steady(): boolean; turn(pane: Pane): void; mute(): boolean; fresh(): void; tick(share: number): void }) {
+  constructor(swings: boolean, on: { next(): void; stop(): void; steady(): boolean; turn(pane: Pane): void; mute(): boolean; tick(share: number): void }) {
     this.tick = on.tick;
     this.next.onclick = () => on.next();
-    const fresh = find('fresh');
-    // it can't be undone, so the first press only asks
-    fresh.onclick = () => { if (fresh.dataset.asked) on.fresh(); else fresh.textContent = fresh.dataset.asked = 'Lose the window and start over?'; };
     let touched = false;
     this.stop.onpointerdown = e => { touched = e.pointerType === 'touch'; };
     this.stop.onclick = e => {
@@ -62,6 +59,7 @@ export class Signs {
       if (e.detail) button.blur();
     };
     addEventListener('keydown', e => {
+      if (document.querySelector('dialog[open]')) return;
       if (e.code !== 'Space' || (e.target instanceof HTMLButtonElement && e.target !== this.next)) return;
       e.preventDefault();
       if (!e.repeat) (this.stop.hidden ? on.next : on.stop)();
@@ -74,7 +72,9 @@ export class Signs {
     document.body.classList.toggle('aside', atWindow || !start);
     shows(find('title'), start && !atWindow);
     find('title').classList.toggle('bright', isNew);
-    shows(find('fresh'), start && !isNew && !atWindow);
+    shows(find('beside'), start && !atWindow);
+    shows(find('gear'), !start || atWindow);
+    this.steady.setAttribute('aria-pressed', String(kept.swings));
     shows(this.stop, loop.phase === 'run');
     this.stop.classList.toggle('asks', performance.now() < this.asks);
     shows(this.steady, steady);

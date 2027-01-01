@@ -65,6 +65,8 @@ function startFire(context: AudioContext, noise: AudioBuffer, into: AudioNode): 
 
 export class Voices {
   muted = false;
+  /** What the player has set, from 0 to 1. */
+  private levels = { all: 1, glass: 1, room: 1 };
   private awake: Awake | null = null;
   // made ahead of the first press, which is all the context has to wait for
   private samples = synthesise();
@@ -80,21 +82,33 @@ export class Voices {
     const context = new AudioContext({ latencyHint: 'interactive' });
     const chain = buildChain(context, this.muted);
     const bank = load(context, this.samples);
-    this.awake = { ...chain, context, bank, pour: startPour(context, bank.pour[0]!, chain.input), fire: startFire(context, chain.noise, chain.input), stroke: startFire(context, chain.noise, chain.input) };
+    this.awake = { ...chain, context, bank, pour: startPour(context, bank.pour[0]!, chain.glass), fire: startFire(context, chain.noise, chain.room), stroke: startFire(context, chain.noise, chain.glass) };
+    this.level(this.levels);
   }
 
   mute(on: boolean): void {
     this.muted = on;
     this.awake?.input.gain.cancelScheduledValues(0);
-    this.awake?.input.gain.setTargetAtTime(on ? 0 : VOLUME, this.awake.context.currentTime, .02);
+    this.awake?.input.gain.setTargetAtTime(on ? 0 : this.full, this.awake.context.currentTime, .02);
+  }
+
+  private get full(): number { return VOLUME * this.levels.all; }
+
+  level(levels: { all: number; glass: number; room: number }): void {
+    this.levels = levels;
+    if (!this.awake) return;
+    const { context, glass, room } = this.awake;
+    glass.gain.setTargetAtTime(levels.glass, context.currentTime, .02);
+    room.gain.setTargetAtTime(levels.room, context.currentTime, .02);
+    this.mute(this.muted);
   }
 
   /** Everything drops to a share of its level, and comes back after `seconds`. */
   hush(share: number, seconds: number): void {
     if (!this.awake || this.muted) return;
     const { input, context } = this.awake, now = context.currentTime;
-    input.gain.setTargetAtTime(VOLUME * share, now, .02);
-    input.gain.setTargetAtTime(VOLUME, now + seconds, .05);
+    input.gain.setTargetAtTime(this.full * share, now, .02);
+    input.gain.setTargetAtTime(this.full, now + seconds, .05);
   }
 
   get ready(): boolean { return this.awake !== null; }
@@ -128,7 +142,7 @@ export class Voices {
   /** Plays one of a bank's buffers, never the same one twice running. `at` is seconds from now. */
   play(name: BankName, level: number, rate = 1, pan = 0, at = 0): void {
     if (!this.awake) return;
-    const { context, bank, input } = this.awake;
+    const { context, bank, glass } = this.awake;
     const set = bank[name];
     let i = Math.floor(Math.random() * set.length);
     if (set.length > 1 && i === this.last[name]) i = (i + 1) % set.length;
@@ -144,7 +158,7 @@ export class Voices {
     panner.pan.value = pan;
     source.connect(gain);
     gain.connect(panner);
-    panner.connect(input);
+    panner.connect(glass);
     source.start(context.currentTime + at);
     this.live.push(voice);
     source.onended = () => {
@@ -168,7 +182,7 @@ export class Voices {
     pan = 0, type: OscillatorType = 'sine', slide = 0, rise = .003,
   ): void {
     if (!this.awake || this.tones > 44) return;
-    const { context, input } = this.awake;
+    const { context, glass } = this.awake;
     const oscillator = context.createOscillator();
     const gain = context.createGain();
     const panner = context.createStereoPanner();
@@ -182,7 +196,7 @@ export class Voices {
     panner.pan.value = pan;
     oscillator.connect(gain);
     gain.connect(panner);
-    panner.connect(input);
+    panner.connect(glass);
     this.tones++;
     oscillator.onended = () => this.tones--;
     oscillator.start(start);
@@ -195,7 +209,7 @@ export class Voices {
     type: BiquadFilterType = 'bandpass', rise = .002,
   ): void {
     if (!this.awake) return;
-    const { context, input, noise } = this.awake;
+    const { context, glass, noise } = this.awake;
     const source = context.createBufferSource();
     const filter = context.createBiquadFilter();
     const gain = context.createGain();
@@ -210,7 +224,7 @@ export class Voices {
     gain.gain.exponentialRampToValueAtTime(.0001, start + length);
     source.connect(filter);
     filter.connect(gain);
-    gain.connect(input);
+    gain.connect(glass);
     source.start(start, Math.random() * .6);
     source.stop(start + length + .02);
   }

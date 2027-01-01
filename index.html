@@ -14,15 +14,42 @@
 <p id="word" aria-live="polite"></p>
 <div id="low">
 <button id="next">Light the fire</button>
-<button id="fresh" hidden>New game</button>
+<div id="beside"><button id="open-settings">Settings</button><button id="open-credits">Credits</button></div>
 </div>
 <nav>
 <button id="mute" aria-pressed="false" aria-label="Mute" title="Sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16 8.5q3 3.5 0 7M18.6 6q5 6 0 12"/><path class="off" d="M16.500 9l5 6m0-6l-5 6"/></svg></button>
 <button id="stop" aria-label="Stop the run" title="Stop the run" hidden><svg viewBox="0 0 24 24"><path d="M6.500 6.500h11v11h-11z"/></svg><i>Stop?</i></button>
 <button id="steady" aria-pressed="false" hidden>Keep swinging</button>
+<button id="gear" aria-label="Settings" title="Settings" hidden><svg viewBox="0 0 24 24"><path class="lines" d="M4 7h8m5 0h3M4 12h2m5 0h9M4 17h9m5 0h2"/><circle cx="14.5" cy="7" r="2.3"/><circle cx="8.5" cy="12" r="2.3"/><circle cx="15.5" cy="17" r="2.3"/></svg></button>
 <div id="works"></div>
 </nav>
 <div id="plate" aria-live="polite" hidden><b></b><i></i><span></span></div>
+<dialog id="settings" aria-labelledby="settings-name">
+<h2 id="settings-name">Settings</h2>
+<h3>Sound</h3>
+<label>Volume<input id="volume" type="range" min="0" max="100" step="5"><output></output></label>
+<label>Glass<input id="glass" type="range" min="0" max="100" step="5"><output></output></label>
+<label>Furnace<input id="ambience" type="range" min="0" max="100" step="5"><output></output></label>
+<h3>Picture</h3>
+<label>Text size<input id="text" type="range" min="80" max="150" step="10"><output></output></label>
+<label>Shaking<input id="shake" type="range" min="0" max="100" step="5"><output></output></label>
+<label class="turn"><input id="calm" type="checkbox">Less movement</label>
+<label class="turn"><input id="light" type="checkbox">Lighter picture, for a slow or hot computer</label>
+<div id="swings-row"><h3>Hammer</h3>
+<label class="turn"><input id="swings" type="checkbox">Keep swinging</label></div>
+<h3>Your game</h3>
+<div class="row"><button id="download">Download save</button><button id="load">Load a save</button><button id="over">Start over</button></div>
+<input id="file" type="file" accept=".json,application/json" hidden>
+<div id="ask" role="alert" hidden><p id="asked"></p><div class="row"><button id="sure"></button><button id="unsure"></button></div></div>
+<button class="close">Back</button>
+</dialog>
+<dialog id="credits" aria-labelledby="credits-name">
+<h2 id="credits-name">Glassworks</h2>
+<p>A game by egg82, made mostly with Claude Code.</p>
+<p>The pictures and the sounds are made by the game itself as you play.</p>
+<p><a href="https://github.com/egg82/glassworks" target="_blank" rel="noopener">How it’s made, on GitHub</a></p>
+<button class="close">Back</button>
+</dialog>
 <pre id="meter" hidden></pre>
 <script type="module" src="/src/app/main.ts"></script>
 </body>

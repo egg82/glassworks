@@ -3,8 +3,11 @@
 export const VOLUME = .8;
 
 export interface Chain {
-  /** Voices connect here. */
+  /** All sound goes through here. */
   input: GainNode;
+  /** What the glass and the tools go through, and what the sound of the room does. */
+  glass: GainNode;
+  room: GainNode;
   /** Two seconds of white noise. */
   noise: AudioBuffer;
 }
@@ -52,5 +55,8 @@ export function buildChain(context: AudioContext, muted: boolean): Chain {
   input.connect(reverb);
   reverb.connect(wet);
   wet.connect(limit);
-  return { input, noise: whiteNoise(context) };
+  const glass = context.createGain(), room = context.createGain();
+  glass.connect(input);
+  room.connect(input);
+  return { input, glass, room, noise: whiteNoise(context) };
 }
