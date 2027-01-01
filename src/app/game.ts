@@ -1,8 +1,10 @@
 import type { Kit } from '../data/kit.ts';
+import type { LookName } from '../data/looks.ts';
 import { DT } from '../data/motion.ts';
 import type { Pane } from '../data/panes.ts';
 import { comeIn, comeToRest } from '../rules/hanging/coming.ts';
 import { firstRoom } from '../rules/hanging/first-room.ts';
+import { lookOf, looksWith } from '../rules/hanging/looks.ts';
 import { BIG, hangsIn, newcomersOf } from '../rules/hanging/newcomers.ts';
 import { puzzleRoom } from '../rules/hanging/puzzle-room.ts';
 import { NEW_GAME, timed, type Saved } from '../rules/paying/saved.ts';
@@ -124,6 +126,11 @@ export class Game {
     if (this.world.run.over) this.counted = this.world.run.earned;
     if (!this.begun) this.hang();
   }
+
+  /** How this room looks. A new game opens in the workshop. */
+  get look(): LookName { return this.isNew ? 'workshop' : lookOf(this.hangs, this.seed); }
+  /** The looks that the panes can bring. */
+  get looks(): LookName[] { return looksWith(newcomersOf(this.kit)); }
 
   get begun(): boolean { return this.world.run.begun !== null; }
 
