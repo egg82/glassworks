@@ -15,9 +15,9 @@ function outlineOf({ x, half, up }: Spikes): Outline[] {
   return up > 0 ? [convex(hull([[x - half, FLOOR], [x + half, FLOOR], [x - inside, top], [x + inside, top]]))] : [];
 }
 
-/** They come up when a room is hung, and are down again before the floor is swept. */
-export function moveSpikes({ spikes, run }: World): void {
-  const to = run.over ? 0 : 1;
+/** They come up as a room's glass falls in, or at the latest when its clock starts, and are down again before the floor is swept. */
+export function moveSpikes({ spikes, run, coming }: World): void {
+  const to = run.over || (run.begun === null && !coming) ? 0 : 1;
   if (!spikes) return;
   const from = spikes.up;
   if (from === to) { spikes.vy = 0; return; }
