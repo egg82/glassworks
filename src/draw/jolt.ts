@@ -33,12 +33,15 @@ export class Jolt {
         this.frozen = Math.max(this.frozen, 0.02);
       } else if (e.type === 'land') this.throw(4.9 * Math.min(1, e.speed / 1900), 11);
       else if (e.type === 'shattered') {
-        const thick = GLASS[e.glass.kind].class === 'thick', hard = Math.min(1.5, 0.6 + e.blow.speed / 1100);
-        this.throw((thick ? 9.2 : 2.2) * hard, 14);
-        this.lurch = Math.min(1, this.lurch + (thick ? 0.55 : 0.08));
-        if (thick) this.frozen = Math.max(this.frozen, 0.035);
-        this.waves.push({ x: e.glass.x, y: e.glass.y, size: (thick ? 17 : 5) * hard, age: 0 });
-        if (this.waves.length > MOST_WAVES) this.waves.shift();
+        // a snowflake is too small to move the picture: a shake says that something heavy came down
+        if (!GLASS[e.glass.kind].goesOff) {
+          const thick = GLASS[e.glass.kind].class === 'thick', hard = Math.min(1.5, 0.6 + e.blow.speed / 1100);
+          this.throw((thick ? 9.2 : 2.2) * hard, 14);
+          this.lurch = Math.min(1, this.lurch + (thick ? 0.55 : 0.08));
+          if (thick) this.frozen = Math.max(this.frozen, 0.035);
+          this.waves.push({ x: e.glass.x, y: e.glass.y, size: (thick ? 17 : 5) * hard, age: 0 });
+          if (this.waves.length > MOST_WAVES) this.waves.shift();
+        }
         this.gone = (e.chain === 1 ? 0 : this.gone) + Number(e.counts);
         if (this.gone >= SLOW_AT && !this.slowed) {
           this.slowed = true;
