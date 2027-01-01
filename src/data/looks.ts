@@ -1,5 +1,5 @@
-import { CHAIR, DRESSER, type Piece } from './furniture.ts';
-import { BRICKS, WHITEWASH, type Wall } from './walls.ts';
+import { CABINET, CHAIR, DRESSER, type Piece } from './furniture.ts';
+import { BRICKS, PANELLING, WHITEWASH, type Wall } from './walls.ts';
 
 /** How a room looks: its walls, its piece of furniture, and the name of the new glass that brings it, as it hangs in a room. */
 export interface Look { wall: Wall; piece: Piece; with: string | null }
@@ -8,6 +8,7 @@ export interface Look { wall: Wall; piece: Piece; with: string | null }
 export const LOOKS = {
   workshop: { wall: BRICKS, piece: CHAIR, with: null },
   pantry: { wall: WHITEWASH, piece: DRESSER, with: 'china' },
+  parlour: { wall: PANELLING, piece: CABINET, with: 'crystal' },
 } satisfies Record<string, Look>;
 export type LookName = keyof typeof LOOKS;
 
