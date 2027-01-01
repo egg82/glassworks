@@ -43,8 +43,9 @@ becomes whole.
   rope that it crosses, so that one shot can bring down more. It is the one to cut if the slice gets too long.
 - Traps still earn under half with every pane full, and the crossbow never shoots before a rope is parted.
 
-**Rejected:** Follow-through, a hammer that sweeps on sideways, to wear in place of the shockwave. It felt odd in play. What isn't fun on a
-page with switches is dropped and not mended, as the longer handle was.
+**Rejected:** Follow-through, a hammer that sweeps on sideways, to wear in place of the shockwave. It went off in directions the player
+hadn't meant. **What goes on from a press goes where the player can see beforehand, or to all sides.** What isn't fun on a page with switches is
+dropped and not mended, as the longer handle was.
 
 ## The glass drops in
 
