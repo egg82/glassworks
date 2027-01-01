@@ -172,7 +172,7 @@ stays where it is on the screen, empty again, and the next place comes out aroun
 white flash. With reduced motion one room fades into the other, and the window stands still.
 
 - **The milk:** every place hangs a bottle of milk among the glass. It breaks like the rest and goes splat, and nothing ever remarks on it.
-- **The clock** on the wall says ten to six at the start, and a few minutes later in each place.
+- **The clock** on the wall says eight minutes to six at the start, and a few minutes later in each place.
 - **Signs** of a few words: "Please don't tap the glass" in the greenhouse, "Fragile. This way up" on a crate that hangs upside down in the ship. In
   later places there are notices with a bad drawing of a pointed hat and a hammer.
 - **Who hangs all the glass** is never explained. In one place a note in a stranger's hand asks: "Who keeps hanging these?"
