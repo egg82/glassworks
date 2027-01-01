@@ -22,7 +22,11 @@ export interface Breaks {
 interface Tip { corner: number; heading: number }
 /** The plates a sheet parts into, as groups of cells of a mesh of their own. */
 export interface Parted { mesh: Mesh; groups: number[][] }
+/** The same while it is being worked out: a twin of the sheet, the side its first long crack falls to, the two that rise across it, and how many of its cracks are cut. */
+interface Parting { twin: HeldSheet; side: number; rises: number[][]; cut: number }
 const TURN = Math.PI * 2;
+/** Cracks up from the floor start here, as shares of half its width. Others start from the two that rise across it, this far along them. */
+const UP = [-0.42, 0.05, 0.42], BRANCHES = [[0, 0.3], [0, 0.58], [0, 0.86], [1, 0.5]] as const;
 /** Glass is held while the edge the frame grips is this long against the size of the piece: a blade three times as tall as its foot still stands. */
 const GRIPS = 0.55;
 /** How fast a crack runs, in play units a second. */
@@ -63,6 +67,7 @@ export class HeldSheet {
   private torn = new Set<number>();
   /** What it parts into if it lands as it is, once somebody has asked. */
   private due?: Parted;
+  private parting?: Parting;
 
   constructor(seed: number, width: number, height: number, spacing: number) {
     const w = this.halfWidth = width / 2, h = this.halfHeight = height / 2;
@@ -102,10 +107,10 @@ export class HeldSheet {
   /** Breaks it at a place. Returns the cells that are knocked out at once, and leaves the cracks in the mesh. */
   hit(at: Point, by: Breaks): number[] {
     const how = by.fells ? this.shake(at, by) : by, { mesh, dice } = this, first = roll(dice) * TURN, wave = Array.from({ length: 9 }, () => 1 + (roll(dice) - 0.5) * 2 * how.ragged);
-    const radius = (angle: number) => { const f = (((angle / TURN) % 1 + 1) % 1) * 9, i = Math.floor(f); return how.hole * (wave[i % 9]! + (wave[(i + 1) % 9]! - wave[i % 9]!) * (f - i)); };
-    const out = mesh.cells.flatMap((c, i) => (c.inside && Math.hypot(c.x - at[0], c.y - at[1]) < radius(Math.atan2(c.y - at[1], c.x - at[0])) ? [i] : []));
+    const most = how.hole * (1 + how.ragged), radius = (angle: number) => { const f = (((angle / TURN) % 1 + 1) % 1) * 9, i = Math.floor(f); return how.hole * (wave[i % 9]! + (wave[(i + 1) % 9]! - wave[i % 9]!) * (f - i)); };
+    const out = mesh.cells.flatMap((c, i) => (c.inside && Math.abs(c.x - at[0]) <= most && Math.hypot(c.x - at[0], c.y - at[1]) < radius(Math.atan2(c.y - at[1], c.x - at[0])) ? [i] : []));
     this.blows++;
-    this.due = undefined;
+    this.due = this.parting = undefined;
     this.torn = new Set();
     this.takeOut(out);
     const rim = [...new Set(out.flatMap(i => mesh.cells[i]!.corners))].filter(c => isOpen(mesh, c));
@@ -132,29 +137,42 @@ export class HeldSheet {
 
   /** The plates it would part into if it landed on its lower edge as it is now, on a mesh of their own. */
   parted(): Parted {
-    return this.due ??= this.part();
+    while (!this.due) this.foresee();
+    return this.due;
   }
 
   /** The same, if somebody has asked since the last blow. */
   get foreseen(): Parted | undefined { return this.due; }
 
-  private part(): Parted {
-    const { spacing, cells, corners, sides } = this.mesh, mesh: Mesh = { spacing, cells: cells.map(c => ({ ...c })), corners: corners.map(c => ({ ...c })), sides: sides.map(s => ({ ...s })) };
-    const twin: HeldSheet = Object.assign(Object.create(HeldSheet.prototype), this, { mesh, dice: { ...this.dice }, tips: [], reached: new Map() });
-    twin.partHere();
-    return { mesh: twin.mesh, groups: connected(twin.mesh) };
+  /** Works out a little more of it: the twin first, then one crack at a time. */
+  foresee(): void {
+    if (this.due) return;
+    const now = this.parting ??= this.twin();
+    if (now.cut < 0) now.cut = 0;
+    else if (HeldSheet.revive(now.twin).cutNext(now)) {
+      this.due = { mesh: now.twin.mesh, groups: connected(now.twin.mesh) };
+      this.parting = undefined;
+    }
   }
 
-  /** Cuts a few long cracks: two that rise across it from its sides, and others up from the floor and from those. */
-  private partHere(): void {
-    const { dice, halfWidth: w, halfHeight: h } = this, side = roll(dice) < 0.5 ? -1 : 1, up = -Math.PI / 2, lean = () => between(dice, -0.35, 0.35);
-    const rise = (from: number, above: number, slope: number) => this.through([from * w, h - above], from < 0 ? -slope : Math.PI + slope, 0.16);
-    const long = rise(-side, between(dice, 50, 90), between(dice, 0.3, 0.42)), back = rise(side, between(dice, 60, 130), between(dice, 0.1, 0.35));
-    for (const x of [-0.42, 0.05, 0.42]) this.through([side * x * w, h], up + lean(), 0.2);
-    for (const [path, part] of [[long, 0.3], [long, 0.58], [long, 0.86], [back, 0.5]] as const) {
-      const c = this.mesh.corners[path[Math.floor(path.length * part)] ?? -1];
+  private twin(): Parting {
+    const { spacing, cells, corners, sides } = this.mesh, mesh: Mesh = { spacing, cells: cells.map(c => ({ ...c })), corners: corners.map(c => ({ ...c })), sides: sides.map(s => ({ ...s })) };
+    const twin: HeldSheet = Object.assign(Object.create(HeldSheet.prototype), this, { mesh, dice: { ...this.dice }, tips: [], reached: new Map() });
+    return { twin, side: roll(twin.dice) < 0.5 ? -1 : 1, rises: [], cut: -1 };
+  }
+
+  /** Cuts the next of a few long cracks: two that rise across it from its sides, then others up from the floor and from those. Returns whether that was the last. */
+  private cutNext(now: Parting): boolean {
+    const { dice, halfWidth: w, halfHeight: h } = this, { side, rises } = now, up = -Math.PI / 2, lean = () => between(dice, -0.35, 0.35), i = now.cut++;
+    const rise = (from: number, above: number, slope: number) => rises.push(this.through([from * w, h - above], from < 0 ? -slope : Math.PI + slope, 0.16));
+    if (i === 0) rise(-side, between(dice, 50, 90), between(dice, 0.3, 0.42));
+    else if (i === 1) rise(side, between(dice, 60, 130), between(dice, 0.1, 0.35));
+    else if (i < 2 + UP.length) this.through([side * UP[i - 2]! * w, h], up + lean(), 0.2);
+    else {
+      const [from, part] = BRANCHES[i - 2 - UP.length]!, path = rises[from]!, c = this.mesh.corners[path[Math.floor(path.length * part)] ?? -1];
       if (c) this.through([c.x, c.y], up + lean(), 0.2);
     }
+    return now.cut === 2 + UP.length + BRANCHES.length;
   }
 
   /** Tears a ragged gap round a place, whatever its cracks do: straight breaks from each one to the next, nearer or farther out. Returns the crack after which a great plate goes whole. */
@@ -165,7 +183,7 @@ export class HeldSheet {
       const here = i === great || i === (great + 1) % n ? plate : blades, r = between(dice, ...here), on = path.find(c => far(c) >= r);
       return [on === undefined ? place(i, r) : [corners[on]!.x, corners[on]!.y], place(i + 0.5, between(dice, ...(i === great ? plate : blades)) * 0.9)];
     });
-    const torn = new Set(mesh.cells.flatMap((c, i) => (c.inside && within(line, c.x, c.y) ? [i] : [])));
+    const reach = Math.max(...line.map(([x, y]) => Math.hypot(x - at[0], y - at[1]))), torn = new Set(mesh.cells.flatMap((c, i) => (c.inside && Math.hypot(c.x - at[0], c.y - at[1]) <= reach && within(line, c.x, c.y) ? [i] : [])));
     const edge = sides.filter(s => glassBeside(mesh, s) === 2 && torn.has(s.cells[0]) !== torn.has(s.cells[1])), rim = new Set(edge.flatMap(s => [s.a, s.b]));
     for (const c of rim) if (!isOpen(mesh, c)) [corners[c]!.x, corners[c]!.y] = onLine(line, corners[c]!.x, corners[c]!.y);
     for (const s of edge) s.cut = true;
