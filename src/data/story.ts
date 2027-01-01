@@ -23,5 +23,11 @@ export const PULL = { takes: START.ends - START.pulls, opens: 0.4, at: [ROSE.x, 
 /** The note on the back wall: its middle, its size and its tilt. */
 export const NOTE = { x: 1912, y: 510, width: 234, height: 168, tilt: -0.035 } as const;
 
+/** The clock on the back wall: its middle, how far out its rim reaches, and the time, which never changes. */
+export const WALL_CLOCK = { x: 520, y: 400, r: 85, hour: 5, minute: 52 } as const;
+
+/** The chair at the back wall. `picture` is a file in the folder `art` beside the page, and without it there is no chair. `x` is its middle, and `foot` is where its picture ends. */
+export const CHAIR = { picture: 'chair-34d01861.webp', x: 464, foot: 1148, width: 263, height: 434 } as const;
+
 /** The glass in the window before it broke, as numbers of glass colours. Petals, rounds and what lies between them go by turns. */
 export const OLD_GLASS = { middle: [1, 1], petal: [0, 3], round: [1, 5], between: [2, 4] } as const;
