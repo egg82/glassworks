@@ -1,5 +1,4 @@
-import { GLASS, KIND_NAMES } from '../data/glass.ts';
-import type { Rgb } from '../data/light.ts';
+import { GLASS, KIND_NAMES, type Liquid } from '../data/glass.ts';
 import { PROFILES } from '../rules/moving/profile.ts';
 import { SHAPES } from '../rules/moving/shape.ts';
 import type { Glass } from '../rules/world.ts';
@@ -18,8 +17,9 @@ const SHADE = 3.5;
 export class Wet {
   private made: { batch: Batch; program: Program } | null = null;
   private air: { to: Target; program: Program; nothing: WebGLVertexArrayObject } | null = null;
-  /** The shape of all that lies on the floor and the walls, and the corners of what it covers. */
-  private laid: { to: Target; program: Program; box: number[] } | null = null;
+  /** The shape of all that lies on the floor and the walls of each liquid, and the corners of what it covers. */
+  private laid = new Map<Liquid, { to: Target; box: number[] }>();
+  private lays: Program | null = null;
   private gl: GL;
   private profiles: WebGLTexture;
 
@@ -42,24 +42,27 @@ export class Wet {
   }
 
   /** Part of a splash, for `lay` or `splash`. `on` is 1 for the floor, 2 for a wall and 3 for the air, and `size` how far it is from the middle to its edge, the long way. */
-  ellipse(x: number, y: number, rx: number, ry: number, turn: number, on: 1 | 2 | 3, size: number, colour: Rgb): void {
+  ellipse(x: number, y: number, rx: number, ry: number, turn: number, on: 1 | 2 | 3, size: number): void {
     const reach = on < 3 ? WOBBLES + SHADE / size : WOBBLES, c = Math.cos(turn) * reach, s = Math.sin(turn) * reach;
-    for (const [i, j] of CORNERS) this.batch.add(x + i * rx * c - j * ry * s, y + i * rx * s + j * ry * c, i * reach, j * reach, on, size, 0, turn, ...colour);
+    for (const [i, j] of CORNERS) this.batch.add(x + i * rx * c - j * ry * s, y + i * rx * s + j * ry * c, i * reach, j * reach, on, size, 0, turn, 0, 0, 0);
   }
 
-  /** Whether what was laid last still fits the picture. */
-  get lies(): boolean { return this.laid?.to.width === this.gl.canvas.width && this.laid.to.height === this.gl.canvas.height; }
+  /** Whether what was laid last of a liquid still fits the picture. */
+  lies(of: Liquid): boolean {
+    const to = this.laid.get(of)?.to;
+    return to?.width === this.gl.canvas.width && to.height === this.gl.canvas.height;
+  }
 
-  /** Takes what was added as all that lies on the floor and the walls, within `box`, until the next time. Where ellipses overlap the deepest counts, so they look like one. */
-  lay(box: number[]): void {
+  /** Takes what was added as all that lies of a liquid on the floor and the walls, within `box`, until the next time. Where ellipses overlap the deepest counts, so they look like one. */
+  lay(of: Liquid, box: number[]): void {
     const { gl } = this, { width, height } = gl.canvas;
-    this.laid ??= { to: target(gl, width, height, [gl.RG8]), program: compile(gl, LIBRARY, LAID_VERTEX, LAID_FRAGMENT), box };
-    if (!this.lies) {
-      discard(gl, this.laid.to);
-      this.laid.to = target(gl, width, height, [gl.RG8]);
+    let to = this.laid.get(of)?.to;
+    if (!to || !this.lies(of)) {
+      if (to) discard(gl, to);
+      to = target(gl, width, height, [gl.RG8]);
     }
-    this.laid.box = box;
-    into(gl, this.laid.to);
+    this.laid.set(of, { to, box });
+    into(gl, to);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.blendEquation(gl.MAX);
@@ -67,14 +70,16 @@ export class Wet {
     gl.blendEquation(gl.FUNC_ADD);
   }
 
-  /** Draws what was laid over `to`, all in one `colour`. */
-  drawLaid(to: Target, colour: Rgb): void {
+  /** Draws what was laid of a liquid over `to`. */
+  drawLaid(to: Target, of: Liquid): void {
+    const laid = this.laid.get(of);
+    if (!laid) return;
     into(this.gl, to);
-    if (this.laid) square(this.gl, this.laid.program, { S: this.laid.to.textures[0]!, uBox: this.laid.box, uColour: colour });
+    square(this.gl, (this.lays ??= compile(this.gl, LIBRARY, LAID_VERTEX, LAID_FRAGMENT)), { S: laid.to.textures[0]!, uBox: laid.box, uColour: of.colour });
   }
 
-  /** Draws what was added for the air over `to`, all in one `colour`. */
-  splash(to: Target, colour: Rgb): void {
+  /** Draws what was added for the air over `to`, all of one liquid. */
+  splash(to: Target, of: Liquid): void {
     const { gl } = this, w = Math.round(to.width / 2), h = Math.round(to.height / 2), air = (this.air ??= { to: target(gl, w, h, [gl.R16F]), program: compile(gl, LIBRARY, FULL, AIR_FRAGMENT), nothing: gl.createVertexArray() });
     if (air.to.width !== w || air.to.height !== h) {
       discard(gl, air.to);
@@ -85,7 +90,7 @@ export class Wet {
     gl.clear(gl.COLOR_BUFFER_BIT);
     this.flush();
     into(gl, to);
-    use(gl, air.program, { S: air.to.textures[0]!, uColour: colour });
+    use(gl, air.program, { S: air.to.textures[0]!, uColour: of.colour });
     gl.bindVertexArray(air.nothing);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
