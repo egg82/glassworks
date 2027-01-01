@@ -94,7 +94,7 @@ export class Stage {
     if (!t) throw new Error('resize the stage before drawing');
     this.glow = glow;
     this.shared.send(this.view, glow);
-    pass(gl, p.light, t.room, { A: t.painted.textures[0]!, B: t.painted.textures[1]!, R: this.span(), dulls: this.wall.dulls });
+    pass(gl, p.light, t.room, { A: t.painted.textures[0]!, B: t.painted.textures[1]!, R: this.span(), dulls: [this.wall.dulls, this.wall.above] });
     far();
     into(gl, t.room);
     this.props.flush();

@@ -14,6 +14,12 @@ export interface Piece {
   shades: readonly Shade[];
 }
 
+/** The dresser, which stands flat on the floor. Its shelves are deep, and have to be seen to be empty. */
+export const DRESSER: Piece = {
+  picture: 'dresser-e3f8e11a.webp', x: 464, foot: 1150, width: 410, height: 650, top: { ends: 0.58, more: 1 }, sees: 0.55, lift: 0.55,
+  shades: [{ at: [0.5, 0.985], size: [0.66, 0.055], dark: 0.8 }, { at: [0.5, 0.99], size: [0.53, 0.02], dark: 0.9 }],
+};
+
 /** The chair with the hat on it, which is its top part. */
 export const CHAIR: Piece = {
   picture: 'chair-34d01861.webp', x: 464, foot: 1148, width: 263, height: 434, top: { ends: 0.55, more: 1.35 }, sees: 0.18, lift: 0,
