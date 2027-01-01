@@ -20,6 +20,12 @@ export const DRESSER: Piece = {
   shades: [{ at: [0.5, 0.985], size: [0.66, 0.055], dark: 0.8 }, { at: [0.5, 0.99], size: [0.53, 0.02], dark: 0.9 }],
 };
 
+/** The cabinet on its short feet. The marks on its velvet have to be seen. */
+export const CABINET: Piece = {
+  picture: 'cabinet-f5b600a0.webp', x: 464, foot: 1146, width: 375, height: 620, top: { ends: 0.24, more: 1 }, sees: 0.5, lift: 0.4,
+  shades: [{ at: [0.5, 0.975], size: [0.62, 0.06], dark: 0.85 }, { at: [0.07, 0.99], size: [0.1, 0.02], dark: 0.9 }, { at: [0.93, 0.99], size: [0.1, 0.02], dark: 0.9 }],
+};
+
 /** The chair with the hat on it, which is its top part. */
 export const CHAIR: Piece = {
   picture: 'chair-34d01861.webp', x: 464, foot: 1148, width: 263, height: 434, top: { ends: 0.55, more: 1.35 }, sees: 0.18, lift: 0,

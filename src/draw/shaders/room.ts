@@ -1,6 +1,7 @@
 import { BEAM, PLAY } from '../../data/room.ts';
 import { FURNACE, MOONBEAM, NEAR_Z, SIDE, WALL_Z, WINDOW } from '../../data/light.ts';
 import { PANTRY_WALL } from './pantry.ts';
+import { PARLOUR_WALL } from './parlour.ts';
 import { ROSE } from './recess.ts';
 import { EYE, f, SIDES } from './sides.ts';
 
@@ -46,9 +47,9 @@ float moon(vec3 at,float soft){float t=at.x/${f(MOONBEAM.across)};return t<=0.?0
  */
 export const PAINT = `
 in vec2 v;uniform vec4 R;uniform float stuff;layout(location=0)out vec4 A;layout(location=1)out vec4 B;
-${SIDES}${BRICKS}${PANTRY_WALL}${STONE}${ROSE}${MOON}
+${SIDES}${BRICKS}${PANTRY_WALL}${PARLOUR_WALL}${STONE}${ROSE}${MOON}
 // the wall at p, whatever it is made of. px is the size of a pixel there
-void surface(vec2 p,float px,out vec3 N,out vec3 base){if(stuff>.5)pantry(p,px,N,base);else wall(p,N,base);}
+void surface(vec2 p,float px,out vec3 N,out vec3 base){if(stuff>1.5)parlour(p,px,N,base);else if(stuff>.5)pantry(p,px,N,base);else wall(p,N,base);}
 void main(){
   vec2 p=vec2(v.x,1.-v.y)*R.xy+R.zw;vec3 N=vec3(0,0,1),base;float day,back=1.,open=0.,side=p.x<${f(PLAY.width / 2)}?-1.:1.;
   // courses of bare brick don't quite meet in the corner
