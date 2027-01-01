@@ -1,6 +1,7 @@
 import { KIT, START } from '../data/kit.ts';
 import { FURNACE } from '../data/light.ts';
 import { PLAY } from '../data/room.ts';
+import { drawBalls } from '../draw/balls.ts';
 import { Broken } from '../draw/broken.ts';
 import { Draught } from '../draw/draught.ts';
 import { Fires } from '../draw/fires.ts';
@@ -140,11 +141,12 @@ function advance(stage: Stage, now: number): number {
   if (tale?.over) tale = null;
   note?.write(tale?.written ?? 1);
   chair?.advance(real, loop.phase !== 'telling');
-  broken.advance(passed, world.glass);
+  broken.advance(passed, world);
   spills.advance(passed, world.glass, loop.phase === 'over', loop.phase === 'leaving');
   draught?.advance(real);
   sound.shardsLanded(broken.shards.rested, broken.shards.restedX);
   sound.spilt(spills.landed());
+  for (const { speed, x } of broken.flats.landed()) sound.ironLands(speed, x);
   sound.frame(passed);
   sound.roar(loop.phase === 'telling' || loop.phase === 'opening' || loop.phase === 'run' ? fireAt(game.clock(part)).light * loop.door : STIRS * (visit?.approach.near ?? 0));
   tool.advance(real);
@@ -174,6 +176,7 @@ const screen = openScreen((stage: Stage, now) => {
     note?.draw();
     chair?.draw();
     draught?.heap.draw(false);
+    drawBalls(stage.props, world.balls.filter(b => b.behind), part);
   }, to => spills.drawFlat(stage.wet, to), () => drawInside(stage, world, part, broken, spills, visit?.lift));
   wallClock?.draw();
   note?.draw();

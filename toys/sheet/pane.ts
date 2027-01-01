@@ -137,5 +137,8 @@ export class Pane {
 
   drawGlass(part: number, behind: WebGLTexture): void { if (this.slab) this.slabs.draw(this.slab, this.lie(part), this.now, this.hue, behind); }
 
-  drawFrame(props: Props, part: number): void { drawFrame(props, this.lie(part), SHEET, !this.fallen); }
+  drawFrame(props: Props, part: number): void {
+    const lie = this.lie(part);
+    drawFrame(props, (x, y) => seenAt(lie, x, y).slice(0, 2) as Point, SHEET, !this.fallen);
+  }
 }

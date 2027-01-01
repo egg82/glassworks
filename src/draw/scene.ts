@@ -77,7 +77,7 @@ function ropes(props: Props, world: World, part: number): void {
     }
   }
   for (const k of world.knots) ring(props, k, part, true);
-  for (const r of world.racks) rack(props, r.half, poseOf(r, part));
+  for (const r of world.racks) if (!r.tall) rack(props, r.half, poseOf(r, part));
 }
 
 /** A rough wooden bar. `left` is how much of it hasn't faded or burnt away. */
@@ -159,6 +159,7 @@ export function drawInside({ props, wet }: Stage, world: World, part: number, br
 
 /** Everything that hangs or lies in the room, `part` of the way to the next step. What still hangs is drawn `lift` play units up from its place. */
 export function drawWorld(stage: Stage, world: World, part: number, broken: Broken, fires?: Fires, flash?: Flash, lift = 0, carried: Loose = [], pegs = 1): void {
+  broken.flats.prepare(stage.slabs, world);
   if (!lift) return drawThings(stage, world, part, broken, fires, flash, true, carried, true, pegs);
   stage.layer();
   stage.raise(lift);
@@ -170,13 +171,14 @@ export function drawWorld(stage: Stage, world: World, part: number, broken: Brok
 
 function drawThings(stage: Stage, world: World, part: number, broken: Broken, fires: Fires | undefined, flash: Flash | undefined, loose: boolean, carried: Loose = [], ends = true, pegs = 1): void {
   const { props, vessels } = stage;
+  broken.flats.draw(stage, world, part, loose);
   ropes(props, world, part);
   if (loose) fires?.planks.draw(props, fires.sparks.calm());
   if (loose && ends) fires?.tails.draw(props);
   if (loose) drawPegs(props, world.pegs, pegs);
   if (loose && world.spikes) drawSpikes(props, world.spikes);
   if (loose) for (const r of fires?.rings ?? []) ring(props, r, part, false);
-  const poses = [...world.glass.map(g => [g, poseOf(g, part)] as const), ...(loose ? broken.waiting() : []).map(g => [g, poseOf(g, 1)] as const), ...carried];
+  const poses = [...world.glass.filter(g => !GLASS[g.kind].flat).map(g => [g, poseOf(g, part)] as const), ...(loose ? broken.waiting() : []).map(g => [g, poseOf(g, 1)] as const), ...carried];
   for (const [g, at] of poses) if (NECKED.has(g.kind)) yoke(props, g, at);
   const glass = ([g, at]: readonly [Glass, Pose]) => {
     const ends = endsOf(g, world.joints), sheet = g.cracked && broken.sheets.of(g);
@@ -205,5 +207,5 @@ function drawThings(stage: Stage, world: World, part: number, broken: Broken, fi
     stage.layer();
     out.forEach(inPile);
   }
-  drawBalls(props, world, part);
+  drawBalls(props, world.balls.filter(b => !b.behind), part);
 }

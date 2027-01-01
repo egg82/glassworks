@@ -1,5 +1,7 @@
 import { MOST_PIXELS, ROOM_SCALE } from '../data/light.ts';
 import { compile, discard, FULL, into, pass, target, type GL, type Program, type Target } from './gl.ts';
+import type { Lie } from './flat/lie.ts';
+import { Slabs, type Slab } from './flat/slabs.ts';
 import { Pile } from './pile.ts';
 import { Props } from './props.ts';
 import type { Bent } from './pull.ts';
@@ -26,6 +28,7 @@ export class Stage {
   readonly vessels: Vessels;
   readonly pile: Pile;
   readonly wet: Wet;
+  readonly slabs: Slabs;
   private gl: GL;
   private shared: Shared;
   private programs: Record<'paint' | 'light' | 'blur' | 'copy' | 'grade', Program>;
@@ -45,6 +48,7 @@ export class Stage {
     this.vessels = new Vessels(gl);
     this.pile = new Pile(gl);
     this.wet = new Wet(gl, this.vessels.profiles);
+    this.slabs = new Slabs(gl);
   }
 
   /** Fits the picture to a window, given in page pixels, and paints the room again for it. */
@@ -110,6 +114,9 @@ export class Stage {
     this.props.flush();
     this.vessels.flush(this.targets!.room.textures[0]!);
   }
+
+  /** Draws a piece of flat glass at once, over all that is on the picture so far. */
+  slab(s: Slab, at: Lie, now: number, hue: number): void { this.slabs.draw(s, at, now, hue, this.targets!.room.textures[0]!); }
 
   /** What flies out of broken glass that had a liquid in it. */
   splash(spills: Spills): void {

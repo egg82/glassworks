@@ -44,7 +44,7 @@ const stage = openScreen((s, now) => {
   }
   world.events = [];
   while (due[0] && due[0][0] <= world.step) hang(due.shift()![1]);
-  broken.advance(clock.passed, world.glass);
+  broken.advance(clock.passed, world);
   s.begin({ seconds: now / 1000, furnace: 1, flames: [] }, () => {});
   fittings(s.props, 1);
   drawWorld(s, world, part, broken);
