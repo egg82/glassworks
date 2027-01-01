@@ -28,7 +28,7 @@ export const FLAT_BURSTS: readonly HitBy[] = ['floor', 'spikes'];
 export const FLAT = {
   /** With less than this share of its glass left, the rest drops out of the frame, and it counts as broken. */
   least: 0.1,
-  /** Glass slower than this passes in front of it. */
+  /** Glass slower than this passes in front of it, and its frame hits nothing while it is slower. */
   passes: 150,
   /** How much of its speed something keeps that goes through, or that breaks on it, and how fast it comes back where the sheet stands. */
   keeps: 0.5, back: 0.25,

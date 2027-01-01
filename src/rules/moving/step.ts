@@ -5,7 +5,7 @@ import { pullIn, takeUp, tautRopes } from '../hanging/ropes.ts';
 import type { Glass, Mass, World } from '../world.ts';
 import { meetBalls, restBalls } from './balls.ts';
 import { easeApart, meet, pushApart, type Contact } from './contacts.ts';
-import { meetFlat } from './flat.ts';
+import { frameHits, meetFlat } from './flat.ts';
 import { meetFloor, meetWalls } from './floor.ts';
 import { meetPegs, restPegs } from './pegs.ts';
 import { place } from './outline.ts';
@@ -38,9 +38,10 @@ function meetEachOther(world: World, list: Contact[], a: Glass, b: Glass): void 
   const flat = GLASS[a.kind].flat ? a : GLASS[b.kind].flat ? b : null;
   for (const p of a.placed) for (const q of b.placed) {
     const t = !a.going && !b.going && touch(p, q);
-    if (t && flat) {
+    const other = flat === a ? b : a;
+    if (t && flat && !frameHits(flat, other, [t.at[0]![0], t.at[0]![1]])) {
       world.touching.push([a, b]);
-      return meetFlat(world, flat, flat === a ? b : a);
+      return meetFlat(world, flat, other);
     }
     if (t) meet(world, list, a, b, t, 'glass');
   }
