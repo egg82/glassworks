@@ -4,7 +4,7 @@ export interface Saved {
   melted: number;
   /** The names of the panes that are set, first to last. */
   panes: readonly string[];
-  /** How many of its parts are filled, by the pane's name. One that isn't here has two, which is what a whole pane was before there were parts. */
+  /** How many of its parts are filled, by the pane's name. */
   parts: Readonly<Record<string, number>>;
   /** All the glass that has gone into the window. */
   spent: number;
@@ -31,18 +31,19 @@ const isWorth = (v: unknown): v is number => typeof v === 'number' && Number.isF
 const areTimes = (v: unknown): v is Saved['runs'] => Array.isArray(v) && v.every(r => Array.isArray(r) && r.length === 2 && (r[0] === null || isWorth(r[0])) && isWorth(r[1]));
 const areCounts = (v: unknown): v is Saved['setAfter'] => typeof v === 'object' && v !== null && !Array.isArray(v) && Object.values(v).every(isWorth);
 
-/** Reads a save. A field that isn't there gets what a new game has, and a save that makes no sense throws. Times that make none are dropped, since the game doesn't need them. Older saves kept what lay on the `floor` apart, which is melted now. */
+/** Reads a save. A field that isn't there gets what a new game has, and a save that makes no sense throws. Times that make none are dropped, since the game doesn't need them. */
 export function readSaved(text: string): Saved {
   const found: unknown = JSON.parse(text);
   if (typeof found !== 'object' || found === null || Array.isArray(found)) throw new Error('it is not a set of fields');
-  const { floor, melted, panes, parts, spent, off, swings, told, runs, setAfter } = { floor: 0, ...NEW_GAME, ...found } as Record<keyof Saved | 'floor', unknown>;
-  if (!isWorth(floor) || !isWorth(melted)) throw new Error('it has glass that is no amount');
+  const { melted, panes, parts, spent, off, swings, told, runs, setAfter } = { ...NEW_GAME, ...found } as Record<keyof Saved, unknown>;
+  if (!isWorth(melted)) throw new Error('it has glass that is no amount');
   if (!isWorth(spent) || !areCounts(parts)) throw new Error('the parts of its panes are no counts');
   if (!areNames(panes) || !areNames(off)) throw new Error('its panes are not names');
+  if (panes.some(name => !parts[name])) throw new Error('it has a pane without a part');
   if (typeof swings !== 'boolean') throw new Error('its hammer neither swings nor rests');
   if (!areNames(told)) throw new Error('what the player was told is not names');
   const { runs: none, setAfter: never } = NEW_GAME, times = areTimes(runs) && areCounts(setAfter) ? { runs, setAfter } : { runs: none, setAfter: never };
-  return { melted: melted + floor, panes, parts, spent, off, swings, told, ...times };
+  return { melted, panes, parts, spent, off, swings, told, ...times };
 }
 
 /** A run is over, and this is how long it took and how long passed before it. */

@@ -4,11 +4,8 @@ import { STEPS } from '../../data/prices.ts';
 import type { Saved } from '../paying/saved.ts';
 import { touches } from './places.ts';
 
-/** How many parts were a whole pane, before panes came in parts. */
-const TODAY = 2;
-
 /** How many of a pane's parts are filled. */
-export const partsOf = (kept: Saved, pane: Pane): number => (kept.panes.includes(pane.name) ? kept.parts[pane.name] ?? TODAY : 0);
+export const partsOf = (kept: Saved, pane: Pane): number => kept.parts[pane.name] ?? 0;
 /** At least its first part is filled, so it works. */
 export const isSet = (kept: Saved, pane: Pane): boolean => kept.panes.includes(pane.name);
 export const isWhole = (kept: Saved, pane: Pane): boolean => partsOf(kept, pane) >= pane.parts.length;
@@ -61,7 +58,7 @@ export function turnPane(kept: Saved, pane: Pane): Saved {
 }
 
 /** What a run is started with while these panes work, each with its parts up to `filled`, of those that are `begun`. Each that is begun brings its colour. Of those that are worn, the last counts. */
-export function kitOf(work: readonly Pane[], begun = work, filled: (p: Pane) => number = () => TODAY): Kit {
+export function kitOf(work: readonly Pane[], begun: readonly Pane[], filled: (p: Pane) => number): Kit {
   const parts = work.map(p => p.parts.slice(0, filled(p))), more = Math.max(0, begun.length - 1) + parts.reduce((n, of) => n + (of.at(-1)?.hangsMore ?? 0), 0), [least, most] = START.pieces;
   return { ...START, panes: begun.length, colours: [...new Set([...START.colours, ...begun.map(p => p.hue)])], ...Object.assign({}, ...parts.flat().map(p => p.changes)), pieces: [least + more, most + more] };
 }

@@ -17,7 +17,7 @@ import { Clock } from './clock.ts';
 import { Game } from './game.ts';
 import { Hand } from './hand.ts';
 import { Guide } from './guide.ts';
-import { Keep } from './keep.ts';
+import { Keep, NAME } from './keep.ts';
 import { Loop } from './loop.ts';
 import { paceOf } from './pace.ts';
 import { openScreen } from './screen.ts';
@@ -91,7 +91,7 @@ const signs = new Signs(game.kept.swings, {
     return sound.muted;
   },
   fresh() {
-    localStorage.removeItem('glassworks-small');
+    localStorage.removeItem(NAME);
     location.reload();
   },
   tick: share => sound.scene(v => counts(v, share)),
