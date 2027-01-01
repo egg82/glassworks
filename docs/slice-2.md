@@ -109,7 +109,7 @@ buys something, and the player chooses between going wide, for something new, an
 | **Pegs** | petal | Iron pegs in the wall. One goes off when glass touches it, with a small bang that breaks thin glass close by and cracks more | up to 3 pegs | up to 6 | a wider bang |
 | **Steady arm** | petal | Hold to keep swinging the hammer | a blow every 0.3 s | 0.2 s | 0.12 s |
 | **Fireball** | petal | A bolt that parts every rope in a small circle, round the place it is aimed at | 60 units | 90 | 120 |
-| **Big glass** | petal | Thick glass hangs in the rooms | jars and demijohns | more of them, bricks too, and a piece more | the giant still in every room, and 2 pieces more |
+| **Big glass** | petal | Thick glass hangs in the rooms | jars and demijohns | more of them, bricks too, and a piece more | something giant in every room, the still or the sheet, and 2 pieces more |
 | **Steel balls** | petal | Some jars hold them. Break one, and throw them at anything, hanging glass too | for 3 s | for 5 s | every jar holds them |
 | **Hotter fire** | petal | Burners come back sooner than every 2 s | 1.6 s | 1.3 s | 1 s |
 | **Spikes** | behind Pegs | A strip of floor that shatters what lands on it | 300 units wide | 500 | 700 |
