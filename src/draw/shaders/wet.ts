@@ -25,7 +25,9 @@ void inGlass(){
   float z=sqrt(max(0.,1.-u*u)),s=sin(K.w),t=cos(K.w);vec3 N=normalize(vec3(u*t*.7,u*s*.7,z+.4)),at=vec3(P,z*r);
   // light goes some way into it, so its dark side is never as dark as a stone's would be
   vec3 c=C*(lightOn(at,N,1.)*.8+lightAround(at)*.25);
-  c*=1.+.3*smoothstep(5.,1.,under);o=vec4(held(c)*.46*a,a);}
+  c*=1.+.3*smoothstep(5.,1.,under);
+  // The glass is brightest at its outline and doubles what is behind it, so what shows there is held down, or the two together would glow.
+  c/=1.+.7*max(c.r,max(c.g,c.b));o=vec4(c*.46*(1.-.8*smoothstep(.75,1.25,abs(l.x)/max(r,1.)))*a,a);}
 void main(){
   if(K.x<.5){inGlass();return;}
   // the edge wanders by where it is in the room, so that it is the same for all that overlap there

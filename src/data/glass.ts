@@ -13,7 +13,7 @@ export const COLOURS: readonly { glass: Rgb; fleck: Rgb }[] = [
   { glass: [0.33, 0.47, 0.22], fleck: [0.55, 0.72, 0.4] }, // bottle green
   { glass: [0.89, 0.81, 0.5], fleck: [1, 0.92, 0.64] }, // straw
   { glass: [0.5, 0.71, 0.74], fleck: [0.68, 0.88, 0.92] }, // pale sea blue
-  { glass: [0.88, 0.92, 0.91], fleck: [0.86, 0.94, 1] }, // clear
+  { glass: [0.7, 0.75, 0.76], fleck: [0.86, 0.94, 1] }, // clear
 ];
 /** Glass with no colour of its own. No room is dealt it: it is for what has a liquid in it. */
 export const CLEAR_GLASS = 11;
