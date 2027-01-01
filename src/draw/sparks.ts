@@ -1,6 +1,7 @@
 import { COLOURS, GLASS } from '../data/glass.ts';
 import type { Rgb } from '../data/light.ts';
-import type { Blow, Glass, RuleEvent } from '../rules/world.ts';
+import type { RuleEvent } from '../rules/events.ts';
+import type { Blow, Glass } from '../rules/world.ts';
 import { COLOUR, type Props } from './props.ts';
 
 interface Spark { x: number; y: number; vx: number; vy: number; age: number; life: number; size: number; look: 'ember' | 'glint' | 'smoke'; turn: number }

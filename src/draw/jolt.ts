@@ -1,5 +1,5 @@
 import { GLASS } from '../data/glass.ts';
-import type { RuleEvent } from '../rules/world.ts';
+import type { RuleEvent } from '../rules/events.ts';
 
 /** A ring that bends the picture as it goes out from a break, and the seconds since. */
 interface Wave { x: number; y: number; size: number; age: number }

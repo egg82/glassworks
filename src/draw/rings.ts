@@ -1,5 +1,5 @@
 import type { Rgb } from '../data/light.ts';
-import type { RuleEvent } from '../rules/world.ts';
+import type { RuleEvent } from '../rules/events.ts';
 import type { Props } from './props.ts';
 import type { Sparks } from './sparks.ts';
 

@@ -1,5 +1,6 @@
 import { HAMMER_LINE } from '../data/room.ts';
-import type { Point, RuleEvent } from '../rules/world.ts';
+import type { RuleEvent } from '../rules/events.ts';
+import type { Point } from '../rules/world.ts';
 import { COLOUR, type Props } from './props.ts';
 
 const HEAD = { halfWidth: 60, halfHeight: 33 }, HANDLE = 400, REST_TURN = -0.62;

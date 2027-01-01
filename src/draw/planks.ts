@@ -1,5 +1,5 @@
 import { GRAVITY } from '../data/motion.ts';
-import type { RuleEvent } from '../rules/world.ts';
+import type { RuleEvent } from '../rules/events.ts';
 import { placeOn, type Pose } from './pose.ts';
 import { COLOUR, type Props } from './props.ts';
 import { rack } from './scene.ts';

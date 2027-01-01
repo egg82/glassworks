@@ -1,4 +1,5 @@
-import type { Point, RuleEvent } from '../rules/world.ts';
+import type { RuleEvent } from '../rules/events.ts';
+import type { Point } from '../rules/world.ts';
 import { COLOUR, type Props } from './props.ts';
 import type { Sparks } from './sparks.ts';
 

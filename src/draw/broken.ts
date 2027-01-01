@@ -1,5 +1,6 @@
 import { GLASS } from '../data/glass.ts';
-import type { Blow, Glass, RuleEvent, World } from '../rules/world.ts';
+import type { RuleEvent } from '../rules/events.ts';
+import type { Blow, Glass, World } from '../rules/world.ts';
 import { TwoBeats } from './beats.ts';
 import { Flats } from './flat/flats.ts';
 import { Sheets } from './sheets.ts';
