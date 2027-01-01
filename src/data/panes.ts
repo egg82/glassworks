@@ -129,7 +129,7 @@ const TABLE: readonly (Omit<Pane, 'share'> & { share?: number })[] = [
     ],
   },
   {
-    name: 'Fireworks', line: 'One bottle is full of rockets. Break it, and they shoot up into what still hangs', ring: 1, part: 5, hue: 0,
+    name: 'Fireworks', line: 'One bottle is full of rockets. Break it, and they fly into what still hangs', ring: 1, part: 5, hue: 0,
     parts: [
       { gives: 'Two rockets', now: 'There are two now', changes: { rockets: 2 } },
       { gives: 'Four rockets', now: 'There are four now', changes: { rockets: 4 } },
