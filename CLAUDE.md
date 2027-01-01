@@ -7,6 +7,17 @@ anything. What is built: `docs/slice-1.md` and `docs/slice-2.md`. What is being 
 The queue is this repo's issues; a change that finishes one says `Closes #n`.
 **Load the `agentic-engineering` skill before changing game code**, and `game-design` before a design or feel change.
 
+## How sessions run here
+
+Two at a time: one designs and reviews, one builds, and each hands off to its successor. Measured on 2027-01-01 with the session costs of the
+`fanout-craft` skill; measure again after about ten more sessions, and drop what didn't help.
+
+- **Start with `bash tools/start.sh`,** then the handoff. It prints what is open and where to read on. Read a section of a doc, not the whole.
+- **What happened goes into the issue. A message is for a decision, a blocker, or something ready to review,** and holds all there is at that point. It doesn't
+  repeat the issue, and a message that needs no answer isn't sent. What the owner says about the other session's work is always passed on, word for word.
+- **Hand off when a piece of work is done:** a pane merged, a page with the owner. Not when the context is full. A session that would only wait hands off or ends.
+- Turned down: moving the shared scripts for frames and merging into the repo. Sessions find and use them where they are.
+
 ## The same in every repo
 
 - **A new kind of thing starts with a fit pass, not a design** (a system, new data, a new schedule): what is it an instance
