@@ -54,8 +54,8 @@ dropped and not mended, as the longer handle was.
 
 ## The other 21
 
-**Proposed, for the owner to pick from.** They go the way of the first five: rough, on a page with switches, a handful at a time, and what isn't fun
-is dropped. New kinds of glass are wanted, so four of the nine full panes are things to smash that behave in a way of their own.
+**To be tried, and none agreed as a pane yet.** They go the way of the first five: rough, on a page with switches, a handful at a time, and what isn't
+fun is dropped. Crystal, Fizz, Anvil and Fine china come first, with the crossbow that cuts ropes. New kinds of glass are wanted, so four of the nine full panes are things to smash that behave in a way of their own.
 
 | Full pane | What it does | The three parts | Fits into |
 |---|---|---|---|
@@ -155,4 +155,4 @@ to be more to see and do, or the workshop is a shorter place and the hour is the
 
 ## For the owner to argue with
 
-- Which of the other 21 sound fun, and which don't?
+- Which of the other 21 are fun, once they have been played?
