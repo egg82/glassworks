@@ -15,7 +15,7 @@ export const COLOURS: readonly { glass: Rgb; fleck: Rgb }[] = [
   { glass: [0.5, 0.71, 0.74], fleck: [0.68, 0.88, 0.92] }, // pale sea blue
   { glass: [0.7, 0.75, 0.76], fleck: [0.86, 0.94, 1] }, // clear
   { glass: [0.38, 0.78, 0.46], fleck: [0.62, 0.98, 0.72] }, // soda green
-  { glass: [0.93, 0.5, 0.38], fleck: [1, 0.7, 0.5] }, // lamp rose
+  { glass: [0.92, 0.33, 0.19], fleck: [1, 0.55, 0.32] }, // lamp rose
 ];
 /** Glass with no colour of its own, the pale green of a soda bottle and the rose of a lava lamp. No room is dealt these: they are for kinds with a colour of their `own`. */
 export const CLEAR_GLASS = 11, SODA_GREEN = 12, LAMP_ROSE = 13;
@@ -124,7 +124,7 @@ const tough = { class: 'thin', toughness: 340, stands: 0, scale: 1, part: true }
 const MILK: Liquid = { colour: [0.86, 0.84, 0.78], upTo: -27 };
 /** A cap, a body that widens downwards, and a foot with a waist. Both ends are metal. */
 const LAVA = [[-88, 0], [-87, 9], [-84, 10.5], [-66, 15], [-64, 14.5], [-40, 19], [-10, 25.5], [8, 29], [18, 30], [24, 28.5], [26, 29], [44, 20], [54, 17], [62, 19], [82, 32], [85, 32.5], [86, 0]] as const;
-const WAX: Liquid = { colour: [1, 0.34, 0.04], upTo: -64, downTo: 25, lumps: { among: [0.2, 0.004, 0.03] } };
+const WAX: Liquid = { colour: [1, 0.34, 0.04], upTo: -64, downTo: 25, lumps: { among: [0.07, 0.002, 0.012] } };
 const lava = { class: 'middle', toughness: 550, scale: 1, profile: LAVA, own: LAMP_ROSE, liquid: WAX } as const;
 
 const kinds = {
