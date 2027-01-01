@@ -2,6 +2,7 @@ import { GLASS } from '../../data/glass.ts';
 import { JOINT } from '../../data/still.ts';
 import { DT } from '../../data/motion.ts';
 import type { End, Glass, Joint, Mass, Point, World } from '../world.ts';
+import { isComing } from './coming.ts';
 import { endAt, joinedTo, letGo, weightOf } from './ropes.ts';
 
 /** A place in the room as a place on a mass. */
@@ -79,11 +80,10 @@ function standsJerks({ a }: Joint): boolean {
   return !!snaps || (!!arm && !!runsOn);
 }
 
-/** Snaps every joint that a blow took or that was strained too hard this step, and lets go whatever nothing else holds. None snaps while the glass is coming in. */
+/** Snaps every joint that a blow took or that was strained too hard this step, and lets go whatever nothing else holds. None snaps of glass that is coming in. */
 export function snapJoints(world: World, held: Held[]): void {
-  if (world.coming) return;
   const hit = struck(world), jerked = (h: Held) => !standsJerks(h.joint) && strain(world, h) > JOINT.snaps;
-  const over = held.filter(h => world.joints.includes(h.joint) && (hit.has(h.joint) || jerked(h)));
+  const over = held.filter(h => !isComing(world, h.a) && world.joints.includes(h.joint) && (hit.has(h.joint) || jerked(h)));
   if (!over.length) return;
   for (const h of over) snap(world, h.joint);
   letGo(world);

@@ -1,5 +1,6 @@
 import { BREAKS_JOINED, CRACKED_KEEPS, CRACKS_FROM, SPARED, WAYS, WEARS, WEARS_IF_HARD } from '../../data/breaking.ts';
 import { GLASS } from '../../data/glass.ts';
+import { isComing } from '../hanging/coming.ts';
 import type { Blow, Glass, World } from '../world.ts';
 import { breakFlat } from './flat.ts';
 
@@ -9,7 +10,7 @@ import { breakFlat } from './flat.ts';
  * from any other blow the mark says where it was hit, and the step snaps the joint nearest to it. While the glass is coming in nothing harms it. Returns whether it gives way.
  */
 export function hit(world: World, g: Glass, blow: Blow): boolean {
-  if (world.coming) return false;
+  if (isComing(world, g)) return false;
   if (GLASS[g.kind].flat) return breakFlat(world, g, blow) && !!g.going;
   const { scale, stands, snaps, goesOff, notGlass } = GLASS[g.kind], hard = blow.speed >= g.toughness * CRACKS_FROM;
   const marked = stands === undefined ? hard : WEARS.some(by => by === blow.by) || (hard && WEARS_IF_HARD.some(by => by === blow.by));

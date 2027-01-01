@@ -1,10 +1,11 @@
+import { COMES } from '../data/coming.ts';
 import { PULL, START } from '../data/story.ts';
 
 /** Where the player is in the loop: before the first run, seeing how a new game starts, on the way in, in a run, or after one. */
 export type Phase = 'start' | 'telling' | 'leaving' | 'opening' | 'run' | 'over';
 
 /** Seconds the furnace door takes to open, and when the fire is first lit, when the flames on the wall start to catch and how far apart, and when the glass starts down and has arrived. */
-const OPENS = 0.34, FLIES_OPEN = 0.1, CATCHES = { from: 0.18, apart: 0.1 } as const, LOWERS = { from: 0.12, by: 0.85 } as const;
+const OPENS = 0.34, FLIES_OPEN = 0.1, CATCHES = { from: 0.18, apart: 0.1 } as const, LOWERS = { from: 0.12, by: COMES.caught } as const;
 /** Seconds after a run until what still hangs starts up, and how long it takes. In a hurry it goes at once and faster. */
 const HOISTS = { after: 0.9, for: 0.45, hurried: 0.12 } as const;
 /** Seconds until the pegs start out of the wall, and how long they take. */

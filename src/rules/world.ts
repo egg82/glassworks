@@ -1,5 +1,6 @@
 import type { GlassClass, KindName } from '../data/glass.ts';
 import { KIT, type Kit } from '../data/kit.ts';
+import type { Helping, HelpingEvent } from './hanging/helping.ts';
 import type { HeldSheet } from './breaking/held.ts';
 import type { Mesh } from './breaking/mesh.ts';
 import { fullHeat } from './paying/heat.ts';
@@ -212,6 +213,7 @@ export type RuleEvent =
   | { type: 'land'; body: Glass; speed: number; x: number; y: number }
   /** A peg here has gone off, or a snowflake, whose bang is `small`. */
   | { type: 'bang'; x: number; y: number; reach: number; small?: true }
+  | HelpingEvent
   | { type: 'fireOut' }
   | { type: 'over'; how: 'cleared' | 'stopped' | 'out' }
   /** A press after the run is over. */
@@ -260,7 +262,7 @@ export interface World {
   /** Steps in which a press up among the ropes still throws a ball in place of that, steps until the next can be thrown, and the press waiting for it. */
   steel: { left: number; rest: number; kept: Point | null };
   heat: Heat;
-  run: Run;
+  run: Run & Helping;
   /** What happened since somebody last emptied this. */
   events: RuleEvent[];
   /** The pieces that met during the last step, two by two. */

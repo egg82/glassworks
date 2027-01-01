@@ -2,6 +2,7 @@ import { BALL } from '../../data/balls.ts';
 import { GLASS } from '../../data/glass.ts';
 import { STEPS_PER_SECOND } from '../../data/motion.ts';
 import { BEAM, FLOOR, PLAY } from '../../data/room.ts';
+import { isComing } from '../hanging/coming.ts';
 import type { Ball, Point, World } from '../world.ts';
 import { meet, press as pressOn, room, type Contact } from './contacts.ts';
 import { meetFlat } from './flat.ts';
@@ -31,12 +32,13 @@ function meetRoom(world: World, list: Contact[], b: Ball): void {
   if (x + r > PLAY.width) press([1, 0], [PLAY.width, y, x + r - PLAY.width], 'wall');
 }
 
-/** Balls meet glass and the room. They pass ropes, racks, pegs and each other. */
+/** Balls meet glass and the room. They pass ropes, racks, pegs, each other, and glass that is coming in. */
 export function meetBalls(world: World, list: Contact[]): void {
   for (const b of world.balls) {
     place([{ round: true, x: 0, y: 0, r: BALL.r }], b.placed, b);
     if (!b.coming) meetRoom(world, list, b);
     for (const g of b.landed ? [] : world.glass) {
+      if (isComing(world, g)) continue;
       if ((b.coming && !b.at.includes(g.id)) || Math.hypot(g.x - b.x, g.y - b.y) > SHAPES[g.kind].reach + BALL.r) continue;
       for (const o of g.placed) {
         const t = !g.going && touch(o, b.placed[0]!);

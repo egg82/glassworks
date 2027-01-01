@@ -14,6 +14,8 @@ export const COMES = {
   calms: { swing: 1.2, lasts: 4, turn: 12 },
   /** Loads nearer to each other than this from side to side fall together, as one would pass through the other. */
   beside: 10,
+  /** When all but the last swing is over, and it can be shot at. */
+  caught: 0.85,
   /** Until then nothing can be harmed, and the pegs are in the wall. */
   spares: 1.3,
   /** How long the pegs take to come out at the end of that. */

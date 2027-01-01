@@ -1,4 +1,5 @@
 import { COMES } from '../../data/coming.ts';
+import { HELPING } from '../../data/helping.ts';
 import { GLASS } from '../../data/glass.ts';
 import { DRAG, DT, GRAVITY, STEPS_PER_SECOND } from '../../data/motion.ts';
 import { BEAM, PLAY } from '../../data/room.ts';
@@ -35,7 +36,7 @@ function hangOf(all: Mass[]): Hang {
 
 /** What hangs together, from left to right. What is fixed in place ties nothing together. */
 function hangsOf({ glass, racks, knots, ropes, joints }: World): Hang[] {
-  const tied = new Map<Mass, Set<Mass>>([...glass, ...racks, ...knots].filter(m => m.im).map(m => [m, new Set([m])]));
+  const tied = new Map<Mass, Set<Mass>>([...glass, ...racks, ...knots].filter(m => m.im && !m.free).map(m => [m, new Set([m])]));
   for (const { a, b } of [...ropes, ...joints]) {
     const one = a.on && tied.get(a.on), other = b.on && tied.get(b.on);
     if (one && other && one !== other) for (const m of other) tied.set(m, one.add(m));
@@ -116,8 +117,15 @@ export function comeIn(world: World): void {
   });
 }
 
-/** How far the pegs are out of the wall, from 0 to 1. */
-export const pegsOut = ({ left }: NonNullable<World['coming']>): number => Math.max(0, 1 - left / (COMES.pegs * STEPS_PER_SECOND));
+/** Whether this is glass that is coming in, which nothing harms. What lay in the room before it is no safer than ever. */
+export const isComing = ({ coming }: World, g: Mass | null): boolean => !!coming?.rest.some(r => r.on === g);
+
+/** How far the pegs are out of the wall, from 0 to 1, or null when no glass comes in or is awaited. */
+export function pegsOut({ coming, run: { helping } }: World): number | null {
+  const takes = COMES.pegs * STEPS_PER_SECOND;
+  if (coming) return Math.max(0, 1 - coming.left / takes);
+  return helping?.waits ? Math.max(0, 1 - (HELPING.waits * STEPS_PER_SECOND - helping.waits) / takes) : null;
+}
 
 /** Puts a room that is coming in to rest at once, as it was hung. */
 export function comeToRest(world: World): void {

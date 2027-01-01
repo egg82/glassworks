@@ -158,6 +158,8 @@ export class Fires {
       props.glow(x, y, 30 * big, [1, 0.85, 0.6], 2.2);
     }
     this.sparks.draw(props);
+    const kept = world.run.helping?.kept;
+    if (kept) props.glow(...kept, 60, [1, 0.6, 0.24], 0.9);
     if (!pointer) return;
     if (world.steel.left) return drawAimed(props, world, ...pointer);
     drawPointer(props, world.fire, ...pointer, this.burns(world), flare);

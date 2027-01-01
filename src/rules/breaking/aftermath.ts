@@ -67,7 +67,7 @@ export function aftermath(world: World): void {
     letOut(world, g);
     const into = comeApart(world, g, blow), counts = g.piece !== null && !world.glass.some(q => q.piece === g.piece);
     if (counts) world.run.smashed++;
-    world.run.earned += worthOf(g, counts);
+    world.run.earned += worthOf(world, g, counts);
     spill(world, g);
     world.events.push({ type: 'shattered', glass: g, blow, chain: chainOf(world), into, counts });
     if (GLASS[g.kind].goesOff) blast(world, g.x, g.y, FLAKES.reach, FLAKES.hits, 'flake');

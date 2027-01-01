@@ -1,5 +1,5 @@
 import { START, type Kit } from '../../data/kit.ts';
-import { PANES, PARTS_COST, type Pane } from '../../data/panes.ts';
+import { FULL_AT, PANES, PARTS_COST, type Pane } from '../../data/panes.ts';
 import { STEPS } from '../../data/prices.ts';
 import type { Saved } from '../paying/saved.ts';
 import { touches } from './places.ts';
@@ -59,7 +59,7 @@ export function turnPane(kept: Saved, pane: Pane): Saved {
 
 /** What a run is started with while these panes work, each with its parts up to `filled`, of those that are `begun`. Each that is begun brings its colour. Of those that are worn, the last counts. */
 export function kitOf(work: readonly Pane[], begun: readonly Pane[], filled: (p: Pane) => number): Kit {
-  const parts = work.map(p => p.parts.slice(0, filled(p))), more = Math.max(0, begun.length - 1) + parts.reduce((n, of) => n + (of.at(-1)?.hangsMore ?? 0), 0), [least, most] = START.pieces;
+  const parts = work.map(p => p.parts.slice(0, filled(p))), more = Math.max(0, Math.min(begun.length, FULL_AT) - 1) + parts.reduce((n, of) => n + (of.at(-1)?.hangsMore ?? 0), 0), [least, most] = START.pieces;
   return { ...START, panes: begun.length, colours: [...new Set([...START.colours, ...begun.map(p => p.hue)])], ...Object.assign({}, ...parts.flat().map(p => p.changes)), pieces: [least + more, most + more] };
 }
 

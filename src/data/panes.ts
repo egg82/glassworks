@@ -30,7 +30,7 @@ export interface Pane {
   readonly waits?: true;
 }
 
-/** In the order of the table in docs/slice-2.md. A save keeps a pane by its name, so a name never changes. */
+/** In the order of the tables in docs/slice-2.md and docs/slice-3.md. A save keeps a pane by its name, so a name never changes. */
 const TABLE: readonly (Omit<Pane, 'share'> & { share?: number })[] = [
   {
     name: 'More hooks', line: 'More glass hangs in each room', ring: 0, part: 0, hue: 1, share: 1.2,
@@ -120,12 +120,23 @@ const TABLE: readonly (Omit<Pane, 'share'> & { share?: number })[] = [
       { gives: 'The flare is a quarter of the room wide', now: '', changes: { flares: 320 } },
     ],
   },
+  {
+    name: 'Second helping', line: 'Clear the room while the fire still burns, and more glass comes down', ring: 1, part: 11, hue: 2,
+    parts: [
+      { gives: 'Four pieces come down', now: 'It is four now', changes: { helping: 4 } },
+      { gives: 'Seven pieces come down', now: 'It is seven now', changes: { helping: 7 } },
+      { gives: 'Ten pieces come down', now: '', changes: { helping: 10 } },
+    ],
+  },
 ];
 
 export const PANES: readonly Pane[] = TABLE.map(p => ({ share: 1, ...p }));
 
 /** How many runs a part that costs a plain share takes to earn, for a brisk player. It comes to about one a part, since not every run pays for the next. */
 export const PART_RUNS = 0.7;
+
+/** A room is full once this many panes are begun: those after them hang no more pieces. */
+export const FULL_AT = 11;
 
 /** What the parts of a pane cost beside each other, first to last. */
 export const PARTS_COST = [3, 4, 5] as const;

@@ -8,7 +8,7 @@ import { breath, cough, lastBreath, splash, whoomp } from './flame.ts';
 import { PaneSounds } from './panes.ts';
 import { Pile } from './pile.ts';
 import { panAt } from './place.ts';
-import { groans } from './scenes.ts';
+import { arrives, groans, ropesRun } from './scenes.ts';
 import { Smashes } from './smashes.ts';
 import { cup, hurl, onGlass, onStone, relit, spill } from './steel.ts';
 import { Voices } from './voices.ts';
@@ -46,7 +46,11 @@ export class Sound {
   get muted(): boolean { return this.voices.muted; }
 
   hear(events: RuleEvent[]): void {
-    for (const event of events) this.one(event);
+    for (const event of events) {
+      this.one(event);
+      if (event.type === 'helped') ropesRun(this.voices, .7, true);
+      if (event.type === 'caught') arrives(this.voices);
+    }
   }
 
   frame(dt: number): void {
