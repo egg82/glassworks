@@ -23,6 +23,9 @@ export const PULL = { takes: START.ends - START.pulls, opens: 0.4, at: [ROSE.x, 
 /** The note on the back wall: its middle, its size and its tilt. */
 export const NOTE = { x: 1912, y: 510, width: 234, height: 168, tilt: -0.035 } as const;
 
+/** The light on the note at the start of a new game: where it comes from, how strong it is by day and once the room is dark, against 1 for a flame, and how fast it follows, in parts a second. */
+export const LAMP = { x: NOTE.x, y: NOTE.y - 60, day: 2.8, dusk: 3, follows: 5 } as const;
+
 /** The clock on the back wall: its middle, how far out its rim reaches, and the time, which never changes. */
 export const WALL_CLOCK = { x: 520, y: 400, r: 85, hour: 5, minute: 52 } as const;
 
