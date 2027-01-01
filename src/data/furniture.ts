@@ -26,6 +26,12 @@ export const CABINET: Piece = {
   shades: [{ at: [0.5, 0.975], size: [0.62, 0.06], dark: 0.85 }, { at: [0.07, 0.99], size: [0.1, 0.02], dark: 0.9 }, { at: [0.93, 0.99], size: [0.1, 0.02], dark: 0.9 }],
 };
 
+/** The stump, with the nails that held the anvil and the pale mark where it stood, which have to be seen. */
+export const STUMP: Piece = {
+  picture: 'stump-649988ac.webp', x: 464, foot: 1146, width: 232, height: 220, top: { ends: 0.28, more: 1.2 }, sees: 0.6, lift: 0.5,
+  shades: [{ at: [0.47, 0.95], size: [0.62, 0.13], dark: 0.85 }, { at: [0.47, 0.985], size: [0.46, 0.04], dark: 0.9 }],
+};
+
 /** The chair with the hat on it, which is its top part. */
 export const CHAIR: Piece = {
   picture: 'chair-34d01861.webp', x: 464, foot: 1148, width: 263, height: 434, top: { ends: 0.55, more: 1.35 }, sees: 0.18, lift: 0,

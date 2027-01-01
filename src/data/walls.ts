@@ -13,3 +13,4 @@ export const BRICKS: Wall = { stuff: 0, dulls: 0, above: 0 };
 /** Burning ropes would make whitewash as light as the snowflakes before it. */
 export const WHITEWASH: Wall = { stuff: 1, dulls: 0.6, above: SIDE.foot - PANTRY.rows * PANTRY.tile - PANTRY.border - PANTRY.ledge };
 export const PANELLING: Wall = { stuff: 2, dulls: 0, above: 0 };
+export const SOOT: Wall = { stuff: 3, dulls: 0, above: 0 };
