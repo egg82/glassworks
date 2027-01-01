@@ -1,3 +1,4 @@
+import { GLASS } from '../data/glass.ts';
 import { DT, STEPS_PER_SECOND } from '../data/motion.ts';
 import { FIRE, SAFE, SETTLES } from '../data/run.ts';
 import { clearedAdds } from './paying/worth.ts';
@@ -9,9 +10,9 @@ export const clockOf = ({ step, run }: World): number =>
 
 export const fireLit = (world: World): boolean => clockOf(world) < FIRE.burns;
 
-/** Something is still on its way: a bolt, glass about to fly apart, or loose glass that hasn't settled. */
+/** Something is still on its way: a bolt, glass about to fly apart, or loose glass that hasn't settled. What isn't glass doesn't count. */
 export const moving = (world: World): boolean =>
-  world.bolts.length > 0 || world.glass.some(g => g.going || (g.free && Math.hypot(g.vx, g.vy) >= SETTLES.below));
+  world.bolts.length > 0 || world.glass.some(g => g.going || (g.free && !GLASS[g.kind].notGlass && Math.hypot(g.vx, g.vy) >= SETTLES.below));
 
 /** Marks everything that hangs now as what this run is counted against. */
 export function hang(world: World, clockRuns: boolean): void {
