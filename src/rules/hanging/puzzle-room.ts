@@ -11,6 +11,7 @@ import { emptyWorld, type World } from '../world.ts';
 import { dealColours } from './colours.ts';
 import { broughtKinds, count, hasThick, kindsFor, setsFor, type Newcomer } from './newcomers.ts';
 import { placeFlakes } from './place-flakes.ts';
+import { placeMilk } from './place-milk.ts';
 import { placePegs } from './place-pegs.ts';
 import { placeSpikes } from './place-spikes.ts';
 import { SET_PIECES, type SetName, type Slot } from './sets.ts';
@@ -177,6 +178,7 @@ export function puzzleRoom(seed: number, kit: Kit, clockRuns = false, { owes, se
   dealColours(w, owes);
   fillJars(w, owes.includes('balls'));
   placeSpikes(w);
+  placeMilk(w, seed, owes, hung);
   placeFlakes(w, seed, owes.includes('flake'));
   for (const m of [...w.glass, ...w.racks]) m.vx = m.vy = m.w = 0;
   w.step = 0;

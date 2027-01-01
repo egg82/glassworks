@@ -1,4 +1,4 @@
-import { COLOURS } from '../data/glass.ts';
+import { CLEAR_GLASS, COLOURS } from '../data/glass.ts';
 import { HEAP, HEAP_BED } from '../data/pile.ts';
 import { between, pick, roll, type Dice } from '../rules/random.ts';
 import type { Point } from '../rules/world.ts';
@@ -53,7 +53,7 @@ export class Heap {
   private places: Place[] = [];
   private dice: Dice = { state: 15984 };
   /** Colours of the glass that came last. Until any has come, it is a fair mix. */
-  private hues: number[] = COLOURS.map((_, i) => i);
+  private hues: number[] = COLOURS.map((_, i) => i).filter(i => i !== CLEAR_GLASS);
   /** The glass it is seen to be, or null before the first frame, and all that will be on it once what is on its way has come. */
   private shown: number | null = null;
   private whole = 0;
