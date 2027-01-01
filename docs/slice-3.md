@@ -46,15 +46,15 @@ shockwave was kept. One that isn't fun is dropped and not mended, and its openin
 
 ## The glass drops in
 
-Every load of glass comes down fast out of the dark and is caught by its ropes, with a small bounce and a little swing
-to the side, and settles. So do the first load of
-a run and the second helping. Agreed, provided that no glass is harmed by it.
+Every load of glass falls fast out of the dark and is caught by its ropes, the first load of a run and the second helping alike. **It is real:** the
+glass falls, pulls its rope tight, bounces a little and swings by the same rules as everything else in the room.
 
-- **It is rope and not rubber.** The bounce is short and stiff, once and a bit, and most of what is seen is the swing: a long rope swings slowly, a short one
-  quickly. Neighbours swing the same way, so they keep apart. Something giant comes last and hardly bounces, with a groan of the beam and a little dust.
-- **Nothing cracks, breaks or touches on the way.** A piece can be hit, and its rope burnt, once it has settled. It hangs then exactly where it would have hung.
-- **It is no slower than now:** about a second, one after another from one side to the other. A press skips it and never costs a shot, and the clock waits for the first load.
-- With reduced motion the glass comes down without a bounce.
+- **It is rope and not rubber.** The bounce is short and stiff, and most of what is seen is a little swing to the side that dies away. Something giant
+  comes last, with a groan of the beam and a little dust.
+- **Nothing can be harmed for about the first second.** No glass cracks or breaks, no joint snaps, no snowflake goes off, and the pegs are still in
+  the wall. So a nest or an hourglass arrives whole. After that all is as always, and what still swings is too slow to break anything.
+- **It costs no time.** The first rope can be burnt as soon as the glass is caught. A press before that skips to the room at rest, and the clock waits for it.
+- With reduced motion the glass is let down without a bounce or a swing.
 
 ## The last pane
 
