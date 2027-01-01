@@ -6,7 +6,7 @@ pieces into a stained-glass window.
 **[Play it at glassworks.yggdrasil.pub](https://glassworks.yggdrasil.pub)**. It's free and there is nothing to install. It needs a browser
 with WebGL 2, and it's best with a mouse and the sound on.
 
-![A brick workshop hung with coloured bottles, jars and a big blue flask. A fireball goes off among the ropes, and burning ends drop sparks](docs/images/room.jpg)
+![A brick workshop hung with coloured bottles, jars, a ladder of glass tubes and a big green still. A fireball goes off among the ropes, and a heap of broken glass lies by the furnace](docs/images/room.jpg)
 
 It's early. You play in one workshop, which is hung with different glass every time, and there are eleven panes to fill, part by part, in the big
 round window in its back wall. It's a one-person project, made mostly with Claude Code.
@@ -24,10 +24,10 @@ round window in its back wall. It's a one-person project, made mostly with Claud
 A run is over when all the glass is broken or the fire has burnt out. The Stop button or the space bar ends it sooner. Next room
 starts another.
 
-![A big pink flask in pieces on the floor beside the hammer, while a cracked red jar of steel balls falls](docs/images/smash.jpg)
+![The big green still in pieces on the floor, with the hammer coming down on them](docs/images/smash.jpg)
 *A dropped flask, ready for the hammer.*
 
-![The round window with eight panes set in red, blue, violet, turquoise, pink and gold, throwing coloured light on the floor](docs/images/window.jpg)
+![The round window with panes of red, blue, green, violet, turquoise, pink and gold, throwing coloured light on the floor. Beside it glints the heap of broken glass](docs/images/window.jpg)
 *The window with eight panes set.*
 
 Your progress is kept in your own browser, so it stays on that device and is lost if you clear the site's data. The game takes touch as
