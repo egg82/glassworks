@@ -252,6 +252,8 @@ The sections below give the numbers of a pane's second part.
 The big one is meant to be different every time (`docs/decisions.md`), and so far there is only the still.
 
 - **A sheet of window glass wider than the whole still,** in an iron frame on two ropes. Rooms hang one or the other.
+- **It strikes what it swings into.** With one rope gone it swings round, and its frame breaks thin glass in its way, cracks thicker glass
+  and shoves the rest along.
 - **It breaks where it is hit and the rest hangs on.** A swinging jar or a steel ball leaves a hole with cracks around it. Each further
   hit takes out more, until what is left falls out of the frame in great plates.
 - Drop it whole and it is the widest smash in the game: it parts into great plates, and they burst one after another from the floor up,
