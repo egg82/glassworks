@@ -35,7 +35,7 @@ const MAKE: Record<(typeof KIND_NAMES)[number], readonly [wall: number, foot: nu
   hourglass: [4, 8, 0], hourglassTop: [4, 0, 0], hourglassFoot: [4, 8, 0],
   nest: [3, 6, 0], nestSecond: [3, 5, 0], nestLast: [2.6, 4, 0],
   bottleNeck: [4, -20, 0], bottleBody: [4, 9, 0], stopper: [60, 0, 5], decanterBody: [6, 14, 5],
-  belly: BELLY, crown: BELLY, brow: BELLY, hip: BELLY, keel: BELLY, cheek: BELLY, neck: [3, 0, 0], beak: [3, 0, 0], arm: [3, 4, 0], ring: [9, 0, 0],
+  belly: BELLY, crown: BELLY, brow: BELLY, hip: BELLY, keel: BELLY, cheek: BELLY, neck: [3, 0, 0], beak: [3, 0, 0], arm: [3, 4, 0], ring: [9, 0, 0], flake: [60, 0, 0],
 };
 
 /** Every kind's outline as one row of a picture: radius, radius of the hollow, slope, cut. */

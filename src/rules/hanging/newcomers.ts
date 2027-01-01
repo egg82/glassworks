@@ -1,3 +1,4 @@
+import { FLAKES } from '../../data/flakes.ts';
 import { GLASS, WHOLE, type KindName } from '../../data/glass.ts';
 import { START, type Kit } from '../../data/kit.ts';
 import { ROOM } from '../../data/rooms.ts';
@@ -37,7 +38,7 @@ export const broughtKinds = (kit: Kit): KindName[] => kindsFor(kit).filter(k => 
 /** Everything a pane brings that this kit can hang. */
 export const newcomersOf = (kit: Kit): Newcomer[] => [
   ...setsFor(kit).filter(s => SET_PIECES[s].after), ...broughtKinds(kit),
-  ...(kit.big ? ['still' as const] : []), ...(kit.flares ? ['oilLamp' as const] : []), ...(kit.balls ? ['balls' as const] : []),
+  ...(kit.big ? ['still' as const] : []), ...(kit.flares ? ['oilLamp' as const] : []), ...(kit.balls ? ['balls' as const] : []), ...(kit.panes >= FLAKES.after ? ['flake' as const] : []),
   ...kit.colours.filter(c => !START.colours.includes(c)).map(colourOf),
 ];
 

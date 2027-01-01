@@ -9,11 +9,16 @@ export const COLOUR = {
   flame: [1, 0.5, 0.14],
 } as const satisfies Record<string, Rgb>;
 
+/** The fine wire that snowflakes hang on, and half its thickness. */
+const WIRE: Rgb = [0.3, 0.32, 0.34], WIRE_HALF = 0.9;
+
 const SQUARE = [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]] as const;
 const STRIP = [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]] as const;
 /** How many lengths a spike is drawn in, and half the width of its point. */
 const SPIKE_RINGS = 6, SPIKE_TIP = 0.7;
 const MOST_VERTICES = 60000;
+/** How far past the tip of its arms a flake's light may reach, in arm lengths. */
+const FLAKE_ROOM = 1.3;
 /** A link of chain: from one link to the next, from its middle to its end, to its side, and how thick its iron is. */
 const LINK = { pitch: 15, half: 10, wide: 6, thick: 2.2 } as const;
 const OVAL = [[-LINK.half, 0], [-LINK.half * 0.6, LINK.wide], [LINK.half * 0.6, LINK.wide], [LINK.half, 0], [LINK.half * 0.6, -LINK.wide], [-LINK.half * 0.6, -LINK.wide]] as const;
@@ -39,6 +44,9 @@ export class Props {
   bar(x0: number, y0: number, x1: number, y1: number, r: number, c: Rgb, kind: 'bar' | 'rope' | 'wood' = 'bar', cover = 1): void {
     this.strip(x0, y0, x1, y1, r, c, cover, KIND[kind]);
   }
+
+  /** A length of fine wire. */
+  wire(x0: number, y0: number, x1: number, y1: number): void { this.bar(x0, y0, x1, y1, WIRE_HALF, WIRE); }
 
   /** A round spike standing on a place, `r` thick on each side at its foot. It is short bars, each narrower than the one below. */
   spike(x: number, foot: number, tall: number, r: number, c: Rgb): void {
@@ -94,6 +102,11 @@ export class Props {
   head(x: number, y: number, halfWidth: number, halfHeight: number, turn: number, size = 1): void {
     const w = halfWidth + 2, h = halfHeight + 2;
     this.square(x, y, w * size, h * size, [halfWidth, halfHeight, turn], 1, KIND.head, 0, 0, turn, w, h);
+  }
+  /** A snowflake with arms `r` long, turned `turn` on the wall and showing `wide` of its width. `glint` and `lit` are how much light it adds to what it catches. */
+  flake(x: number, y: number, r: number, turn: number, wide: number, shape: number, glint: number, lit: number): void {
+    const room = r * FLAKE_ROOM;
+    this.square(x, y, room * wide, room, [shape, glint, lit], r, KIND.flake, turn, wide, turn, FLAKE_ROOM, FLAKE_ROOM);
   }
   sky(): void { this.opening(-1, WINDOW.far, WINDOW.top, WINDOW.bottom, WINDOW.halfWidth, KIND.sky, 0); }
   /** The furnace mouth, with the fire `burning` high. */

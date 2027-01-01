@@ -24,8 +24,9 @@ function fall(world: World, b: Mass): void {
   b.ox = b.x; b.oy = b.y; b.oa = b.a;
   b.vy += GRAVITY * DT;
   if (!b.free) b.vx += air(world, b.x) * DT;
-  b.vx *= 1 - drag.move * DT;
-  b.vy *= 1 - drag.move * DT;
+  const slows = (!b.free && b.drag) || drag.move;
+  b.vx *= 1 - slows * DT;
+  b.vy *= 1 - slows * DT;
   b.w *= 1 - drag.turn * DT;
 }
 

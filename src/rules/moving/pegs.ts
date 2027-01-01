@@ -1,4 +1,5 @@
 import { BANG } from '../../data/pegs.ts';
+import { GLASS } from '../../data/glass.ts';
 import { DT } from '../../data/motion.ts';
 import { blast } from '../breaking/blast.ts';
 import type { Glass, Peg, World } from '../world.ts';
@@ -12,7 +13,7 @@ function bang(world: World, peg: Peg): void {
   blast(world, peg.x, peg.y, world.kit.blast, BANG.hits, 'peg');
 }
 
-/** Glass that touches a peg glances off it, and sets it off. */
+/** Glass that touches a peg glances off it, and sets it off, unless it goes off itself. */
 export function meetPegs(world: World, list: Contact[], g: Glass): void {
   for (const peg of world.pegs) {
     if (Math.hypot(g.x - peg.x, g.y - peg.y) > SHAPES[g.kind].reach + peg.r) continue;
@@ -20,7 +21,7 @@ export function meetPegs(world: World, list: Contact[], g: Glass): void {
       const t = !g.going && touch(o, peg);
       if (!t) continue;
       meet(world, list, g, null, t, 'peg');
-      if (peg.rests <= 0) bang(world, peg);
+      if (peg.rests <= 0 && !GLASS[g.kind].goesOff) bang(world, peg);
     }
   }
 }

@@ -48,6 +48,7 @@ export const STRIPS: Partial<Record<KindName, Strips>> = {
   lantern: { ...FOOTED, foot: 0.15 }, lanternGrip: { ...TUBE, rays: 3, staves: 2, bits: 8 }, lanternLeft: { ...TUBE, rays: 3, staves: 2, bits: 10 }, lanternRight: { ...TUBE, rays: 3, staves: 2, bits: 10 },
   rung: { ...TUBE, rays: 4, staves: 2, bits: 14 },
   tube: LENGTH, tubeSecond: LENGTH, tubeThird: LENGTH, tubeLast: LENGTH,
+  flake: { ...THIN, cells: 9, rays: 6, bits: 16 },
   hourglass: { ...FOOTED, foot: 0.12 }, hourglassTop: { ...FOOTED, foot: 0, bits: 24 }, hourglassFoot: { ...FOOTED, bits: 24 },
   decanter: { ...FOOTED, rays: 9, bits: 26 }, decanterBody: { ...FOOTED, rays: 9, bits: 26 }, stopper: { ...FOOTED, cells: 9, rays: 5, snaps: [0, 1], foot: 0, bits: 10 },
 };

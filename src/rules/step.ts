@@ -5,6 +5,7 @@ import { begin, draw } from './acting/streak.ts';
 import { holdAt, swingAt, swingOn } from './acting/hammer.ts';
 import { runShocks } from './acting/shock.ts';
 import { aftermath } from './breaking/aftermath.ts';
+import { goAlone } from './breaking/blast.ts';
 import { move } from './moving/step.ts';
 import { relight } from './paying/heat.ts';
 import { fireLit, takePress, tend } from './run.ts';
@@ -27,4 +28,5 @@ export function step(world: World, press?: Point | null, drawn: readonly Point[]
   aftermath(world);
   fly(world);
   tend(world);
+  goAlone(world);
 }

@@ -8,12 +8,12 @@ import type { Blow, Glass, World } from '../world.ts';
  * from any other blow the mark says where it was hit, and the step snaps the joint nearest to it. Returns whether it gives way.
  */
 export function hit(world: World, g: Glass, blow: Blow): boolean {
-  const { scale, stands, snaps } = GLASS[g.kind], hard = blow.speed >= g.toughness * CRACKS_FROM;
+  const { scale, stands, snaps, goesOff } = GLASS[g.kind], hard = blow.speed >= g.toughness * CRACKS_FROM;
   const marked = stands === undefined ? hard : WEARS.some(by => by === blow.by) || (hard && WEARS_IF_HARD.some(by => by === blow.by));
   if (g.going || (g.spared > 0 && blow.speed <= g.struck) || !marked) return false;
   if (stands !== undefined) g.stood = (g.stood ?? 0) + 1;
   const force = stands === undefined ? blow.speed / g.toughness : CRACKS_FROM + (1 - CRACKS_FROM) * g.stood! / (stands + 1);
-  const goes = (stands === undefined ? force >= 1 : g.stood! > stands) && !(snaps && !BREAKS_JOINED.some(by => by === blow.by) && world.joints.some(j => j.a.on === g || j.b.on === g));
+  const goes = (stands === undefined ? force >= 1 || !!goesOff : g.stood! > stands) && !(snaps && !BREAKS_JOINED.some(by => by === blow.by) && world.joints.some(j => j.a.on === g || j.b.on === g));
   const dx = (blow.x - g.x) / scale, dy = (blow.y - g.y) / scale, c = Math.cos(g.a), s = Math.sin(g.a);
   g.marks.push({ step: world.step, x: dx * c + dy * s, y: dy * c - dx * s, force, shatters: goes });
   g.spared = SPARED;
