@@ -100,7 +100,7 @@ function ring(props: Props, k: Mass, part: number, bound: boolean): void {
 /** The loop a piece hangs by, from its tie down to both sides of its neck. */
 function yoke(props: Props, g: Glass, at: Pose): void {
   const s = SHAPES[g.kind], p = PROFILES[g.kind], k = GLASS[g.kind].scale, ball = !!GLASS[g.kind].ball;
-  const w = ball ? 6 : p.radius(p.top + 12) * k + 1, y = s.top + (ball ? 2 : 13), tie = placeOn(at, 0, s.tie), r = weightOf(g) ? 2.2 : 1.3;
+  const w = ball ? 6 : GLASS[g.kind].smashes ? SLING.out * s.halfWidth : p.radius(p.top + 12) * k + 1, y = s.top + (ball ? 2 : GLASS[g.kind].smashes ? 0 : 13), tie = placeOn(at, 0, s.tie), r = weightOf(g) ? 2.2 : 1.3;
   props.rope([placeOn(at, -w, y), tie, placeOn(at, w, y)], r);
   props.disc(...tie, weightOf(g) ? 6 : 3.8, COLOUR.rope);
 }
@@ -120,6 +120,15 @@ function wound(props: Props, world: World, part: number): void {
     for (const side of [-1.7, 1.7]) props.rope([placeOn(at, e.x - uy * side, mid + up + ux * side), placeOn(at, -e.x - uy * side, mid - up + ux * side)], 1.6);
     props.disc(...placeOn(at, e.x, e.y), 3.8, COLOUR.rope);
   }
+}
+
+/** Where the cord goes round an anvil, as a share of its half width, and how far down over its horn and its heel. */
+const SLING = { out: 0.68, horn: 15, heel: 19 } as const;
+
+/** Two turns of cord round its horn and two round its heel, where the loop it hangs by is tied. */
+function sling(props: Props, g: Glass, at: Pose): void {
+  const { top, halfWidth } = SHAPES[g.kind], x = SLING.out * halfWidth;
+  for (const [mid, down] of [[-x, SLING.horn], [x, SLING.heel]] as const) for (const side of [-2.2, 2.2]) props.rope([placeOn(at, mid + side, top - 1), placeOn(at, mid + side, top + down)], 2.2);
 }
 
 /** Two turns of cord round its neck, drawn over the glass. */
@@ -195,7 +204,7 @@ function drawThings(stage: Stage, world: World, part: number, broken: Broken, fi
   if (loose) stage.wet.drawSnow();
   drawBundles(props, poses);
   for (const [g, at] of poses) if (GLASS[g.kind].sixArms) drawFlake(props, g, at, world.step + part, fires?.sparks.calm());
-  for (const [g, at] of poses) if (NECKED.has(g.kind) && !GLASS[g.kind].smashes) collar(props, g, at);
+  for (const [g, at] of poses) if (GLASS[g.kind].smashes) { if (!g.onFloor) sling(props, g, at); } else if (NECKED.has(g.kind)) collar(props, g, at);
   wound(props, world, part);
   joints(props, world, part);
   lugs(props, world);
