@@ -5,7 +5,7 @@ import { poseOf } from '../../src/draw/pose.ts';
 import { tie } from '../../src/rules/hanging/ropes.ts';
 import { outlineOf, type Mesh } from '../../src/rules/breaking/mesh.ts';
 import type { Point, Rack, World } from '../../src/rules/world.ts';
-import { HeldSheet } from './held.ts';
+import { HeldSheet } from '../../src/rules/breaking/held.ts';
 import { burst, seenAt, type Cut, type Plates } from './plates.ts';
 import type { Lie, Slab, Slabs } from './slabs.ts';
 import { SHEET, WAYS, type Tool } from './ways.ts';

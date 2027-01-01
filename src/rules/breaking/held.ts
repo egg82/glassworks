@@ -1,7 +1,7 @@
-import { between, roll, type Dice } from '../../src/rules/random.ts';
-import type { Point } from '../../src/rules/world.ts';
-import { buildMesh, connected, glassBeside, isOpen, otherEnd, type Mesh } from '../../src/rules/breaking/mesh.ts';
-import { cutAlong } from '../../src/rules/breaking/run.ts';
+import { between, roll, type Dice } from '../random.ts';
+import type { Point } from '../world.ts';
+import { buildMesh, connected, glassBeside, isOpen, otherEnd, type Mesh } from './mesh.ts';
+import { cutAlong } from './run.ts';
 
 /** How something breaks flat glass. Lengths are in play units. */
 export interface Breaks {
