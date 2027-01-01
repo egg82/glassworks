@@ -156,6 +156,14 @@ more of what they like.
 Most panes bring a colour of glass, a new shape or a new way to hang into the rooms. Each new place has shapes, sizes and colours of its
 own.
 
+## A small silly story, and nobody in it
+
+A mage has broken their spouse's window and raids other centuries for glass to mend it. Signs, notes, things left lying about and the glass itself tell it.
+It ends with the milk that was forgotten. What belongs to it is in `docs/design.md`.
+
+- **Rejected:** a serious story that gives a reason for everything.
+- **Rejected:** drawn people. Handwriting and a hat are enough, and funnier.
+
 ## Automation takes over what the hand was doing
 
 Upgrades hand the player's work to the room: spikes on the floor, arrows across the screen, pegs that go off when glass touches them. A trap
