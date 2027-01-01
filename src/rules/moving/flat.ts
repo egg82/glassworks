@@ -3,8 +3,15 @@ import { GLASS } from '../../data/glass.ts';
 import { breakFlat, glassNear } from '../breaking/flat.ts';
 import { hit } from '../breaking/hit.ts';
 import { between } from '../random.ts';
-import type { Ball, Glass, World } from '../world.ts';
+import { placeOn } from '../breaking/plates.ts';
+import type { Ball, Glass, Point, World } from '../world.ts';
 import { SHAPES } from './shape.ts';
+
+/** Whether the iron frame runs into something here: it moves fast itself, and the thing isn't in front of the sheet already. What flies at a frame that hangs still gets in front of it. */
+export function frameHits(flat: Glass, b: Glass, [x, y]: Point): boolean {
+  const { halfWidth, foot } = SHAPES[flat.kind], [u, v] = placeOn(flat, b.x, b.y);
+  return Math.hypot(flat.vx - flat.w * (y - flat.y), flat.vy + flat.w * (x - flat.x)) >= FLAT.passes && (Math.abs(u) > halfWidth || Math.abs(v) > foot);
+}
 
 /**
  * Something is in front of flat glass. That has holes, so its outline doesn't say what meets it. Once the thing's middle is over glass
