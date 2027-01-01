@@ -4,7 +4,7 @@ import { PILE } from '../data/pile.ts';
 import { BEAM, BURNERS, FLOOR, HAMMER_LINE, PLAY } from '../data/room.ts';
 import { keepsLip, PROFILES } from '../rules/moving/profile.ts';
 import { SHAPES } from '../rules/moving/shape.ts';
-import { endAt } from '../rules/hanging/ropes.ts';
+import { endAt, isOut } from '../rules/hanging/ropes.ts';
 import type { Glass, Mass, World } from '../rules/world.ts';
 import { drawBalls, drawHeaps, IN_ROW } from './balls.ts';
 import { drawFlake } from './flakes.ts';
@@ -54,6 +54,7 @@ const weightOf = (g: Glass) => (GLASS[g.kind].class === 'thick' ? 1 : 0);
 
 function ropes(props: Props, world: World, part: number): void {
   for (const r of world.ropes) {
+    if (world.coming && isOut(r)) continue;
     if (r.iron) {
       const links = ropePath(r, part);
       props.chain(links);

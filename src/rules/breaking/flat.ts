@@ -35,7 +35,7 @@ function finish(world: World, g: Glass, blow: Blow): void {
 
 /** What a blow does to flat glass: it breaks where it was hit, and what the frame no longer holds comes down in plates. Returns whether any of it broke. */
 export function breakFlat(world: World, g: Glass, blow: Blow): boolean {
-  if (g.going) return false;
+  if (g.going || world.coming) return false;
   if (FLAT_BURSTS.includes(blow.by)) {
     finish(world, g, blow);
     return true;

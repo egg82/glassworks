@@ -1,6 +1,7 @@
 import type { Kit } from '../data/kit.ts';
 import { DT } from '../data/motion.ts';
 import type { Pane } from '../data/panes.ts';
+import { comeIn, comeToRest } from '../rules/hanging/coming.ts';
 import { firstRoom } from '../rules/hanging/first-room.ts';
 import { BIG, hangsIn, newcomersOf } from '../rules/hanging/newcomers.ts';
 import { puzzleRoom } from '../rules/hanging/puzzle-room.ts';
@@ -81,6 +82,12 @@ export class Game {
 
   /** The next room is on its way down, and its clock hasn't started. */
   coming = false;
+
+  /** The glass starts to fall in. */
+  comeIn(): void { comeIn(this.world); }
+
+  /** It hangs at once, as it would have in the end. */
+  comeToRest(): void { comeToRest(this.world); }
 
   /** The glass has arrived: the clock starts. */
   begin(): void {

@@ -55,6 +55,7 @@ export class Fires {
       if (e.type === 'warmed') this.warmth.set(e.glass.id, 1);
       else if (e.type === 'shattered') this.warmth.delete(e.glass.id);
       else if (e.type === 'puff') sparks.smoke(e.x, e.y - 14, 9, 26);
+      else if (e.type === 'strained') sparks.smoke(e.x, e.y, 6, 22);
       else if (e.type === 'over' && e.how === 'cleared') this.cleared = 0;
       else if (e.type === 'fireOut') {
         sparks.embers(...onSide(1, FURNACE.far, FURNACE.foot - 120), 50, 420, -160, -260);

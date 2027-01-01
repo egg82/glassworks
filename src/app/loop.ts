@@ -28,10 +28,10 @@ export class Loop {
   private speed = 0;
   private caught = 0;
   private heard: Heard;
-  private on: { swap(): void; begin(): void };
+  private on: { swap(): void; lower(): void; rest(): void; begin(): void };
 
-  /** `swap` hangs the next room out of sight, and `begin` starts the clock once it has come down. */
-  constructor(heard: Heard, on: { swap(): void; begin(): void }) {
+  /** `swap` hangs the next room out of sight, `lower` lets it fall in, `rest` puts it where it hangs at once, and `begin` starts the clock once it has come down. */
+  constructor(heard: Heard, on: Loop['on']) {
     this.heard = heard;
     this.on = on;
   }
@@ -54,6 +54,7 @@ export class Loop {
   private open(): void {
     if (this.phase !== 'start' && this.phase !== 'telling') this.on.swap();
     this.to('opening');
+    this.on.lower();
     this.up = 1;
     this.caught = 0;
     if (this.door === 0) this.heard.doorOpens();
@@ -64,7 +65,9 @@ export class Loop {
   skip(): void {
     if (this.phase === 'telling' && this.since < START.deaf) return;
     if (this.phase === 'leaving' || this.phase === 'telling') this.open();
-    if (this.phase === 'opening') this.arrive();
+    if (this.phase !== 'opening') return;
+    this.on.rest();
+    this.arrive();
   }
 
   private arrive(): void {
@@ -99,8 +102,8 @@ export class Loop {
       if (this.up === 1 || calm) this.open();
     } else if (this.phase === 'opening') {
       const k = Math.max(0, Math.min(1, (this.since - LOWERS.from) / (LOWERS.by - LOWERS.from)));
-      // it comes down slowing, runs a hand's breadth too far, and is drawn up to its place
-      this.up = calm ? Number(k < 0.5) : (1 - k) ** 3 - 0.02 * Math.sin(Math.PI * k) * k * k;
+      // with reduced motion it is there at once. Otherwise the rules let it fall, and this is only how much of the way is left
+      this.up = calm ? Number(k < 0.5) : (1 - k) ** 3;
       for (; this.caught < Math.min(burners, Math.floor(this.flames)); this.caught++) this.heard.catches(this.caught);
       if (this.since >= LOWERS.by) this.arrive();
     } else if (this.phase === 'over' && this.since > HOISTS.after && this.up < 1) {

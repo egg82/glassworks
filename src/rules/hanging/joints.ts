@@ -79,8 +79,9 @@ function standsJerks({ a }: Joint): boolean {
   return !!snaps || (!!arm && !!runsOn);
 }
 
-/** Snaps every joint that a blow took or that was strained too hard this step, and lets go whatever nothing else holds. */
+/** Snaps every joint that a blow took or that was strained too hard this step, and lets go whatever nothing else holds. None snaps while the glass is coming in. */
 export function snapJoints(world: World, held: Held[]): void {
+  if (world.coming) return;
   const hit = struck(world), jerked = (h: Held) => !standsJerks(h.joint) && strain(world, h) > JOINT.snaps;
   const over = held.filter(h => world.joints.includes(h.joint) && (hit.has(h.joint) || jerked(h)));
   if (!over.length) return;

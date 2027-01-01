@@ -205,6 +205,8 @@ export type RuleEvent =
   | { type: 'loosed'; glass: Glass; plates: Plate[] }
   /** A plate has met the ground here. These cells of it are `crushed`, and the rest goes on as other plates. */
   | { type: 'plateBurst'; plate: Plate; x: number; y: number; crushed: number[]; into: Plate[] }
+  /** A rope has caught something giant that fell in, and pulls at the beam here. */
+  | { type: 'strained'; x: number; y: number }
   /** Nothing holds this up any more. */
   | { type: 'freed'; glass: Glass }
   | { type: 'land'; body: Glass; speed: number; x: number; y: number }
@@ -270,6 +272,8 @@ export interface World {
   shocks?: Shock[];
   /** The step from which a blow may send the next ring. */
   shockAfter?: number;
+  /** The glass is still coming in: the steps until it can be harmed, and how each thing hangs at rest. */
+  coming?: { left: number; rest: ({ on: Mass } & Pick<Mass, 'x' | 'y' | 'a' | 'vx' | 'vy' | 'w'>)[] };
   /** The set pieces that this room was hung from, first to last. */
   sets: readonly string[];
 }
