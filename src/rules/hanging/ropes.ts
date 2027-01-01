@@ -48,11 +48,12 @@ function slip(world: World, gone: Rope): void {
   next.slips = 0;
 }
 
-/** Every rope tied to a piece higher than `y` on it falls slack. */
-export function untie(world: World, g: Glass, y = Infinity): void {
+/** Every rope tied to a piece higher than `top` on it, or lower than `foot`, falls slack. */
+export function untie(world: World, g: Glass, top = Infinity, foot = Infinity): void {
+  const off = (y: number) => y < top || y > foot;
   for (const r of world.ropes) {
-    if (r.a.on === g && r.a.y < y) drop(world, r, 1, ...endAt(r.a), false);
-    else if (r.b.on === g && r.b.y < y) drop(world, r, r.over.length + 1, ...endAt(r.b), false);
+    if (r.a.on === g && off(r.a.y)) drop(world, r, 1, ...endAt(r.a), false);
+    else if (r.b.on === g && off(r.b.y)) drop(world, r, r.over.length + 1, ...endAt(r.b), false);
   }
 }
 
