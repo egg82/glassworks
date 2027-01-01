@@ -113,8 +113,7 @@ export class Stage {
 
   /** What flies out of broken glass that had a liquid in it. */
   splash(spills: Spills): void {
-    const colour = spills.drawDrops(this.wet);
-    if (colour) this.wet.splash(this.targets!.main, colour);
+    spills.drawDrops(this.wet, this.targets!.main);
   }
 
   /** Puts the picture on the screen. `jolt` moves it and ripples it, in play units, and `bent` draws it into a hole. */

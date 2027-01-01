@@ -25,6 +25,9 @@ export const COLOUR_INSIDE: readonly number[] = [5, 3, 6, 7, 1, 1, 5, 4, 1, 3, 0
 
 export type GlassClass = 'thin' | 'middle' | 'thick';
 
+/** What is in a piece, only for looks: its colour, and the height on the profile that it is filled up to. What is spilt of one liquid runs together. */
+export interface Liquid { colour: Rgb; upTo: number }
+
 export interface GlassKind {
   class: GlassClass;
   /** How many panes must be set before it turns up in a room. */
@@ -43,8 +46,7 @@ export interface GlassKind {
   profile: readonly (readonly [number, number])[];
   /** Fire that is aimed at it lights the oil in it. The rooms are dealt these by themselves. */
   oil?: true;
-  /** What is in it, only for looks: its colour, and the height on its profile that it is filled up to. */
-  liquid?: { colour: Rgb; upTo: number };
+  liquid?: Liquid;
   /** The only colour it comes in, by number. */
   own?: number;
   /** The rooms are never dealt it: it is hung in the place of another kind. */
@@ -111,7 +113,7 @@ const SODA = [[-66, 9], [-64, 10.5], [-60, 10.5], [-57, 8.5], [-46, 9], [-32, 13
 const soda = { class: 'thin', weight: 0.8, toughness: 340, scale: 1, profile: SODA } as const;
 /** What isn't glass stands no blow of the hammer and every fall, so it rolls or lies where it ends up. */
 const tough = { class: 'thin', toughness: 340, stands: 0, scale: 1, part: true } as const;
-const MILK = { colour: [0.86, 0.84, 0.78], upTo: -27 } as const;
+const MILK: Liquid = { colour: [0.86, 0.84, 0.78], upTo: -27 };
 
 const kinds = {
   bulb: {
