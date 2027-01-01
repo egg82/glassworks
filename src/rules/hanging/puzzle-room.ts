@@ -3,6 +3,7 @@ import type { Kit } from '../../data/kit.ts';
 import { HAMMER_LINE, PLAY } from '../../data/room.ts';
 import { PEGS } from '../../data/pegs.ts';
 import { ROOM } from '../../data/rooms.ts';
+import { placeCrossbow } from '../acting/crossbow.ts';
 import { sheetOf } from '../breaking/flat.ts';
 import { SHAPES } from '../moving/shape.ts';
 import { move } from '../moving/step.ts';
@@ -209,6 +210,7 @@ export function* roomInBits(seed: number, kit: Kit, clockRuns = false, { owes: a
   dealColours(w, owes);
   fillJars(w, owes.includes('balls'));
   placeSpikes(w);
+  placeCrossbow(w);
   placeRockets(w, owes);
   placeMilk(w, seed, owes, hung);
   placeFlakes(w, seed, owes.includes('flake'));

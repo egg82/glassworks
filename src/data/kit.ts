@@ -40,6 +40,10 @@ export interface Kit {
   readonly helping: number;
   /** How many rockets the one bottle of them in a room holds, or 0 when none hangs. */
   readonly rockets: number;
+  /** Seconds from a shot of the crossbow until it is loaded again, or 0 when none is on the wall. */
+  readonly crossbow: number;
+  /** Its bolt goes on through thick glass. */
+  readonly boltThrough: boolean;
   /** How big the hammer's head is, where 1 is the plain one. A bigger one lands deeper and shakes the picture more. */
   readonly head: number;
   /** How many times as fast as a plain hammer it throws what survives its blow. */
@@ -53,6 +57,6 @@ export interface Kit {
 }
 
 /** What a new game starts with: two or three small pieces, in the three plain colours. The panes climb from here back up to about the other one. */
-export const START: Kit = { panes: 0, sets: [1, 5], pieces: [2, 3], thick: 0, thickKinds: [], big: false, burners: 3, relight: 2, pegs: 0, blast: 260, spikes: 0, steady: 0, fireball: 0, pierces: 0, flares: 0, balls: 0, ballJars: 0.5, shock: 0, helping: 0, rockets: 0, head: 1, throws: 1, wears: 1, onThick: 1, colours: [8, 9, 10] };
+export const START: Kit = { panes: 0, sets: [1, 5], pieces: [2, 3], thick: 0, thickKinds: [], big: false, burners: 3, relight: 2, pegs: 0, blast: 260, spikes: 0, steady: 0, fireball: 0, pierces: 0, flares: 0, balls: 0, ballJars: 0.5, shock: 0, helping: 0, rockets: 0, crossbow: 0, boltThrough: false, head: 1, throws: 1, wears: 1, onThick: 1, colours: [8, 9, 10] };
 
-export const KIT: Kit = { panes: 0, burners: 5, relight: 1.5, sets: [4, 5], pieces: [16, 20], thick: 0.25, thickKinds: ['jar', 'demijohn', 'brick', 'paperweight'], big: true, pegs: 0, blast: 260, spikes: 0, steady: 0, fireball: 0, pierces: 0, flares: 0, balls: 0, ballJars: 0.5, shock: 0, helping: 0, rockets: 0, head: 1, throws: 1, wears: 1, onThick: 1, colours: [0, 1, 2, 3, 4, 5, 6, 7] };
+export const KIT: Kit = { panes: 0, burners: 5, relight: 1.5, sets: [4, 5], pieces: [16, 20], thick: 0.25, thickKinds: ['jar', 'demijohn', 'brick', 'paperweight'], big: true, pegs: 0, blast: 260, spikes: 0, steady: 0, fireball: 0, pierces: 0, flares: 0, balls: 0, ballJars: 0.5, shock: 0, helping: 0, rockets: 0, crossbow: 0, boltThrough: false, head: 1, throws: 1, wears: 1, onThick: 1, colours: [0, 1, 2, 3, 4, 5, 6, 7] };

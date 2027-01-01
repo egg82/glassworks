@@ -11,6 +11,7 @@ import { drawAhead, drawPointer, lightAbove } from './pointer.ts';
 import { poseOf, ropePath } from './pose.ts';
 import { COLOUR, type Props } from './props.ts';
 import { circle, Rings } from './rings.ts';
+import { Shots } from './crossbow.ts';
 import { Rockets } from './rockets.ts';
 import { onSide } from './shaders/sides.ts';
 import type { Flame } from './shared.ts';
@@ -34,6 +35,7 @@ export class Fires {
   readonly rounds = new Rings();
   readonly flares = new Flares();
   readonly rockets: Rockets;
+  readonly shots: Shots;
   readonly sparks: Sparks;
   /** Iron rings whose knot has burnt away. The ring itself stays where it was. */
   readonly rings: Mass[] = [];
@@ -46,6 +48,7 @@ export class Fires {
   constructor(sparks: Sparks) {
     this.sparks = sparks;
     this.rockets = new Rockets(sparks.calm);
+    this.shots = new Shots(sparks.calm);
   }
 
   hear(events: RuleEvent[]): void {
@@ -54,6 +57,7 @@ export class Fires {
     this.rounds.hear(events, this.sparks);
     this.flares.hear(events);
     this.rockets.hear(events);
+    this.shots.hear(events);
     this.trail.hear(events, this.sparks);
     const { sparks } = this;
     sparks.hear(events);
@@ -74,6 +78,9 @@ export class Fires {
         sparks.glint(e.x, e.y, 80, 0.22);
         sparks.embers(e.x, e.y, 26, 560, 0, -90);
         sparks.smoke(e.x, e.y, 3, 18);
+      } else if (e.type === 'cut') {
+        sparks.glint(e.x, e.y, 60);
+        sparks.embers(e.x, e.y, 7, 300, 0, -40);
       }
     }
   }
@@ -85,6 +92,7 @@ export class Fires {
     this.rounds.advance(dt);
     this.flares.advance(dt);
     this.rockets.advance(dt, world, part);
+    this.shots.advance(dt);
     this.trail.advance(dt);
     this.cleared += dt;
     for (const [id, w] of this.warmth) if (w > dt / WARM) this.warmth.set(id, w - dt / WARM); else this.warmth.delete(id);
@@ -108,6 +116,7 @@ export class Fires {
     this.rounds.clear();
     this.flares.clear();
     this.rockets.clear();
+    this.shots.clear();
     this.trail.clear();
     this.rings.length = 0;
     this.warmth.clear();
@@ -159,6 +168,7 @@ export class Fires {
     drawShocks(props, world, part, calm);
     this.flares.draw(props, part);
     this.rockets.draw(props, world, part);
+    this.shots.draw(props, world, part);
     const big = world.kit.fireball ? 1.6 : 1;
     for (const b of world.bolts) {
       const now = b.flown - 1 + part, [x, y] = headOf(b, now);

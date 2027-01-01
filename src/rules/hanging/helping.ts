@@ -62,6 +62,7 @@ function moveIn(world: World, { glass, knots, racks, ropes, joints, pegs, run, n
   world.glass.push(...glass);
   Object.assign(world, { knots, racks, ropes, joints, pegs });
   world.run.hung += run.hung;
+  if (world.crossbow) world.crossbow.ropes = ropes.length;
 }
 
 /** Runs the second helping on by a step. Returns whether the run is waiting for it, and so can't be over yet. */

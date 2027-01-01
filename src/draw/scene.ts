@@ -7,6 +7,7 @@ import { SHAPES } from '../rules/moving/shape.ts';
 import { endAt, isOut } from '../rules/hanging/ropes.ts';
 import type { Glass, Mass, World } from '../rules/world.ts';
 import { drawBalls, drawHeaps, IN_ROW } from './balls.ts';
+import { drawCrossbow } from './crossbow.ts';
 import { drawFlake } from './flakes.ts';
 import { drawOil } from './lamps.ts';
 import { placeOn, poseOf, ropePath, type Pose } from './pose.ts';
@@ -180,6 +181,7 @@ function drawThings(stage: Stage, world: World, part: number, broken: Broken, fi
   if (loose && ends) fires?.tails.draw(props);
   if (loose) drawPegs(props, world.pegs, pegs);
   if (loose && world.spikes) drawSpikes(props, world.spikes);
+  if (loose && world.crossbow) drawCrossbow(props, world.crossbow, world.kit.crossbow, part, !!fires?.sparks.calm());
   if (loose) for (const r of fires?.rings ?? []) ring(props, r, part, false);
   const poses = [...world.glass.filter(g => !GLASS[g.kind].flat).map(g => [g, poseOf(g, part)] as const), ...(loose ? broken.waiting() : []).map(g => [g, poseOf(g, 1)] as const), ...carried];
   for (const [g, at] of poses) if (NECKED.has(g.kind)) yoke(props, g, at);
