@@ -1,4 +1,4 @@
-import { START } from '../data/story.ts';
+import { PULL, START } from '../data/story.ts';
 
 /** Where the player is in the loop: before the first run, seeing how a new game starts, on the way in, in a run, or after one. */
 export type Phase = 'start' | 'telling' | 'leaving' | 'opening' | 'run' | 'over';
@@ -51,13 +51,19 @@ export class Loop {
     } else this.open();
   }
 
-  private open(): void {
+  /** The glass starts down after `waits` seconds, and until then it is out of sight. */
+  private open(waits = 0): void {
     if (this.phase !== 'start' && this.phase !== 'telling') this.on.swap();
     this.to('opening');
-    this.on.lower();
+    this.since = -waits;
     this.up = 1;
     this.caught = 0;
     if (this.door === 0) this.heard.doorOpens();
+    if (!waits) this.lower();
+  }
+
+  private lower(): void {
+    this.on.lower();
     this.heard.lowers(LOWERS.by - LOWERS.from);
   }
 
@@ -91,16 +97,19 @@ export class Loop {
 
   /** `draws` is while the furnace draws glass in, which needs the door open, and `near` is how close the view is to the window. */
   advance(seconds: number, draws: boolean, burners: number, near: number, calm: boolean): void {
+    const waited = this.since < 0;
     this.since += seconds;
     if (this.phase === 'opening') this.pegs = calm ? Number(this.since > PEGS.from) : Math.max(0, Math.min(1, (this.since - PEGS.from) / PEGS.for));
     else this.pegs = Math.min(this.pegs, calm ? Number(near === 0) : 1 - Math.min(1, near * 2.5));
     this.swing(seconds, this.phase === 'telling' || this.phase === 'opening' || this.phase === 'run' || draws, calm);
     if (this.phase === 'telling') {
-      if (this.since >= START.ends) this.open();
+      // the swirl is gone before the glass falls. With reduced motion there is none
+      if (this.since >= START.ends) this.open(calm ? 0 : PULL.opens);
     } else if (this.phase === 'leaving') {
       this.up = Math.min(1, this.up + seconds / HOISTS.hurried);
       if (this.up === 1 || calm) this.open();
     } else if (this.phase === 'opening') {
+      if (waited && this.since >= 0) this.lower();
       const k = Math.max(0, Math.min(1, (this.since - LOWERS.from) / (LOWERS.by - LOWERS.from)));
       // with reduced motion it is there at once. Otherwise the rules let it fall, and this is only how much of the way is left
       this.up = calm ? Number(k < 0.5) : (1 - k) ** 3;
