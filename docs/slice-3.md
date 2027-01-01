@@ -35,13 +35,25 @@ such games call filler.
 
 - **Fireworks turn the hammer round.** Until now it only tidies up below. With rockets a blow on the floor brings glass down from above, and a
   mage with fireworks needs no explaining.
-- **Second helping mends a fault of the later workshop:** the stronger the player gets, the sooner a run is over. It comes once in a run, the clock
+- **Second helping is agreed.** It mends a fault of the later workshop:** the stronger the player gets, the sooner a run is over. It comes once in a run, the clock
   isn't wound up for it, and whoever wants a short run can stop as always.
+- **It drops in from above, on ropes that give a little** (see The glass drops in).
 - **Two hammers to wear,** as there are two fires. So late in the workshop the player picks a fire and a hammer that go together.
 - Traps still earn under half with every pane full, and the crossbow never shoots before a rope is parted.
 
 **First a page with a switch for each of the six, rough, for the owner to try.** That is how the longer handle was dropped and the
 shockwave was kept. One that isn't fun is dropped and not mended, and its opening fills at the end with the small ones.
+
+## The glass drops in
+
+Every load of glass comes down fast out of the dark and is caught by its ropes, which stretch, bounce once or twice and settle. So do the first load of
+a run and the second helping. Agreed, provided that no glass is harmed by it.
+
+- **Each piece by its weight:** small glass bobs quickly, a heavy jar sinks deep and comes back slowly, and something giant comes last, with a groan of the
+  beam and a little dust.
+- **Nothing cracks, breaks or touches on the way.** A piece can be hit, and its rope burnt, once it has settled. It hangs then exactly where it would have hung.
+- **It is no slower than now:** about a second, one after another from one side to the other. A press skips it and never costs a shot, and the clock waits for the first load.
+- With reduced motion the glass comes down without a bounce.
 
 ## The last pane
 
@@ -98,4 +110,3 @@ to be more to see and do, or the workshop is a shorter place and the hour is the
 ## For the owner to argue with
 
 - Six panes that all do something, or the full nine with some small ones among them?
-- Second helping: more glass in the same run, or should a cleared room simply be the end?

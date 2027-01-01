@@ -27,7 +27,7 @@ You can't lose. A bad run is a smaller heap.
 4. **The run ends** when everything is smashed, when the clock runs out, or when you stop it, whichever comes first
    (`docs/decisions.md`). Whatever is still falling counts.
 
-The room is hung once per run and not refilled. So **getting stronger makes runs shorter by itself**: at first the clock ends
+The room is hung once per run, and refilled at most once, by a pane that brings a second helping (`docs/slice-3.md`). So **getting stronger makes runs shorter by itself**: at first the clock ends
 them, later a clear room does. Panes that hang more glass make them longer again, for players who like that.
 
 - **Clearing the room** gets a flourish and a small bonus, about 10% (*guess*).
