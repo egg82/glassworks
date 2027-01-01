@@ -210,10 +210,11 @@ export function* roomInBits(seed: number, kit: Kit, clockRuns = false, { owes: a
   dealColours(w, owes);
   fillJars(w, owes.includes('balls'));
   placeSpikes(w);
-  placeCrossbow(w);
   placeRockets(w, owes);
   placeMilk(w, seed, owes, hung);
   placeFlakes(w, seed, owes.includes('flake'));
+  // last, as it counts all the ropes there are
+  placeCrossbow(w);
   for (const g of w.glass) if (GLASS[g.kind].flat) sheetOf(g);
   for (const m of [...w.glass, ...w.racks]) m.vx = m.vy = m.w = 0;
   w.step = 0;
