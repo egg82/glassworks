@@ -1,5 +1,4 @@
 import { KIT, START } from '../data/kit.ts';
-import { CHAIR } from '../data/furniture.ts';
 import { FURNACE } from '../data/light.ts';
 import { PLAY } from '../data/room.ts';
 import { drawBalls } from '../draw/balls.ts';
@@ -13,7 +12,6 @@ import { Sledge } from '../draw/sledge.ts';
 import { Sparks } from '../draw/sparks.ts';
 import { Spills } from '../draw/spills.ts';
 import type { Stage } from '../draw/stage.ts';
-import { Furniture, furnitureProgram } from '../draw/story/furniture.ts';
 import { Note } from '../draw/story/note.ts';
 import { WallClock } from '../draw/story/wall-clock.ts';
 import { Steel } from '../draw/steel.ts';
@@ -27,6 +25,7 @@ import { Game } from './game.ts';
 import { Hand } from './hand.ts';
 import { Guide } from './guide.ts';
 import { Keep } from './keep.ts';
+import { Looks } from './looks.ts';
 import { Loop } from './loop.ts';
 import { paceOf } from './pace.ts';
 import { Panel } from './panel.ts';
@@ -51,7 +50,7 @@ const room = document.querySelector<HTMLCanvasElement>('#room')!, calm = new Cho
 const LIGHTER = 0.66;
 const clock = new Clock(), stopwatch = new Stopwatch(), guide = new Guide(game), broken = new Broken(), tool = new Sledge(), jolt = new Jolt(), flash = new Flash(() => calm.matches), fires = new Fires(new Sparks(() => calm.matches)), steel = new Steel(() => calm.matches), spills = new Spills(() => calm.matches), sound = new Sound();
 const save = () => { if (!game.isNew) keep.save(game.kept); };
-let draught: Draught | null = null, hand: Hand | null = null, visit: Visit | null = null, note: Note | null = null, wallClock: WallClock | null = null, chair: Furniture | null = null, tale: Tale | null = null;
+let draught: Draught | null = null, hand: Hand | null = null, visit: Visit | null = null, note: Note | null = null, wallClock: WallClock | null = null, looks: Looks | null = null, tale: Tale | null = null;
 
 const loop = new Loop({
   doorOpens: () => sound.scene(doorOpens),
@@ -72,6 +71,7 @@ const loop = new Loop({
     steel.clear();
     jolt.hang();
   },
+  look: () => looks?.change(game.look) ?? 0,
   lower() { if (!calm.matches) game.comeIn(); },
   rest: () => game.comeToRest(),
   begin() {
@@ -170,7 +170,7 @@ function advance(stage: Stage, now: number): number {
   tale?.advance(real, loop);
   if (tale?.over) tale = null;
   note?.write(tale?.written ?? 1);
-  chair?.advance(real, loop.phase !== 'telling');
+  looks?.advance(real, loop.phase !== 'telling');
   broken.advance(passed, world);
   spills.advance(passed, world.glass, loop.phase === 'over', loop.phase === 'leaving');
   draught?.advance(real);
@@ -191,7 +191,10 @@ function advance(stage: Stage, now: number): number {
   signs.show(real, { loop, kept: game.kept, run: world.run, atWindow: away, steady: world.kit.steady > 0, isNew: game.isNew, held: draught?.held ?? 0 });
   if (visit) guide.show(loop, away, visit.view, hand?.touches ?? false);
   room.style.cursor = loop.phase === 'run' || away ? 'none' : visit?.asked ? 'pointer' : 'default';
-  if (game.between) save();
+  if (game.between) {
+    save();
+    looks?.fetch(game.looks);
+  }
   return part;
 }
 
@@ -200,12 +203,12 @@ const screen = openScreen((stage: Stage, at) => {
   const part = advance(stage, now), { world } = game, inRun = loop.phase === 'run', flame = visit?.here || !inRun ? null : hand?.flameAt ?? null, stirs = STIRS * (visit?.approach.near ?? 0);
   const burning = fireAt(game.clock(part), calm.matches), coals = loop.between || loop.phase === 'leaving', told = tale?.fire(burning), furnace = told ? { ...told, light: told.light * loop.door } : coals ? { light: 0.4 * loop.door, height: 0.3, thrown: 0 } : { ...burning, light: burning.light * loop.door, thrown: burning.thrown * loop.door }, blaze = 1 + 0.5 * fires.flare(calm.matches), fed = draught?.heap.burns ?? 0, gathers = loop.phase === 'over' ? GATHERS * loop.door : 0, light = told ? furnace.light : Math.max(loop.phase === 'over' ? 0.17 : 0.06, stirs, gathers, furnace.light * blaze) + fed * 0.7;
   draught?.heap.paint();
-  stage.begin({ seconds: now / 1000, furnace: light, thrown: Math.max(furnace.thrown, fed * 0.5), flames: [...(tale ? [tale.lamp] : []), ...fires.lights(world, part, flame, clock.passed)].slice(0, 8), day: tale?.day ?? 0 }, () => {
+  stage.begin({ seconds: now / 1000, furnace: light, thrown: Math.max(furnace.thrown, fed * 0.5), flames: [...(tale ? [tale.lamp] : []), ...fires.lights(world, part, flame, clock.passed)].slice(0, 8), day: tale?.day ?? 0, lamps: looks?.light ?? 1 }, () => {
     visit?.drawFar();
     tale?.drawFar();
     wallClock?.draw();
     note?.draw();
-    chair?.draw();
+    looks?.draw();
     draught?.heap.draw(false);
     drawBalls(stage.props, world.balls.filter(b => b.behind), part);
   }, to => spills.drawFlat(stage.wet, to), () => drawInside(stage, world, part, broken, spills, visit?.lift));
@@ -245,5 +248,5 @@ if (screen) {
   if (game.isNew) tale = new Tale(gl, () => calm.matches, play => sound.scene(play), () => jolt.bang(...FURNACE_AT));
   visit = new Visit(screen, gl, game, sound.panes, () => calm.matches);
   hand = new Hand(screen, press, streak ? at => game.draw(at) : null, () => visit!.here);
-  chair = new Furniture(gl, furnitureProgram(gl), CHAIR);
+  looks = new Looks(gl, screen, game.look);
 }
