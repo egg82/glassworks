@@ -45,6 +45,8 @@ export const SETS = {
   curtain: { apart: 72, high: [470, 520], low: [700, 750] },
   /** Thin glass on both sides of the still: how far off, and how high its middle hangs. Pegs keep this clear of it, or they would finish it in nearly every room. */
   still: { off: 30, y: [455, 555], clear: 60 },
+  /** The great sheet: where its middle hangs, how far out on it, and then on the beam, its two ropes are tied, as shares of half its width, and how far off its neighbours are. The thick one hangs as in `swing`, and a bolt at its short rope sends it into the glass. The thin one's middle hangs as the still's neighbours do. */
+  sheet: { y: 420, tied: 0.72, beam: 0.82, off: 30, heavyFoot: [325, 342], tiedAside: 46, anchor: 330, thinY: [455, 555], clear: 60 },
   /** Two racks: the upper one's height, the ropes under each, the gap between its glass, how far below that glass the lower rack is, how far a rack runs past its glass, how far the lower one's ropes stand off the upper one's glass, and the least there is between the upper one's two ropes: more than a fireball is wide. */
   racks: { y: [105, 135], ropes: [16, 40], between: 12, under: [70, 100], lip: 24, clear: 32, apart: 200 },
   /** Two thick ones: the height of their ties, how far out the near side of each is held and how much further its short rope is tied, how far below the beam the ring is, and the thin glass: how far from the middle, and where its feet hang. The short ropes are long enough that a fireball at the upper half of one leaves the piece's other rope alone. */

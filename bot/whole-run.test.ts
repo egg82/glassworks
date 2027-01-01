@@ -21,7 +21,7 @@ test('a seed always hangs and swings the same room', () => {
 test('a run earns what each piece that broke is worth, once, and a tenth more for a clear room', () => {
   for (const seed of [1, 2, 3, 4]) {
     const hung = puzzleRoom(seed, KIT).glass.filter(g => g.piece !== null), { world } = wholeRun(seed);
-    const broke = () => hung.filter(g => !world.glass.some(q => q.id === g.id)).reduce((sum, g) => sum + (g.kind === 'belly' ? 40 : WORTH[GLASS[g.kind].class]), 0);
+    const broke = () => hung.filter(g => !world.glass.some(q => q.id === g.id)).reduce((sum, g) => sum + (GLASS[g.kind].big ? 40 : WORTH[GLASS[g.kind].class]), 0);
     expect(world.run.over).toBeNull();
     expect(world.run.earned).toBe(broke());
     for (let i = 0; i < 1000 && !world.run.over; i++) {

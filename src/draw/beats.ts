@@ -4,7 +4,8 @@ import { areaOf, type Piece } from '../rules/breaking/sheet.ts';
 import { PROFILES } from '../rules/moving/profile.ts';
 import type { Blow, Glass, Point } from '../rules/world.ts';
 import { bitsOf } from './bits.ts';
-import { middleOf, Shards, type Shard } from './shards.ts';
+import { middleOf } from '../rules/breaking/sheet.ts';
+import { Shards, type Shard } from './shards.ts';
 import { solid } from './solid.ts';
 
 /** Once a frame has spent this long on cutting, the rest waits for the next one. */

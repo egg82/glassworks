@@ -2,6 +2,7 @@ import { FLAKES } from '../../data/flakes.ts';
 import { GLASS } from '../../data/glass.ts';
 import { SHAPES } from '../moving/shape.ts';
 import type { Blow, Glass, World } from '../world.ts';
+import { glassNear } from './flat.ts';
 import { hit } from './hit.ts';
 
 /** Something goes off. It hits all glass near it, the nearer the harder, each piece on the side that faces it. It frees no rope. */
@@ -9,10 +10,12 @@ export function blast(world: World, x: number, y: number, reach: number, hits: n
   const lit: Glass[] = [], small = by === 'flake';
   world.events.push({ type: 'bang', x, y, reach, ...(small && { small }) });
   for (const g of world.glass) {
-    const dx = g.x - x, dy = g.y - y, far = Math.hypot(dx, dy) || 1, near = Math.max(0, 1 - (far / reach) ** 2), { goesOff } = GLASS[g.kind];
+    // flat glass is so wide that its middle says nothing: it is hit where it is nearest
+    const { goesOff, flat } = GLASS[g.kind], at = (flat && glassNear(g, x, y)) || g, half = flat ? 0 : SHAPES[g.kind].halfWidth;
+    const dx = at.x - x, dy = at.y - y, far = Math.hypot(dx, dy) || 1, near = Math.max(0, 1 - (far / reach) ** 2);
     // one flake always sets off another that is near, however weak its bang is by then
     const speed = small && goesOff && far < FLAKES.sets ? Math.max(near * hits, g.toughness) : near * hits;
-    if (near && hit(world, g, { speed, x: g.x - (dx / far) * SHAPES[g.kind].halfWidth, y: g.y - (dy / far) * SHAPES[g.kind].halfWidth, by }) && goesOff) lit.push(g);
+    if (near && hit(world, g, { speed, x: at.x - (dx / far) * half, y: at.y - (dy / far) * half, by }) && goesOff) lit.push(g);
   }
   queue(world, lit, x, y);
 }

@@ -183,10 +183,10 @@ function drawThings(stage: Stage, world: World, part: number, broken: Broken, fi
     vessels.whole(g, at, ends, fires?.warmthOf(g.id), flash?.litOf(g));
     if (sheet) vessels.cracked(g, at, sheet, world.step + part, ends);
   };
-  poses.filter(([g]) => !LET_OUT.has(g.kind) && !GLASS[g.kind].flat).forEach(glass);
+  poses.filter(([g]) => !LET_OUT.has(g.kind) && !GLASS[g.kind].sixArms).forEach(glass);
   stage.layer();
   if (loose) stage.wet.drawSnow();
-  for (const [g, at] of poses) if (GLASS[g.kind].flat) drawFlake(props, g, at, world.step + part, fires?.sparks.calm());
+  for (const [g, at] of poses) if (GLASS[g.kind].sixArms) drawFlake(props, g, at, world.step + part, fires?.sparks.calm());
   for (const [g, at] of poses) if (NECKED.has(g.kind)) collar(props, g, at);
   wound(props, world, part);
   joints(props, world, part);

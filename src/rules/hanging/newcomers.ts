@@ -10,8 +10,11 @@ export type Newcomer = SetName | KindName | 'balls' | Colour;
 type Colour = `colour ${number}`;
 export const colourOf = (hue: number): Colour => `colour ${hue}`;
 
+const SETS = Object.keys(SET_PIECES) as SetName[];
+/** The big ones, of which a room hangs one or none. */
+export const BIG = SETS.filter(k => SET_PIECES[k].big);
 /** The set pieces that a room is made up of. The big one hangs beside them, or doesn't. */
-const PUZZLES = (Object.keys(SET_PIECES) as SetName[]).filter(k => k !== 'still');
+const PUZZLES = SETS.filter(k => !SET_PIECES[k].big);
 
 export const count = (sets: readonly SetName[]): number => sets.reduce((n, s) => n + SET_PIECES[s].slots.length + (SET_PIECES[s].rungs ?? 0), 0);
 /** Whether a room has thick glass in it. Without any of its own it has one jar, once there are steel balls. */
@@ -23,7 +26,7 @@ const hasCome = ({ after = 0 }: { after?: number }, kit: Kit) => after <= kit.pa
 export const setsFor = (kit: Kit): SetName[] => PUZZLES.filter(name => {
   const s = SET_PIECES[name];
   return hasCome(s, kit) && (kit.thick > 0 || !s.slots.some(([takes]) => takes === 'thick')) && (!s.small || kit.pieces[1] <= ROOM.small)
-    && count(kit.big ? [name, 'still'] : [name]) <= kit.pieces[1];
+    && count([name]) + (kit.big ? Math.max(...BIG.map(b => count([b]))) : 0) <= kit.pieces[1];
 });
 
 /** The glass that this kit deals, without oil lamps, which are hung by themselves. */
@@ -38,7 +41,7 @@ export const broughtKinds = (kit: Kit): KindName[] => kindsFor(kit).filter(k => 
 /** Everything a pane brings that this kit can hang. */
 export const newcomersOf = (kit: Kit): Newcomer[] => [
   ...setsFor(kit).filter(s => SET_PIECES[s].after), ...broughtKinds(kit),
-  ...(kit.big ? ['still' as const] : []), ...(kit.flares ? ['oilLamp' as const] : []), ...(kit.balls ? ['balls' as const] : []), ...(kit.panes >= FLAKES.after ? ['flake' as const] : []),
+  ...(kit.big ? BIG : []), ...(kit.flares ? ['oilLamp' as const] : []), ...(kit.balls ? ['balls' as const] : []), ...(kit.panes >= FLAKES.after ? ['flake' as const] : []),
   ...kit.colours.filter(c => !START.colours.includes(c)).map(colourOf),
 ];
 

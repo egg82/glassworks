@@ -1,6 +1,7 @@
 import { areaOf } from '../rules/breaking/sheet.ts';
 import type { Point } from '../rules/world.ts';
-import { longWay, middleOf } from './shards.ts';
+import { middleOf } from '../rules/breaking/sheet.ts';
+import { longWay } from './shards.ts';
 
 /** How far a cut may lean from straight across, in radians, how near the middle it falls, and how far its kink lies off it. */
 const LEAN = 1.1, FALLS = [0.3, 0.7] as const, KINK = 0.22;

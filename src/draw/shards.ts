@@ -4,7 +4,7 @@ import { GRAVITY } from '../data/motion.ts';
 import { BED, surface } from '../data/pile.ts';
 import { PLAY } from '../data/room.ts';
 import { SHAPES } from '../rules/moving/shape.ts';
-import { areaOf, type Piece } from '../rules/breaking/sheet.ts';
+import { areaOf, middleOf, type Piece } from '../rules/breaking/sheet.ts';
 import type { Blow, Glass, Point } from '../rules/world.ts';
 import { Bed } from './bed.ts';
 
@@ -33,12 +33,6 @@ const ENDS = [BED.left + 16, BED.left + BED.width - 16] as const;
 const LIE = 0.2;
 const FADE = 0.4;
 const either = () => (Math.random() < 0.5 ? -1 : 1);
-
-export function middleOf(outline: Point[]): Point {
-  let x = 0, y = 0;
-  for (const p of outline) { x += p[0]; y += p[1]; }
-  return [x / outline.length, y / outline.length];
-}
 
 /** A corner that adds less than this share of a piece's area is left out. Every corner costs three on the graphics card, every frame. */
 const PLAIN = 0.035;
