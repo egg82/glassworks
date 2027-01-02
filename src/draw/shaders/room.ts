@@ -1,5 +1,6 @@
 import { BEAM, PLAY } from '../../data/room.ts';
 import { FURNACE, MOONBEAM, NEAR_Z, SIDE, WALL_Z, WINDOW } from '../../data/light.ts';
+import { CELLAR_WALL } from './cellar.ts';
 import { PANTRY_WALL } from './pantry.ts';
 import { PARLOUR_WALL } from './parlour.ts';
 import { ROSE } from './recess.ts';
@@ -48,13 +49,13 @@ float moon(vec3 at,float soft){float t=at.x/${f(MOONBEAM.across)};return t<=0.?0
  */
 export const PAINT = `
 in vec2 v;uniform vec4 R;uniform float stuff;layout(location=0)out vec4 A;layout(location=1)out vec4 B;
-${SIDES}${BRICKS}${PANTRY_WALL}${PARLOUR_WALL}${SMITHY_WALL}${STONE}${ROSE}${MOON}
+${SIDES}${BRICKS}${PANTRY_WALL}${PARLOUR_WALL}${SMITHY_WALL}${CELLAR_WALL}${STONE}${ROSE}${MOON}
 // the wall at p, whatever it is made of. px is the size of a pixel there
-void surface(vec2 p,float px,out vec3 N,out vec3 base){if(stuff>2.5)smithy(p,N,base);else if(stuff>1.5)parlour(p,px,N,base);else if(stuff>.5)pantry(p,px,N,base);else wall(p,N,base);}
+void surface(vec2 p,float px,out vec3 N,out vec3 base){if(stuff>3.5)cellar(p,N,base);else if(stuff>2.5)smithy(p,N,base);else if(stuff>1.5)parlour(p,px,N,base);else if(stuff>.5)pantry(p,px,N,base);else wall(p,N,base);}
 void main(){
   vec2 p=vec2(v.x,1.-v.y)*R.xy+R.zw;vec3 N=vec3(0,0,1),base;float day,back=1.,open=0.,side=p.x<${f(PLAY.width / 2)}?-1.:1.;
-  // courses of bare brick don't quite meet in the corner
-  bool bare=stuff<.5||stuff>2.5;float d=side<0.?-p.x:p.x-${f(PLAY.width)},uneven=!bare?0.:(h1(vec2(floor(p.y/19.),side))-.5)*9.,px=fwidth(v.x)*R.x;vec3 w=sideAt(vec2(p.x+(abs(d)<14.?side*uneven:0.),p.y));
+  // courses of bare brick don't quite meet in the corner, and neither do rough stones
+  bool rough=stuff>3.5,bare=stuff<.5||stuff>2.5&&!rough;float d=side<0.?-p.x:p.x-${f(PLAY.width)},uneven=rough?(fbm(vec2(p.y*.03,side))-.5)*22.:!bare?0.:(h1(vec2(floor(p.y/19.),side))-.5)*9.,px=fwidth(v.x)*R.x;vec3 w=sideAt(vec2(p.x+(abs(d)<14.?side*uneven:0.),p.y));
   bool beam=p.y>${f(BEAM - 34)}&&p.y<${f(BEAM)}&&d<${f(BEAM_ENDS)};
   if(beam){
     back=.35;float y=p.y-${f(BEAM - 34)},fl=smoothstep(3.,5.,min(y,34.-y));base=vec3(.085,.078,.078)*(.5+.9*fbm(p*vec2(.03,.12)));N=normalize(vec3(0.,(y-17.)/34.*(1.-fl)*3.+(1.-fl)*.6,1.));
