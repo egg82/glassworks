@@ -13,6 +13,7 @@ import { meetPegs, restPegs } from './pegs.ts';
 import { place } from './outline.ts';
 import { meetSpikes, moveSpikes } from './spikes.ts';
 import { SHAPES } from './shape.ts';
+import { isSmashing, tearPlanks } from './smash.ts';
 import { carry } from './stand.ts';
 import { touch } from './touch.ts';
 
@@ -87,6 +88,7 @@ export function move(world: World): void {
   }
   contacts.forEach(easeApart);
   taut.forEach(takeUp);
+  for (const g of glass) if (isSmashing(g)) tearPlanks(world, g);
   carry(world);
   snapJoints(world, held);
   restBalls(world);
