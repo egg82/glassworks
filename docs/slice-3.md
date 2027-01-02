@@ -65,7 +65,7 @@ glass, Gilded and Showpieces, then the small ones. New kinds of glass are wanted
 | **Crystal** | Rings when it breaks, and all other crystal in the room breaks with it, wherever it hangs | two in a room; four; thin glass close to a ringing piece breaks too | Acting: it breaks; everywhere; hits crystal |
 | **Fizz** | A corked bottle. Crack it, and it shoots about the room on its own foam and into other glass | one; two; it lasts twice as long | Moving: a push while it lasts |
 | **Crate** | A wooden crate of bottles packed in straw. It bursts on the floor, and they roll out whole for the hammer | four bottles; six; something rare among them | Breaking: `holds` |
-| **Anvil** | Hangs among the glass. Burn its rope, and it takes along all that hangs below | one; whatever lies near hops when it lands; two | Hanging, Moving: a heavy body |
+| **Anvil** | Hangs among the glass. Burn its rope, and it takes along all that hangs below | one; glass on the floor hops when it lands; two | Hanging, Moving: a heavy body |
 | **Jumping fire** | The bolt jumps from the rope it parts to the next one. That rope glows before the press. A third fire to wear | one jump; two; three | Acting: a hop; frees rope |
 | **Hot glass** | Aim fire at glass and it glows. Glowing glass bursts when it lands, and breaks thin glass around it | a small burst; a wider one; it cracks thick glass too | a change on a piece; circle; hits |
 | **Gilded** | One piece has a gold rim. Break it in the air, and it pays five times as much | one; two; a blow that breaks it gilds another | Paying |
