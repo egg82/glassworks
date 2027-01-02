@@ -3,8 +3,8 @@
 The third playable piece. It answers one question: **would you play for an hour?** The workshop's window can be finished, the finish is worth
 working for, and around it there is a real game: a menu, settings, sounds chosen by ear and a save that can be kept.
 
-**Status: agreed, and being built.** Every opening of the window becomes an upgrade. All 25 full panes are agreed, each
-played by the owner on a page with switches first; the twelve small openings are not agreed yet. What is settled for the whole game is in
+**Status: agreed, and being built.** Every opening of the window becomes an upgrade. All 25 full panes are agreed; the
+twelve small openings are not agreed yet. What is settled for the whole game is in
 `docs/decisions.md`, and how panes, parts and prices work is in `docs/slice-2.md`. Numbers are guesses.
 
 ## In and out
@@ -56,8 +56,7 @@ dropped and not mended, as the longer handle was.
 ## The other 21
 
 **Crystal, Fizz, Anvil and Fine china are agreed:** the owner has played them on a page with switches and loves them, and the crossbow is better now
-that it cuts ropes. Crate, Jumping fire, Hot glass, Gilded and Showpieces were
-played in the same way, and all five stay. The small ones are still to be tried, and what isn't fun is dropped.
+that it cuts ropes. Crate, Jumping fire, Hot glass, Gilded and Showpieces were played in the same way, and all five stay. The small ones are still to be tried, and what isn't fun is dropped.
 New kinds of glass are wanted, so four of the nine full panes are things to smash that behave in a way of their own.
 
 | Full pane | What it does | The three parts | Fits into |
