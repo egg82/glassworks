@@ -8,11 +8,13 @@ import { COLOUR, type Props } from './props.ts';
 interface Spark { x: number; y: number; vx: number; vy: number; age: number; life: number; size: number; look: 'ember' | 'glint' | 'smoke'; turn: number }
 
 /** A fleck of broken glass: a splinter, or finer dust that hangs. `phase` and `rate` are how it twinkles. */
-interface Bit { x: number; y: number; vx: number; vy: number; age: number; life: number; size: number; colour: Rgb; phase: number; rate: number; dust: boolean }
+interface Bit { x: number; y: number; vx: number; vy: number; age: number; life: number; size: number; colour: Rgb; phase: number; rate: number; dust: boolean; gold?: true }
 
 const MOST = 900;
 /** No more splinters are thrown once this many flecks are about. */
 const MOST_SPLINTERS = 1500;
+/** Flakes of gold from a gilded piece that pays more; a third of them with reduced motion. */
+const GOLD_FLAKES = 75;
 /** No more dust is raised once this many flecks are about, so splinters still have room. */
 const MOST_DUST = 1300;
 const WHITE: Rgb = [1, 1, 1], GOLD: Rgb = [1, 0.72, 0.2];
@@ -70,8 +72,13 @@ export class Sparks {
 
   /** What a gilded piece throws on top when it pays more. */
   private gold({ x, y, vx, vy }: Glass): void {
-    this.splinters(x, y, GOLD, 130, 900, vx * 0.5, vy * 0.4);
-    this.dust(x, y, GOLD, 170, 480, vx * 0.35, vy * 0.2);
+    for (let i = 0; i < (this.calm() ? GOLD_FLAKES / 3 : GOLD_FLAKES); i++) {
+      const a = Math.random() * Math.PI * 2, v = 620 * Math.random() ** 0.6;
+      this.bits.push({
+        x, y, vx: Math.cos(a) * v + vx * 0.4, vy: Math.sin(a) * v - 260 + vy * 0.3, age: 0, life: 0.9 + Math.random() * 0.9, size: 3 + Math.random() * 4.5,
+        colour: GOLD, phase: Math.random() * Math.PI * 2, rate: 6 + Math.random() * 10, dust: false, gold: true,
+      });
+    }
   }
 
   /** Fast flecks thrown every way from one place, two in five of them white. */
@@ -128,7 +135,7 @@ export class Sparks {
   private drawBits(props: Props): void {
     for (const b of this.bits) {
       const left = 1 - b.age / b.life, twinkle = Math.max(0, Math.sin(b.phase + b.age * b.rate));
-      const bright = b.dust ? (0.16 + 2.4 * twinkle ** 10) * Math.min(1, left * 1.6) : (0.22 + 2.6 * twinkle ** 6) * Math.min(1, left * 2);
+      const bright = b.gold ? (0.9 + 1.8 * twinkle ** 4) * Math.min(1, left * 2.5) : b.dust ? (0.16 + 2.4 * twinkle ** 10) * Math.min(1, left * 1.6) : (0.22 + 2.6 * twinkle ** 6) * Math.min(1, left * 2);
       const size = b.size * (b.dust ? 1 : 0.5 + 0.5 * left), [r, g, bl] = b.colour;
       props.bead(b.x, b.y, size, [r * 0.8 + 0.12, g * 0.8 + 0.12, bl * 0.8 + 0.12], bright, b.phase + b.age * b.rate * 0.4);
     }

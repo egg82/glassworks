@@ -8,11 +8,11 @@ import type { Props } from './props.ts';
 
 const GOLD: Rgb = [1, 0.66, 0.14], EDGE: Rgb = [0.5, 0.27, 0.04], DULL: Rgb = [0.2, 0.17, 0.13], GLINT: Rgb = [1, 0.9, 0.6];
 /** How high the bands at the lip and round the widest place are, in the profile's units, how far they stand out, and in how many slices they follow the glass. */
-const LIP = 10, BELT = 15, OUT = 1.6, SLICES = 5;
+const LIP = 12, BELT = 20, OUT = 1.6, SLICES = 5;
 /** A lip narrower than this is a stopper or the top of a ball, and has no band. */
 const NARROW = 6;
 /** Steps from one glint to the next, and how long one lasts. */
-const EVERY = 260, LASTS = 50;
+const EVERY = 220, LASTS = 50;
 
 /** Between which heights the gold is on what is left of a piece. The last one is round its widest place. */
 function bandsOf({ kind }: Glass): (readonly [number, number])[] {
@@ -30,8 +30,14 @@ export function drawGold(props: Props, g: Glass, at: Pose, steps: number): void 
     const edge = i === 0 || i === SLICES - 1, high = (to - from) / SLICES, y = from + i * high, r = (p.radius(y + high / 2) + OUT + (edge ? 0.8 : 0)) * k;
     props.bar(...placeOn(at, 0, (y - middle) * k), ...placeOn(at, 0, (y + high - middle) * k), r, bright ? (edge ? EDGE : GOLD) : DULL);
   }
+  if (!bright) return;
+  // a little light of its own, so it is seen in the dark of the room as well
+  for (const [from, to] of bands) {
+    const y = (from + to) / 2, r = p.radius(y) * k;
+    props.streak(...placeOn(at, -r, (y - middle) * k), ...placeOn(at, r, (y - middle) * k), (to - from) * 0.6 * k, GOLD, 0.3);
+  }
   const age = (steps + g.seed) % EVERY;
-  if (!bright || age > LASTS) return;
+  if (age > LASTS) return;
   const [from, to] = bands.at(-1)!, y = (from + to) / 2, [x0, y0] = placeOn(at, -p.radius(y) * 0.45 * k, (y - middle) * k), strength = Math.sin((age / LASTS) * Math.PI);
   props.glow(x0, y0, 15, GLINT, strength);
   for (const [dx, dy] of [[24 * strength, 0], [0, 24 * strength]] as const) props.streak(x0 - dx, y0 - dy, x0 + dx, y0 + dy, 1.5, GLINT, strength);
