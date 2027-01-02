@@ -44,7 +44,7 @@ The values a pane can alter are the kit, in `src/data/kit.ts`. A run is started 
 
 | Idea | Base | As data |
 |---|---|---|
-| Bolt, piercing bolt, fireball, streak | Acting | click or drag; point, line, circle, drawn line; frees rope |
+| Bolt, piercing bolt, fireball, jumping fire, streak | Acting | click or drag; point, line, circle, hop, drawn line; frees rope |
 | Hammer, shockwave | Acting | click or hold; circle, ring; hits glass, within reach |
 | Crossbow | Acting | glass crosses its line; line; hits |
 | Saw, pendulum blade, tesla coil | Acting | always or on a clock; circle, sweep, hop; hits |
