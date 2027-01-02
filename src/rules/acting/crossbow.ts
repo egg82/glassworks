@@ -39,12 +39,12 @@ function ahead(bow: Crossbow, g: Glass): Point {
   return [x, y];
 }
 
-/** Nothing that hangs is on the way to a place, and no tower behind it, which the bolt would take all at once. */
+/** Nothing that hangs is on the way to a place, and no giant on a rack behind it, which the bolt would take all at once. */
 function isClear(world: World, [x, y]: Point): boolean {
   const far = Math.hypot(x - X, y - Y), ux = (x - X) / far, uy = (y - Y) / far;
   return !world.glass.some(g => {
     const along = (g.x - X) * ux + (g.y - Y) * uy;
-    return !g.free && !GLASS[g.kind].notGlass && along > 0 && (along < far || g.standsOn?.row !== undefined) && Math.abs((g.x - X) * uy - (g.y - Y) * ux) < SHAPES[g.kind].reach + CROSSBOW.r;
+    return !g.free && !GLASS[g.kind].notGlass && along > 0 && (along < far || g.standsOn?.board.giant) && Math.abs((g.x - X) * uy - (g.y - Y) * ux) < SHAPES[g.kind].reach + CROSSBOW.r;
   });
 }
 
