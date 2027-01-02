@@ -184,6 +184,14 @@ const TABLE: readonly (Omit<Pane, 'share'> & { share?: number })[] = [
       { gives: 'A plank full of china on two ropes', now: '', changes: { china: 3 } },
     ],
   },
+  {
+    name: 'Fizz', line: 'A corked bottle. Crack it, and it shoots about the room into other glass', ring: 2, part: 5, hue: 2,
+    parts: [
+      { gives: 'One corked bottle', now: 'There is one now', changes: { fizz: 1 } },
+      { gives: 'Two bottles, and a rack of three', now: 'There are two now', changes: { fizz: 2 } },
+      { gives: 'They shoot about for twice as long', now: '', changes: { fizzLasts: 2 } },
+    ],
+  },
 ];
 
 export const PANES: readonly Pane[] = TABLE.map(p => ({ share: 1, ...p }));
