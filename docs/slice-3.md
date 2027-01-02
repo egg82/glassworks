@@ -67,7 +67,7 @@ New kinds of glass are wanted, so four of the nine full panes are things to smas
 | **Crate** | A wooden crate of bottles packed in straw. It bursts on the floor, and they roll out whole for the hammer | four bottles; six; one of them holds rockets or steel balls, if the player has either, and is a thick one if not | Breaking: `holds` |
 | **Anvil** | Hangs among the glass. Burn its rope, and it takes along all that hangs below | one; glass on the floor hops when it lands; two | Hanging, Moving: a heavy body |
 | **Jumping fire** | The bolt jumps from the rope it parts to the next one. That rope glows before the press. A third fire to wear | one jump; two; three | Acting: a hop; frees rope |
-| **Hot glass** | Aim fire at glass and it glows. Glowing glass bursts when it lands, and breaks thin glass around it | a burst, as wide as it was on the page; a wider one; it cracks thick glass too | a change on a piece; circle; hits |
+| **Hot glass** | Aim fire at glass and it glows. Glowing glass bursts when it lands, and breaks thin glass around it | a burst, as wide as it was on the page; a wider one; it breaks jars and demijohns, which it only cracked before | a change on a piece; circle; hits |
 | **Gilded** | One piece has a gold rim. Break it in the air, and it pays five times as much | one; two; one that pays gilds another | Paying |
 | **Showpieces** | Other giants take turns with the still and the sheet | a rack of flasks; a tower of glasses; now and then two at once | Hanging: several supports |
 
