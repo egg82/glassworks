@@ -8,6 +8,7 @@ import type { Mass, Point, World } from '../rules/world.ts';
 import { drawAimed } from './balls.ts';
 import { Foam } from './fizz.ts';
 import { Flares } from './lamps.ts';
+import { Crates } from './crate.ts';
 import { Planks } from './planks.ts';
 import { drawAhead, drawHops, drawPointer, lightAbove } from './pointer.ts';
 import { poseOf, ropePath } from './pose.ts';
@@ -35,6 +36,7 @@ export class Fires {
   readonly tails = new Tails();
   readonly trail = new Trail();
   readonly planks = new Planks();
+  readonly crates = new Crates();
   readonly rounds = new Rings();
   readonly flares = new Flares();
   readonly rockets: Rockets;
@@ -59,6 +61,7 @@ export class Fires {
   hear(events: RuleEvent[]): void {
     this.tails.hear(events);
     this.planks.hear(events);
+    this.crates.hear(events, this.sparks);
     this.rounds.hear(events, this.sparks);
     this.flares.hear(events);
     this.rockets.hear(events);
@@ -95,6 +98,7 @@ export class Fires {
     this.tails.advance(dt, world, part, this.sparks);
     this.sparks.advance(dt);
     this.planks.advance(dt, this.sparks);
+    this.crates.advance(dt);
     this.rounds.advance(dt);
     this.flares.advance(dt);
     this.rockets.advance(dt, world, part);
@@ -120,6 +124,7 @@ export class Fires {
   clear(): void {
     this.tails.clear();
     this.planks.clear();
+    this.crates.clear();
     this.rounds.clear();
     this.flares.clear();
     this.rockets.clear();
