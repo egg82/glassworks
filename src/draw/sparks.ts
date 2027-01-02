@@ -56,6 +56,7 @@ export class Sparks {
     for (const e of events) {
       if (e.type === 'cracked' || e.type === 'going') this.splinters(e.blow.x, e.blow.y, COLOURS[e.glass.hue]!.fleck, e.type === 'going' ? 5 : 9, 230);
       else if (e.type === 'shattered') this.shatter(e.glass, e.blow);
+      else if (e.type === 'gilded') this.goldTo(e.from, e.to);
     }
   }
 
@@ -68,6 +69,18 @@ export class Sparks {
     this.splinters(blow.x, blow.y, WHITE, (big ? 30 : 10) * thin, 700, vx, vy);
     this.dust(g.x, g.y, fleck, (big ? 150 : 42) * thin * hard, (big ? 420 : 230) * hard, vx * 0.7, vy * 0.5);
     if (g.gilded === 'bright') this.gold(g);
+  }
+
+  /** A trail of gold from one piece to the one that it gilds, which lasts the longer the nearer it is to that. */
+  private goldTo(from: Glass, to: Glass): void {
+    const many = this.calm() ? GOLD_FLAKES / 3 : GOLD_FLAKES, dx = to.x - from.x, dy = to.y - from.y;
+    for (let i = 0; i < many; i++) {
+      const at = (i + Math.random()) / many;
+      this.bits.push({
+        x: from.x + dx * at + spread(14), y: from.y + dy * at - Math.sin(at * Math.PI) * 60 + spread(14), vx: dx * 0.25, vy: dy * 0.25, age: 0, life: 0.35 + at * 0.6, size: 2.5 + Math.random() * 3,
+        colour: GOLD, phase: Math.random() * Math.PI * 2, rate: 6 + Math.random() * 10, dust: false, gold: true,
+      });
+    }
   }
 
   /** What a gilded piece throws on top when it pays more. */

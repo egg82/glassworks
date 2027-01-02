@@ -4,6 +4,7 @@ import { GLASS } from '../../data/glass.ts';
 import { DT } from '../../data/motion.ts';
 import { spill } from '../acting/balls.ts';
 import { launch } from '../acting/rockets.ts';
+import { gildOn } from '../hanging/place-gilded.ts';
 import { endAt, takeAway } from '../hanging/ropes.ts';
 import { SHAPES } from '../moving/shape.ts';
 import { chainOf } from '../paying/heat.ts';
@@ -82,6 +83,7 @@ export function aftermath(world: World): void {
     const into = comeApart(world, g, blow), counts = g.piece !== null && !world.glass.some(q => q.piece === g.piece);
     if (counts) world.run.smashed++;
     world.run.earned += worthOf(world, g, counts);
+    gildOn(world, g);
     spill(world, g);
     launch(world, g);
     world.events.push({ type: 'shattered', glass: g, blow, chain: chainOf(world), into, counts });
