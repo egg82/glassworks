@@ -12,7 +12,8 @@ import { pick, roll, shuffled, type Dice } from '../random.ts';
 import { hang } from '../run.ts';
 import { emptyWorld, type World } from '../world.ts';
 import { dealColours } from './colours.ts';
-import { BIG, bigsOf, broughtKinds, count, hasThick, hasTwo, kindsFor, setsFor, type Newcomer } from './newcomers.ts';
+import { besideBig, bigOne, withLess } from './giants.ts';
+import { BIG, broughtKinds, count, hasThick, kindsFor, setsFor, type Newcomer } from './newcomers.ts';
 import { hasPlace, placeAnvils } from './place-anvil.ts';
 import { dealCups } from './place-cups.ts';
 import { colourPale, placeCrystal } from './place-crystal.ts';
@@ -216,22 +217,6 @@ function fillJars({ glass, dice, kit }: World, owed: boolean): void {
   if (!kit.balls) return;
   const jars = glass.filter(g => g.kind === 'jar'), some = jars.filter(() => roll(dice) < kit.ballJars);
   for (const jar of (owed || !kit.thick) && jars.length && !some.length ? [pick(dice, jars)] : some) jar.balls = true;
-}
-
-/** Which big one a room has, if the kit hangs any: a showpiece or the first of all if the room owes that, and after that any, but never the same three times running while there is another. It is drawn apart from the room's own dice, so that nothing else in the room hangs on it. */
-function bigOne(seed: number, kit: Kit, owes: readonly Newcomer[], [last, before]: readonly string[]): SetName | null {
-  const all = bigsOf(kit), first = all.find(b => SET_PIECES[b].showpiece && owes.includes(b)) ?? all[0];
-  if (!first || owes.includes(first) || all.length === 1) return first ?? null;
-  return pick({ state: seed ^ 0x51ed270b }, all.filter(b => b !== last || b !== before));
-}
-
-/** A second big one takes the place of some of the pieces. */
-const withLess = (kit: Kit): Kit => ({ ...kit, pieces: [Math.max(0, kit.pieces[0] - ROOM.forSecondBig), kit.pieces[1]] });
-
-/** A second big one beside it, now and then, and for sure where that is owed. It is drawn apart too. */
-function besideBig(seed: number, kit: Kit, owes: readonly Newcomer[], big: SetName | null): SetName[] {
-  const others = bigsOf(kit).filter(b => b !== big), dice = { state: seed ^ 0x2c1b3c6d };
-  return big && hasTwo(kit) && others.length && (roll(dice) < ROOM.twoBig || owes.includes('twoBig')) ? [big, pick(dice, others)] : big ? [big] : [];
 }
 
 /** A room of puzzles from a seed. `clockRuns` starts the run at once, as every room but the first does. */
