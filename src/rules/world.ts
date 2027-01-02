@@ -82,6 +82,8 @@ export interface Glass extends Body {
   fizzing?: Fizzing;
   /** Which way a corked bottle sets out, in radians off straight up, if that isn't left to chance. */
   setsOut?: number;
+  /** What stands in a crate, which isn't in the room yet. Each has its place in the crate's own frame. */
+  packed?: Glass[];
   /** No rope was ever round it. Only for looks. */
   bare?: true;
 }

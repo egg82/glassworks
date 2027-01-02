@@ -30,7 +30,7 @@ const hasCome = ({ after = 0 }: { after?: number }, kit: Kit) => after <= kit.pa
 /** The set pieces that this kit has room and glass for. */
 export const setsFor = (kit: Kit): SetName[] => PUZZLES.filter(name => {
   const s = SET_PIECES[name];
-  return hasCome(s, kit) && (s.china ?? 0) <= kit.china && (s.fizz ?? 0) <= kit.fizz && (kit.thick > 0 || !s.slots.some(([takes]) => takes === 'thick')) && (!s.small || kit.pieces[1] <= ROOM.small)
+  return hasCome(s, kit) && (s.china ?? 0) <= kit.china && (s.fizz ?? 0) <= kit.fizz && (s.crate ?? 0) <= kit.crate && (kit.thick > 0 || !s.slots.some(([takes]) => takes === 'thick')) && (!s.small || kit.pieces[1] <= ROOM.small)
     && count([name]) + Math.max(0, ...bigsOf(kit).map(b => count([b]))) <= kit.pieces[1];
 });
 

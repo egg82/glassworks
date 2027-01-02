@@ -1,3 +1,4 @@
+import { CRATE } from './crate.ts';
 import { CLEAR_GLASS, LAMP_ROSE, SODA_GREEN } from './colours.ts';
 import type { Rgb } from './light.ts';
 import { flasks, stacked } from './showpiece-glass.ts';
@@ -33,6 +34,8 @@ export interface GlassKind {
   stands?: number;
   /** It isn't glass: nothing cracks or breaks it, no tool aims at it, no run waits for it, and it never goes to the heap. It still falls, rolls and is shoved. */
   notGlass?: true;
+  /** It is a wooden crate: it never cracks, and at its toughness it bursts and lets out what is packed in it. */
+  crate?: true;
   /** How fast the hammer sends it off along the floor, and how fast up, if it isn't thrown as its class is. */
   driven?: { along: number; up: number };
   scale: number;
@@ -258,6 +261,7 @@ const kinds = {
   // a touch is enough: twice what a slow swing gives it
   flake: { class: 'thin', weight: 0.06, toughness: 55, scale: 1, part: true, goesOff: true, sixArms: true, ball: 23, profile: [[-23, 0], [-21.7, 6.4], [-18, 14], [-11.5, 20], [0, 23], [11.5, 20], [18, 14], [21.7, 6.4], [23, 0]] },
   anvil: { class: 'thick', weight: 60, toughness: 900, notGlass: true, smashes: true, placed: true, scale: 0.86, profile: [[-40, 0], [-39.5, 64], [-36, 66], [-14, 66], [-12, 40], [-4, 30], [8, 27], [16, 31], [22, 46], [26, 49], [39.5, 50], [40, 0]] },
+  crate: { class: 'thick', weight: 14, toughness: 420, crate: true, placed: true, scale: 1, profile: [[-CRATE.tall, 0], [0.1 - CRATE.tall, CRATE.half], [CRATE.tall - 0.1, CRATE.half], [CRATE.tall, 0]] },
 } satisfies Record<string, GlassKind>;
 
 /** The same glass as crystal. It sheds nothing, so that what is left of it is never anything else. */

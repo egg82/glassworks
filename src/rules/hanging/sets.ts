@@ -10,6 +10,7 @@ import type { World } from '../world.ts';
 import { addGlass, addRack, fromRing, level, neckOf, ring, toBeam, under } from './hang.ts';
 import { endOn } from './joints.ts';
 import { layBottleRack } from './bottle-rack.ts';
+import { layCrate } from './crate.ts';
 import { layPlank, layStack } from './plank.ts';
 import { tie } from './ropes.ts';
 import { SHOWPIECES } from './showpieces.ts';
@@ -251,6 +252,8 @@ export const SET_PIECES: Record<SetName, SetPiece> = {
   plank: { china: 3, most: 1, rungs: CHINA.on.length, slots: [], bolts: 1, lay: layPlank },
   /** Corked bottles in a wooden rack on two ropes. */
   bottleRack: { fizz: 2, most: 1, rungs: FIZZ.rack.out.length, slots: [], bolts: 2, lay: layBottleRack },
+  /** A wooden crate on two ropes with bottles packed in it, which takes the place of as many pieces. */
+  crate: { crate: 1, most: 1, rungs: 6, slots: [], bolts: 2, lay: layCrate },
   /** A bar on an iron chain, one thick piece on its short arm and three small ones along its long one. Level until it loses something. */
   mobile: {
     after: 2, most: 1, slots: [['thick', false], ['small', false], ['small', false], ['small', false]], bolts: 1,

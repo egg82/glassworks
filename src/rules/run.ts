@@ -17,7 +17,7 @@ export const moving = (world: World): boolean =>
 
 /** Marks everything that hangs now as what this run is counted against. */
 export function hang(world: World, clockRuns: boolean): void {
-  world.run = { begun: clockRuns ? world.step : null, hung: new Set(world.glass.map(g => g.piece).filter(p => p !== null)).size, smashed: 0, earned: 0, out: false, quiet: 0, over: null };
+  world.run = { begun: clockRuns ? world.step : null, hung: new Set(world.glass.flatMap(g => [g, ...(g.packed ?? [])]).map(g => g.piece).filter(p => p !== null)).size, smashed: 0, earned: 0, out: false, quiet: 0, over: null };
 }
 
 function end(world: World, how: 'cleared' | 'stopped' | 'out'): void {

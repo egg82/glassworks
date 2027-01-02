@@ -64,8 +64,8 @@ const bringsOne = (dice: Dice, many: number): boolean => many > 0 && roll(dice) 
 
 /** How many ways to hang china are in it. */
 const chinaIn = (sets: readonly SetName[]): number => sets.filter(s => SET_PIECES[s].china).length;
-/** The same, and the ways to hang corked bottles. */
-const newIn = (sets: readonly SetName[]): number => chinaIn(sets) + sets.filter(s => SET_PIECES[s].fizz).length;
+/** The same, and the ways to hang corked bottles or a crate. */
+const newIn = (sets: readonly SetName[]): number => chinaIn(sets) + sets.filter(s => SET_PIECES[s].fizz || SET_PIECES[s].crate).length;
 
 /** Those of them that have a place for thick glass, if the room has any, and that it is wide enough for, or all of those if it is for none. Of these, the ones with the most ways to hang china or corked bottles, in a room of theirs. */
 function fitting(kit: Kit, every: SetName[][]): SetName[][] {
