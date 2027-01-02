@@ -30,5 +30,5 @@ void cellar(vec2 p,out vec3 N,out vec3 base){
   // the damp climbs from the floor
   float wet=smoothstep(60.,-60.,${f(SIDE.foot)}-p.y-130.-(fbm(vec2(p.x*.006,p.y*.003)+30.)-.5)*420.);
   base*=mix(vec3(1.),vec3(.48,.58,.50),wet);
-  base*=mix(1.5,.82,smoothstep(300.,1900.,p.x));} // the fire has smoked it, and where only the window lights it, it would be black
+  base*=mix(1.5,.62,smoothstep(300.,1900.,p.x));} // the fire has smoked it, and where only the window lights it, it would be black
 `;
