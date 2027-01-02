@@ -5,7 +5,7 @@ import { COLOUR, type Props } from './props.ts';
 import { rack } from './scene.ts';
 import type { Sparks } from './sparks.ts';
 
-interface Plank extends Pose { vx: number; vy: number; w: number; half: number; thick?: number; age: number }
+interface Plank extends Pose { vx: number; vy: number; w: number; half: number; thick?: number; posts?: number; age: number }
 
 /** Seconds in which a rack that nothing holds burns away. It is gone before it reaches the floor, so it never looks like something to hit. */
 const BURNS = 0.5;
@@ -16,7 +16,7 @@ export class Planks {
   private all: Plank[] = [];
 
   hear(events: RuleEvent[]): void {
-    for (const e of events) if (e.type === 'rackFell') this.all.push({ x: e.rack.x, y: e.rack.y, a: e.rack.a, vx: e.rack.vx, vy: e.rack.vy, w: e.rack.w, half: e.rack.half, thick: e.rack.thick, age: 0 });
+    for (const e of events) if (e.type === 'rackFell') this.all.push({ x: e.rack.x, y: e.rack.y, a: e.rack.a, vx: e.rack.vx, vy: e.rack.vy, w: e.rack.w, half: e.rack.half, thick: e.rack.thick, posts: e.rack.posts, age: 0 });
   }
 
   advance(dt: number, sparks: Sparks): void {
@@ -32,7 +32,7 @@ export class Planks {
   draw(props: Props, calm: boolean): void {
     for (const p of this.all) {
       const left = 1 - p.age / BURNS;
-      rack(props, p.half, p, left, p.thick);
+      rack(props, p.half, p, left, p.thick, p.posts);
       if (calm) continue;
       for (let i = 0; i < FLAMES; i++) {
         const [x, y] = placeOn(p, ((i + 0.5) / FLAMES * 2 - 1) * p.half, 0);

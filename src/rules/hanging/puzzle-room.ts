@@ -16,6 +16,7 @@ import { BIG, broughtKinds, count, hasThick, kindsFor, setsFor, type Newcomer } 
 import { hasPlace, placeAnvils } from './place-anvil.ts';
 import { dealCups } from './place-cups.ts';
 import { colourPale, placeCrystal } from './place-crystal.ts';
+import { bottlesFit, placeFizz } from './place-fizz.ts';
 import { placeFlakes } from './place-flakes.ts';
 import { placeMilk } from './place-milk.ts';
 import { placePegs } from './place-pegs.ts';
@@ -62,11 +63,13 @@ const bringsOne = (dice: Dice, many: number): boolean => many > 0 && roll(dice) 
 
 /** How many ways to hang china are in it. */
 const chinaIn = (sets: readonly SetName[]): number => sets.filter(s => SET_PIECES[s].china).length;
+/** The same, and the ways to hang corked bottles. */
+const newIn = (sets: readonly SetName[]): number => chinaIn(sets) + sets.filter(s => SET_PIECES[s].fizz).length;
 
-/** Those of them that have a place for thick glass, if the room has any, and that it is wide enough for, or all of those if it is for none. Of these, the ones with the most ways to hang china, in a room of china's. */
+/** Those of them that have a place for thick glass, if the room has any, and that it is wide enough for, or all of those if it is for none. Of these, the ones with the most ways to hang china or corked bottles, in a room of theirs. */
 function fitting(kit: Kit, every: SetName[][]): SetName[][] {
-  const all = every.filter(m => !hasThick(kit) || m.some(takesThick)), fit = all.filter(roomFor(kit)), may = fit.length ? fit : all, most = Math.max(0, ...may.map(chinaIn));
-  return most ? may.filter(m => chinaIn(m) === most) : may;
+  const all = every.filter(m => !hasThick(kit) || m.some(takesThick)), fit = all.filter(roomFor(kit)), may = fit.length ? fit : all, most = Math.max(0, ...may.map(newIn));
+  return most ? may.filter(m => newIn(m) === most) : may;
 }
 
 /** What a room is chosen from: never what the last one was hung from, if there is anything else. One of the set pieces that are `owed` is in it. If none can be, whether something that a pane brought hangs there is rolled first. */
@@ -250,10 +253,14 @@ export function* roomInBits(seed: number, kit: Kit, clockRuns = false, { owes: a
     const noPegs = rig(w, choices, needsPegs ? here : { ...here, crystal: 0 }, owed, without, hung, guests);
     // it is looked for again at the end, as a peg can have got its place
     const anvilFits = () => !here.anvil || !needsPegs || hasPlace(w, seed, i < TOWER_TRIES);
-    if (noPegs && !anvilFits()) continue;
-    if (noPegs && mayHavePegs(w, noPegs, leastPegs) && (yield* hangsWell(w, noPegs, leastPegs)) && placePegs(w, noPegs, leastPegs) && anvilFits()) break;
+    const fizzFits = () => !here.fizz || !needsPegs || bottlesFit(w, seed, owed, here.fizz);
+    if (noPegs && !(anvilFits() && fizzFits())) continue;
+    if (noPegs && mayHavePegs(w, noPegs, leastPegs) && (yield* hangsWell(w, noPegs, leastPegs)) && placePegs(w, noPegs, leastPegs) && anvilFits() && fizzFits()) break;
   }
+  // each takes the place of other glass, and the one that leads does so first
+  if (here.fizz) placeFizz(w, seed, owed, here.fizz);
   const rings = placeCrystal(w, here.crystal || guests.crystal);
+  if (guests.fizz) placeFizz(w, seed, owed, 1);
   dealColours(w, owes);
   fillJars(w, owes.includes('balls'));
   placeSpikes(w);

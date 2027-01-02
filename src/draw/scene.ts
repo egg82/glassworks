@@ -9,6 +9,7 @@ import type { Glass, Mass, World } from '../rules/world.ts';
 import { drawBalls, drawHeaps, IN_ROW } from './balls.ts';
 import { drawHandle } from './china.ts';
 import { drawCrossbow } from './crossbow.ts';
+import { drawBubbles } from './fizz.ts';
 import { drawFlake } from './flakes.ts';
 import { drawOil } from './lamps.ts';
 import { placeOn, poseOf, ropePath, type Pose } from './pose.ts';
@@ -53,6 +54,8 @@ function drawBurners(props: Props, lit: number, burners: number, row: readonly n
 }
 
 const RING = 30;
+/** How far up its posts a rack's rail is, as a share. */
+const RAIL = 0.6;
 const weightOf = (g: Glass) => (GLASS[g.kind].class === 'thick' ? 1 : 0);
 
 function ropes(props: Props, world: World, part: number): void {
@@ -81,11 +84,17 @@ function ropes(props: Props, world: World, part: number): void {
     }
   }
   for (const k of world.knots) ring(props, k, part, true);
-  for (const r of world.racks) if (!r.tall) rack(props, r.half, poseOf(r, part), 1, r.thick);
+  for (const r of world.racks) if (!r.tall) rack(props, r.half, poseOf(r, part), 1, r.thick, r.posts);
 }
 
-/** A rough wooden bar. `left` is how much of it hasn't faded or burnt away. */
-export function rack(props: Props, half: number, at: Pose, left = 1, thick = 7): void { props.bar(...placeOn(at, -half, 0), ...placeOn(at, half, 0), thick, COLOUR.wood, 'wood', left); }
+/** A rough wooden bar, with a post at each end and a rail between them if it has `posts`. `left` is how much of it hasn't faded or burnt away. */
+export function rack(props: Props, half: number, at: Pose, left = 1, thick = 7, posts = 0): void {
+  const bar = (x: number, y: number, tx: number, ty: number, wide: number) => props.bar(...placeOn(at, x, y), ...placeOn(at, tx, ty), wide, COLOUR.wood, 'wood', left);
+  bar(-half, 0, half, 0, thick);
+  if (!posts) return;
+  bar(-half, -posts * RAIL, half, -posts * RAIL, thick * 0.6);
+  for (const x of [-half, half]) bar(x, 0, x, -posts, thick * 0.8);
+}
 
 /** A knot is a lump of rope, or an iron ring when it is fixed in place. `bound` winds cord round the foot of the ring. */
 function ring(props: Props, k: Mass, part: number, bound: boolean): void {
@@ -205,6 +214,7 @@ function drawThings(stage: Stage, world: World, part: number, broken: Broken, fi
   if (loose) stage.wet.drawSnow();
   drawBundles(props, poses);
   for (const [g, at] of poses) if (GLASS[g.kind].handle) drawHandle(props, at);
+  drawBubbles(props, poses, world.step, fires?.sparks.calm() ?? false);
   for (const [g, at] of poses) if (GLASS[g.kind].sixArms) drawFlake(props, g, at, world.step + part, fires?.sparks.calm());
   for (const [g, at] of poses) if (GLASS[g.kind].smashes) { if (!g.onFloor) sling(props, g, at); } else if (NECKED.has(g.kind) && !g.bare) collar(props, g, at);
   wound(props, world, part);
