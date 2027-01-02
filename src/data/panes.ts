@@ -169,10 +169,10 @@ const TABLE: readonly (Omit<Pane, 'share'> & { share?: number })[] = [
     ],
   },
   {
-    name: 'Anvil', line: 'An iron anvil hangs among the glass. Burn its rope, and it breaks all below it', ring: 2, part: 9, hue: 0,
+    name: 'Anvil', line: 'Burn the rope of the iron anvil, and it breaks all below it', ring: 2, part: 9, hue: 0,
     parts: [
-      { gives: 'One anvil', now: 'It is one now', changes: { anvil: 1 } },
-      { gives: 'What lies near hops when it lands', now: 'What lies near hops now', changes: { thuds: 400 } },
+      { gives: 'One anvil', now: 'Nothing hops now', changes: { anvil: 1 } },
+      { gives: 'What lies near hops when it lands', now: 'There is one now', changes: { thuds: 1230 } },
       { gives: 'Two anvils', now: '', changes: { anvil: 2 } },
     ],
   },
