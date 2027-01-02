@@ -1,5 +1,5 @@
 import { CHINA } from '../../data/china.ts';
-import type { Slot } from './sets.ts';
+import type { Slot } from './set-piece.ts';
 
 /** Deals teacups to some of these places for thin glass. Returns those that got one. */
 export function dealCups(places: readonly Slot[]): Slot[] {

@@ -4,7 +4,7 @@ import { SHAPES } from '../moving/shape.ts';
 import { between, type Dice } from '../random.ts';
 import { addGlass, addRack } from './hang.ts';
 import { tie } from './ropes.ts';
-import type { Hung } from './sets.ts';
+import type { Hung } from './set-piece.ts';
 
 /** Corked bottles side by side in a wooden rack on two ropes, with their feet half way down the board, whose upper half is in the dark. Each sets out its own way once it goes off. */
 export function layBottleRack(dice: Dice): Hung {

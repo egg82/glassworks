@@ -5,7 +5,7 @@ import { between, type Dice } from '../random.ts';
 import type { End } from '../world.ts';
 import { addGlass, addRack } from './hang.ts';
 import { tie } from './ropes.ts';
-import type { Hung } from './sets.ts';
+import type { Hung } from './set-piece.ts';
 
 /** A board on two ropes with china standing on it. */
 export function layPlank(dice: Dice): Hung {
