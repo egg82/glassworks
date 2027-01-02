@@ -42,6 +42,8 @@ export type RuleEvent =
   | { type: 'plateBurst'; plate: Plate; x: number; y: number; crushed: number[]; into: Plate[] }
   /** A rope has caught something giant that fell in, and pulls at the beam here. */
   | { type: 'strained'; x: number; y: number }
+  /** Gold has gone from a piece that paid for it to one that still hangs. */
+  | { type: 'gilded'; from: Glass; to: Glass }
   /** A crate has burst here, and these came out of it. */
   | { type: 'unpacked'; crate: Glass; out: Glass[] }
   /** Nothing holds this up any more. */

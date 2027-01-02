@@ -49,3 +49,8 @@ export function relit(voices: Voices, pan: number): void {
   voices.hiss(0, .32, .13, 460, .7, 'bandpass', .05);
   voices.tone(98, .02, .28, .07, pan, 'sine', 147, .06);
 }
+
+/** Gold goes from one piece to another: two small chimes, as it gets there. */
+export function goldGoes(voices: Voices): void {
+  for (const [i, high] of [1760, 2349].entries()) voices.chime(high, .2 + i * .07, .6, .04);
+}

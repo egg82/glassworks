@@ -13,7 +13,7 @@ import { Pile } from './pile.ts';
 import { panAt } from './place.ts';
 import { arrives, groans, ropesRun } from './scenes.ts';
 import { Smashes } from './smashes.ts';
-import { cup, hurl, onGlass, onStone, relit, spill } from './steel.ts';
+import { cup, goldGoes, hurl, onGlass, onStone, relit, spill } from './steel.ts';
 import { Voices } from './voices.ts';
 
 /** Ropes that part within this many seconds of the one before climb together. */
@@ -178,6 +178,7 @@ export class Sound {
       case 'shed':
         snapGlass(voices, panAt(event.off.x));
         break;
+      case 'gilded': return goldGoes(voices);
       case 'unpacked': return crack(voices, panAt(event.crate.x), true);
       case 'strained': return groans(voices, panAt(event.x));
       case 'freed':

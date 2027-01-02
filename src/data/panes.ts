@@ -218,6 +218,14 @@ const TABLE: readonly (Omit<Pane, 'share'> & { share?: number })[] = [
       { gives: 'One of them holds rockets or steel balls, if you have those', now: '', changes: { crateHolds: true }, waits: true },
     ],
   },
+  {
+    name: 'Gilded', line: 'A piece with a gold rim pays five times as much if it breaks in the air', ring: 2, part: 1, hue: 1,
+    parts: [
+      { gives: 'One gilded piece in each room', now: 'There is one now', changes: { gilded: 1 } },
+      { gives: 'Two gilded pieces', now: 'There are two now', changes: { gilded: 2 } },
+      { gives: 'One that pays gilds another', now: '', changes: { gildsOn: true }, waits: true },
+    ],
+  },
 ];
 
 export const PANES: readonly Pane[] = TABLE.map(p => ({ share: 1, ...p }));

@@ -86,6 +86,8 @@ export interface Glass extends Body {
   packed?: Glass[];
   /** It has a gold rim, which goes dull once it lies on the floor or on what is there. */
   gilded?: 'bright' | 'dull';
+  /** Its gold came from another piece, so it goes no further. */
+  gildedLate?: true;
   /** No rope was ever round it. Only for looks. */
   bare?: true;
 }

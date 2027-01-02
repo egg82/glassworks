@@ -62,6 +62,9 @@ export interface Kit {
   /** How many bottles are packed in a crate, which hangs in every third room, or 0 when none does, and whether one of them holds something. */
   readonly crate: number;
   readonly crateHolds: boolean;
+  /** How many pieces of a room have a gold rim, and whether one that pays for it gilds another. */
+  readonly gilded: number;
+  readonly gildsOn: boolean;
   /** How big the hammer's head is, where 1 is the plain one. A bigger one lands deeper and shakes the picture more. */
   readonly head: number;
   /** How many times as fast as a plain hammer it throws what survives its blow. */
@@ -75,6 +78,6 @@ export interface Kit {
 }
 
 /** What a new game starts with: two or three small pieces, in the three plain colours. The panes climb from here back up to about the other one. */
-export const START: Kit = { panes: 0, sets: [1, 5], pieces: [2, 3], thick: 0, thickKinds: [], big: false, showpieces: 0, burners: 3, relight: 2, pegs: 0, blast: 260, spikes: 0, steady: 0, fireball: 0, pierces: 0, jumps: 0, flares: 0, balls: 0, ballJars: 0.5, shock: 0, helping: 0, rockets: 0, crystal: 0, hums: 0, anvil: 0, thuds: 0, china: 0, fizz: 0, fizzLasts: 1, crate: 0, crateHolds: false, crossbow: 0, boltThrough: false, head: 1, throws: 1, wears: 1, onThick: 1, colours: [8, 9, 10] };
+export const START: Kit = { panes: 0, sets: [1, 5], pieces: [2, 3], thick: 0, thickKinds: [], big: false, showpieces: 0, burners: 3, relight: 2, pegs: 0, blast: 260, spikes: 0, steady: 0, fireball: 0, pierces: 0, jumps: 0, flares: 0, balls: 0, ballJars: 0.5, shock: 0, helping: 0, rockets: 0, crystal: 0, hums: 0, anvil: 0, thuds: 0, china: 0, fizz: 0, fizzLasts: 1, crate: 0, crateHolds: false, gilded: 0, gildsOn: false, crossbow: 0, boltThrough: false, head: 1, throws: 1, wears: 1, onThick: 1, colours: [8, 9, 10] };
 
-export const KIT: Kit = { panes: 0, burners: 5, relight: 1.5, sets: [4, 5], pieces: [16, 20], thick: 0.25, thickKinds: ['jar', 'demijohn', 'brick', 'paperweight'], big: true, showpieces: 0, pegs: 0, blast: 260, spikes: 0, steady: 0, fireball: 0, pierces: 0, jumps: 0, flares: 0, balls: 0, ballJars: 0.5, shock: 0, helping: 0, rockets: 0, crystal: 0, hums: 0, anvil: 0, thuds: 0, china: 0, fizz: 0, fizzLasts: 1, crate: 0, crateHolds: false, crossbow: 0, boltThrough: false, head: 1, throws: 1, wears: 1, onThick: 1, colours: [0, 1, 2, 3, 4, 5, 6, 7] };
+export const KIT: Kit = { panes: 0, burners: 5, relight: 1.5, sets: [4, 5], pieces: [16, 20], thick: 0.25, thickKinds: ['jar', 'demijohn', 'brick', 'paperweight'], big: true, showpieces: 0, pegs: 0, blast: 260, spikes: 0, steady: 0, fireball: 0, pierces: 0, jumps: 0, flares: 0, balls: 0, ballJars: 0.5, shock: 0, helping: 0, rockets: 0, crystal: 0, hums: 0, anvil: 0, thuds: 0, china: 0, fizz: 0, fizzLasts: 1, crate: 0, crateHolds: false, gilded: 0, gildsOn: false, crossbow: 0, boltThrough: false, head: 1, throws: 1, wears: 1, onThick: 1, colours: [0, 1, 2, 3, 4, 5, 6, 7] };
