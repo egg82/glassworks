@@ -20,8 +20,8 @@ twelve small openings are not agreed yet. What is settled for the whole game is 
 ## Every opening is an upgrade
 
 Agreed: nothing in the window fills by itself, and each opening is something the player buys. The window has 37: the middle, twelve petals, twelve
-rounds outside them, and twelve small ones between the rounds. Eleven are built and five more are agreed, in the table below. The other 21
-are under The other 21, and come after these five.
+rounds outside them, and twelve small ones between the rounds. Eleven are from slice 2, and the five in the table below
+came next. The rest are under The other 21.
 
 The middle, the petals and the rounds are 25 full panes in three parts. The twelve small openings take one press each, and give a new trick to
 something the player has already, never only a bigger number.
