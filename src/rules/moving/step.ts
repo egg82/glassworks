@@ -14,7 +14,8 @@ import { place } from './outline.ts';
 import { meetSpikes, moveSpikes } from './spikes.ts';
 import { SHAPES } from './shape.ts';
 import { isSmashing, tearPlanks } from './smash.ts';
-import { carry } from './stand.ts';
+import { carry, standTogether } from './stand.ts';
+import { meetTrays } from './tray.ts';
 import { touch } from './touch.ts';
 
 const PASSES = 14;
@@ -65,7 +66,8 @@ export function move(world: World): void {
     place(SHAPES[g.kind].outline, g.placed, g);
   }
   glass.forEach((a, i) => {
-    for (let j = i + 1; j < glass.length; j++) if (a.group !== glass[j]!.group) meetEachOther(world, contacts, a, glass[j]!);
+    for (let j = i + 1; j < glass.length; j++) if (a.group !== glass[j]!.group && !standTogether(a, glass[j]!)) meetEachOther(world, contacts, a, glass[j]!);
+    if (!a.going && a.free) meetTrays(world, contacts, a);
     if (!a.going) meetFloor(world, contacts, a);
     if (!a.going) meetSpikes(world, contacts, a);
     if (!a.going) meetWalls(world, contacts, a);

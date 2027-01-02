@@ -266,13 +266,17 @@ const china = {
   chinaPlate: { class: 'thin', weight: 1, toughness: 25, scale: 1, part: true, painted: true, own: CLEAR_GLASS, ball: 38, profile: [[-38, 0], [-36, 12.2], [-30, 23.3], [-20, 32.3], [-10, 36.7], [0, 38], [10, 36.7], [20, 32.3], [30, 23.3], [36, 12.2], [38, 0]] },
   chinaCup: { class: 'thin', weight: 0.8, toughness: 25, scale: 1, placed: true, painted: true, handle: true, own: CLEAR_GLASS, profile: [[-24, 31], [-20, 30], [-8, 27], [4, 21], [12, 14], [17, 12], [21, 15], [24, 16]] },
 } as const;
+/** A wide, shallow glass on a thin stem, full of something golden. It is only ever stacked. */
+const stacked = {
+  coupe: { class: 'thin', weight: 0.8, toughness: 340, scale: 1, part: true, own: CLEAR_GLASS, liquid: { colour: [0.95, 0.62, 0.16], upTo: -33 }, profile: [[-42, 38], [-40, 39.5], [-34, 39], [-24, 34], [-15, 22], [-9, 9], [-5, 4.5], [0, 3.6], [24, 3.8], [32, 6], [37, 17], [40, 22], [42, 23]] },
+} as const;
 /** What fizzes, in a bottle with a cork and in one that has lost it. */
 const FIZZY: Liquid = { colour: [0.95, 0.42, 0.07], upTo: -34 };
 const fizzy = {
   fizz: { ...bottle, placed: true, corked: true, own: CLEAR_GLASS, liquid: FIZZY, sheds: undefined, profile: [[-78, 0], [-77.5, 11], [-74, 13.5], [-68, 13], [-64, 9.5], [-60.2, 9.5], ...BOTTLE] },
   fizzOpen: { ...bottle, part: true, own: CLEAR_GLASS, liquid: { ...FIZZY, upTo: 0 }, sheds: undefined },
 } as const;
-const all = { ...kinds, crystalBulb: crystal(kinds.bulb), crystalFlask: crystal(kinds.flask), crystalWine: crystal(kinds.wine), crystalFloat: crystal(kinds.float), crystalBottle: crystal(kinds.bottle), ...china, ...fizzy };
+const all = { ...kinds, crystalBulb: crystal(kinds.bulb), crystalFlask: crystal(kinds.flask), crystalWine: crystal(kinds.wine), crystalFloat: crystal(kinds.float), crystalBottle: crystal(kinds.bottle), ...china, ...fizzy, ...stacked };
 
 export type KindName = keyof typeof all;
 type Kind = Omit<GlassKind, 'into' | 'sheds' | 'arm' | 'holds'> & { holds?: { kind: KindName; at: number }; arm?: Omit<NonNullable<GlassKind['arm']>, 'kind'> & { kind: KindName }; into?: readonly KindName[]; sheds?: { off: KindName; leaves: KindName; push: readonly [number, number]; aside?: readonly [number, number] } };

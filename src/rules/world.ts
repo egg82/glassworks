@@ -100,6 +100,8 @@ export interface Ball extends Body {
 /** A bar that hangs on ropes and has glass tied under it, reaching `half` to each side. */
 export interface Rack extends Mass {
   half: number;
+  /** It carries a giant, and glass lands on it. */
+  tray?: true;
   /** How thick it is, where that is not as other bars. */
   thick?: number;
   /** How high the posts at its ends are, with a rail between them, if it has any. */

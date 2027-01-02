@@ -31,7 +31,7 @@ function pegPart({ x, y, r }: Peg): Part {
 
 function hangOf(all: Mass[]): Hang {
   const parts = all.map(partOf);
-  return { all, parts, left: Math.min(...parts.map(p => p.left)), right: Math.max(...parts.map(p => p.right)), giant: all.some(m => GLASS[(m as Glass).kind]?.big), aside: 0 };
+  return { all, parts, left: Math.min(...parts.map(p => p.left)), right: Math.max(...parts.map(p => p.right)), giant: all.some(m => GLASS[(m as Glass).kind]?.big || (m as Rack).tray), aside: 0 };
 }
 
 /** What hangs together, from left to right. What is fixed in place ties nothing together. */
