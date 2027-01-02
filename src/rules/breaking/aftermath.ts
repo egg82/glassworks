@@ -51,6 +51,11 @@ function jams(world: World, g: Glass, down: Set<Glass>): void {
   if (g.jammed > JAM.seconds) hit(world, g, { speed: g.toughness, x: g.x, y: g.y + SHAPES[g.kind].foot * 0.8, by: 'jam' });
 }
 
+/** Gold goes dull on the floor, and once it has come to rest on what lies there. What bursts as it falls on that was still in the air. */
+function tarnish(g: Glass, down: Set<Glass>): void {
+  if (g.gilded && g.free && (g.onFloor || (!g.going && down.has(g)))) g.gilded = 'dull';
+}
+
 /** What follows from a step: wheels bite, stuck glass gives way, and finished glass flies apart. */
 export function aftermath(world: World): void {
   wheels(world);
@@ -60,6 +65,7 @@ export function aftermath(world: World): void {
   for (const g of world.glass) {
     g.spared -= DT;
     jams(world, g, down);
+    tarnish(g, down);
   }
   for (const g of [...world.glass]) if (g.cracked) shed(world, g);
   for (const g of world.glass) {

@@ -24,7 +24,7 @@ export class Flash {
 
   hear(events: RuleEvent[]): void {
     for (const e of events) {
-      if (e.type !== 'going' || GLASS[e.glass.kind].class !== 'thick' || GLASS[e.glass.kind].flat) continue;
+      if (e.type !== 'going' || (GLASS[e.glass.kind].class !== 'thick' && e.glass.gilded !== 'bright') || GLASS[e.glass.kind].flat) continue;
       const { top, foot, halfWidth } = SHAPES[e.glass.kind];
       if (this.since >= APART && !this.calm()) this.all.push({ glass: e.glass, x: e.blow.x, y: e.blow.y, size: Math.max(halfWidth, (foot - top) / 2), age: 0, turn: Math.random() * 6 });
       this.since = 0;

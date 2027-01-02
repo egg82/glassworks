@@ -84,6 +84,8 @@ export interface Glass extends Body {
   setsOut?: number;
   /** What stands in a crate, which isn't in the room yet. Each has its place in the crate's own frame. */
   packed?: Glass[];
+  /** It has a gold rim, which goes dull once it lies on the floor or on what is there. */
+  gilded?: 'bright' | 'dull';
   /** No rope was ever round it. Only for looks. */
   bare?: true;
 }

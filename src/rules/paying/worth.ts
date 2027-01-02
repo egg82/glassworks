@@ -1,4 +1,5 @@
 import { HELPING } from '../../data/helping.ts';
+import { GILDED } from '../../data/gilded.ts';
 import { GLASS } from '../../data/glass.ts';
 import { CLEARED_ADDS, WORTH } from '../../data/worth.ts';
 import type { Glass, World } from '../world.ts';
@@ -9,10 +10,10 @@ function shareOf({ hung, smashed, helping }: World['run']): number {
   return upTo(smashed - before) - upTo(smashed - before - 1);
 }
 
-/** What a piece pays as it breaks. Only what was hung pays, so the chunks it leaves and the parts it sheds are worth nothing more. Of like parts, the `last` one pays. */
+/** What a piece pays as it breaks. Only what was hung pays, so the chunks it leaves and the parts it sheds are worth nothing more. Of like parts, the `last` one pays. Bright gold makes it more. */
 export function worthOf({ run }: World, g: Glass, last: boolean): number {
   const kind = GLASS[g.kind], more = last && run.helping && g.piece! >= run.helping.from ? shareOf(run) : 0;
-  return more + ((kind.alike ? last : g.piece === g.id) ? kind.worth ?? WORTH[kind.class] : 0);
+  return more + ((kind.alike ? last : g.piece === g.id) ? (kind.worth ?? WORTH[kind.class]) * (g.gilded === 'bright' ? GILDED.pays : 1) : 0);
 }
 
 /** What clearing the room adds. Each load of glass has its own share, so more of it never takes away from the first. */

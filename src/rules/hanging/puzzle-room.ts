@@ -19,6 +19,7 @@ import { dealCups } from './place-cups.ts';
 import { colourPale, placeCrystal } from './place-crystal.ts';
 import { bottlesFit, looseIn, placeFizz } from './place-fizz.ts';
 import { placeFlakes } from './place-flakes.ts';
+import { placeGilded } from './place-gilded.ts';
 import { placeMilk } from './place-milk.ts';
 import { placePegs } from './place-pegs.ts';
 import { placeRockets } from './place-rockets.ts';
@@ -273,6 +274,7 @@ export function* roomInBits(seed: number, kit: Kit, clockRuns = false, { owes: a
   placeFlakes(w, seed, owes.includes('flake'));
   const anvils = here.anvil || Math.min(1, guests.anvil);
   if (anvils) placeAnvils(w, seed, anvils);
+  if (kit.gilded) placeGilded(w, seed);
   // last, as it counts all the ropes there are
   placeCrossbow(w);
   for (const g of w.glass) if (GLASS[g.kind].flat) sheetOf(g);

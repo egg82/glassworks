@@ -212,6 +212,7 @@ export class Sound {
     if (goesOff) pop(this.voices, chain, pan);
     else this.smashes.play(weight, chain, pan, blow.speed);
     if (glass.balls) spill(this.voices, pan);
+    if (glass.gilded === 'bright') for (const [i, high] of [1568, 2093, 2637].entries()) this.voices.chime(high, i * .06, .7, .05);
     if (rings) for (const [i, high] of [2093, 3136].entries()) this.voices.chime(high, i * .05, 1.8, .05);
   }
 

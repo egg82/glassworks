@@ -12,6 +12,7 @@ import { drawCrateBack, drawCrateFront, packedIn } from './crate.ts';
 import { drawCrossbow } from './crossbow.ts';
 import { drawBubbles } from './fizz.ts';
 import { drawFlake } from './flakes.ts';
+import { drawGold } from './gilded.ts';
 import { drawOil } from './lamps.ts';
 import { placeOn, poseOf, ropePath, type Pose } from './pose.ts';
 import { drawPegs } from './pegs.ts';
@@ -224,6 +225,7 @@ function drawThings(stage: Stage, world: World, part: number, broken: Broken, fi
   drawBubbles(props, poses, world.step, fires?.sparks.calm() ?? false);
   for (const [g, at] of poses) if (GLASS[g.kind].sixArms) drawFlake(props, g, at, world.step + part, fires?.sparks.calm());
   for (const [g, at] of poses) if (GLASS[g.kind].smashes) { if (!g.onFloor) sling(props, g, at); } else if (NECKED.has(g.kind) && !g.bare) collar(props, g, at);
+  for (const [g, at] of poses) if (g.gilded) drawGold(props, g, at, world.step + part);
   wound(props, world, part);
   joints(props, world, part);
   lugs(props, world);
