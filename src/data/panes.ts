@@ -207,7 +207,7 @@ const TABLE: readonly (Omit<Pane, 'share'> & { share?: number })[] = [
     parts: [
       { gives: 'A rack full of flasks', now: 'The rack hangs now', changes: { showpieces: 1 } },
       { gives: 'A tower of glasses on a tray', now: 'The tower hangs too now', changes: { showpieces: 2 } },
-      { gives: 'Now and then two giants at once', now: '', waits: true },
+      { gives: 'Now and then two giants at once', now: '', changes: { showpieces: 3 }, waits: true },
     ],
   },
 ];

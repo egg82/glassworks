@@ -16,7 +16,7 @@ export interface Kit {
   readonly thickKinds: readonly KindName[];
   /** The big one hangs in every room. */
   readonly big: boolean;
-  /** How many kinds of showpiece take turns with the still and the sheet: none, a rack of flasks from 1 on, and a tower of glasses from 2 on. */
+  /** How many kinds of showpiece take turns with the still and the sheet: none, a rack of flasks from 1 on, a tower of glasses from 2 on, and from 3 on two big ones now and then hang at once. */
   readonly showpieces: number;
   /** How many iron pegs stand in the wall. */
   readonly pegs: number;
