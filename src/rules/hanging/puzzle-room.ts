@@ -12,7 +12,7 @@ import { pick, roll, shuffled, type Dice } from '../random.ts';
 import { hang } from '../run.ts';
 import { emptyWorld, type World } from '../world.ts';
 import { dealColours } from './colours.ts';
-import { BIG, bigsOf, broughtKinds, count, hasThick, kindsFor, setsFor, type Newcomer } from './newcomers.ts';
+import { BIG, bigsOf, broughtKinds, count, hasThick, hasTwo, kindsFor, setsFor, type Newcomer } from './newcomers.ts';
 import { hasPlace, placeAnvils } from './place-anvil.ts';
 import { dealCups } from './place-cups.ts';
 import { colourPale, placeCrystal } from './place-crystal.ts';
@@ -41,11 +41,11 @@ const LOOK_EVERY = 50;
 /** How many of those steps are one bit of the work. */
 const BIT = 5;
 
-/** Every choice of these set pieces with the right number of pieces, the big one and the two beside it among them if it hangs. */
-function mixes(kit: Kit, big: SetName | null, puzzles: SetName[], from = 0, so: SetName[] = []): SetName[][] {
-  const { sets, pieces } = kit, all = big ? [...so, big] : so, n = count(all), here = so.length >= sets[0] && n >= pieces[0] && n <= pieces[1] ? [all] : [];
+/** Every choice of these set pieces with the right number of pieces, the big ones and the two beside each among them. */
+function mixes(kit: Kit, bigs: readonly SetName[], puzzles: SetName[], from = 0, so: SetName[] = []): SetName[][] {
+  const { sets, pieces } = kit, all = [...so, ...bigs], n = count(all), here = so.length >= sets[0] && n >= pieces[0] && n <= pieces[1] ? [all] : [];
   if (so.length === sets[1]) return here;
-  return [...here, ...puzzles.flatMap((s, i) => (i < from || !hasPlaceFor(so, s) ? [] : mixes(kit, big, puzzles, i, [...so, s])))];
+  return [...here, ...puzzles.flatMap((s, i) => (i < from || !hasPlaceFor(so, s) ? [] : mixes(kit, bigs, puzzles, i, [...so, s])))];
 }
 
 /** Not too many of one, and none that keeps pegs off beside one that must be the only such. */
@@ -73,9 +73,9 @@ function fitting(kit: Kit, every: SetName[][]): SetName[][] {
 }
 
 /** What a room is chosen from: never what the last one was hung from, if there is anything else. One of the set pieces that are `owed` is in it. If none can be, whether something that a pane brought hangs there is rolled first. */
-function choicesFor(dice: Dice, kit: Kit, big: SetName | null, owed: readonly Newcomer[], last: readonly string[], without: readonly Newcomer[] = []): SetName[][] {
-  const here = setsFor(kit).filter(s => !without.includes(s)), every = fitting(kit, mixes(kit, big, here)), others = every.filter(m => !alike(m, last)), all = others.length ? others : every;
-  const brought = here.filter(s => SET_PIECES[s].after), owing = all.filter(m => m.some(s => s !== big && owed.includes(s)));
+function choicesFor(dice: Dice, kit: Kit, bigs: readonly SetName[], owed: readonly Newcomer[], last: readonly string[], without: readonly Newcomer[] = []): SetName[][] {
+  const here = setsFor(kit).filter(s => !without.includes(s)), every = fitting(kit, mixes(kit, bigs, here)), others = every.filter(m => !alike(m, last)), all = others.length ? others : every;
+  const brought = here.filter(s => SET_PIECES[s].after), owing = all.filter(m => m.some(s => !bigs.includes(s) && owed.includes(s)));
   if (owing.length) return owing;
   if (!brought.length) return all;
   const has = bringsOne(dice, brought.length), one = pick(dice, brought);
@@ -224,6 +224,15 @@ function bigOne(seed: number, kit: Kit, owes: readonly Newcomer[], [last, before
   return pick({ state: seed ^ 0x51ed270b }, all.filter(b => b !== last || b !== before));
 }
 
+/** A second big one takes the place of some of the pieces. */
+const withLess = (kit: Kit): Kit => ({ ...kit, pieces: [Math.max(0, kit.pieces[0] - ROOM.forSecondBig), kit.pieces[1]] });
+
+/** A second big one beside it, now and then, and for sure where that is owed. It is drawn apart too. */
+function besideBig(seed: number, kit: Kit, owes: readonly Newcomer[], big: SetName | null): SetName[] {
+  const others = bigsOf(kit).filter(b => b !== big), dice = { state: seed ^ 0x2c1b3c6d };
+  return big && hasTwo(kit) && others.length && (roll(dice) < ROOM.twoBig || owes.includes('twoBig')) ? [big, pick(dice, others)] : big ? [big] : [];
+}
+
 /** A room of puzzles from a seed. `clockRuns` starts the run at once, as every room but the first does. */
 export function puzzleRoom(seed: number, kit: Kit, clockRuns = false, before = NOTHING): World {
   const bits = roomInBits(seed, kit, clockRuns, before);
@@ -239,16 +248,22 @@ export function* roomInBits(seed: number, kit: Kit, clockRuns = false, { owes: a
   const w = emptyWorld(seed, kit);
   w.leads = leadOf(seed, kit, owes, led);
   const here = ledBy(kit, w.leads), guests = ledBy(kit, guestOf(seed, kit, w.leads));
-  let owed = owes, without: readonly Newcomer[] = [], choices = choicesFor(w.dice, here, big, owed, last);
+  let giants = besideBig(seed, here, owes, big), owed = owes, without: readonly Newcomer[] = [], choices = giants.length > 1 ? choicesFor(w.dice, withLess(here), giants, owed, last).filter(roomFor(here)) : [];
+  // where two fit only with the narrowest glass, or not at all, there is one
+  if (!choices.length) {
+    giants = giants.slice(0, 1);
+    choices = choicesFor(w.dice, here, giants, owed, last);
+  }
   if (here.anvil) choices = withTower(choices);
   for (let i = 0; i < 4 * TRIES; i++) {
     // one peg will do in a room that owes something, rather than that it hangs late
     const needsPegs = i < 3 * TRIES, leastPegs = !needsPegs ? 0 : i >= TRIES / 3 && i < TRIES && owes.some(n => n in SET_PIECES) ? 1 : PEGS.least;
     yield;
     if (i && i % TRIES === 0) {
+      giants = giants.slice(0, 1);
       without = i === TRIES ? owes.filter(n => n in SET_PIECES) : owes.filter(n => n !== 'jar');
       owed = owed.filter(n => !without.includes(n));
-      choices = needsPegs ? choicesFor(w.dice, here, big, owed, last, without) : fitting(here, mixes(here, big, setsFor(here)));
+      choices = needsPegs ? choicesFor(w.dice, here, giants, owed, last, without) : fitting(here, mixes(here, giants, setsFor(here)));
     }
     Object.assign(w, { glass: [], ropes: [], joints: [], knots: [], racks: [], pegs: [] });
     const noPegs = rig(w, choices, needsPegs ? here : { ...here, crystal: 0 }, owed, without, hung, guests);

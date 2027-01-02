@@ -5,8 +5,8 @@ import { ROOM } from '../../data/rooms.ts';
 import type { World } from '../world.ts';
 import { SET_PIECES, type SetName } from './sets.ts';
 
-/** Something that panes bring into the rooms: a way to hang, a kind of glass, a jar with balls in it, a bottle of rockets, crystal, an anvil, china, corked bottles that last longer, or a colour. */
-export type Newcomer = SetName | KindName | 'balls' | 'rockets' | 'crystal' | 'china' | 'longFizz' | Colour;
+/** Something that panes bring into the rooms: a way to hang, a kind of glass, a jar with balls in it, a bottle of rockets, crystal, an anvil, china, corked bottles that last longer, two big ones at once, or a colour. */
+export type Newcomer = SetName | KindName | 'balls' | 'rockets' | 'crystal' | 'china' | 'longFizz' | 'twoBig' | Colour;
 type Colour = `colour ${number}`;
 export const colourOf = (hue: number): Colour => `colour ${hue}`;
 
@@ -15,6 +15,8 @@ const SETS = Object.keys(SET_PIECES) as SetName[];
 export const BIG = SETS.filter(k => SET_PIECES[k].big);
 /** Those of them that this kit hangs. */
 export const bigsOf = ({ big, showpieces }: Kit): SetName[] => BIG.filter(b => { const { showpiece } = SET_PIECES[b]; return showpiece ? showpiece <= showpieces : big; });
+/** Now and then it hangs two of them in one room. */
+export const hasTwo = (kit: Kit): boolean => kit.showpieces > 2;
 /** The set pieces that a room is made up of. The big one hangs beside them, or doesn't. */
 const PUZZLES = SETS.filter(k => !SET_PIECES[k].big);
 
@@ -46,9 +48,9 @@ const lastsLong = (kit: Kit): boolean => kit.fizz > 0 && kit.fizzLasts > START.f
 /** Everything a pane brings that this kit can hang. */
 export const newcomersOf = (kit: Kit): Newcomer[] => [
   ...setsFor(kit).filter(s => SET_PIECES[s].after || SET_PIECES[s].china || SET_PIECES[s].fizz), ...broughtKinds(kit),
-  ...bigsOf(kit), ...(kit.flares ? ['oilLamp' as const] : []), ...(kit.balls ? ['balls' as const] : []), ...(kit.rockets ? ['rockets' as const] : []), ...(kit.crystal ? ['crystal' as const] : []), ...(kit.anvil ? ['anvil' as const] : []), ...(kit.china ? ['china' as const] : []), ...(kit.fizz ? ['fizz' as const] : []), ...(lastsLong(kit) ? ['longFizz' as const] : []), ...(kit.panes >= FLAKES.after ? ['flake' as const] : []),
+  ...bigsOf(kit), ...(hasTwo(kit) ? ['twoBig' as const] : []), ...(kit.flares ? ['oilLamp' as const] : []), ...(kit.balls ? ['balls' as const] : []), ...(kit.rockets ? ['rockets' as const] : []), ...(kit.crystal ? ['crystal' as const] : []), ...(kit.anvil ? ['anvil' as const] : []), ...(kit.china ? ['china' as const] : []), ...(kit.fizz ? ['fizz' as const] : []), ...(lastsLong(kit) ? ['longFizz' as const] : []), ...(kit.panes >= FLAKES.after ? ['flake' as const] : []),
   ...kit.colours.filter(c => !START.colours.includes(c)).map(colourOf),
 ];
 
 /** What hangs in a room, by the same names. */
-export const hangsIn = ({ sets, glass, kit }: World): string[] => [...sets, ...glass.map(g => g.kind), ...(glass.some(g => g.balls) ? ['balls'] : []), ...(glass.some(g => g.rockets) ? ['rockets'] : []), ...(glass.some(g => GLASS[g.kind].rings) ? ['crystal'] : []), ...(glass.some(g => GLASS[g.kind].painted) ? ['china'] : []), ...(lastsLong(kit) && glass.some(g => GLASS[g.kind].corked) ? ['longFizz'] : []), ...glass.map(g => colourOf(g.hue))];
+export const hangsIn = ({ sets, glass, kit }: World): string[] => [...sets, ...(sets.filter(s => BIG.some(b => b === s)).length > 1 ? ['twoBig'] : []), ...glass.map(g => g.kind), ...(glass.some(g => g.balls) ? ['balls'] : []), ...(glass.some(g => g.rockets) ? ['rockets'] : []), ...(glass.some(g => GLASS[g.kind].rings) ? ['crystal'] : []), ...(glass.some(g => GLASS[g.kind].painted) ? ['china'] : []), ...(lastsLong(kit) && glass.some(g => GLASS[g.kind].corked) ? ['longFizz'] : []), ...glass.map(g => colourOf(g.hue))];
