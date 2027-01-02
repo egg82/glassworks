@@ -1,3 +1,4 @@
+import { CHINA } from '../../data/china.ts';
 import { ROOM, SETS } from '../../data/rooms.ts';
 import { BEAM, HAMMER_LINE } from '../../data/room.ts';
 import { STILL } from '../../data/still.ts';
@@ -7,19 +8,21 @@ import { between, roll, shuffled, type Dice } from '../random.ts';
 import type { World } from '../world.ts';
 import { addGlass, addRack, fromRing, level, neckOf, ring, toBeam, under } from './hang.ts';
 import { endOn } from './joints.ts';
+import { layPlank, layStack } from './plank.ts';
 import { tie } from './ropes.ts';
 import { hangStill } from './still.ts';
 
 /** One piece that a set piece needs: what glass may go there and what never does, and whether it can hang low. The room fills in the rest. */
 export interface Slot { takes: 'thick' | 'small' | 'thin' | 'any'; mayHangLow: boolean; without: readonly KindName[]; kind: KindName; low: boolean }
 
-export type SetName = 'one' | 'pair' | 'chain' | 'knot' | 'counterweight' | 'rack' | 'swing' | 'still' | 'sheet' | 'garland' | 'racks' | 'clash' | 'mobile' | 'level' | 'ladder' | 'curtain';
+export type SetName = 'one' | 'pair' | 'chain' | 'knot' | 'counterweight' | 'rack' | 'swing' | 'still' | 'sheet' | 'garland' | 'racks' | 'clash' | 'mobile' | 'level' | 'ladder' | 'curtain' | 'plank' | 'stack';
 /** `noPegs` is a stretch, counted from its left, that it swings through. */
-interface Hung { width: number; noPegs?: readonly [number, number]; hang(w: World, left: number): void }
+export interface Hung { width: number; noPegs?: readonly [number, number]; hang(w: World, left: number): void }
 interface SetPiece {
   /** How many panes must be set before it turns up in a room. */ after?: number;
   /** Glass it has besides what the room deals it. */ rungs?: number;
   /** The most of it in one room, where that is fewer than of other kinds. */ most?: number;
+  /** It is a way to hang china, for a kit that has this much of it. */ china?: number;
   /** Only for rooms with few pieces. */ small?: true;
   /** It is the big one, and a room that has one has only that. */ big?: true;
   /** Glass that never hangs in it. */ without?: readonly KindName[];
@@ -256,6 +259,10 @@ export const SET_PIECES: Record<SetName, SetPiece> = {
       return { width, hang(w, left) { slots.forEach((p, i) => toBeam(w, put(w, p, left + before + i * s.apart, feet[i]!))); } };
     },
   },
+  /** China plates, each tied under the one before. */
+  stack: { china: 2, most: 1, rungs: CHINA.stack.many, slots: [], bolts: 1, lay: layStack },
+  /** A board on two ropes, with china standing on it. */
+  plank: { china: 3, most: 1, rungs: CHINA.on.length, slots: [], bolts: 1, lay: layPlank },
   /** A bar on an iron chain, one thick piece on its short arm and three small ones along its long one. Level until it loses something. */
   mobile: {
     after: 2, most: 1, slots: [['thick', false], ['small', false], ['small', false], ['small', false]], bolts: 1,

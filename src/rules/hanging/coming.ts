@@ -37,7 +37,7 @@ function hangOf(all: Mass[]): Hang {
 /** What hangs together, from left to right. What is fixed in place ties nothing together. */
 function hangsOf({ glass, racks, knots, ropes, joints }: World): Hang[] {
   const tied = new Map<Mass, Set<Mass>>([...glass, ...racks, ...knots].filter(m => m.im && !m.free).map(m => [m, new Set([m])]));
-  for (const { a, b } of [...ropes, ...joints]) {
+  for (const { a, b } of [...ropes, ...joints, ...glass.map(g => ({ a: { on: g }, b: { on: g.standsOn?.board } }))]) {
     const one = a.on && tied.get(a.on), other = b.on && tied.get(b.on);
     if (one && other && one !== other) for (const m of other) tied.set(m, one.add(m));
   }

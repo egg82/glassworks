@@ -10,6 +10,7 @@ import type { Mesh } from './breaking/mesh.ts';
 import type { RuleEvent } from './events.ts';
 import { fullHeat } from './paying/heat.ts';
 import type { Outline } from './moving/outline.ts';
+import type { Stand } from './moving/stand.ts';
 import type { Dice } from './random.ts';
 
 export type Point = [number, number];
@@ -73,6 +74,10 @@ export interface Glass extends Body {
   sheet?: HeldSheet;
   /** A ring along the floor has thrown it up, and it hasn't landed since. */
   thrown?: true;
+  /** Where it stands on a board, until it slides off. */
+  standsOn?: Stand;
+  /** No rope was ever round it. Only for looks. */
+  bare?: true;
 }
 
 /** A steel ball that has been thrown. */
@@ -89,6 +94,8 @@ export interface Ball extends Body {
 /** A bar that hangs on ropes and has glass tied under it, reaching `half` to each side. */
 export interface Rack extends Mass {
   half: number;
+  /** How thick it is, where that is not as other bars. */
+  thick?: number;
   /** It is an iron frame with nothing in it, reaching this far up and down, and not a bar. */
   tall?: number;
 }

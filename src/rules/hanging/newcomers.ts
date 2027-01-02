@@ -5,8 +5,8 @@ import { ROOM } from '../../data/rooms.ts';
 import type { World } from '../world.ts';
 import { SET_PIECES, type SetName } from './sets.ts';
 
-/** Something that panes bring into the rooms: a way to hang, a kind of glass, a jar with balls in it, a bottle of rockets, crystal, an anvil, or a colour. */
-export type Newcomer = SetName | KindName | 'balls' | 'rockets' | 'crystal' | Colour;
+/** Something that panes bring into the rooms: a way to hang, a kind of glass, a jar with balls in it, a bottle of rockets, crystal, an anvil, china, or a colour. */
+export type Newcomer = SetName | KindName | 'balls' | 'rockets' | 'crystal' | 'china' | Colour;
 type Colour = `colour ${number}`;
 export const colourOf = (hue: number): Colour => `colour ${hue}`;
 
@@ -25,7 +25,7 @@ const hasCome = ({ after = 0 }: { after?: number }, kit: Kit) => after <= kit.pa
 /** The set pieces that this kit has room and glass for. */
 export const setsFor = (kit: Kit): SetName[] => PUZZLES.filter(name => {
   const s = SET_PIECES[name];
-  return hasCome(s, kit) && (kit.thick > 0 || !s.slots.some(([takes]) => takes === 'thick')) && (!s.small || kit.pieces[1] <= ROOM.small)
+  return hasCome(s, kit) && (s.china ?? 0) <= kit.china && (kit.thick > 0 || !s.slots.some(([takes]) => takes === 'thick')) && (!s.small || kit.pieces[1] <= ROOM.small)
     && count([name]) + (kit.big ? Math.max(...BIG.map(b => count([b]))) : 0) <= kit.pieces[1];
 });
 
@@ -40,10 +40,10 @@ export const broughtKinds = (kit: Kit): KindName[] => kindsFor(kit).filter(k => 
 
 /** Everything a pane brings that this kit can hang. */
 export const newcomersOf = (kit: Kit): Newcomer[] => [
-  ...setsFor(kit).filter(s => SET_PIECES[s].after), ...broughtKinds(kit),
-  ...(kit.big ? BIG : []), ...(kit.flares ? ['oilLamp' as const] : []), ...(kit.balls ? ['balls' as const] : []), ...(kit.rockets ? ['rockets' as const] : []), ...(kit.crystal ? ['crystal' as const] : []), ...(kit.anvil ? ['anvil' as const] : []), ...(kit.panes >= FLAKES.after ? ['flake' as const] : []),
+  ...setsFor(kit).filter(s => SET_PIECES[s].after || SET_PIECES[s].china), ...broughtKinds(kit),
+  ...(kit.big ? BIG : []), ...(kit.flares ? ['oilLamp' as const] : []), ...(kit.balls ? ['balls' as const] : []), ...(kit.rockets ? ['rockets' as const] : []), ...(kit.crystal ? ['crystal' as const] : []), ...(kit.anvil ? ['anvil' as const] : []), ...(kit.china ? ['china' as const] : []), ...(kit.panes >= FLAKES.after ? ['flake' as const] : []),
   ...kit.colours.filter(c => !START.colours.includes(c)).map(colourOf),
 ];
 
 /** What hangs in a room, by the same names. */
-export const hangsIn = ({ sets, glass }: World): string[] => [...sets, ...glass.map(g => g.kind), ...(glass.some(g => g.balls) ? ['balls'] : []), ...(glass.some(g => g.rockets) ? ['rockets'] : []), ...(glass.some(g => GLASS[g.kind].rings) ? ['crystal'] : []), ...glass.map(g => colourOf(g.hue))];
+export const hangsIn = ({ sets, glass }: World): string[] => [...sets, ...glass.map(g => g.kind), ...(glass.some(g => g.balls) ? ['balls'] : []), ...(glass.some(g => g.rockets) ? ['rockets'] : []), ...(glass.some(g => GLASS[g.kind].rings) ? ['crystal'] : []), ...(glass.some(g => GLASS[g.kind].painted) ? ['china'] : []), ...glass.map(g => colourOf(g.hue))];

@@ -48,6 +48,10 @@ export interface GlassKind {
   rings?: true;
   /** The rooms are never dealt it: it is hung in the place of another kind. */
   placed?: true;
+  /** It is china: white with paint on it, whatever colour its glass is dealt. */
+  painted?: true;
+  /** It has a handle at its side. Only for looks. */
+  handle?: true;
   /** A ball meets things as a ball, whatever its profile. */
   ball?: number;
   /** It hangs on its side, with a rope round it near each end. */
@@ -255,7 +259,12 @@ const kinds = {
 
 /** The same glass as crystal. It sheds nothing, so that what is left of it is never anything else. */
 const crystal = <K extends object>(kind: K) => ({ ...kind, placed: true, own: CLEAR_GLASS, rings: true, sheds: undefined }) as const;
-const all = { ...kinds, crystalBulb: crystal(kinds.bulb), crystalFlask: crystal(kinds.flask), crystalWine: crystal(kinds.wine), crystalFloat: crystal(kinds.float), crystalBottle: crystal(kinds.bottle) };
+/** Fine china: the least touch breaks it. A plate stands on its edge, its face to the room. */
+const china = {
+  chinaPlate: { class: 'thin', weight: 1, toughness: 25, scale: 1, part: true, painted: true, own: CLEAR_GLASS, ball: 38, profile: [[-38, 0], [-36, 12.2], [-30, 23.3], [-20, 32.3], [-10, 36.7], [0, 38], [10, 36.7], [20, 32.3], [30, 23.3], [36, 12.2], [38, 0]] },
+  chinaCup: { class: 'thin', weight: 0.8, toughness: 25, scale: 1, placed: true, painted: true, handle: true, own: CLEAR_GLASS, profile: [[-24, 31], [-20, 30], [-8, 27], [4, 21], [12, 14], [17, 12], [21, 15], [24, 16]] },
+} as const;
+const all = { ...kinds, crystalBulb: crystal(kinds.bulb), crystalFlask: crystal(kinds.flask), crystalWine: crystal(kinds.wine), crystalFloat: crystal(kinds.float), crystalBottle: crystal(kinds.bottle), ...china };
 
 export type KindName = keyof typeof all;
 type Kind = Omit<GlassKind, 'into' | 'sheds' | 'arm' | 'holds'> & { holds?: { kind: KindName; at: number }; arm?: Omit<NonNullable<GlassKind['arm']>, 'kind'> & { kind: KindName }; into?: readonly KindName[]; sheds?: { off: KindName; leaves: KindName; push: readonly [number, number]; aside?: readonly [number, number] } };
