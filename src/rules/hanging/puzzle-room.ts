@@ -217,10 +217,11 @@ function fillJars({ glass, dice, kit }: World, owed: boolean): void {
   for (const jar of (owed || !kit.thick) && jars.length && !some.length ? [pick(dice, jars)] : some) jar.balls = true;
 }
 
-/** Which big one a room has: one that is tried out or the first of all if the room owes that, and after that any, but never the same three times running. It is drawn apart from the room's own dice, so that nothing else in the room hangs on it. */
-function bigOne(seed: number, kit: Kit, owes: readonly Newcomer[], [last, before]: readonly string[]): SetName {
-  const all = bigsOf(kit), first = all.find(b => SET_PIECES[b].big === 'tried' && owes.includes(b)) ?? all[0]!;
-  return owes.includes(first) ? first : pick({ state: seed ^ 0x51ed270b }, all.filter(b => b !== last || b !== before));
+/** Which big one a room has, if the kit hangs any: a showpiece or the first of all if the room owes that, and after that any, but never the same three times running while there is another. It is drawn apart from the room's own dice, so that nothing else in the room hangs on it. */
+function bigOne(seed: number, kit: Kit, owes: readonly Newcomer[], [last, before]: readonly string[]): SetName | null {
+  const all = bigsOf(kit), first = all.find(b => SET_PIECES[b].showpiece && owes.includes(b)) ?? all[0];
+  if (!first || owes.includes(first) || all.length === 1) return first ?? null;
+  return pick({ state: seed ^ 0x51ed270b }, all.filter(b => b !== last || b !== before));
 }
 
 /** A room of puzzles from a seed. `clockRuns` starts the run at once, as every room but the first does. */
@@ -234,7 +235,7 @@ export function puzzleRoom(seed: number, kit: Kit, clockRuns = false, before = N
 
 /** The same room, hung a bit at a time. */
 export function* roomInBits(seed: number, kit: Kit, clockRuns = false, { owes: all, sets: last, hung = [], bigs = [], led = [] }: Before = NOTHING): Generator<void, World> {
-  const big = kit.big ? bigOne(seed, kit, all, bigs) : null, owes = all.filter(n => n === big || !BIG.some(b => b === n));
+  const big = bigOne(seed, kit, all, bigs), owes = all.filter(n => n === big || !BIG.some(b => b === n));
   const w = emptyWorld(seed, kit);
   w.leads = leadOf(seed, kit, owes, led);
   const here = ledBy(kit, w.leads), guests = ledBy(kit, guestOf(seed, kit, w.leads));

@@ -35,11 +35,11 @@ function amongThin(dice: Dice, slots: Slot[], half: number, { off, beside, clear
   } };
 }
 
-/** Giants that are being tried out. Each has a thin piece in its reach on both sides, as the still has. */
+/** Giants that take turns with the still and the sheet. Each has a thin piece in its reach on both sides, as the still has. */
 export const SHOWPIECES = {
   /** A tower of glasses. Part a rope, and the tray tips and the glasses come down from the top. */
   glasses: {
-    big: 'tried', slots: [['thin', false], ['thin', false]], bolts: 2,
+    big: true, showpiece: 2, slots: [['thin', false], ['thin', false]], bolts: 2,
     lay(dice: Dice, slots: Slot[]): Hung {
       const half = (TOWER.lowest * TOWER.step) / 2 + TOWER.past;
       return amongThin(dice, slots, half, TOWER, (w, x) => hangTower(w, x, half));
@@ -47,7 +47,7 @@ export const SHOWPIECES = {
   },
   /** A rack of flasks on shelves that are open at one end. Which rope is parted says which shelves empty. */
   flasks: {
-    big: 'tried', slots: [['thin', false], ['thin', false]], bolts: 2,
+    big: true, showpiece: 1, slots: [['thin', false], ['thin', false]], bolts: 2,
     lay(dice: Dice, slots: Slot[]): Hung {
       const open = roll(dice) < 0.5 ? -1 : 1;
       return amongThin(dice, slots, FLASKS.half, FLASKS, (w, x) => hangFlasks(w, x, open));

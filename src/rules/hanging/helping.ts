@@ -32,7 +32,7 @@ function isDue(world: World): boolean {
 
 /** A room of that many ordinary pieces, hung a bit at a time. The spikes stay where they are, and there are no more rockets, no crystal, no anvil, no china and no corked bottles. A long tube counts beside what a room is asked for, so one that has too many is hung again. */
 function* hangMore({ kit, sets }: World, seed: number): Generator<void, World> {
-  const pieces = kit.helping, less: Kit = { ...kit, big: false, spikes: 0, helping: 0, rockets: 0, crystal: 0, anvil: 0, china: 0, fizz: 0, sets: [1, 5], pieces: [pieces, pieces] }, dice = { state: seed };
+  const pieces = kit.helping, less: Kit = { ...kit, big: false, showpieces: 0, spikes: 0, helping: 0, rockets: 0, crystal: 0, anvil: 0, china: 0, fizz: 0, sets: [1, 5], pieces: [pieces, pieces] }, dice = { state: seed };
   for (;;) {
     const room = yield* roomInBits(Math.floor(roll(dice) * 2 ** 32), less, false, { owes: [], sets, hung: ['milk'] });
     if (room.run.hung === pieces) return room;

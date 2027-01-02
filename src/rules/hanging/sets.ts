@@ -28,7 +28,8 @@ export interface SetPiece {
   /** It is a way to hang china, for a kit that has this much of it. */ china?: number;
   /** It is a way to hang corked bottles, for a kit that has this many of them. */ fizz?: number;
   /** Only for rooms with few pieces. */ small?: true;
-  /** It is the big one, and a room that has one has only that. */ big?: true | 'tried';
+  /** It is the big one, and a room that has one has only that. */ big?: true;
+  /** It is a big one for a kit that has this many kinds of showpiece. The others need glass that is big. */ showpiece?: number;
   /** Glass that never hangs in it. */ without?: readonly KindName[];
   /** It keeps pegs off so long a stretch that, where there are any, it hangs at an end of the row. `only` never shares a room with another like that. */ pegsBesideIt?: true | 'only';
   /** Pieces hang one under the other in it, three at least, for an anvil to go down through. */ tower?: true;
