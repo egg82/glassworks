@@ -1,14 +1,15 @@
-import { BOLT } from '../../data/bolt.ts';
+import { BOLT, JUMPS } from '../../data/bolt.ts';
 import { STEPS_PER_SECOND } from '../../data/motion.ts';
 import { burns, part, pathOf, undo } from '../hanging/ropes.ts';
 import { spend } from '../paying/heat.ts';
 import type { Bolt, Glass, Point, Rope, Target, World } from '../world.ts';
 import { crosses } from './crosses.ts';
+import { hopsFrom, type Hop } from './jump.ts';
 import { holdsOil, lampsWithin, offLamp } from './lamps.ts';
 import { beyond, goOn, pierce, takesBeyond } from './pierce.ts';
 
 /** The place on a path nearest to another: where, on which stretch, and how far off. */
-function nearest(path: Point[], [x, y]: Point): { at: Point; segment: number; off: number } {
+export function nearest(path: Point[], [x, y]: Point): { at: Point; segment: number; off: number } {
   let best = { at: path[0]!, segment: 1, off: Infinity };
   for (let i = 1; i < path.length; i++) {
     const [ax, ay] = path[i - 1]!, dx = path[i]![0] - ax, dy = path[i]![1] - ay;
@@ -67,7 +68,13 @@ export const catches = (world: World, x: number, y: number): Target[] => withFla
 function reaches(world: World, x: number, y: number): Target[] {
   if (world.kit.fireball) return within(world, x, y, world.kit.fireball);
   const { target, to } = aimed(world, x, y), first = target ? [target] : [];
-  return world.kit.pierces ? [...first, ...takesBeyond(world, [...BOLT.from], to, target)] : first;
+  return world.kit.pierces ? [...first, ...takesBeyond(world, [...BOLT.from], to, target)] : [...first, ...hopsFrom(world, target, [x, y]).map(h => h.target)];
+}
+
+/** Where a bolt fired at a place would jump from, and then to, in order. */
+export function jumpsOn(world: World, x: number, y: number): { from: Point; hops: Hop[] } {
+  const { target, to } = aimed(world, x, y);
+  return { from: to, hops: hopsFrom(world, target, [x, y]) };
 }
 
 /** The line on which a piercing bolt goes on, or null where that would take nothing more, and for any other bolt. */
@@ -114,6 +121,8 @@ export function fire(world: World, x: number, y: number): void {
   const [least, most] = BOLT.seconds, share = Math.min(1, Math.hypot(to[0] - BOLT.from[0], to[1] - BOLT.from[1]) / BOLT.far);
   const shortest = Math.ceil(least * STEPS_PER_SECOND), longest = Math.floor(most * STEPS_PER_SECOND);
   const bolt: Bolt = { target, aim: [x, y], to, from: [...BOLT.from], through: false, took: false, steps: Math.round(shortest + (longest - shortest) * share), flown: 0, warmed: [] };
+  const hops = hopsFrom(world, target, [x, y]);
+  if (hops.length) bolt.hops = hops;
   world.bolts.push(bolt);
   world.events.push({ type: 'fired', bolt });
 }
@@ -138,6 +147,12 @@ function burst(world: World, x: number, y: number, reach: number): void {
   }
 }
 
+/** It jumps on to the next rope of those it chose that still hangs. */
+function hopOn(world: World, b: Bolt, hops: Hop[]): void {
+  const left = hops.filter(h => stands(world, h.target)), next = left.shift();
+  if (next) world.bolts.push({ ...b, target: next.target, aim: next.at, to: next.at, from: b.to, hops: left, steps: Math.round(JUMPS.seconds * STEPS_PER_SECOND), flown: 0 });
+}
+
 function land(world: World, b: Bolt): void {
   const { target } = b, [x, y] = b.to;
   if (world.kit.fireball) return burst(world, x, y, world.kit.fireball);
@@ -145,7 +160,8 @@ function land(world: World, b: Bolt): void {
     b.took = true;
     take(world, target, target.rope ? nearest(pathOf(target.rope), b.aim).segment : 0, x, y);
   }
-  if (world.kit.pierces && !b.through) goOn(world, b);
+  if (b.hops?.length) hopOn(world, b, b.hops);
+  else if (world.kit.pierces && !b.through) goOn(world, b);
   else if (!b.took) world.events.push({ type: 'missed', bolt: b, x, y });
 }
 
