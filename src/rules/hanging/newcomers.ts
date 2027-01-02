@@ -21,7 +21,7 @@ export const hasTwo = (kit: Kit): boolean => kit.showpieces > 2;
 /** The set pieces that a room is made up of. The big one hangs beside them, or doesn't. */
 const PUZZLES = SETS.filter(k => !SET_PIECES[k].big);
 
-export const count = (sets: readonly SetName[]): number => sets.reduce((n, s) => n + SET_PIECES[s].slots.length + (SET_PIECES[s].rungs ?? 0), 0);
+export const count = (sets: readonly SetName[], kit: Kit): number => sets.reduce((n, s) => n + SET_PIECES[s].slots.length + (SET_PIECES[s].rungs ?? 0) + (SET_PIECES[s].crate ? kit.crate : 0), 0);
 /** Whether a room has thick glass in it. Without any of its own it has one jar, once there are steel balls. */
 export const hasThick = (kit: Kit): boolean => kit.thick > 0 || kit.balls > 0;
 
@@ -31,7 +31,7 @@ const hasCome = ({ after = 0 }: { after?: number }, kit: Kit) => after <= kit.pa
 export const setsFor = (kit: Kit): SetName[] => PUZZLES.filter(name => {
   const s = SET_PIECES[name];
   return hasCome(s, kit) && (s.china ?? 0) <= kit.china && (s.fizz ?? 0) <= kit.fizz && (s.crate ?? 0) <= kit.crate && (kit.thick > 0 || !s.slots.some(([takes]) => takes === 'thick')) && (!s.small || kit.pieces[1] <= ROOM.small)
-    && count([name]) + Math.max(0, ...bigsOf(kit).map(b => count([b]))) <= kit.pieces[1];
+    && count([name], kit) + Math.max(0, ...bigsOf(kit).map(b => count([b], kit))) <= kit.pieces[1];
 });
 
 /** The glass that this kit deals, without oil lamps, which are hung by themselves. */
@@ -48,7 +48,7 @@ const lastsLong = (kit: Kit): boolean => kit.fizz > 0 && kit.fizzLasts > START.f
 
 /** Everything a pane brings that this kit can hang. */
 export const newcomersOf = (kit: Kit): Newcomer[] => [
-  ...setsFor(kit).filter(s => SET_PIECES[s].after || SET_PIECES[s].china || SET_PIECES[s].fizz), ...broughtKinds(kit),
+  ...setsFor(kit).filter(s => SET_PIECES[s].after || SET_PIECES[s].china || SET_PIECES[s].fizz || SET_PIECES[s].crate), ...broughtKinds(kit),
   ...bigsOf(kit), ...(hasTwo(kit) ? ['twoBig' as const] : []), ...(kit.flares ? ['oilLamp' as const] : []), ...(kit.balls ? ['balls' as const] : []), ...(kit.rockets ? ['rockets' as const] : []), ...(kit.crystal ? ['crystal' as const] : []), ...(kit.anvil ? ['anvil' as const] : []), ...(kit.china ? ['china' as const] : []), ...(kit.fizz ? ['fizz' as const] : []), ...(lastsLong(kit) ? ['longFizz' as const] : []), ...(kit.panes >= FLAKES.after ? ['flake' as const] : []),
   ...kit.colours.filter(c => !START.colours.includes(c)).map(colourOf),
 ];

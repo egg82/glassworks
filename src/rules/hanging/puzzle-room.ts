@@ -44,7 +44,7 @@ const BIT = 5;
 
 /** Every choice of these set pieces with the right number of pieces, the big ones and the two beside each among them. */
 function mixes(kit: Kit, bigs: readonly SetName[], puzzles: SetName[], from = 0, so: SetName[] = []): SetName[][] {
-  const { sets, pieces } = kit, all = [...so, ...bigs], n = count(all), here = so.length >= sets[0] && n >= pieces[0] && n <= pieces[1] ? [all] : [];
+  const { sets, pieces } = kit, all = [...so, ...bigs], n = count(all, kit), here = so.length >= sets[0] && n >= pieces[0] && n <= pieces[1] ? [all] : [];
   if (so.length === sets[1]) return here;
   return [...here, ...puzzles.flatMap((s, i) => (i < from || !hasPlaceFor(so, s) ? [] : mixes(kit, bigs, puzzles, i, [...so, s])))];
 }
@@ -248,7 +248,8 @@ export function* roomInBits(seed: number, kit: Kit, clockRuns = false, { owes: a
   const big = bigOne(seed, kit, all, bigs), owes = all.filter(n => n === big || !BIG.some(b => b === n));
   const w = emptyWorld(seed, kit);
   w.leads = leadOf(seed, kit, owes, led);
-  const here = ledBy(kit, w.leads), guests = ledBy(kit, guestOf(seed, kit, w.leads));
+  // a room after one with a crate has none, so that racks and knots come as often as before
+  const here = { ...ledBy(kit, w.leads), ...(last.includes('crate') && { crate: 0 }) }, guests = ledBy(kit, guestOf(seed, kit, w.leads));
   let giants = besideBig(seed, here, owes, big), owed = owes, without: readonly Newcomer[] = [], choices = giants.length > 1 ? choicesFor(w.dice, withLess(here), giants, owed, last).filter(roomFor(here)) : [];
   // where two fit only with the narrowest glass, or not at all, there is one
   if (!choices.length) {

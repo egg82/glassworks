@@ -210,6 +210,14 @@ const TABLE: readonly (Omit<Pane, 'share'> & { share?: number })[] = [
       { gives: 'Now and then two giants at once', now: '', changes: { showpieces: 3 }, waits: true },
     ],
   },
+  {
+    name: 'Crate', line: 'A wooden crate bursts on the floor, and bottles roll out whole for the hammer', ring: 2, part: 7, hue: 1,
+    parts: [
+      { gives: 'Four bottles in every second room', now: 'There are four now', changes: { crate: 4 } },
+      { gives: 'Six bottles', now: 'There are six now', changes: { crate: 6 } },
+      { gives: 'One of them holds rockets or steel balls, if you have those', now: '', changes: { crateHolds: true }, waits: true },
+    ],
+  },
 ];
 
 export const PANES: readonly Pane[] = TABLE.map(p => ({ share: 1, ...p }));
