@@ -111,16 +111,12 @@ function regroup(world: World): void {
   }
 }
 
-/**
- * A mass is held while a chain of ropes and joints leads from it to the beam. Each end of a rope or a joint holds the other, and a board what stands on it. A knot that
- * nothing holds comes undone, so no loose point is left to drag glass about.
- */
-export function letGo(world: World): void {
-  regroup(world);
+/** A mass is held while a chain of these ropes and of joints leads from it to the beam. Each end of a rope or a joint holds the other, and a board what stands on it. */
+export function heldBy(world: World, ropes: readonly Rope[]): Set<Mass> {
   const held = new Set<Mass>(world.knots.filter(k => !k.im));
   for (let grew = true; grew;) {
     const before = held.size;
-    for (const { a, b } of world.ropes) {
+    for (const { a, b } of ropes) {
       if (b.on && (!a.on || held.has(a.on))) held.add(b.on);
       if (a.on && b.on && held.has(b.on)) held.add(a.on);
     }
@@ -131,6 +127,13 @@ export function letGo(world: World): void {
     for (const g of world.glass) if (g.standsOn && held.has(g.standsOn.board)) held.add(g);
     grew = held.size > before;
   }
+  return held;
+}
+
+/** Lets go whatever nothing holds. A knot that nothing holds comes undone, so no loose point is left to drag glass about. */
+export function letGo(world: World): void {
+  regroup(world);
+  const held = heldBy(world, world.ropes);
   for (const g of world.glass) {
     if (!g.free && !held.has(g)) world.events.push({ type: 'freed', glass: g });
     g.free = !held.has(g);
