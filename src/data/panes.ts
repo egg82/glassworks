@@ -71,7 +71,7 @@ const TABLE: readonly (Omit<Pane, 'share'> & { share?: number })[] = [
     parts: [
       { gives: 'Thick jars and demijohns', now: 'Jars and demijohns hang now', changes: { thick: 0.2, thickKinds: ['jar', 'demijohn', 'paperweight'] } },
       { gives: 'More of them, and glass bricks', now: 'There are bricks too now', changes: { thick: 0.27, thickKinds: ['jar', 'demijohn', 'paperweight', 'brick'] }, hangsMore: 1 },
-      { gives: 'Something giant in every room', now: '', changes: { big: true }, hangsMore: 2 },
+      { gives: 'A giant still and a giant sheet of glass, in turns', now: '', changes: { big: true }, hangsMore: 2 },
     ],
   },
   {
@@ -203,7 +203,7 @@ const TABLE: readonly (Omit<Pane, 'share'> & { share?: number })[] = [
     ],
   },
   {
-    name: 'Showpieces', line: 'Other giants take turns with the still and the great sheet', ring: 2, part: 8, hue: 2,
+    name: 'Showpieces', line: 'New giants hang in the rooms, and all giants take turns', ring: 2, part: 8, hue: 2,
     parts: [
       { gives: 'A rack full of flasks', now: 'The rack hangs now', changes: { showpieces: 1 } },
       { gives: 'A tower of glasses on a tray', now: 'The tower hangs too now', changes: { showpieces: 2 } },
