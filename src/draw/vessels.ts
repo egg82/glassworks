@@ -119,7 +119,7 @@ export class Vessels {
     this.profiles = profiles(gl);
   }
 
-  /** `ends` is where it is broken off. `warm` is 1 as a bolt passes it, and fades to 0. `lit` is how brightly it is lit up from inside, and `behind` how many walls of glass it stands behind. */
+  /** `ends` is where it is broken off. `warm` is 1 as a bolt passes it, and fades to 0, or 2 while it glows by itself. `lit` is how brightly it is lit up from inside, and `behind` how many walls of glass it stands behind. */
   whole(g: Glass, at: Pose, ends = BREAKS[g.kind], warm = 0, lit = 0, behind = 0): void {
     if (GLASS[g.kind].cut) return this.chunk(g, at);
     const p = PROFILES[g.kind], r = p.widest + 1, row = KIND_NAMES.indexOf(g.kind), { middle } = SHAPES[g.kind];

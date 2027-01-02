@@ -211,7 +211,7 @@ function drawThings(stage: Stage, world: World, part: number, broken: Broken, fi
   for (const [g, at] of poses) if (NECKED.has(g.kind) && !g.bare && !(GLASS[g.kind].smashes && g.onFloor)) yoke(props, g, at);
   const glass = ([g, at]: readonly [Glass, Pose]) => {
     const ends = endsOf(g, world.joints), sheet = g.cracked && broken.sheets.of(g);
-    vessels.whole(g, at, ends, fires?.warmthOf(g.id), flash?.litOf(g));
+    vessels.whole(g, at, ends, g.hot ? 2 : fires?.warmthOf(g.id), flash?.litOf(g));
     if (sheet) vessels.cracked(g, at, sheet, world.step + part, ends);
   };
   packedIn(crates).forEach(glass);

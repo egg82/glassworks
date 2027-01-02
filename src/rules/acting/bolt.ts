@@ -4,6 +4,7 @@ import { burns, part, pathOf, undo } from '../hanging/ropes.ts';
 import { spend } from '../paying/heat.ts';
 import type { Bolt, Glass, Point, Rope, Target, World } from '../world.ts';
 import { crosses } from './crosses.ts';
+import { canGlow, glassAt } from './hot.ts';
 import { hopsFrom, type Hop } from './jump.ts';
 import { holdsOil, lampsWithin, offLamp } from './lamps.ts';
 import { beyond, goOn, pierce, takesBeyond } from './pierce.ts';
@@ -20,7 +21,7 @@ export function nearest(path: Point[], [x, y]: Point): { at: Point; segment: num
   return best;
 }
 
-/** What a bolt that is no fireball would take from a place: the lamp it points at, or the nearest knot in range, or with neither, the nearest rope that burns or lamp in range. */
+/** What a bolt that is no fireball would take from a place: the lamp it points at, or the nearest knot in range, or with neither, the nearest rope that burns or lamp in range. Where there is none of these it is the glass it points at, if fire makes that hot. */
 function aim(world: World, x: number, y: number): Target | null {
   let found: Target | null = null, least: number = world.kit.pierces ? BOLT.nearPiercing : BOLT.near;
   const lamps = world.glass.filter(holdsOil), on = lamps.find(g => !offLamp(g, x, y));
@@ -38,7 +39,13 @@ function aim(world: World, x: number, y: number): Target | null {
     const off = offLamp(lamp, x, y);
     if (off <= least) { found = { knot: null, rope: null, lamp }; least = off; }
   }
-  return found;
+  return found ?? glowing(world, x, y)[0] ?? null;
+}
+
+/** The glass that fire makes hot at a place, if any. */
+function glowing(world: World, x: number, y: number): Target[] {
+  const glows = glassAt(world, x, y);
+  return glows ? [{ knot: null, rope: null, glows }] : [];
 }
 
 /** What a bolt that is no fireball is after, and where it flies to. */
@@ -56,7 +63,7 @@ function within(world: World, x: number, y: number, reach: number): Target[] {
 
 /** Adds what the lamps among these take with them, and the lamps that those light. */
 function withFlares(world: World, found: Target[]): Target[] {
-  const all = [...found], same = (a: Target, b: Target) => a.knot === b.knot && a.rope === b.rope && (a.lamp ?? null) === (b.lamp ?? null);
+  const all = [...found], same = (a: Target, b: Target) => a.knot === b.knot && a.rope === b.rope && (a.lamp ?? null) === (b.lamp ?? null) && (a.glows ?? null) === (b.glows ?? null);
   // it grows while it is walked, until no lamp lights another
   for (const { lamp } of all) if (lamp) all.push(...within(world, lamp.x, lamp.y, world.kit.flares).filter(t => !all.some(o => same(o, t))));
   return all;
@@ -66,7 +73,7 @@ function withFlares(world: World, found: Target[]): Target[] {
 export const catches = (world: World, x: number, y: number): Target[] => withFlares(world, reaches(world, x, y));
 
 function reaches(world: World, x: number, y: number): Target[] {
-  if (world.kit.fireball) return within(world, x, y, world.kit.fireball);
+  if (world.kit.fireball) return [...within(world, x, y, world.kit.fireball), ...glowing(world, x, y)];
   const { target, to } = aimed(world, x, y), first = target ? [target] : [];
   return world.kit.pierces ? [...first, ...takesBeyond(world, [...BOLT.from], to, target)] : [...first, ...hopsFrom(world, target, [x, y]).map(h => h.target)];
 }
@@ -88,16 +95,17 @@ export function goesOn(world: World, x: number, y: number): [Point, Point] | nul
 export const ropesOf = (world: World, { knot, rope }: Target): Rope[] =>
   knot ? world.ropes.filter(r => r.a.on === knot || r.b.on === knot) : rope ? [rope] : [];
 
-export const stands = (world: World, { knot, rope, lamp }: Target): boolean =>
-  lamp ? world.glass.includes(lamp) && holdsOil(lamp) : knot ? world.knots.includes(knot) : world.ropes.includes(rope!);
+export const stands = (world: World, { knot, rope, lamp, glows }: Target): boolean =>
+  glows ? world.glass.includes(glows) && canGlow(world, glows) : lamp ? world.glass.includes(lamp) && holdsOil(lamp) : knot ? world.knots.includes(knot) : world.ropes.includes(rope!);
 
-const placeOf = ({ knot, rope, lamp }: Target, from: Point): Point =>
-  lamp ? [lamp.x, lamp.y] : knot ? [knot.x, knot.y] : nearest(pathOf(rope!), from).at;
+const placeOf = ({ knot, rope, lamp, glows }: Target, from: Point): Point =>
+  glows ? [glows.x, glows.y] : lamp ? [lamp.x, lamp.y] : knot ? [knot.x, knot.y] : nearest(pathOf(rope!), from).at;
 
-/** Fire reaches a target: a knot comes undone, a rope parts on this stretch of it, and a lamp flares. */
+/** Fire reaches a target: a knot comes undone, a rope parts on this stretch of it, a lamp flares, and glass begins to glow. */
 export function take(world: World, target: Target, segment: number, x: number, y: number): void {
   world.events.push({ type: 'landed', target, x, y });
-  if (target.lamp) {
+  if (target.glows) target.glows.hot = true;
+  else if (target.lamp) {
     target.lamp.burnt = true;
     burst(world, target.lamp.x, target.lamp.y, world.kit.flares);
   } else if (target.knot) undo(world, target.knot);
@@ -155,7 +163,10 @@ function hopOn(world: World, b: Bolt, hops: Hop[]): void {
 
 function land(world: World, b: Bolt): void {
   const { target } = b, [x, y] = b.to;
-  if (world.kit.fireball) return burst(world, x, y, world.kit.fireball);
+  if (world.kit.fireball) {
+    for (const t of glowing(world, x, y)) take(world, t, 0, x, y);
+    return burst(world, x, y, world.kit.fireball);
+  }
   if (target && stands(world, target)) {
     b.took = true;
     take(world, target, target.rope ? nearest(pathOf(target.rope), b.aim).segment : 0, x, y);

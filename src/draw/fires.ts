@@ -3,6 +3,7 @@ import { STEPS_PER_SECOND } from '../data/motion.ts';
 import { BURNERS } from '../data/room.ts';
 import { catches, goesOn, headOf, jumpsOn, ropesOf } from '../rules/acting/bolt.ts';
 import { ready } from '../rules/paying/heat.ts';
+import { SHAPES } from '../rules/moving/shape.ts';
 import type { RuleEvent } from '../rules/events.ts';
 import type { Mass, Point, World } from '../rules/world.ts';
 import { drawAimed } from './balls.ts';
@@ -28,6 +29,8 @@ import { Trail } from './trail.ts';
 const WARM = 0.3;
 /** Seconds that every flame flares once the room is clear. */
 const FLARES_FOR = 0.9;
+/** How many pieces of hot glass light the room at most. */
+const HOT_LIGHTS = 3;
 /** How many steps behind its head a bolt's streak reaches. */
 const STREAK = 9;
 
@@ -107,6 +110,7 @@ export class Fires {
     this.trail.advance(dt);
     this.cleared += dt;
     for (const [id, w] of this.warmth) if (w > dt / WARM) this.warmth.set(id, w - dt / WARM); else this.warmth.delete(id);
+    for (const g of world.glass) if (g.hot && Math.random() < dt * 9) this.sparks.embers(g.x, g.y, 1, 90, 0, -40);
     for (const b of world.bolts) this.sparks.embers(...headOf(b), 1, 120);
     if (!pointer || world.steel.left || this.burns(world) || (this.wisp -= dt) > 0) return;
     this.wisp = 0.12;
@@ -145,6 +149,7 @@ export class Fires {
   lights(world: World, part: number, pointer: Point | null, dt: number): Flame[] {
     const out: Flame[] = world.bolts.map(b => { const [x, y] = headOf(b, b.flown - 1 + part); return { x, y, strength: 1.5 }; });
     if (pointer && !world.steel.left) out.push({ x: pointer[0], y: pointer[1] - lightAbove(world.fire), strength: this.trail.head ? 1.5 : this.burns(world) ? 1 : 0.15 });
+    out.push(...world.glass.filter(g => g.hot).slice(0, HOT_LIGHTS).map(g => ({ x: g.x, y: g.y, strength: 0.8 })));
     out.push(...this.flares.lights(part), ...this.rockets.lights(world));
     return [...out, ...this.tails.lights(Math.max(0, MOST_FLAMES - out.length), dt)];
   }
@@ -160,7 +165,11 @@ export class Fires {
       const path = ropePath(r, part);
       for (let i = 1; i < path.length; i++) props.streak(...path[i - 1]!, ...path[i]!, 7, [1, 0.6, 0.24], 0.85 * much);
     }
-    for (const { knot, lamp } of found) {
+    for (const { knot, lamp, glows } of found) {
+      if (glows) {
+        const at = poseOf(glows, part);
+        props.glow(at.x, at.y, SHAPES[glows.kind].reach * 1.6, [1, 0.6, 0.24], 0.8 * much);
+      }
       if (lamp) {
         const at = poseOf(lamp, part);
         circle(props, at.x, at.y, world.kit.flares, 2.5, 0.3 * much);
@@ -177,6 +186,7 @@ export class Fires {
     const flare = this.flare(calm);
     if (flare > 0) burnerGlow(props, flare, world.kit.burners);
     if (pointer && world.fire === 'bolt' && !world.run.over && !world.steel.left) this.target(props, world, part, pointer, calm);
+    for (const g of world.glass) if (g.hot) { const at = poseOf(g, part); props.glow(at.x, at.y, SHAPES[g.kind].reach * 2.1, [1, 0.3, 0.05], 0.75); }
     this.tails.drawFlames(props);
     this.trail.draw(props);
     this.rounds.draw(props, calm);

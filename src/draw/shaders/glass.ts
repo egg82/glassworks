@@ -101,7 +101,9 @@ void main(){
   if(cav>0.)c+=mirror(at,normalize(vec3(-N.xy*1.1,max(nz,.12))),run)*T*tint*.030; // the far wall mirrors too, through the colour
   c+=mirror(at,N,run)*fr*(1.-.4*cut);
   float rim=smoothstep(3.,.3,bd);vec3 near=lightOn(at,N,1.);c+=tint*cut*near*.5+mix(tint,vec3(1),.35)*rim*(near*.22+lightAround(at)*.05);
-  c+=vec3(1.,.36,.09)*K.z*1.4*smoothstep(9.,0.,bd);
+  c+=vec3(1.,.36,.09)*min(K.z,1.)*1.4*smoothstep(9.,0.,bd);
+  // glass out of the furnace: its own colour is gone, yellow-white inside and red toward its edge, and it throws its light whatever shines on it
+  if(K.z>1.){float h=clamp(nz*.75+.35*ns(l*.045+se)+.25*sol-.12,0.,1.);c=c*.12+mix(vec3(1.5,.16,.02),mix(vec3(2.,.62,.08),vec3(2.5,1.7,.75),smoothstep(.55,.95,h)),smoothstep(.15,.6,h));}
   c+=lit*exp(-s*1.5)*(.45+.9*pow(1.-nz,1.5)+.35*sol); // light from inside, brightest where the glass is deep
   // behind a wall it is darker, and that wall still shows a little
   c*=(1.+bub)*(1.-.5*groove)*pow(.8,walls);float al=clamp(bd*1.1,0.,1.)*(walls>0.?.82:1.);o=vec4(c*al,al);}`;
