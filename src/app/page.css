@@ -99,6 +99,9 @@ nav #steady[aria-pressed="true"], nav .works[aria-pressed="true"] { background: 
   border-radius: 4px; box-shadow: 0 0 0 1px #4a3212, inset 0 1px 0 #f5dc9f99, inset 0 -2px 3px #4a321288, 0 6px 22px #000b;
 }
 #plate[hidden] { display: none; }
+/* on a phone on its side it stands clear of the signs, which are one wide column there, or two narrow ones */
+@media (max-height: 480px) { #plate { --from: calc(87px * var(--text, 1) + 44px); left: var(--from); transform: none; width: min(560px, 100vw - var(--from) - 8px); } }
+@media (min-aspect-ratio: 181/100) and (max-height: 480px) { #plate { --from: calc(168px * var(--text, 1) + 16px); } }
 #plate b { font-size: calc(25px * var(--text, 1)); font-weight: 600; line-height: 1.2; }
 #plate i { font-style: normal; font-size: calc(19px * var(--text, 1)); font-weight: 600; white-space: nowrap; }
 #plate span { grid-column: 1 / -1; font-size: calc(17px * var(--text, 1)); line-height: 1.3; min-height: 1.3em; white-space: pre-line; }
