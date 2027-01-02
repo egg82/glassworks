@@ -87,13 +87,12 @@ function ropes(props: Props, world: World, part: number): void {
   for (const r of world.racks) if (!r.tall) rack(props, r.half, poseOf(r, part), 1, r.thick, r.posts);
 }
 
-/** A rough wooden bar, with a post at each end and a rail between them if it has `posts`. `left` is how much of it hasn't faded or burnt away. */
+/** A rough wooden bar. With `posts` it is a rack: a rail behind what stands in it, and a post at each end, which the board is let into. `left` is how much of it hasn't faded or burnt away. */
 export function rack(props: Props, half: number, at: Pose, left = 1, thick = 7, posts = 0): void {
   const bar = (x: number, y: number, tx: number, ty: number, wide: number) => props.bar(...placeOn(at, x, y), ...placeOn(at, tx, ty), wide, COLOUR.wood, 'wood', left);
+  if (posts) bar(-half, -posts * RAIL, half, -posts * RAIL, thick * 0.6);
   bar(-half, 0, half, 0, thick);
-  if (!posts) return;
-  bar(-half, -posts * RAIL, half, -posts * RAIL, thick * 0.6);
-  for (const x of [-half, half]) bar(x, 0, x, -posts, thick * 0.8);
+  if (posts) for (const x of [-half, half]) bar(x, thick, x, -posts, thick * 0.8);
 }
 
 /** A knot is a lump of rope, or an iron ring when it is fixed in place. `bound` winds cord round the foot of the ring. */
