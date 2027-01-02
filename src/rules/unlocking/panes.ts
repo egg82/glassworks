@@ -1,7 +1,7 @@
 import { START, type Kit } from '../../data/kit.ts';
 import { FULL_AT, PANES, PARTS_COST, type Pane } from '../../data/panes.ts';
 import { STEPS } from '../../data/prices.ts';
-import type { Saved } from '../paying/saved.ts';
+import { NEW_GAME, type Saved } from '../paying/saved.ts';
 import { touches } from './places.ts';
 
 /** How many of a pane's parts are filled. */
@@ -56,6 +56,12 @@ export function turnPane(kept: Saved, pane: Pane): Saved {
   if (pane.worn) return wear(kept, pane);
   return { ...kept, off: isOff(kept, pane) ? kept.off.filter(name => name !== pane.name) : [...kept.off, pane.name] };
 }
+
+/** A window with every pane whole, also in the parts that can't be bought yet. The showpieces come last, so that the first rooms show them. */
+export const fullWindow = (told: readonly string[]): Saved => {
+  const names = PANES.map(p => p.name), last = 'Showpieces';
+  return { ...NEW_GAME, panes: [...names.filter(n => n !== last), last], parts: Object.fromEntries(PANES.map(p => [p.name, p.parts.length])), off: PANES.filter(p => p.worn).map(p => p.name).slice(0, -1), told };
+};
 
 /** What a run is started with while these panes work, each with its parts up to `filled`, of those that are `begun`. Each that is begun brings its colour. Of those that are worn, the last counts. */
 export function kitOf(work: readonly Pane[], begun: readonly Pane[], filled: (p: Pane) => number): Kit {
