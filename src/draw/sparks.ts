@@ -15,7 +15,7 @@ const MOST = 900;
 const MOST_SPLINTERS = 1500;
 /** No more dust is raised once this many flecks are about, so splinters still have room. */
 const MOST_DUST = 1300;
-const WHITE: Rgb = [1, 1, 1];
+const WHITE: Rgb = [1, 1, 1], GOLD: Rgb = [1, 0.72, 0.2];
 /** What pulls a splinter down, and the share of its speed the air takes each second. */
 const FALL = 800, SLOWS = 1.3;
 /** The same for dust, and how hard the air stirs it from side to side. */
@@ -65,6 +65,13 @@ export class Sparks {
     this.splinters(g.x, g.y, fleck, (big ? 95 : 34) * thin * hard, (big ? 760 : 520) * hard, vx, vy);
     this.splinters(blow.x, blow.y, WHITE, (big ? 30 : 10) * thin, 700, vx, vy);
     this.dust(g.x, g.y, fleck, (big ? 150 : 42) * thin * hard, (big ? 420 : 230) * hard, vx * 0.7, vy * 0.5);
+    if (g.gilded === 'bright') this.gold(g);
+  }
+
+  /** What a gilded piece throws on top when it pays more. */
+  private gold({ x, y, vx, vy }: Glass): void {
+    this.splinters(x, y, GOLD, 130, 900, vx * 0.5, vy * 0.4);
+    this.dust(x, y, GOLD, 170, 480, vx * 0.35, vy * 0.2);
   }
 
   /** Fast flecks thrown every way from one place, two in five of them white. */
