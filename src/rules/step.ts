@@ -1,6 +1,7 @@
 import { HAMMER_LINE } from '../data/room.ts';
 import { fire, fly } from './acting/bolt.ts';
 import { throwAt, throwOn } from './acting/balls.ts';
+import { steadyOn } from './acting/jump.ts';
 import { begin, draw } from './acting/streak.ts';
 import { holdAt, swingAt, swingOn } from './acting/hammer.ts';
 import { runFizz } from './acting/fizz.ts';
@@ -36,6 +37,7 @@ export function step(world: World, press?: Point | null, drawn: readonly Point[]
   movePlates(world);
   aftermath(world);
   fly(world);
+  steadyOn(world);
   if (!helpOn(world)) tend(world);
   goAlone(world);
   if (world.coming && !--world.coming.left) delete world.coming;

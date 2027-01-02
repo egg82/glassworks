@@ -10,6 +10,11 @@ export const BOLT = {
   from: [2560, 1180],
 } as const;
 
+/**
+ * How far a bolt jumps at most from one rope to the next, and how many seconds that takes. The next rope is the nearest by where the ropes have hung over about the last `steadies` seconds,
+ * and ropes that differ by less than `same` are as near as each other. */
+export const JUMPS = { reach: 240, seconds: 0.1, steadies: 3, same: 5 } as const;
+
 /** The drawn stroke that `?streak` puts in place of the bolt. It parts a knot as near as a bolt would take one. */
 export const STREAK = {
   /** How much further it goes from the first thing it burns. */

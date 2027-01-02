@@ -2,6 +2,7 @@ import type { GlassClass, KindName } from '../data/glass.ts';
 import { KIT, type Kit } from '../data/kit.ts';
 import type { Crossbow } from './acting/crossbow.ts';
 import type { Fizzing } from './acting/fizz.ts';
+import type { Hop } from './acting/jump.ts';
 import type { Rocket } from './acting/rockets.ts';
 import type { Ringing } from './breaking/ring.ts';
 import type { Helping } from './hanging/helping.ts';
@@ -147,6 +148,8 @@ export interface Rope {
   iron?: true;
   /** Fine wire, which fire passes as it does iron. */
   wire?: true;
+  /** Where it has hung of late, without its swinging. Kept only for a bolt that jumps. */
+  hung?: Point[];
 }
 
 /** Glass drawn from one piece into another. It holds them as they were until a hit or a jerk snaps it. */
@@ -170,6 +173,8 @@ export interface Bolt {
   steps: number; flown: number;
   /** The ids of the glass it has passed. */
   warmed: number[];
+  /** Where it jumps on to, chosen at the press too. */
+  hops?: Hop[];
 }
 
 /** A ring on its way along the floor: where the blow was, how far it has got, how far it goes, and the ids of the glass it has met. */

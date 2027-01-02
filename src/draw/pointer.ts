@@ -1,3 +1,4 @@
+import type { Hop } from '../rules/acting/jump.ts';
 import type { Point, World } from '../rules/world.ts';
 import { COLOUR, type Props } from './props.ts';
 
@@ -39,4 +40,16 @@ export function drawAhead(props: Props, from: Point, to: Point, seconds: number,
     props.glow(x, y, 11, COLOUR.flame, 0.5 * left * strength);
     props.bead(x, y, SPARKS.size * (0.7 + 0.6 * odd), [1, 0.62, 0.25], 2 * left * strength, odd * 6);
   }
+}
+
+/** The ropes that a bolt will jump to: sparks run from each place to the next, and the place where it lands glows, the later the smaller. */
+export function drawHops(props: Props, { from, hops }: { from: Point; hops: Hop[] }, seconds: number, strength: number): void {
+  let last = from;
+  hops.forEach(({ at }, i) => {
+    props.streak(...last, ...at, 5, COLOUR.flame, 0.55 * strength);
+    drawAhead(props, last, at, seconds, strength * 2);
+    props.glow(...at, 80 - i * 24, COLOUR.flame, 1.2 * strength);
+    props.bead(...at, 13 - i * 4, [1, 0.8, 0.5], 2.5 * strength, 0);
+    last = at;
+  });
 }

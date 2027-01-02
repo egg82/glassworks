@@ -1,7 +1,7 @@
 import { FURNACE, MOST_FLAMES } from '../data/light.ts';
 import { STEPS_PER_SECOND } from '../data/motion.ts';
 import { BURNERS } from '../data/room.ts';
-import { catches, goesOn, headOf, ropesOf } from '../rules/acting/bolt.ts';
+import { catches, goesOn, headOf, jumpsOn, ropesOf } from '../rules/acting/bolt.ts';
 import { ready } from '../rules/paying/heat.ts';
 import type { RuleEvent } from '../rules/events.ts';
 import type { Mass, Point, World } from '../rules/world.ts';
@@ -9,7 +9,7 @@ import { drawAimed } from './balls.ts';
 import { Foam } from './fizz.ts';
 import { Flares } from './lamps.ts';
 import { Planks } from './planks.ts';
-import { drawAhead, drawPointer, lightAbove } from './pointer.ts';
+import { drawAhead, drawHops, drawPointer, lightAbove } from './pointer.ts';
 import { poseOf, ropePath } from './pose.ts';
 import { COLOUR, type Props } from './props.ts';
 import { drawRinging } from './ringing.ts';
@@ -150,6 +150,7 @@ export class Fires {
     if (fireball) circle(props, ...pointer, fireball, 2.5, 0.3 * much);
     const on = goesOn(world, ...pointer);
     if (on) drawAhead(props, ...on, calm ? 0 : (world.step + part) / STEPS_PER_SECOND, much);
+    if (world.kit.jumps) drawHops(props, jumpsOn(world, ...pointer), calm ? 0 : (world.step + part) / STEPS_PER_SECOND, much);
     for (const r of new Set(found.flatMap(f => ropesOf(world, f)))) {
       const path = ropePath(r, part);
       for (let i = 1; i < path.length; i++) props.streak(...path[i - 1]!, ...path[i]!, 7, [1, 0.6, 0.24], 0.85 * much);
