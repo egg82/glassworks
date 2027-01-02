@@ -63,7 +63,7 @@ glass, Gilded and Showpieces, then the small ones. New kinds of glass are wanted
 |---|---|---|---|
 | **Fine china** | Breaks at the slightest touch, a splinter's too. Plates hang in stacks, and go one after the other | teacups; stacks of plates; the plank with plates and cups | Breaking: very low toughness; Hanging |
 | **Crystal** | Rings when it breaks, and all other crystal in the room breaks with it, wherever it hangs | two in a room; four; thin glass close to a ringing piece breaks too | Acting: it breaks; everywhere; hits crystal |
-| **Fizz** | A corked bottle. Crack it, and it shoots about the room on its own foam and into other glass | one; two; it lasts twice as long | Moving: a push while it lasts |
+| **Fizz** | A corked bottle. Crack it, and it shoots about the room on its own foam and into other glass | one; three in a rack; they fly twice as long | Moving: a push while it lasts |
 | **Crate** | A wooden crate of bottles packed in straw. It bursts on the floor, and they roll out whole for the hammer | four bottles; six; something rare among them | Breaking: `holds` |
 | **Anvil** | Hangs among the glass. Burn its rope, and it takes along all that hangs below | one; glass on the floor hops when it lands; two | Hanging, Moving: a heavy body |
 | **Jumping fire** | The bolt jumps from the rope it parts to the next one. That rope glows before the press. A third fire to wear | one jump; two; three | Acting: a hop; frees rope |
@@ -112,7 +112,8 @@ Furniture is background: on the floor at the back, dim, with no glass on it, and
 - **Where the agreed ones go:** the crossbow in the petal at 1 o'clock and Crystal in the one at 7. Fizz is the round outside Fireworks, Anvil the one outside
   Heavy head, and Fine china the one outside Second helping.
 - **No new trap among them,** since the traps have to stay under half. Pegs and spikes are counted again with their tricks.
-- **To watch:** Crystal and Fizz may clear too much by themselves.
+- **To watch:** Crystal and Fizz may clear too much by themselves. The flying bottles hit no more than a quarter of a room on average; what falls or
+  breaks after that isn't counted.
 
 **Taking turns.** Every room has one look, and new glass is spread over the rooms instead of crowding into some of them.
 
