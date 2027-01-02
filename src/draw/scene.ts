@@ -7,6 +7,7 @@ import { SHAPES } from '../rules/moving/shape.ts';
 import { endAt, isOut } from '../rules/hanging/ropes.ts';
 import type { Glass, Mass, World } from '../rules/world.ts';
 import { drawBalls, drawHeaps, IN_ROW } from './balls.ts';
+import { drawHandle } from './china.ts';
 import { drawCrossbow } from './crossbow.ts';
 import { drawFlake } from './flakes.ts';
 import { drawOil } from './lamps.ts';
@@ -80,11 +81,11 @@ function ropes(props: Props, world: World, part: number): void {
     }
   }
   for (const k of world.knots) ring(props, k, part, true);
-  for (const r of world.racks) if (!r.tall) rack(props, r.half, poseOf(r, part));
+  for (const r of world.racks) if (!r.tall) rack(props, r.half, poseOf(r, part), 1, r.thick);
 }
 
 /** A rough wooden bar. `left` is how much of it hasn't faded or burnt away. */
-export function rack(props: Props, half: number, at: Pose, left = 1): void { props.bar(...placeOn(at, -half, 0), ...placeOn(at, half, 0), 7, COLOUR.wood, 'wood', left); }
+export function rack(props: Props, half: number, at: Pose, left = 1, thick = 7): void { props.bar(...placeOn(at, -half, 0), ...placeOn(at, half, 0), thick, COLOUR.wood, 'wood', left); }
 
 /** A knot is a lump of rope, or an iron ring when it is fixed in place. `bound` winds cord round the foot of the ring. */
 function ring(props: Props, k: Mass, part: number, bound: boolean): void {
@@ -193,7 +194,7 @@ function drawThings(stage: Stage, world: World, part: number, broken: Broken, fi
   if (loose && world.crossbow) drawCrossbow(props, world.crossbow, world.kit.crossbow, part, !!fires?.sparks.calm(), door);
   if (loose) for (const r of fires?.rings ?? []) ring(props, r, part, false);
   const poses = [...world.glass.filter(g => !GLASS[g.kind].flat).map(g => [g, poseOf(g, part)] as const), ...(loose ? broken.waiting() : []).map(g => [g, poseOf(g, 1)] as const), ...carried];
-  for (const [g, at] of poses) if (NECKED.has(g.kind) && !(GLASS[g.kind].smashes && g.onFloor)) yoke(props, g, at);
+  for (const [g, at] of poses) if (NECKED.has(g.kind) && !g.bare && !(GLASS[g.kind].smashes && g.onFloor)) yoke(props, g, at);
   const glass = ([g, at]: readonly [Glass, Pose]) => {
     const ends = endsOf(g, world.joints), sheet = g.cracked && broken.sheets.of(g);
     vessels.whole(g, at, ends, fires?.warmthOf(g.id), flash?.litOf(g));
@@ -203,8 +204,9 @@ function drawThings(stage: Stage, world: World, part: number, broken: Broken, fi
   stage.layer();
   if (loose) stage.wet.drawSnow();
   drawBundles(props, poses);
+  for (const [g, at] of poses) if (GLASS[g.kind].handle) drawHandle(props, at);
   for (const [g, at] of poses) if (GLASS[g.kind].sixArms) drawFlake(props, g, at, world.step + part, fires?.sparks.calm());
-  for (const [g, at] of poses) if (GLASS[g.kind].smashes) { if (!g.onFloor) sling(props, g, at); } else if (NECKED.has(g.kind)) collar(props, g, at);
+  for (const [g, at] of poses) if (GLASS[g.kind].smashes) { if (!g.onFloor) sling(props, g, at); } else if (NECKED.has(g.kind) && !g.bare) collar(props, g, at);
   wound(props, world, part);
   joints(props, world, part);
   lugs(props, world);

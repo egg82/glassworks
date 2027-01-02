@@ -52,4 +52,4 @@ export const SETS = {
 } as const;
 
 /** The new kinds of glass that have rooms of their own, by their names in the kit. */
-export const NEW_GLASS = ['crystal', 'anvil'] as const;
+export const NEW_GLASS = ['crystal', 'anvil', 'china'] as const;

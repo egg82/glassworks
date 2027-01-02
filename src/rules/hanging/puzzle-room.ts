@@ -14,6 +14,7 @@ import { emptyWorld, type World } from '../world.ts';
 import { dealColours } from './colours.ts';
 import { BIG, broughtKinds, count, hasThick, kindsFor, setsFor, type Newcomer } from './newcomers.ts';
 import { hasPlace, placeAnvils } from './place-anvil.ts';
+import { dealCups } from './place-cups.ts';
 import { colourPale, placeCrystal } from './place-crystal.ts';
 import { placeFlakes } from './place-flakes.ts';
 import { placeMilk } from './place-milk.ts';
@@ -59,10 +60,13 @@ const alike = (a: readonly string[], b: readonly string[]) => [...a].sort().join
 /** Whether a room is sure of one of so `many` things that panes brought. */
 const bringsOne = (dice: Dice, many: number): boolean => many > 0 && roll(dice) < ROOM.oftenBrought[Math.min(many, ROOM.oftenBrought.length) - 1]!;
 
-/** Those of them that have a place for thick glass, if the room has any, and that it is wide enough for, or all of those if it is for none. */
+/** How many ways to hang china are in it. */
+const chinaIn = (sets: readonly SetName[]): number => sets.filter(s => SET_PIECES[s].china).length;
+
+/** Those of them that have a place for thick glass, if the room has any, and that it is wide enough for, or all of those if it is for none. Of these, the ones with the most ways to hang china, in a room of china's. */
 function fitting(kit: Kit, every: SetName[][]): SetName[][] {
-  const all = every.filter(m => !hasThick(kit) || m.some(takesThick)), fit = all.filter(roomFor(kit));
-  return fit.length ? fit : all;
+  const all = every.filter(m => !hasThick(kit) || m.some(takesThick)), fit = all.filter(roomFor(kit)), may = fit.length ? fit : all, most = Math.max(0, ...may.map(chinaIn));
+  return most ? may.filter(m => chinaIn(m) === most) : may;
 }
 
 /** What a room is chosen from: never what the last one was hung from, if there is anything else. One of the set pieces that are `owed` is in it. If none can be, whether something that a pane brought hangs there is rolled first. */
@@ -123,6 +127,10 @@ function deal(dice: Dice, sets: readonly SetName[], kit: Kit, owed: readonly New
   const fresh = brought.filter(k => kinds.includes(k));
   if (!come.length && fresh.length && bringsOne(dice, brought.length)) promise(pick(dice, fresh));
   if (kit.flares && !hangLamps(dice, all.filter(s => fits('oilLamp', s) && !promised.has(s)), owed.includes('oilLamp'))) return null;
+  if (kit.china) {
+    for (const s of dealCups(all.filter(s => fits('chinaCup', s) && !promised.has(s) && s.kind !== 'oilLamp'))) promised.add(s);
+    if (!chinaIn(sets) && all.every(s => s.kind !== 'chinaCup')) return null;
+  }
   return !kit.crystal || keepPlain(dice, kit.crystal, all.filter(s => !promised.has(s)), fits) ? slots : null;
 }
 
@@ -217,7 +225,7 @@ export function* roomInBits(seed: number, kit: Kit, clockRuns = false, { owes: a
   const w = emptyWorld(seed, kit);
   w.leads = leadOf(seed, kit, owes, led);
   const here = ledBy(kit, w.leads);
-  let owed = owes, without: readonly Newcomer[] = [], choices = choicesFor(w.dice, kit, big, owed, last);
+  let owed = owes, without: readonly Newcomer[] = [], choices = choicesFor(w.dice, here, big, owed, last);
   if (here.anvil) choices = withTower(choices);
   for (let i = 0; i < 4 * TRIES; i++) {
     // one peg will do in a room that owes something, rather than that it hangs late
@@ -226,7 +234,7 @@ export function* roomInBits(seed: number, kit: Kit, clockRuns = false, { owes: a
     if (i && i % TRIES === 0) {
       without = i === TRIES ? owes.filter(n => n in SET_PIECES) : owes.filter(n => n !== 'jar');
       owed = owed.filter(n => !without.includes(n));
-      choices = needsPegs ? choicesFor(w.dice, kit, big, owed, last, without) : fitting(kit, mixes(kit, big, setsFor(kit)));
+      choices = needsPegs ? choicesFor(w.dice, here, big, owed, last, without) : fitting(here, mixes(here, big, setsFor(here)));
     }
     Object.assign(w, { glass: [], ropes: [], joints: [], knots: [], racks: [], pegs: [] });
     const noPegs = rig(w, choices, needsPegs ? here : { ...here, crystal: 0 }, owed, without, hung);

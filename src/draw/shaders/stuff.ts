@@ -2,7 +2,7 @@ import { SHAPES } from '../../rules/moving/shape.ts';
 import { f } from './sides.ts';
 
 /** How a kind is cut at each height of its profile: smooth glass, glass pressed into a slab, ribbed from lip to foot, cut in diamonds, and, from `metal` on, what isn't glass. */
-export const CUT = { smooth: 0, slab: 1, ribs: 2, diamonds: 5, metal: 7, tin: 8, capFace: 9, wood: 10, house: 11, iron: 12 } as const;
+export const CUT = { smooth: 0, slab: 1, ribs: 2, diamonds: 5, metal: 7, tin: 8, capFace: 9, wood: 10, house: 11, iron: 12, china: 13, plate: 14 } as const;
 
 /** Where the middle of a loose bottle cap lies on its profile. */
 const CAP = SHAPES.sodaCap.middle[1];
@@ -16,6 +16,23 @@ vec3 stuff(float w,vec2 l,float q,vec3 N,vec3 at,mat2 M){
   if(w<${f(CUT.tin - 0.5)}){ // polished metal: bands of light and dark run down it
     float band=smoothstep(.25,.0,abs(q+.45))+.5*smoothstep(.16,.0,abs(q-.55));
     return vec3(.56,.57,.6)*(lightOn(at,N,1.)*.55+lightAround(at)*(.12+.75*band))+shineOn(at,N,30.,1.)*.7;
+  }
+  if(w>${f(CUT.china - 0.5)}){ // white china, painted blue
+    vec3 blue=vec3(.03,.1,.5);float paint;
+    if(w>${f(CUT.plate - 0.5)}){ // a plate's face: a band and leaves round its rim, and a flower in the middle
+      float d=length(l),a=atan(l.y,l.x),well=smoothstep(24.,25.5,d)*smoothstep(28.,26.5,d);
+      paint=max(step(abs(d-35.),1.3),step(abs(d-24.),.8));
+      paint=max(paint,step(abs(d-29.5),3.2*abs(sin(a*7.))));
+      paint=max(paint,step(d,15.*(.45+.55*abs(cos(a*3.))))*step(4.,d));paint=max(paint,step(d,2.4));
+      N=normalize(vec3(M*(l/max(d,1.))*(.55*well+.5*smoothstep(35.,38.,d)),1.));
+    }else{ // a cup's side: bands at its lip and foot, and a row of flowers between
+      float turn=asin(clamp(q,-1.,1.))*3.,c=(fract(turn)-.5)*17.,y=l.y+8.,d=length(vec2(c,y)),a=atan(y,c);
+      paint=max(step(abs(l.y+20.),1.3),step(abs(l.y-18.),1.2));
+      paint=max(paint,step(d,8.*(.45+.55*abs(cos(a*2.5)))));paint=max(paint,step(abs(l.y-6.),.8));
+    }
+    vec3 c=mix(vec3(.93,.94,.95),blue,paint);
+    vec3 lit=lightOn(at,N,1.)*.75+lightAround(at)*.55+.1; // no brighter than white, or it would glow and lose its blue
+    return c*lit/max(1.,max(lit.r,max(lit.g,lit.b))/.85)+min(shineOn(at,N,50.,1.)*.3,vec3(.15));
   }
   if(w>${f(CUT.iron - 0.5)}){ // black iron: a horn on the left and a square heel on the right, cut out of its profile, with the face worn bright and a cool light along its edges, or it would be lost on the dark floor
     float horn=clamp((-24.-l.x)/42.,0.,1.),under=l.x<-24.?mix(-13.,-35.,pow(horn,1.6)):l.x>34.?-19.:99.;

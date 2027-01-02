@@ -13,6 +13,7 @@ import { meetPegs, restPegs } from './pegs.ts';
 import { place } from './outline.ts';
 import { meetSpikes, moveSpikes } from './spikes.ts';
 import { SHAPES } from './shape.ts';
+import { carry } from './stand.ts';
 import { touch } from './touch.ts';
 
 const PASSES = 14;
@@ -86,6 +87,7 @@ export function move(world: World): void {
   }
   contacts.forEach(easeApart);
   taut.forEach(takeUp);
+  carry(world);
   snapJoints(world, held);
   restBalls(world);
   world.step++;
