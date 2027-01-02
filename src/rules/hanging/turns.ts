@@ -20,8 +20,14 @@ export function leadOf(seed: number, kit: Kit, owes: readonly string[], led: rea
   return pick({ state: (seed ^ 0x3c6ef372) >>> 0 }, left.length ? left : all.filter(n => n !== led[0]));
 }
 
+/** Which other new kind comes to a led room as its guest, once three are begun, or null. It brings its pieces, but neither its way to hang nor its look. It has dice of its own too. */
+export function guestOf(seed: number, kit: Kit, leads: Lead): Lead {
+  const others = NEW_GLASS.filter(n => kit[n] && n !== leads);
+  return leads && others.length > 1 ? pick({ state: (seed ^ 0x1f83d9ab) >>> 0 }, others) : null;
+}
+
 /** Who has led in the round once this one has too. One that leads again begins the next round. */
 export const ledAfter = (leads: Lead, led: readonly Lead[]): Lead[] => (led.includes(leads) ? [leads] : [leads, ...led]);
 
-/** The kit for a room that this one leads: no other new kind hangs in it. */
+/** The kit with this one of the new kinds and no other, as a room hangs by that it leads. */
 export const ledBy = (kit: Kit, leads: Lead): Kit => ({ ...kit, ...Object.fromEntries(NEW_GLASS.filter(n => n !== leads).map(n => [n, 0])) });

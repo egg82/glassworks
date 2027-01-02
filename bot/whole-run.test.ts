@@ -1,10 +1,14 @@
 import { expect, test } from 'vitest';
 import { KIT } from '../src/data/kit.ts';
+import { PANES } from '../src/data/panes.ts';
 import { hit } from '../src/rules/breaking/hit.ts';
+import { hangsIn } from '../src/rules/hanging/newcomers.ts';
 import { puzzleRoom } from '../src/rules/hanging/puzzle-room.ts';
 import { GLASS } from '../src/data/glass.ts';
+import { NEW_GLASS } from '../src/data/rooms.ts';
 import { CLEARED_ADDS, WORTH } from '../src/data/worth.ts';
 import { step } from '../src/rules/step.ts';
+import { kitOf } from '../src/rules/unlocking/panes.ts';
 import { wholeRun } from './whole-run.ts';
 
 const places = (seed: number) => {
@@ -16,6 +20,15 @@ const places = (seed: number) => {
 test('a seed always hangs and swings the same room', () => {
   expect(places(7)).toEqual(places(7));
   expect(places(7)).not.toEqual(places(8));
+});
+
+test('a new kind of glass hangs in the room it leads, with one other at most', () => {
+  const kit = kitOf(PANES, PANES, () => 3);
+  for (const owed of NEW_GLASS) for (let seed = 0; seed < 8; seed++) {
+    const hung = hangsIn(puzzleRoom(seed, kit, false, { owes: [owed], sets: [] })), kinds = NEW_GLASS.filter(n => hung.includes(n));
+    expect(kinds).toContain(owed);
+    expect(kinds.length).toBeLessThan(3);
+  }
 });
 
 test('a run earns what each piece that broke is worth, once, and a tenth more for a clear room', () => {

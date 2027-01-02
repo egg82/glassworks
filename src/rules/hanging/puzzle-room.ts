@@ -22,7 +22,7 @@ import { placePegs } from './place-pegs.ts';
 import { placeRockets } from './place-rockets.ts';
 import { placeSpikes } from './place-spikes.ts';
 import { SET_PIECES, type SetName, type Slot } from './sets.ts';
-import { leadOf, ledBy, type Lead } from './turns.ts';
+import { guestOf, leadOf, ledBy, type Lead } from './turns.ts';
 import { roomFor } from './widths.ts';
 
 /** What the rooms before this one leave to it: what they still owe the player, the set pieces that the last was hung from, all that hung in it, the big ones of the last rooms that had one, latest first, and who has led in this round, latest first. */
@@ -86,8 +86,8 @@ function withTower(all: SetName[][]): SetName[][] {
   return some.length ? some : all;
 }
 
-/** Deals glass to every place in the room: thick and middle in their shares, thin for the rest, and two middle pieces low down. A kind that a pane brought that `hung` in the last room rests in this one, while there is another that fits. Null if it has no place for glass that must be there. */
-function deal(dice: Dice, sets: readonly SetName[], kit: Kit, owed: readonly Newcomer[], without: readonly Newcomer[], hung: readonly string[]): Slot[][] | null {
+/** Deals glass to every place in the room: thick and middle in their shares, thin for the rest, and two middle pieces low down. A kind that a pane brought that `hung` in the last room rests in this one, while there is another that fits. Null if it has no place for glass that must be there. Cups that are the `guests` get what places are left. */
+function deal(dice: Dice, sets: readonly SetName[], kit: Kit, owed: readonly Newcomer[], without: readonly Newcomer[], hung: readonly string[], guests: Kit): Slot[][] | null {
   const slots = sets.map(s => SET_PIECES[s].slots.map(([takes, mayHangLow]) => ({ takes, mayHangLow, without: SET_PIECES[s].without ?? [], low: false, kind: 'bulb' as Slot['kind'] }))), all = shuffled(dice, slots.flat());
   const classes = new Map<Slot, GlassClass>(all.filter(s => s.takes === 'thick').map(s => [s, 'thick']));
   const give = (c: GlassClass, many: number, may: (s: Slot) => boolean) => {
@@ -131,7 +131,17 @@ function deal(dice: Dice, sets: readonly SetName[], kit: Kit, owed: readonly New
     for (const s of dealCups(all.filter(s => fits('chinaCup', s) && !promised.has(s) && s.kind !== 'oilLamp'))) promised.add(s);
     if (!chinaIn(sets) && all.every(s => s.kind !== 'chinaCup')) return null;
   }
-  return !kit.crystal || keepPlain(dice, kit.crystal, all.filter(s => !promised.has(s)), fits) ? slots : null;
+  const left = all.filter(s => !promised.has(s));
+  if (kit.crystal && !keepPlain(dice, kit.crystal, left, fits)) return null;
+  // a guest throws none of the room's dice, and nothing waits for it
+  if (guests.crystal) keepPlain({ ...dice }, guests.crystal, left.filter(s => s.kind !== 'oilLamp'), fits);
+  if (guests.china) {
+    const mayBeCup = (s: Slot) => fits('chinaCup', s) && s.kind !== 'oilLamp', plain = left.filter(s => AS_CRYSTAL[s.kind]);
+    // what the crystal needs stays plain, and best where no cup can hang
+    const kept = [...plain.filter(s => !mayBeCup(s)), ...plain.filter(mayBeCup)].slice(0, kit.crystal);
+    dealCups(left.filter(s => mayBeCup(s) && !kept.includes(s)));
+  }
+  return slots;
 }
 
 /** Deals plain glass, which can be hung as crystal, to more of the places that are promised to nothing, until so many have it. Whether enough do. */
@@ -160,8 +170,8 @@ function toAnEnd(sets: SetName[]): SetName[] {
 }
 
 /** Hangs one choice of set pieces side by side, with the space left over shared out between them. Returns where no peg may stand, or null if they don't fit. */
-function rig(w: World, choices: SetName[][], kit: Kit, owed: readonly Newcomer[], without: readonly Newcomer[], hung: readonly string[]): [number, number][] | null {
-  const order = shuffled(w.dice, pick(w.dice, choices)), sets = kit.pegs ? toAnEnd(order) : order, slots = deal(w.dice, sets, kit, owed, without, hung);
+function rig(w: World, choices: SetName[][], kit: Kit, owed: readonly Newcomer[], without: readonly Newcomer[], hung: readonly string[], guests: Kit): [number, number][] | null {
+  const order = shuffled(w.dice, pick(w.dice, choices)), sets = kit.pegs ? toAnEnd(order) : order, slots = deal(w.dice, sets, kit, owed, without, hung, guests);
   if (!slots) return null;
   const laid = sets.map((s, i) => SET_PIECES[s].lay(w.dice, slots[i]!));
   const spare = PLAY.width - laid.reduce((t, l) => t + l.width, 0) - ROOM.apart * (laid.length + 1);
@@ -224,7 +234,7 @@ export function* roomInBits(seed: number, kit: Kit, clockRuns = false, { owes: a
   const big = kit.big ? bigOne(seed, all, bigs) : null, owes = all.filter(n => n === big || !BIG.some(b => b === n));
   const w = emptyWorld(seed, kit);
   w.leads = leadOf(seed, kit, owes, led);
-  const here = ledBy(kit, w.leads);
+  const here = ledBy(kit, w.leads), guests = ledBy(kit, guestOf(seed, kit, w.leads));
   let owed = owes, without: readonly Newcomer[] = [], choices = choicesFor(w.dice, here, big, owed, last);
   if (here.anvil) choices = withTower(choices);
   for (let i = 0; i < 4 * TRIES; i++) {
@@ -237,13 +247,13 @@ export function* roomInBits(seed: number, kit: Kit, clockRuns = false, { owes: a
       choices = needsPegs ? choicesFor(w.dice, here, big, owed, last, without) : fitting(here, mixes(here, big, setsFor(here)));
     }
     Object.assign(w, { glass: [], ropes: [], joints: [], knots: [], racks: [], pegs: [] });
-    const noPegs = rig(w, choices, needsPegs ? here : { ...here, crystal: 0 }, owed, without, hung);
+    const noPegs = rig(w, choices, needsPegs ? here : { ...here, crystal: 0 }, owed, without, hung, guests);
     // it is looked for again at the end, as a peg can have got its place
     const anvilFits = () => !here.anvil || !needsPegs || hasPlace(w, seed, i < TOWER_TRIES);
     if (noPegs && !anvilFits()) continue;
     if (noPegs && mayHavePegs(w, noPegs, leastPegs) && (yield* hangsWell(w, noPegs, leastPegs)) && placePegs(w, noPegs, leastPegs) && anvilFits()) break;
   }
-  const rings = placeCrystal(w, here.crystal);
+  const rings = placeCrystal(w, here.crystal || guests.crystal);
   dealColours(w, owes);
   fillJars(w, owes.includes('balls'));
   placeSpikes(w);
@@ -251,7 +261,8 @@ export function* roomInBits(seed: number, kit: Kit, clockRuns = false, { owes: a
   if (rings) colourPale(w);
   else placeMilk(w, seed, owes, hung);
   placeFlakes(w, seed, owes.includes('flake'));
-  if (here.anvil) placeAnvils(w, seed, here.anvil);
+  const anvils = here.anvil || Math.min(1, guests.anvil);
+  if (anvils) placeAnvils(w, seed, anvils);
   // last, as it counts all the ropes there are
   placeCrossbow(w);
   for (const g of w.glass) if (GLASS[g.kind].flat) sheetOf(g);
