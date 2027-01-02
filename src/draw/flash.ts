@@ -12,7 +12,7 @@ const LASTS = 0.16, STAR_LASTS = 0.09;
 const GOLD_LASTS = 0.6, GOLD_REACH = 210;
 const GOLD: Rgb = [1, 0.66, 0.16];
 /** No thick glass may have gone, and no peg or fireball have flashed, for this many seconds before a flash, so there are never more than three in a second. */
-const APART = 0.34;
+export const APART = 0.34;
 const RAYS = 7;
 
 /** `glass` is null for the bang of a peg and for a fireball. */
