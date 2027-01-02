@@ -20,8 +20,8 @@ export class Plate {
     if (!pane) return;
     const filled = partsOf(kept, pane), whole = isWhole(kept, pane), short = Math.ceil(priceOf(kept, pane) - kept.melted), next = pane.parts[filled], had = pane.parts[filled - 1];
     this.name.textContent = pane.name;
-    this.price.textContent = !whole ? `${priceOf(kept, pane)} glass` : isOff(kept, pane) ? (pane.trap ? 'Taken down' : 'Set, not worn') : hasRival(kept, pane) ? 'Worn' : 'Set';
-    this.line.textContent = [`${pane.line}.`, next && `\nPart ${filled + 1} of ${pane.parts.length}: ${next.gives}.`, next && had && `${had.now}.`, !whole && !isNext(kept, pane) ? before(pane) : !whole && short > 0 && `${short} more to go.`].filter(Boolean).join(' ');
+    this.price.textContent = next?.waits ? '' : !whole ? `${priceOf(kept, pane)} glass` : isOff(kept, pane) ? (pane.trap ? 'Taken down' : 'Set, not worn') : hasRival(kept, pane) ? 'Worn' : 'Set';
+    this.line.textContent = [`${pane.line}.`, next && `\nPart ${filled + 1} of ${pane.parts.length}: ${next.gives}.`, next && !next.waits && had && `${had.now}.`, next?.waits ? "It isn't in the game yet." : !whole && !isNext(kept, pane) ? before(pane) : !whole && short > 0 && `${short} more to go.`].filter(Boolean).join(' ');
   }
 }
 
