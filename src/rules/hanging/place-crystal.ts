@@ -8,7 +8,7 @@ import { joinedTo } from './ropes.ts';
 /** Once a room's colours are dealt: gives all other glass that has next to no colour one that the kit deals, each time the one that hangs furthest off, so that only crystal is clear. China stays white. */
 export function colourPale(world: World): void {
   const { glass, kit } = world, colours = kit.colours.filter(c => !PALE_GLASS.includes(c));
-  for (const g of glass.filter(o => o.piece !== null && !GLASS[o.kind].rings && !GLASS[o.kind].painted && PALE_GLASS.includes(o.hue))) {
+  for (const g of glass.filter(o => o.piece !== null && !GLASS[o.kind].rings && !GLASS[o.kind].painted && o.standsOn?.row === undefined && PALE_GLASS.includes(o.hue))) {
     const off = (hue: number) => Math.min(...glass.filter(o => o.hue === hue).map(o => Math.hypot(o.x - g.x, o.y - g.y)));
     const hue = colours.reduce((a, b) => (off(b) > off(a) ? b : a));
     for (const part of joinedTo(world, g)) (part as Glass).hue = hue;
