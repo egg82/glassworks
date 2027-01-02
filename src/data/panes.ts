@@ -188,7 +188,7 @@ const TABLE: readonly (Omit<Pane, 'share'> & { share?: number })[] = [
     name: 'Fizz', line: 'A corked bottle. Crack it, and it shoots about the room into other glass', ring: 2, part: 5, hue: 2,
     parts: [
       { gives: 'One corked bottle', now: 'There is one now', changes: { fizz: 1 } },
-      { gives: 'Two bottles, and a rack of three', now: 'There are five now', changes: { fizz: 2 } },
+      { gives: 'Three in a rack', now: 'A rack hangs now', changes: { fizz: 2 } },
       { gives: 'They shoot about for twice as long', now: '', changes: { fizzLasts: 2 } },
     ],
   },
