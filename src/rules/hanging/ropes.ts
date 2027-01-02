@@ -1,7 +1,7 @@
 import { COMES } from '../../data/coming.ts';
 import { GLASS } from '../../data/glass.ts';
 import { DT } from '../../data/motion.ts';
-import type { End, Glass, Joint, Mass, Point, Rope, World } from '../world.ts';
+import type { End, Glass, Joint, Mass, Point, Rack, Rope, World } from '../world.ts';
 
 /** Where a rope's end is in the room. */
 export function endAt(e: End): Point {
@@ -167,7 +167,7 @@ export function isOut(r: Rope): boolean {
 function throwsBack(world: World, rope: Rope, pulls: Pull[], slack: number): number {
   const speed = pulls.reduce((v, { on, ux, uy, turn }) => v + on.vx * ux + on.vy * uy + on.w * turn, 0);
   if (speed < CATCHES || speed * DT < slack) return 0;
-  if (!GLASS[(rope.b.on as Glass).kind]?.big) return speed * COMES.back;
+  if (!GLASS[(rope.b.on as Glass).kind]?.big && !(rope.b.on as Rack).tray) return speed * COMES.back;
   world.events.push({ type: 'strained', x: rope.a.x, y: rope.a.y });
   return speed * COMES.giantBack;
 }

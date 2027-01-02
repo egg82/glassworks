@@ -12,22 +12,23 @@ import { endOn } from './joints.ts';
 import { layBottleRack } from './bottle-rack.ts';
 import { layPlank, layStack } from './plank.ts';
 import { tie } from './ropes.ts';
+import { SHOWPIECES } from './showpieces.ts';
 import { hangStill } from './still.ts';
 
 /** One piece that a set piece needs: what glass may go there and what never does, and whether it can hang low. The room fills in the rest. */
 export interface Slot { takes: 'thick' | 'small' | 'thin' | 'any'; mayHangLow: boolean; without: readonly KindName[]; kind: KindName; low: boolean }
 
-export type SetName = 'one' | 'pair' | 'chain' | 'knot' | 'counterweight' | 'rack' | 'swing' | 'still' | 'sheet' | 'garland' | 'racks' | 'clash' | 'mobile' | 'level' | 'ladder' | 'curtain' | 'plank' | 'stack' | 'bottleRack';
+export type SetName = 'one' | 'pair' | 'chain' | 'knot' | 'counterweight' | 'rack' | 'swing' | 'still' | 'sheet' | 'garland' | 'racks' | 'clash' | 'mobile' | 'level' | 'ladder' | 'curtain' | 'plank' | 'stack' | 'bottleRack' | 'glasses';
 /** `noPegs` is a stretch, counted from its left, that it swings through. */
 export interface Hung { width: number; noPegs?: readonly [number, number]; hang(w: World, left: number): void }
-interface SetPiece {
+export interface SetPiece {
   /** How many panes must be set before it turns up in a room. */ after?: number;
   /** Glass it has besides what the room deals it. */ rungs?: number;
   /** The most of it in one room, where that is fewer than of other kinds. */ most?: number;
   /** It is a way to hang china, for a kit that has this much of it. */ china?: number;
   /** It is a way to hang corked bottles, for a kit that has this many of them. */ fizz?: number;
   /** Only for rooms with few pieces. */ small?: true;
-  /** It is the big one, and a room that has one has only that. */ big?: true;
+  /** It is the big one, and a room that has one has only that. */ big?: true | 'tried';
   /** Glass that never hangs in it. */ without?: readonly KindName[];
   /** It keeps pegs off so long a stretch that, where there are any, it hangs at an end of the row. `only` never shares a room with another like that. */ pegsBesideIt?: true | 'only';
   /** Pieces hang one under the other in it, three at least, for an anvil to go down through. */ tower?: true;
@@ -173,6 +174,7 @@ export const SET_PIECES: Record<SetName, SetPiece> = {
       } };
     },
   },
+  ...SHOWPIECES,
   /** Four along one slack rope from hook to hook, and a thin one of its own under one end, for the loose end to come down on. */
   garland: {
     after: 1, most: 1, pegsBesideIt: true, slots: [['small', false], ['small', false], ['small', false], ['small', false], ['thin', false]], bolts: 1,
