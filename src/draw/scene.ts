@@ -15,6 +15,7 @@ import { drawOil } from './lamps.ts';
 import { placeOn, poseOf, ropePath, type Pose } from './pose.ts';
 import { drawPegs } from './pegs.ts';
 import { drawBundles, drawShade } from './rockets.ts';
+import { shelfRack } from './shelves.ts';
 import { drawSpikes } from './spikes.ts';
 import { COLOUR, type Props } from './props.ts';
 import type { Broken } from './broken.ts';
@@ -84,7 +85,8 @@ function ropes(props: Props, world: World, part: number): void {
     }
   }
   for (const k of world.knots) ring(props, k, part, true);
-  for (const r of world.racks) if (!r.tall) rack(props, r.half, poseOf(r, part), 1, r.thick, r.posts);
+  for (const r of world.racks) if (r.shelves) shelfRack(props, r.half, r.shelves, poseOf(r, part));
+  else if (!r.tall) rack(props, r.half, poseOf(r, part), 1, r.thick, r.posts);
 }
 
 /** A rough wooden bar. With `posts` it is a rack: a rail behind what stands in it, and a post at each end, which the board is let into. `left` is how much of it hasn't faded or burnt away. */

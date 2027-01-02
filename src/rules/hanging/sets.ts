@@ -18,7 +18,7 @@ import { hangStill } from './still.ts';
 /** One piece that a set piece needs: what glass may go there and what never does, and whether it can hang low. The room fills in the rest. */
 export interface Slot { takes: 'thick' | 'small' | 'thin' | 'any'; mayHangLow: boolean; without: readonly KindName[]; kind: KindName; low: boolean }
 
-export type SetName = 'one' | 'pair' | 'chain' | 'knot' | 'counterweight' | 'rack' | 'swing' | 'still' | 'sheet' | 'garland' | 'racks' | 'clash' | 'mobile' | 'level' | 'ladder' | 'curtain' | 'plank' | 'stack' | 'bottleRack' | 'glasses';
+export type SetName = 'one' | 'pair' | 'chain' | 'knot' | 'counterweight' | 'rack' | 'swing' | 'still' | 'sheet' | 'garland' | 'racks' | 'clash' | 'mobile' | 'level' | 'ladder' | 'curtain' | 'plank' | 'stack' | 'bottleRack' | 'glasses' | 'flasks';
 /** `noPegs` is a stretch, counted from its left, that it swings through. */
 export interface Hung { width: number; noPegs?: readonly [number, number]; hang(w: World, left: number): void }
 export interface SetPiece {
