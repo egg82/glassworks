@@ -59,7 +59,7 @@ export interface Kit {
   /** How many corked bottles hang among the glass of a room of theirs, or 0 when none do, and from 2 on a rack of three hangs there in their place if it fits, and how many times as long as at first they shoot about. */
   readonly fizz: number;
   readonly fizzLasts: number;
-  /** How many bottles are packed in a crate, which hangs in every second room, or 0 when none does, and whether one of them holds something. */
+  /** How many bottles are packed in a crate, which hangs in every third room, or 0 when none does, and whether one of them holds something. */
   readonly crate: number;
   readonly crateHolds: boolean;
   /** How big the hammer's head is, where 1 is the plain one. A bigger one lands deeper and shakes the picture more. */

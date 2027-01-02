@@ -27,8 +27,8 @@ import { SET_PIECES } from './sets.ts';
 import { guestOf, leadOf, ledBy, type Lead } from './turns.ts';
 import { roomFor } from './widths.ts';
 
-/** What the rooms before this one leave to it: what they still owe the player, the set pieces that the last was hung from, all that hung in it, the big ones of the last rooms that had one, latest first, and who has led in this round, latest first. */
-export interface Before { owes: readonly Newcomer[]; sets: readonly string[]; hung?: readonly string[]; bigs?: readonly string[]; led?: readonly Lead[] }
+/** What the rooms before this one leave to it: what they still owe the player, the set pieces that the last was hung from, all that hung in it, the big ones of the last rooms that had one, latest first, who has led in this round, latest first, and how many rooms have hung without a crate since the last one. */
+export interface Before { owes: readonly Newcomer[]; sets: readonly string[]; hung?: readonly string[]; bigs?: readonly string[]; led?: readonly Lead[]; uncrated?: number }
 const NOTHING: Before = { owes: [], sets: [] };
 
 /** A room is tried this often with a way to hang that is owed, then as often with only the glass that is, then without any of it, and in the end with fewer pegs than there should be. */
@@ -244,12 +244,12 @@ export function puzzleRoom(seed: number, kit: Kit, clockRuns = false, before = N
 }
 
 /** The same room, hung a bit at a time. */
-export function* roomInBits(seed: number, kit: Kit, clockRuns = false, { owes: all, sets: last, hung = [], bigs = [], led = [] }: Before = NOTHING): Generator<void, World> {
+export function* roomInBits(seed: number, kit: Kit, clockRuns = false, { owes: all, sets: last, hung = [], bigs = [], led = [], uncrated = Infinity }: Before = NOTHING): Generator<void, World> {
   const big = bigOne(seed, kit, all, bigs), owes = all.filter(n => n === big || !BIG.some(b => b === n));
   const w = emptyWorld(seed, kit);
   w.leads = leadOf(seed, kit, owes, led);
-  // a room after one with a crate has none, so that racks and knots come as often as before
-  const here = { ...ledBy(kit, w.leads), ...(last.includes('crate') && { crate: 0 }) }, guests = ledBy(kit, guestOf(seed, kit, w.leads));
+  // most rooms have none, as it takes the space of racks and knots
+  const here = { ...ledBy(kit, w.leads), ...(uncrated < ROOM.uncrated && { crate: 0 }) }, guests = ledBy(kit, guestOf(seed, kit, w.leads));
   let giants = besideBig(seed, here, owes, big), owed = owes, without: readonly Newcomer[] = [], choices = giants.length > 1 ? choicesFor(w.dice, withLess(here), giants, owed, last).filter(roomFor(here)) : [];
   // where two fit only with the narrowest glass, or not at all, there is one
   if (!choices.length) {
