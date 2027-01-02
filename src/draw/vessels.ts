@@ -45,6 +45,7 @@ const MAKE: Record<(typeof KIND_NAMES)[number], readonly [wall: number, foot: nu
   snowGlobe: [3, 39, 0, [[28, 67, CUT.wood]]], globeBody: [3, 1, 0], globeFoot: [60, 0, CUT.wood], tinyHouse: [60, 0, CUT.house],
   sheet: [60, 0, 1], belly: BELLY, crown: BELLY, brow: BELLY, hip: BELLY, keel: BELLY, cheek: BELLY, neck: [3, 0, 0], beak: [3, 0, 0], arm: [3, 4, 0], ring: [9, 0, 0], flake: [60, 0, 0],
   anvil: [90, 0, CUT.iron], chinaPlate: [60, 0, CUT.plate], chinaCup: [3, 5, CUT.china],
+  fizz: [4, 9, 0, [[-79, -60, CUT.wood]]], fizzOpen: [4, 9, 0],
   crystalBulb: [6, 10, 5], crystalFlask: [6, 14, 5], crystalWine: [6, 16, 5], crystalFloat: [6, 10, 5], crystalBottle: [6, 14, 5],
 };
 

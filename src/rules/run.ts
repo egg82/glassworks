@@ -11,9 +11,9 @@ export const clockOf = ({ step, run }: World): number =>
 
 export const fireLit = (world: World): boolean => clockOf(world) < FIRE.burns;
 
-/** Something is still on its way: a bolt, a rocket, a crossbow's bolt, a plate of flat glass, glass about to fly apart or sliding off its board, or loose glass that hasn't settled. What isn't glass doesn't count. */
+/** Something is still on its way: a bolt, a rocket, a crossbow's bolt, a plate of flat glass, a bottle that is off on its foam, glass about to fly apart or sliding off its board, or loose glass that hasn't settled. What isn't glass doesn't count. */
 export const moving = (world: World): boolean =>
-  world.bolts.length > 0 || world.plates.length > 0 || !!world.rockets?.length || !!world.crossbow?.shots.length || world.glass.some(g => g.going || isSlipping(g) || (g.free && !GLASS[g.kind].notGlass && Math.hypot(g.vx, g.vy) >= SETTLES.below));
+  world.bolts.length > 0 || world.plates.length > 0 || !!world.rockets?.length || !!world.crossbow?.shots.length || world.glass.some(g => g.going || g.fizzing || isSlipping(g) || (g.free && !GLASS[g.kind].notGlass && Math.hypot(g.vx, g.vy) >= SETTLES.below));
 
 /** Marks everything that hangs now as what this run is counted against. */
 export function hang(world: World, clockRuns: boolean): void {
@@ -47,7 +47,7 @@ export function takePress(world: World, press: Point | null | undefined): Point 
   return press;
 }
 
-/** Puts the fire out when its time is up, and ends the run once the room is clear or has settled after that. */
+/** Puts the fire out when its time is up, and ends the run once the room is clear or has settled after that. No bottle is still off then. */
 export function tend(world: World): void {
   const { run, heat } = world;
   if (run.over) return;
@@ -59,5 +59,5 @@ export function tend(world: World): void {
     world.events.push({ type: 'fireOut' });
   }
   run.quiet = moving(world) ? 0 : run.quiet + DT;
-  if (run.quiet >= SETTLES.waits || clockOf(world) >= FIRE.burns + SETTLES.most) end(world, 'out');
+  if (run.quiet >= SETTLES.waits || (clockOf(world) >= FIRE.burns + SETTLES.most && !world.glass.some(g => g.fizzing))) end(world, 'out');
 }

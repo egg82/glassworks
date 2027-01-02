@@ -6,6 +6,7 @@ import { ready } from '../rules/paying/heat.ts';
 import type { RuleEvent } from '../rules/events.ts';
 import type { Mass, Point, World } from '../rules/world.ts';
 import { drawAimed } from './balls.ts';
+import { Foam } from './fizz.ts';
 import { Flares } from './lamps.ts';
 import { Planks } from './planks.ts';
 import { drawAhead, drawPointer, lightAbove } from './pointer.ts';
@@ -37,6 +38,7 @@ export class Fires {
   readonly rounds = new Rings();
   readonly flares = new Flares();
   readonly rockets: Rockets;
+  readonly foam: Foam;
   readonly shots: Shots;
   readonly sparks: Sparks;
   /** Iron rings whose knot has burnt away. The ring itself stays where it was. */
@@ -50,6 +52,7 @@ export class Fires {
   constructor(sparks: Sparks) {
     this.sparks = sparks;
     this.rockets = new Rockets(sparks.calm);
+    this.foam = new Foam(sparks.calm);
     this.shots = new Shots(sparks.calm);
   }
 
@@ -59,6 +62,7 @@ export class Fires {
     this.rounds.hear(events, this.sparks);
     this.flares.hear(events);
     this.rockets.hear(events);
+    this.foam.hear(events);
     this.shots.hear(events);
     this.trail.hear(events, this.sparks);
     const { sparks } = this;
@@ -94,6 +98,7 @@ export class Fires {
     this.rounds.advance(dt);
     this.flares.advance(dt);
     this.rockets.advance(dt, world, part);
+    this.foam.advance(dt, world, part);
     this.shots.advance(dt);
     this.trail.advance(dt);
     this.cleared += dt;
@@ -118,6 +123,7 @@ export class Fires {
     this.rounds.clear();
     this.flares.clear();
     this.rockets.clear();
+    this.foam.clear();
     this.shots.clear();
     this.trail.clear();
     this.rings.length = 0;
@@ -172,6 +178,7 @@ export class Fires {
     drawRinging(props, world, part, calm, away);
     this.flares.draw(props, part);
     this.rockets.draw(props, world, part);
+    this.foam.draw(props);
     this.shots.draw(props, world, part);
     const big = world.kit.fireball ? 1.6 : 1;
     for (const b of world.bolts) {

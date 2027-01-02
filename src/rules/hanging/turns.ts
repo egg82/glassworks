@@ -6,8 +6,8 @@ import { SET_PIECES, type SetName } from './sets.ts';
 /** A new kind of glass whose room it is, or null in the workshop's own, which has none of them. */
 export type Lead = (typeof NEW_GLASS)[number] | null;
 
-/** The new kind that something owed hangs with: a way to hang china goes with the china, and all else with itself. */
-const goesWith = (owed: string): string => (SET_PIECES[owed as SetName]?.china ? 'china' : owed);
+/** The new kind that something owed hangs with: a way to hang china goes with the china, the rack and a longer fizz with the corked bottles, and all else with itself. */
+const goesWith = (owed: string): string => (SET_PIECES[owed as SetName]?.china ? 'china' : SET_PIECES[owed as SetName]?.fizz || owed === 'longFizz' ? 'fizz' : owed);
 
 /**
  * Whose room this is. The rooms go round: one for each new kind that the kit has and one for the workshop, in a new order each round, and never

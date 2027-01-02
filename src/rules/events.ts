@@ -1,4 +1,5 @@
 import type { CrossbowEvent } from './acting/crossbow.ts';
+import type { FizzEvent } from './acting/fizz.ts';
 import type { RocketEvent } from './acting/rockets.ts';
 import type { HelpingEvent } from './hanging/helping.ts';
 import type { Ball, Blow, Bolt, Glass, Joint, Plate, Point, Rack, Rope, Target } from './world.ts';
@@ -46,7 +47,7 @@ export type RuleEvent =
   | { type: 'land'; body: Glass; speed: number; x: number; y: number }
   /** A peg here has gone off, or a snowflake, whose bang is `small`. */
   | { type: 'bang'; x: number; y: number; reach: number; small?: true }
-  | HelpingEvent | RocketEvent | CrossbowEvent
+  | HelpingEvent | RocketEvent | FizzEvent | CrossbowEvent
   | { type: 'fireOut' }
   | { type: 'over'; how: 'cleared' | 'stopped' | 'out' }
   /** A press after the run is over. */

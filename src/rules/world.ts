@@ -1,6 +1,7 @@
 import type { GlassClass, KindName } from '../data/glass.ts';
 import { KIT, type Kit } from '../data/kit.ts';
 import type { Crossbow } from './acting/crossbow.ts';
+import type { Fizzing } from './acting/fizz.ts';
 import type { Rocket } from './acting/rockets.ts';
 import type { Ringing } from './breaking/ring.ts';
 import type { Helping } from './hanging/helping.ts';
@@ -76,6 +77,10 @@ export interface Glass extends Body {
   thrown?: true;
   /** Where it stands on a board, until it slides off. */
   standsOn?: Stand;
+  /** A corked bottle that has been hit hard enough, until it bursts. */
+  fizzing?: Fizzing;
+  /** Which way a corked bottle sets out, in radians off straight up, if that isn't left to chance. */
+  setsOut?: number;
   /** No rope was ever round it. Only for looks. */
   bare?: true;
 }
@@ -96,6 +101,8 @@ export interface Rack extends Mass {
   half: number;
   /** How thick it is, where that is not as other bars. */
   thick?: number;
+  /** How high the posts at its ends are, with a rail between them, if it has any. */
+  posts?: number;
   /** It is an iron frame with nothing in it, reaching this far up and down, and not a bar. */
   tall?: number;
 }

@@ -57,7 +57,7 @@ export function letOut(world: World, g: Glass): void {
 }
 
 /** Makes a piece into the kind that is left of it. Nothing of it moves, but its middle is somewhere else now. */
-function become(world: World, g: Glass, kind: KindName): void {
+export function become(world: World, g: Glass, kind: KindName): void {
   const { scale } = GLASS[g.kind], to = SHAPES[kind], shift = to.middle[1] - SHAPES[g.kind].middle[1], down = shift * scale, c = Math.cos(g.a), s = Math.sin(g.a);
   g.x -= s * down; g.y += c * down;
   g.ox -= Math.sin(g.oa) * down; g.oy += Math.cos(g.oa) * down;

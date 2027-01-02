@@ -40,7 +40,7 @@ const FOOTED: Strips = { cells: 16, crushed: 1.7, rays: 10, between: false, snap
 const TUBE: Strips = { cells: 17, crushed: 1.5, rays: 5, between: false, snaps: [0.3, 1.2], foot: 0, rings: [], staves: 7, bits: 16 };
 const LENGTH: Strips = { ...TUBE, rays: 4, staves: 4, bits: 12 };
 export const STRIPS: Partial<Record<KindName, Strips>> = {
-  flask: THIN, float: THIN, bottleNeck: THIN, chimneyRing: THIN, bottle: FOOTED, bottleBody: FOOTED, milk: FOOTED, milkBody: FOOTED, chimney: TUBE, chimneyBody: TUBE,
+  flask: THIN, float: THIN, bottleNeck: THIN, chimneyRing: THIN, bottle: FOOTED, bottleBody: FOOTED, milk: FOOTED, milkBody: FOOTED, fizz: FOOTED, fizzOpen: FOOTED, chimney: TUBE, chimneyBody: TUBE,
   bulb: { ...THIN, bits: 50 }, wine: { ...THIN, rays: 13, bits: 60 }, vials: { ...THIN, rings: [-27.5, 21.5], staves: 3, bits: 60 },
   sodaBottle: { ...THIN, foot: 0.12, bits: 56 }, sodaOpen: { ...THIN, foot: 0.12, bits: 56 },
   lavaLamp: FOOTED, lavaBody: FOOTED, snowGlobe: THIN, globeBody: THIN,

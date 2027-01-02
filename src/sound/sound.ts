@@ -64,6 +64,7 @@ export class Sound {
       if (event.type === 'shot' || event.type === 'stopped' || event.type === 'loaded' || event.type === 'cut') this.crossbow(event);
       if (event.type === 'helped') ropesRun(this.voices, .7, true);
       if (event.type === 'caught') arrives(this.voices);
+      if (event.type === 'fizzes') this.fizz(panAt(event.glass.x));
       if (event.type === 'rocketUp' || event.type === 'rocketBurst') this.rocket(event.type === 'rocketUp', panAt(event.rocket.x));
     }
   }
@@ -73,6 +74,13 @@ export class Sound {
     if (leaves) return hurl(this.voices, pan);
     pop(this.voices, 1, pan);
     splash(this.voices, pan);
+  }
+
+  /** Borrowed until somebody has listened: a flake's pop for the cork, and a ball's rush with a splash for the foam. */
+  private fizz(pan: number): void {
+    pop(this.voices, 1, pan);
+    hurl(this.voices, pan);
+    splat(this.voices, pan);
   }
 
   /** Borrowed too: a rope's snap and a ball's rush as it shoots, steel on brick or on glass as the bolt stops, and a small clack as the next one is in. */
