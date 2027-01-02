@@ -32,6 +32,12 @@ export const STUMP: Piece = {
   shades: [{ at: [0.47, 0.95], size: [0.62, 0.13], dark: 0.85 }, { at: [0.47, 0.985], size: [0.46, 0.04], dark: 0.9 }],
 };
 
+/** The two barrels on their plank, with the empty rack on top of them, whose holes have to be seen. */
+export const BARRELS: Piece = {
+  picture: 'barrels-753f0830.webp', x: 440, foot: 1146, width: 424, height: 344, top: { ends: 0.28, more: 1.1 }, sees: 0.6, lift: 0.4,
+  shades: [{ at: [0.5, 0.97], size: [0.62, 0.07], dark: 0.85 }, { at: [0.5, 0.99], size: [0.53, 0.025], dark: 0.9 }],
+};
+
 /** The chair with the hat on it, which is its top part. */
 export const CHAIR: Piece = {
   picture: 'chair-34d01861.webp', x: 464, foot: 1148, width: 263, height: 434, top: { ends: 0.55, more: 1.35 }, sees: 0.18, lift: 0,
