@@ -58,8 +58,8 @@ node through Vitest. GitHub Actions runs types, gates and tests. The build is st
 - **P shows what a frame costs,** and how the game has gone: when each pane was set, how long each run took, and how long passed before it.
   A run counts from when its room is hung, and the first run of a visit from the first press.
   **F lifts the hold on the frame rate,** which otherwise draws every other frame on a screen of 120 a second.
-- `?seed=` starts with a generated room, later rooms follow from it, `?streak` turns on the drawn streak, `?try` opens the parts
-  of panes that aren't in the game yet and saves nothing, and `?slice1`
+- `?seed=` starts with a generated room, later rooms follow from it, `?streak` turns on the drawn streak, `?try` starts
+  with a full window, also in the parts that aren't in the game yet, and saves nothing, and `?slice1`
   plays with everything slice 1 had.
 
 ## Shipping

@@ -1,6 +1,5 @@
 import { KIT, START } from '../data/kit.ts';
 import { FURNACE } from '../data/light.ts';
-import { openAll } from '../data/panes.ts';
 import { PLAY } from '../data/room.ts';
 import { drawBalls } from '../draw/balls.ts';
 import { Broken } from '../draw/broken.ts';
@@ -18,7 +17,7 @@ import { WallClock } from '../draw/story/wall-clock.ts';
 import { Steel } from '../draw/steel.ts';
 import { pegsOut } from '../rules/hanging/coming.ts';
 import { fireAt } from '../rules/paying/fire.ts';
-import { canTurn } from '../rules/unlocking/panes.ts';
+import { canTurn, fullWindow } from '../rules/unlocking/panes.ts';
 import type { Hold, Point } from '../rules/world.ts';
 import { Sound } from '../sound/sound.ts';
 import { Clock } from './clock.ts';
@@ -39,9 +38,7 @@ import { Tale } from './tale.ts';
 import { Visit } from './visit.ts';
 
 const asked = new URLSearchParams(location.search), seed = asked.get('seed'), streak = asked.has('streak'), tries = asked.has('try');
-// what is only tried out is never saved
-if (tries) openAll();
-const keep = new Keep(), game = new Game(seed === null ? null : Number(seed), streak ? 'streak' : 'bolt', asked.has('slice1') ? KIT : null, keep.load());
+const keep = new Keep(), game = new Game(seed === null ? null : Number(seed), streak ? 'streak' : 'bolt', asked.has('slice1') ? KIT : null, tries ? fullWindow(['burn', 'swing', 'window', 'choose']) : keep.load());
 /** How high the furnace burns while the player is at the window, between runs. */
 const STIRS = 0.45;
 /** How bright it is in there until the glass of a run has reached the heap. */
@@ -133,7 +130,7 @@ const panel = new Panel(calm, () => ({ kept: game.kept, isNew: game.isNew, stead
     return game.kept.swings;
   },
   replace(saved) {
-    keep.replace(saved);
+    if (!tries) keep.replace(saved);
     location.reload();
   },
 });
