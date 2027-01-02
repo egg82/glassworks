@@ -13,7 +13,7 @@ export const isOff = (kept: Saved, pane: Pane): boolean => kept.off.includes(pan
 
 /** A part of the pane can be filled next, if there is glass enough: it is begun, or the middle one, or it touches one that is begun. */
 export const isNext = (kept: Saved, pane: Pane): boolean =>
-  !pane.waits && !isWhole(kept, pane) && (pane.ring === 0 || isSet(kept, pane) || PANES.some(p => isSet(kept, p) && touches(p, pane)));
+  !pane.waits && !isWhole(kept, pane) && !pane.parts[partsOf(kept, pane)]!.waits && (pane.ring === 0 || isSet(kept, pane) || PANES.some(p => isSet(kept, p) && touches(p, pane)));
 
 /** What a whole pane would cost once this much glass has gone into the window. It climbs evenly from one of the steps to the next. */
 function wholeAt(spent: number, steps: readonly number[]): number {

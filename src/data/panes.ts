@@ -7,6 +7,8 @@ export interface Part {
   readonly changes?: Partial<Kit>;
   /** How many more pieces it hangs in each room, on top of the one that every pane after the first brings. */
   readonly hangsMore?: number;
+  /** It isn't in the game yet, so it can't be bought and its place stays dark. */
+  waits?: boolean;
 }
 
 /**
@@ -197,12 +199,15 @@ const TABLE: readonly (Omit<Pane, 'share'> & { share?: number })[] = [
     parts: [
       { gives: 'It jumps once', now: 'It jumps once now', changes: { jumps: 1, fireball: 0, pierces: 0 } },
       { gives: 'It jumps twice', now: 'It jumps twice now', changes: { jumps: 2 } },
-      { gives: 'It jumps three times', now: '', changes: { jumps: 3 } },
+      { gives: 'It jumps three times', now: '', changes: { jumps: 3 }, waits: true },
     ],
   },
 ];
 
 export const PANES: readonly Pane[] = TABLE.map(p => ({ share: 1, ...p }));
+
+/** Lets the parts that wait be bought, to try them out. */
+export function openAll(): void { for (const part of PANES.flatMap(p => p.parts)) part.waits = false; }
 
 /** How many runs a part that costs a plain share takes to earn, for a brisk player. It comes to about one a part, since not every run pays for the next. */
 export const PART_RUNS = 0.7;

@@ -1,5 +1,6 @@
 import { KIT, START } from '../data/kit.ts';
 import { FURNACE } from '../data/light.ts';
+import { openAll } from '../data/panes.ts';
 import { PLAY } from '../data/room.ts';
 import { drawBalls } from '../draw/balls.ts';
 import { Broken } from '../draw/broken.ts';
@@ -37,7 +38,9 @@ import { Stopwatch } from './stopwatch.ts';
 import { Tale } from './tale.ts';
 import { Visit } from './visit.ts';
 
-const asked = new URLSearchParams(location.search), seed = asked.get('seed'), streak = asked.has('streak');
+const asked = new URLSearchParams(location.search), seed = asked.get('seed'), streak = asked.has('streak'), tries = asked.has('try');
+// what is only tried out is never saved
+if (tries) openAll();
 const keep = new Keep(), game = new Game(seed === null ? null : Number(seed), streak ? 'streak' : 'bolt', asked.has('slice1') ? KIT : null, keep.load());
 /** How high the furnace burns while the player is at the window, between runs. */
 const STIRS = 0.45;
@@ -49,7 +52,7 @@ const room = document.querySelector<HTMLCanvasElement>('#room')!, calm = new Cho
 /** The share of the points each way in the lighter picture. */
 const LIGHTER = 0.66;
 const clock = new Clock(), stopwatch = new Stopwatch(), guide = new Guide(game), broken = new Broken(), tool = new Sledge(), jolt = new Jolt(), flash = new Flash(() => calm.matches), fires = new Fires(new Sparks(() => calm.matches)), steel = new Steel(() => calm.matches), spills = new Spills(() => calm.matches), sound = new Sound();
-const save = () => { if (!game.isNew) keep.save(game.kept); };
+const save = () => { if (!game.isNew && !tries) keep.save(game.kept); };
 let draught: Draught | null = null, hand: Hand | null = null, visit: Visit | null = null, note: Note | null = null, wallClock: WallClock | null = null, looks: Looks | null = null, tale: Tale | null = null;
 
 const loop = new Loop({
