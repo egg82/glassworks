@@ -3,7 +3,8 @@ import { GLASS, WHOLE, type KindName } from '../../data/glass.ts';
 import { START, type Kit } from '../../data/kit.ts';
 import { ROOM } from '../../data/rooms.ts';
 import type { World } from '../world.ts';
-import { SET_PIECES, type SetName } from './sets.ts';
+import type { SetName } from './set-piece.ts';
+import { SET_PIECES } from './sets.ts';
 
 /** Something that panes bring into the rooms: a way to hang, a kind of glass, a jar with balls in it, a bottle of rockets, crystal, an anvil, china, corked bottles that last longer, two big ones at once, or a colour. */
 export type Newcomer = SetName | KindName | 'balls' | 'rockets' | 'crystal' | 'china' | 'longFizz' | 'twoBig' | Colour;

@@ -7,7 +7,7 @@ import type { Glass, World } from '../world.ts';
 import { hangFlasks } from './flask-rack.ts';
 import { addGlass, addRack, toBeam } from './hang.ts';
 import { tie } from './ropes.ts';
-import type { Hung, SetPiece, Slot } from './sets.ts';
+import type { Hung, SetPiece, Slot } from './set-piece.ts';
 
 /** Glasses in rows on a tray, each but the lowest on two others. */
 function hangTower(w: World, x: number, half: number): void {

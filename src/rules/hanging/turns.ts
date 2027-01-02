@@ -1,7 +1,8 @@
 import type { Kit } from '../../data/kit.ts';
 import { NEW_GLASS } from '../../data/rooms.ts';
 import { pick } from '../random.ts';
-import { SET_PIECES, type SetName } from './sets.ts';
+import type { SetName } from './set-piece.ts';
+import { SET_PIECES } from './sets.ts';
 
 /** A new kind of glass whose room it is, or null in the workshop's own, which has none of them. */
 export type Lead = (typeof NEW_GLASS)[number] | null;

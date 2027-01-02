@@ -22,7 +22,8 @@ import { placeMilk } from './place-milk.ts';
 import { placePegs } from './place-pegs.ts';
 import { placeRockets } from './place-rockets.ts';
 import { placeSpikes } from './place-spikes.ts';
-import { SET_PIECES, type SetName, type Slot } from './sets.ts';
+import type { SetName, Slot } from './set-piece.ts';
+import { SET_PIECES } from './sets.ts';
 import { guestOf, leadOf, ledBy, type Lead } from './turns.ts';
 import { roomFor } from './widths.ts';
 

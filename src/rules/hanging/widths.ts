@@ -4,7 +4,8 @@ import { PLAY } from '../../data/room.ts';
 import { ROOM } from '../../data/rooms.ts';
 import { SHAPES } from '../moving/shape.ts';
 import { kindsFor } from './newcomers.ts';
-import { SET_PIECES, type SetName, type Slot } from './sets.ts';
+import type { SetName, Slot } from './set-piece.ts';
+import { SET_PIECES } from './sets.ts';
 
 const CLASSES: Record<Slot['takes'], readonly GlassClass[]> = { thick: ['thick'], thin: ['thin'], small: ['thin', 'middle'], any: ['thin', 'middle', 'thick'] };
 
