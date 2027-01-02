@@ -13,6 +13,7 @@ import { comeApart, letOut, runOn, shed } from './apart.ts';
 import { blast } from './blast.ts';
 import { foresee, leaveFlat } from './flat.ts';
 import { hit } from './hit.ts';
+import { unpack } from './unpack.ts';
 import { mustWait, ringFrom, ringOn } from './ring.ts';
 
 /** Glass snatched up into a wheel is bitten by it. */
@@ -63,6 +64,10 @@ export function aftermath(world: World): void {
   for (const g of [...world.glass]) if (g.cracked) shed(world, g);
   for (const g of world.glass) {
     if (!g.going || (g.going.left -= DT) > 0 || mustWait(world, g)) continue;
+    if (g.packed) {
+      unpack(world, g);
+      continue;
+    }
     const { blow } = g.going;
     runOn(world, g, blow);
     leaveFlat(world, g);

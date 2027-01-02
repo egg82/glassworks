@@ -178,6 +178,7 @@ export class Sound {
       case 'shed':
         snapGlass(voices, panAt(event.off.x));
         break;
+      case 'unpacked': return crack(voices, panAt(event.crate.x), true);
       case 'strained': return groans(voices, panAt(event.x));
       case 'freed':
         if (GLASS[event.glass.kind].into) voices.hush(.2, .4);
@@ -188,9 +189,7 @@ export class Sound {
       case 'burst':
         whoomp(voices, panAt(event.x));
         break;
-      case 'puff':
-        cough(voices);
-        break;
+      case 'puff': return cough(voices);
       case 'fireOut':
         lastBreath(voices);
         break;
