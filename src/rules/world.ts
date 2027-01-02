@@ -66,6 +66,8 @@ export interface Glass extends Body {
   marks: Mark[];
   /** The arm it was hung by, if it wasn't by its own neck. */
   hungBy?: Glass;
+  /** Fire has made it glow. It bursts when it breaks, and once it is loose any hard landing breaks it. */
+  hot?: true;
   /** An oil lamp that has flared. */
   burnt?: true;
   /** A jar with steel balls in it. */
@@ -131,7 +133,7 @@ export interface Plate extends Mass {
   waits: number; met: number[];
 }
 
-export type HitBy = 'floor' | 'wall' | 'spikes' | 'peg' | 'glass' | 'wheel' | 'jam' | 'hammer' | 'ball' | 'shock' | 'flake' | 'rocket' | 'crossbow' | 'ring' | 'anvil';
+export type HitBy = 'floor' | 'wall' | 'spikes' | 'peg' | 'glass' | 'wheel' | 'jam' | 'hammer' | 'ball' | 'shock' | 'flake' | 'rocket' | 'crossbow' | 'ring' | 'anvil' | 'hot';
 /** `speed` is the change of speed it forced on the glass, in units per second. */
 export interface Blow { speed: number; x: number; y: number; by: HitBy;
   /** The class of the glass that struck, where flat glass is hit by some. */
@@ -167,8 +169,8 @@ export interface Rope {
 /** Glass drawn from one piece into another. It holds them as they were until a hit or a jerk snaps it. */
 export interface Joint { id: number; a: End; b: End; turn: number }
 
-/** A support a bolt can take: a rope, or a knot with every rope that meets there. */
-export type Target = { knot: Mass; rope: null; lamp?: null } | { knot: null; rope: Rope; lamp?: null } | { knot: null; rope: null; lamp: Glass };
+/** What a bolt can take: a rope, or a knot with every rope that meets there, or a lamp, or glass that it makes hot. */
+export type Target = { knot: Mass; rope: null; lamp?: null; glows?: null } | { knot: null; rope: Rope; lamp?: null; glows?: null } | { knot: null; rope: null; lamp: Glass; glows?: null } | { knot: null; rope: null; lamp?: null; glows: Glass };
 
 /** Where the hammer goes on swinging by itself, at anything or only when there is glass in its reach. */
 export interface Hold { at: Point; atAnything: boolean }

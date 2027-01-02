@@ -1,6 +1,7 @@
 import { JAM, WHEEL } from '../../data/breaking.ts';
 import { FLAKES } from '../../data/flakes.ts';
 import { GLASS } from '../../data/glass.ts';
+import { HOT } from '../../data/hot.ts';
 import { DT } from '../../data/motion.ts';
 import { spill } from '../acting/balls.ts';
 import { launch } from '../acting/rockets.ts';
@@ -89,5 +90,6 @@ export function aftermath(world: World): void {
     world.events.push({ type: 'shattered', glass: g, blow, chain: chainOf(world), into, counts });
     ringFrom(world, g);
     if (GLASS[g.kind].goesOff) blast(world, g.x, g.y, FLAKES.reach, FLAKES.hits, 'flake');
+    if (g.hot) blast(world, g.x, g.y, world.kit.hot, HOT.hits, 'hot');
   }
 }
