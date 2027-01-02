@@ -52,7 +52,7 @@ export interface Kit {
   readonly thuds: number;
   /** How much of the fine china hangs in a room of its own: cups among the glass from 1 on, stacks of plates from 2 on, and a plank with both from 3 on, or 0 when none does. */
   readonly china: number;
-  /** How many corked bottles hang among the glass of a room of theirs, with a rack of three more from 2 on, or 0 when none do, and how many times as long as at first they shoot about. */
+  /** How many corked bottles hang among the glass of a room of theirs, or 0 when none do, and from 2 on a rack of three hangs there in their place if it fits, and how many times as long as at first they shoot about. */
   readonly fizz: number;
   readonly fizzLasts: number;
   /** How big the hammer's head is, where 1 is the plain one. A bigger one lands deeper and shakes the picture more. */

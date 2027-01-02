@@ -1,5 +1,6 @@
 import { FIZZ } from '../../data/fizz.ts';
 import { GLASS } from '../../data/glass.ts';
+import type { Kit } from '../../data/kit.ts';
 import { copyOutline } from '../moving/outline.ts';
 import { SHAPES } from '../moving/shape.ts';
 import { shuffled } from '../random.ts';
@@ -21,6 +22,9 @@ function gives({ glass, ropes, joints, pegs, kit }: World, g: Glass, put: readon
     return o === g || Math.abs(o.x - g.x) > (turned ? reach : halfWidth) + HALF + FIZZ.clear || oy + (turned ? -reach : top) > y + FOOT + FIZZ.clear || oy + (turned ? reach : foot) < y + TIE;
   });
 }
+
+/** How many bottles hang loose in a room that fizz leads: none beside the rack, whose bottles set each other off. */
+export const looseIn = ({ glass }: World, { fizz }: Kit): number => (glass.some(g => g.kind === 'fizz' && g.standsOn) ? 0 : fizz);
 
 /** Small pieces that so `many` corked bottles can take the place of, far from each other if that can be, or fewer if there are no more. What the room owes gives way to none. They have dice of their own. */
 function placesFor(world: World, seed: number, owes: readonly Newcomer[], many: number): Glass[] {

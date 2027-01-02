@@ -16,7 +16,7 @@ import { BIG, broughtKinds, count, hasThick, kindsFor, setsFor, type Newcomer } 
 import { hasPlace, placeAnvils } from './place-anvil.ts';
 import { dealCups } from './place-cups.ts';
 import { colourPale, placeCrystal } from './place-crystal.ts';
-import { bottlesFit, placeFizz } from './place-fizz.ts';
+import { bottlesFit, looseIn, placeFizz } from './place-fizz.ts';
 import { placeFlakes } from './place-flakes.ts';
 import { placeMilk } from './place-milk.ts';
 import { placePegs } from './place-pegs.ts';
@@ -253,12 +253,12 @@ export function* roomInBits(seed: number, kit: Kit, clockRuns = false, { owes: a
     const noPegs = rig(w, choices, needsPegs ? here : { ...here, crystal: 0 }, owed, without, hung, guests);
     // it is looked for again at the end, as a peg can have got its place
     const anvilFits = () => !here.anvil || !needsPegs || hasPlace(w, seed, i < TOWER_TRIES);
-    const fizzFits = () => !here.fizz || !needsPegs || bottlesFit(w, seed, owed, here.fizz);
+    const fizzFits = () => !here.fizz || !needsPegs || bottlesFit(w, seed, owed, looseIn(w, here));
     if (noPegs && !(anvilFits() && fizzFits())) continue;
     if (noPegs && mayHavePegs(w, noPegs, leastPegs) && (yield* hangsWell(w, noPegs, leastPegs)) && placePegs(w, noPegs, leastPegs) && anvilFits() && fizzFits()) break;
   }
   // each takes the place of other glass, and the one that leads does so first
-  if (here.fizz) placeFizz(w, seed, owed, here.fizz);
+  if (here.fizz) placeFizz(w, seed, owed, looseIn(w, here));
   const rings = placeCrystal(w, here.crystal || guests.crystal);
   if (guests.fizz) placeFizz(w, seed, owed, 1);
   dealColours(w, owes);
