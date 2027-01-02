@@ -180,8 +180,8 @@ const TABLE: readonly (Omit<Pane, 'share'> & { share?: number })[] = [
     name: 'Fine china', line: 'White cups and plates that break at the slightest touch', ring: 2, part: 11, hue: 3,
     parts: [
       { gives: 'Teacups hang among the glass', now: 'Teacups hang now', changes: { china: 1 } },
-      { gives: 'Stacks of plates, which land one by one', now: 'Plates hang in stacks now', changes: { china: 2 } },
-      { gives: 'A plank. Burn one rope, and its china slides off', now: '', changes: { china: 3 } },
+      { gives: 'Stacks of plates, which land one by one', now: 'Plates hang now', changes: { china: 2 } },
+      { gives: 'A plank full of china on two ropes', now: '', changes: { china: 3 } },
     ],
   },
 ];
