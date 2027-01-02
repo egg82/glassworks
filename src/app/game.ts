@@ -39,6 +39,8 @@ export class Game {
   private bigs: readonly string[] = [];
   /** Whose the rooms of this round were, latest first. */
   private led: readonly Lead[] = [];
+  /** How many rooms have hung without a crate since the last one. */
+  private uncrated = Infinity;
   /** How much of what this run has earned is in `before` already. */
   private counted = 0;
   /** Nothing has been pressed since the page opened. */
@@ -60,7 +62,7 @@ export class Game {
   /** What the next room is hung with. */
   private get kit(): Kit { return this.fixed ?? kitFrom(this.before); }
 
-  private hung(clockRuns: boolean): World { return puzzleRoom(this.seed, this.kit, clockRuns, { owes: newcomersOf(this.kit).filter(n => !this.seen.has(n)), sets: this.last, hung: this.lastHung, bigs: this.bigs, led: this.led }); }
+  private hung(clockRuns: boolean): World { return puzzleRoom(this.seed, this.kit, clockRuns, { owes: newcomersOf(this.kit).filter(n => !this.seen.has(n)), sets: this.last, hung: this.lastHung, bigs: this.bigs, led: this.led, uncrated: this.uncrated }); }
 
   press(at: Point): void { this.acts.push({ press: at, drawn: [] }); }
 
@@ -148,6 +150,7 @@ export class Game {
     this.lastHung = this.hangs;
     this.bigs = [...this.last.filter(s => BIG.some(b => b === s)), ...this.bigs].slice(0, 2);
     this.led = ledAfter(this.world.leads, this.led);
+    this.uncrated = this.last.includes('crate') ? 0 : this.uncrated + 1;
     this.hang();
   }
 
