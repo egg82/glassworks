@@ -11,11 +11,11 @@ export const FLASKS = {
   /** Its top rail, and how far in from the ends its ropes are tied there. The higher that is, the less it leans on one rope. */
   rail: 400, tiedIn: 12,
   /** The board at the closed end of a shelf: how high and how thick. */
-  end: { tall: 84, thick: 20 },
+  end: { tall: 98, thick: 26 },
   /** From this angle on, in radians, the flasks let go one after the other, this far apart. */
-  slips: 0.2, apart: 0.2,
+  slips: 0.16, apart: 0.2,
   /** The share of its turning that the air takes in a second. */
-  calm: 40,
+  calm: 30,
   /** The thin glass on both sides: how far off, and how high its middle hangs, above where the rack swings. Pegs keep this clear of the rack. */
   off: 30, beside: [285, 335], clear: 230,
 } as const;

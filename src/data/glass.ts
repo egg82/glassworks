@@ -273,9 +273,9 @@ const stacked = {
 /** What stands in a laboratory's rack. */
 const labware = { class: 'thin', weight: 0.8, toughness: 260, scale: 1, part: true, own: CLEAR_GLASS } as const;
 const flasks = {
-  cone: { ...labware, liquid: { colour: [0.1, 0.5, 0.95], upTo: 8, clear: 0.5 }, profile: [[-56, 15], [-54, 16], [-50, 13], [-46, 11.5], [-26, 11.5], [-18, 15], [44, 43], [49, 44], [52, 40], [53, 0]] },
-  smallCone: { ...labware, liquid: { colour: [0.95, 0.3, 0.12], upTo: 4, clear: 0.5 }, profile: [[-40, 13], [-38, 14], [-35, 11], [-31, 9.5], [-18, 9.5], [-12, 13], [30, 34], [34, 35], [37, 31], [38, 0]] },
-  roundFlask: { ...labware, liquid: { colour: [0.25, 0.85, 0.25], upTo: 10, clear: 0.5 }, profile: [[-60, 13], [-58, 14], [-54, 11], [-50, 9.5], [-24, 9.5], [-18, 15], [-8, 29], [4, 37.5], [16, 40], [28, 37], [38, 29], [44, 20], [46, 0]] },
+  cone: { ...labware, liquid: { colour: [0.1, 0.5, 0.95], upTo: 8, clear: 0.2 }, profile: [[-56, 15], [-54, 16], [-50, 13], [-46, 11.5], [-26, 11.5], [-18, 15], [44, 43], [49, 44], [52, 40], [53, 0]] },
+  smallCone: { ...labware, liquid: { colour: [0.95, 0.3, 0.12], upTo: 4, clear: 0.2 }, profile: [[-40, 13], [-38, 14], [-35, 11], [-31, 9.5], [-18, 9.5], [-12, 13], [30, 34], [34, 35], [37, 31], [38, 0]] },
+  roundFlask: { ...labware, liquid: { colour: [0.25, 0.85, 0.25], upTo: 10, clear: 0.2 }, profile: [[-60, 13], [-58, 14], [-54, 11], [-50, 9.5], [-24, 9.5], [-18, 15], [-8, 29], [4, 37.5], [16, 40], [28, 37], [38, 29], [44, 20], [46, 0]] },
 } as const;
 /** What fizzes, in a bottle with a cork and in one that has lost it. */
 const FIZZY: Liquid = { colour: [0.95, 0.42, 0.07], upTo: -34 };
