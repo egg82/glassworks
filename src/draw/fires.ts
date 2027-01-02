@@ -8,6 +8,7 @@ import type { RuleEvent } from '../rules/events.ts';
 import type { Mass, Point, World } from '../rules/world.ts';
 import { drawAimed } from './balls.ts';
 import { Foam } from './fizz.ts';
+import { BoltLights } from './bolt-lights.ts';
 import { Flares } from './lamps.ts';
 import { Crates } from './crate.ts';
 import { Planks } from './planks.ts';
@@ -45,6 +46,7 @@ export class Fires {
   readonly rockets: Rockets;
   readonly foam: Foam;
   readonly shots: Shots;
+  private boltLights = new BoltLights();
   readonly sparks: Sparks;
   /** Iron rings whose knot has burnt away. The ring itself stays where it was. */
   readonly rings: Mass[] = [];
@@ -147,7 +149,7 @@ export class Fires {
 
   /** What throws light: bolts first, then the pointer, then as many burning ends as there is room for. */
   lights(world: World, part: number, pointer: Point | null, dt: number): Flame[] {
-    const out: Flame[] = world.bolts.map(b => { const [x, y] = headOf(b, b.flown - 1 + part); return { x, y, strength: 1.5 }; });
+    const out = this.boltLights.lights(world, part, dt);
     if (pointer && !world.steel.left) out.push({ x: pointer[0], y: pointer[1] - lightAbove(world.fire), strength: this.trail.head ? 1.5 : this.burns(world) ? 1 : 0.15 });
     out.push(...world.glass.filter(g => g.hot).slice(0, HOT_LIGHTS).map(g => ({ x: g.x, y: g.y, strength: 0.8 })));
     out.push(...this.flares.lights(part), ...this.rockets.lights(world));
