@@ -59,7 +59,7 @@ const TABLE: readonly (Omit<Pane, 'share'> & { share?: number })[] = [
   {
     name: 'Fireball', line: 'A bolt that parts every rope in a small circle', ring: 1, part: 2, hue: 3, worn: 'fire',
     parts: [
-      { gives: 'The circle is a twentieth of the room wide', now: 'It is a twentieth now', changes: { fireball: 60, pierces: 0 } },
+      { gives: 'The circle is a twentieth of the room wide', now: 'It is a twentieth now', changes: { fireball: 60, pierces: 0, jumps: 0 } },
       { gives: 'The circle is a fourteenth of the room wide', now: 'It is a fourteenth now', changes: { fireball: 90 } },
       { gives: 'The circle is a tenth of the room wide', now: '', changes: { fireball: 120 } },
     ],
@@ -105,9 +105,9 @@ const TABLE: readonly (Omit<Pane, 'share'> & { share?: number })[] = [
     ],
   },
   {
-    name: 'Piercing bolt', line: 'A bolt that goes on through a row of ropes. Wear this or the fireball', ring: 2, part: 6, hue: 3, worn: 'fire',
+    name: 'Piercing bolt', line: 'A bolt that goes on through a row of ropes. One fire is worn at a time', ring: 2, part: 6, hue: 3, worn: 'fire',
     parts: [
-      { gives: 'It goes on a twelfth of the room', now: 'It is a twelfth now', changes: { pierces: 200, fireball: 0 } },
+      { gives: 'It goes on a twelfth of the room', now: 'It is a twelfth now', changes: { pierces: 200, fireball: 0, jumps: 0 } },
       { gives: 'It goes on a seventh of the room', now: 'It is a seventh now', changes: { pierces: 350 } },
       { gives: 'It goes on a fifth of the room', now: '', changes: { pierces: 500 } },
     ],
@@ -190,6 +190,14 @@ const TABLE: readonly (Omit<Pane, 'share'> & { share?: number })[] = [
       { gives: 'One corked bottle', now: 'There is one now', changes: { fizz: 1 } },
       { gives: 'Three in a rack', now: 'A rack hangs now', changes: { fizz: 2 } },
       { gives: 'They shoot about for twice as long', now: '', changes: { fizzLasts: 2 } },
+    ],
+  },
+  {
+    name: 'Jumping fire', line: 'The bolt jumps on to the ropes that glow. One fire is worn at a time', ring: 2, part: 2, hue: 4, worn: 'fire',
+    parts: [
+      { gives: 'It jumps once', now: 'It jumps once now', changes: { jumps: 1, fireball: 0, pierces: 0 } },
+      { gives: 'It jumps twice', now: 'It jumps twice now', changes: { jumps: 2 } },
+      { gives: 'It jumps three times', now: '', changes: { jumps: 3 } },
     ],
   },
 ];
